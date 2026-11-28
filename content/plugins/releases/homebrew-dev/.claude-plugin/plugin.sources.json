@@ -3,7 +3,7 @@
   "sources": {
     "commands/add.md": {
       "source": "content/commands/homebrew/formula/add.md",
-      "hash": "sha256:d1a23db135f17b8ffb76e57ad61f6f181f85a0f239c4a0ab0c3ea4db464c8ac2"
+      "hash": "sha256:5f0f8aa44c5f6a954540e252dae76d3c13c7bf08fa9162ec207d585c4040e7bc"
     },
     "commands/validate.md": {
       "source": "content/commands/homebrew/formula/validate.md",
@@ -14,12 +14,12 @@
       "hash": "sha256:a3ea58b7af53a1819d91c310a42c09f08fe0259aa63fc9a2e0222dc1d726e165"
     },
     "agents/homebrew-expert.md": {
-      "source": "content/agents/homebrew-expert.md",
-      "hash": "sha256:c26c11632e6bfe3722f9919d0c343d7e2c2fddd234e6c93ccdb87e7997073531"
+      "source": "content/agents/development/release/homebrew-expert.md",
+      "hash": "sha256:afaf78951408e38fcfb49425c42f6e827a4b4f4825f8a355f793cd9c437b7a1f"
     },
     "skills/pkgmgr-homebrew-formula-dev": {
       "source": "content/skills/pkgmgr-homebrew-formula-dev",
-      "hash": "sha256:5476d4399297910089b4bc217ebfd337c1272c3b568ea08971c7e1b688a43235"
+      "hash": "sha256:80b319032bb26337250d0b4fb9d1a8490e2cfcdab1c09b4476f0b30170a7da86"
     }
   }
 }
