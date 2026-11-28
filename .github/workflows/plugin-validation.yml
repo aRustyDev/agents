@@ -9,8 +9,11 @@ on:
       - 'content/skills/**'
       - 'content/commands/**'
       - 'content/agents/**'
-      - 'cli/build-plugin.py'
-      - 'cli/plugin-hash.py'
+      - 'content/output-styles/**'
+      - '.github/workflows/plugin-validation.yml'
+      - 'packages/**'
+      - 'package.json'
+      - 'bun.lock'
   pull_request:
     branches: [main]
     paths:
@@ -18,8 +21,11 @@ on:
       - 'content/skills/**'
       - 'content/commands/**'
       - 'content/agents/**'
-      - 'cli/build-plugin.py'
-      - 'cli/plugin-hash.py'
+      - 'content/output-styles/**'
+      - '.github/workflows/plugin-validation.yml'
+      - 'packages/**'
+      - 'package.json'
+      - 'bun.lock'
   workflow_dispatch:
 
 permissions:
@@ -32,21 +38,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Python
-        uses: actions/setup-python@v6
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          python-version: '3.11'
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          version: 'latest'
+          bun-version: '1.4.2'
 
       - name: Install dependencies
-        run: uv sync --quiet
+        run: bun install --frozen-lockfile
 
       - name: Validate all plugins
-        run: uv run python cli/build-plugin.py check-all
+        run: bun run packages/cli/src/bin/agents.ts plugin check-all
 
       - name: Build all plugins (check-only)
-        run: uv run python cli/build-plugin.py build-all --check-only
+        run: bun run packages/cli/src/bin/agents.ts plugin build-all -c
