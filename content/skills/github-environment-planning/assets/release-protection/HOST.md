@@ -37,7 +37,7 @@ reviewed repository, App, installation and environment IDs:
   },
   "policy_app_id": 501, "release_app_id": 502,
   "release_installation_id": 202,
-  "permissions": {"deployments": "write", "actions": "read", "variables": "read"}
+  "permissions": {"deployments": "write", "actions": "read", "actions_variables": "read"}
 }
 ```
 
@@ -64,7 +64,8 @@ checks the App and installation identities through GitHub, and requires both
 to differ from the release App and its installation. It exchanges the JWT for
 an installation token restricted to the configured numeric
 repository ID and requested permissions. Request `deployments: write`,
-`actions: read`, and `variables: read`, plus only the additional read scopes
+`actions: read`, and `actions_variables: read` (shown as Variables read in
+GitHub's App settings), plus only the additional read scopes
 required by qualified policy. Other write scopes are rejected. The response
 must confirm the expected repository and permissions. The token and private key
 are never logged or persisted by the host. Store the private key and webhook

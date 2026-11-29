@@ -111,7 +111,7 @@ def installation_client(config, app_id, private_key_path, permissions, *, policy
         raise HostError("JWT issuer does not match the configured policy App ID")
     if not isinstance(permissions, dict) or permissions.get("deployments") != "write":
         raise HostError("Missing deployment rule permission")
-    if permissions.get("actions") != "read" or permissions.get("variables") != "read":
+    if permissions.get("actions") != "read" or permissions.get("actions_variables") != "read":
         raise HostError("Missing metadata read permissions")
     if any(value not in ("read", "write") or (value == "write" and key != "deployments")
            for key, value in permissions.items()):

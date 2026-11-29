@@ -179,7 +179,7 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
 
     def test_installation_token_is_narrowed_and_scope_checked(self):
-        permissions = {'deployments': 'write', 'actions': 'read', 'variables': 'read'}
+        permissions = {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read'}
         response = {'token': 'temporary-token', 'repositories': [{'id': 101}], 'permissions': permissions}
         clients = []
         class FakeClient:
@@ -199,6 +199,12 @@ class AppHostTests(unittest.TestCase):
             result = app_host.installation_client(self.config, '22', 'key', permissions, **identity)
             self.assertEqual(result.token, 'temporary-token')
             self.assertEqual(clients[0].body['repository_ids'], [101])
+            self.assertEqual(clients[0].body['permissions']['actions_variables'], 'read')
+            self.assertNotIn('variables', clients[0].body['permissions'])
+            with self.assertRaises(app_host.HostError):
+                app_host.installation_client(self.config, '22', 'key',
+                                             {'deployments': 'write', 'actions': 'read', 'variables': 'read'},
+                                             **identity)
             response['repositories'] = [{'id': 102}]
             with self.assertRaises(app_host.HostError):
                 app_host.installation_client(self.config, '22', 'key', permissions, **identity)
@@ -223,7 +229,7 @@ class AppHostTests(unittest.TestCase):
                            'event': 'push', 'operation': 'bootstrap'}],
             },
             'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20,
-            'permissions': {'deployments': 'write', 'actions': 'read', 'variables': 'read'},
+            'permissions': {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read'},
         }
         runner_db = str(Path(self.temp.name) / 'runner.sqlite')
         with self.assertRaises(app_host.HostError):
