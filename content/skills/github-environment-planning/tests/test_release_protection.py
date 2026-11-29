@@ -107,6 +107,15 @@ class ReleaseProtectionTests(unittest.TestCase):
             self.invoke(verifier=lambda snapshot, github: snapshot['webhook_ref'] != 'main')
         self.assertFalse(self.github.posts)
 
+    def test_signed_bare_ref_workflow_dispatch_cannot_reach_callback(self):
+        self.payload.update(ref='main', event='workflow_dispatch')
+        self.github.responses['/repos/acme/project/actions/runs/42']['event'] = 'workflow_dispatch'
+        self.github.responses['/repos/acme/project/actions/runs/42/attempts/3']['event'] = 'workflow_dispatch'
+        with self.assertRaisesRegex(policy.Denied, 'Workflow is not authorized'):
+            self.invoke()
+        self.assertEqual(self.github.posts, [])
+        self.assertEqual(self.seen, [])
+
     def test_wrong_callback_and_webhook_identities_rejected(self):
         for field, value in (("deployment_callback_url", "https://attacker.example/repos/acme/project/actions/runs/42/deployment_protection_rule"), ("ref", "refs/tags/v1"), ("installation", {"id": 20}), ("repository", {"id": 102, "full_name": "acme/project"}), ("deployment", None)):
             with self.subTest(field=field):
