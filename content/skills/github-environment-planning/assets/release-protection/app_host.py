@@ -156,7 +156,14 @@ class Store:
         self._prepare_file(self.path)
         self._prepare_file(self.lock_path)
         with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute("CREATE TABLE IF NOT EXISTS deliveries (delivery TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL)")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(deliveries)")}
+            if "target" not in columns:
+                # Old unresolved records have unknown targets and block claims
+                # globally until an operator reconciles them offline.
+                db.execute("ALTER TABLE deliveries ADD COLUMN target TEXT")
+            db.execute("CREATE INDEX IF NOT EXISTS deliveries_target_status ON deliveries(target, status)")
 
     @staticmethod
     def _prepare_file(path):
@@ -172,11 +179,17 @@ class Store:
     def _connect(self, path=None):
         return sqlite3.connect(self.path if path is None else path, timeout=30)
 
-    def enqueue(self, delivery, raw, signature, event):
+    def enqueue(self, delivery, raw, signature, event, repository_id, run_id):
+        if any(type(value) is not int or value < 1 for value in (repository_id, run_id)):
+            raise HostError("Invalid callback target")
+        # Conservatively quarantine the whole run: the GitHub callback is
+        # addressed by run and environment, while environment IDs can change.
+        target = json.dumps([repository_id, run_id], separators=(",", ":"))
         try:
             with closing(self._connect()) as db, db:
-                db.execute("INSERT INTO deliveries VALUES (?, ?, ?, ?, ?, 'queued')",
-                           (delivery, hashlib.sha256(raw).hexdigest(), raw, signature, event))
+                db.execute("INSERT INTO deliveries (delivery, digest, body, signature, event, status, target) "
+                           "VALUES (?, ?, ?, ?, ?, 'queued', ?)",
+                           (delivery, hashlib.sha256(raw).hexdigest(), raw, signature, event, target))
                 return True
         except sqlite3.IntegrityError:
             return False
@@ -184,7 +197,15 @@ class Store:
     def claim(self):
         with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT delivery, body, signature, event FROM deliveries WHERE status='queued' ORDER BY rowid LIMIT 1").fetchone()
+            if db.execute("SELECT 1 FROM deliveries WHERE target IS NULL AND "
+                          "status IN ('queued', 'processing', 'needs_reconciliation') LIMIT 1").fetchone():
+                return None
+            row = db.execute(
+                "SELECT q.delivery, q.body, q.signature, q.event FROM deliveries AS q "
+                "WHERE q.status='queued' AND NOT EXISTS "
+                "(SELECT 1 FROM deliveries AS held WHERE held.target=q.target "
+                "AND held.status IN ('processing', 'needs_reconciliation')) "
+                "ORDER BY q.rowid LIMIT 1").fetchone()
             if row:
                 db.execute("UPDATE deliveries SET status='processing' WHERE delivery=?", (row[0],))
             return row
@@ -193,7 +214,18 @@ class Store:
         if status not in ("completed", "needs_reconciliation"):
             raise HostError("Invalid delivery state")
         with closing(self._connect()) as db, db:
-            db.execute("UPDATE deliveries SET status=? WHERE delivery=? AND status='processing'", (status, delivery))
+            changed = db.execute("UPDATE deliveries SET status=? WHERE delivery=? AND status='processing'",
+                                 (status, delivery)).rowcount
+            if changed != 1:
+                raise HostError("Delivery is not being processed")
+
+    def reconcile(self, delivery):
+        """Record an operator-reconciled ambiguous delivery; never retries it."""
+        with closing(self._connect()) as db, db:
+            changed = db.execute("UPDATE deliveries SET status='reconciled' WHERE delivery=? "
+                                 "AND status='needs_reconciliation' AND target IS NOT NULL", (delivery,)).rowcount
+            if changed != 1:
+                raise HostError("Delivery requires offline reconciliation")
 
     @contextmanager
     def callback_lock(self, key):
@@ -254,8 +286,8 @@ class WebhookHost:
                     return respond("400 Bad Request", "Invalid ping payload")
                 return respond("200 OK", "Ping accepted")
             # Authenticate and validate before allowing a request to occupy durable state.
-            policy._parse_request(self.config, raw, signature, event, self.secret)
-            if not self.store.enqueue(delivery, raw, signature, event):
+            parsed = policy._parse_request(self.config, raw, signature, event, self.secret)
+            if not self.store.enqueue(delivery, raw, signature, event, self.config.repository_id, parsed["run_id"]):
                 return respond("202 Accepted", "Delivery already recorded")
         except (OSError, sqlite3.Error):
             return respond("503 Service Unavailable", "Delivery storage unavailable")

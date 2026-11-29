@@ -102,6 +102,28 @@ operator to inspect GitHub's actual pending decision and reconcile it before any
 redelivery or replacement. GitHub callback success followed by a lost response
 must never be treated as permission to approve another attempt.
 
+The queue reserves `(repository_id, run_id)` when a delivery is claimed and
+keeps other deliveries for that run queued while the reservation is `processing`
+or `needs_reconciliation`. This deliberately covers every environment for the
+run. Claim and reservation occur in one SQLite transaction, and a crash leaves
+the reservation in place; unrelated runs can continue. A known successful
+callback releases the reservation when its delivery is recorded `completed`.
+For a `needs_reconciliation` record, a trusted operator may call
+`Store.reconcile(delivery_id)` only after independently resolving the callback's
+actual outcome and confirming that releasing the reservation is safe. This
+records `reconciled` and never retries that delivery; it does not prove GitHub
+approved the intended attempt. An interrupted `processing` record may still
+belong to an active worker and cannot be reconciled by that method: stop all
+workers and investigate before any offline state repair.
+
+On upgrade, unresolved records created by the older queue have no stored run
+identity and block all claims. Stop workers, preserve the database, and
+independently reconcile each unmapped queued, processing, or ambiguous record
+before offline state repair. Do not infer an attempt from a pending-environments
+response or clear an unknown callback solely because its HTTP response was lost.
+The reservation is host-side recovery control, not a GitHub admission fence or
+authorization-change control.
+
 `Store` uses SQLite transactions as a durable queue and an exclusive,
 database-wide callback lock in a separate database file, so a slow callback
 does not block webhook ingestion. Both files must be on a private persistent
@@ -210,12 +232,15 @@ reruns each skipped that job on attempt 2, ran no steps, and had no pending
 environment. No approval callback was sent. These observations cover that
 fixture, not other workflow graphs or a delayed callback crossing attempts.
 
-In a separate disposable run without the attempt-1 guard, the first attempt
-was canceled while waiting and its rerun produced a different pending
-deployment under the same run and callback endpoint. The delayed callback was
-not sent, so the outcome of applying it to that later attempt remains untested.
-Do not infer attempt-specific callback binding from the distinct deployment
-IDs: the callback request identifies the run and environment.
+In a separate [disposable run](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46232603783)
+without the attempt-1 guard, a canceled attempt and its later rerun produced
+different deployment IDs but the same run and callback endpoint. A human then
+sent the run/environment approval matching the earlier request while the later
+attempt was pending; GitHub returned 204, recorded an approval by the fixture
+App, and ran the later attempt. The request contains no attempt selector, so it
+is indistinguishable from an approval prepared for the later deployment. This
+demonstrates the observed ambiguity, not a guarantee about network races or
+other workflow configurations.
 
 An unprivileged preflight's verified GitHub OIDC `workflow_sha` claim may help
 bind evidence to workflow bytes, but it must also be bound to the same

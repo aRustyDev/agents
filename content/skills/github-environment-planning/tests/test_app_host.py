@@ -123,6 +123,74 @@ class AppHostTests(unittest.TestCase):
         self.assertFalse(host.process_one())
         self.assertEqual(self.state(), [('needs_reconciliation',)])
 
+    def test_distinct_delivery_is_quarantined_after_lost_callback_and_restart(self):
+        first_delivery = '12345678-1234-1234-1234-123456789abc'
+        calls = []
+        def lost_response(path, data):
+            calls.append((path, data))  # The simulated callback may have succeeded.
+            raise OSError('lost reply')
+        self.github.post = lost_response
+        host = self.host(lambda snapshot, github: True,
+                         lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+        self.assertEqual(self.send(host), '202 Accepted')
+        self.assertTrue(host.process_one())
+        other = dict(self.payload, fixture_nonce='distinct-body')
+        raw = json.dumps(other).encode()
+        sig = 'sha256=' + hmac.new(self.secret, raw, hashlib.sha256).hexdigest()
+        self.assertEqual(self.send(host, HTTP_X_GITHUB_DELIVERY='ffffffff-ffff-ffff-ffff-ffffffffffff',
+                                   HTTP_X_HUB_SIGNATURE_256=sig, CONTENT_LENGTH=str(len(raw)),
+                                   **{'wsgi.input': io.BytesIO(raw)}), '202 Accepted')
+        restarted = app_host.Store(self.db)
+        self.assertIsNone(restarted.claim())
+        self.assertEqual(self.state(), [('needs_reconciliation',), ('queued',)])
+        self.assertEqual(len(calls), 1)
+        # This operator action is valid only after independently resolving the
+        # uncertain callback; it does not establish attempt identity.
+        restarted.reconcile(first_delivery)
+        self.assertIsNotNone(restarted.claim())
+
+    def test_crash_reservation_blocks_same_run_but_not_another_run(self):
+        for delivery, body, run in [('one', b'one', 42), ('two', b'two', 42), ('three', b'three', 43)]:
+            self.assertTrue(self.store.enqueue(delivery, body, 'signature', 'event', 101, run))
+        self.assertEqual(self.store.claim()[0], 'one')
+        restarted = app_host.Store(self.db)
+        self.assertEqual(restarted.claim()[0], 'three')
+        self.assertIsNone(restarted.claim())
+        with self.assertRaises(app_host.HostError):
+            restarted.reconcile('one')  # A processing worker may still be active.
+        self.assertIsNone(restarted.claim())
+
+    def test_concurrent_workers_cannot_claim_the_same_run(self):
+        for delivery in ('one', 'two'):
+            self.assertTrue(self.store.enqueue(delivery, delivery.encode(), 'signature', 'event', 101, 42))
+        barrier = threading.Barrier(3)
+        results = []
+        def claim():
+            barrier.wait()
+            results.append(app_host.Store(self.db).claim())
+        threads = [threading.Thread(target=claim) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        barrier.wait()
+        for thread in threads:
+            thread.join(timeout=5)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(sum(result is not None for result in results), 1)
+        self.assertEqual(sum(result is None for result in results), 1)
+
+    def test_unmapped_legacy_pending_delivery_blocks_all_claims(self):
+        old_path = str(Path(self.temp.name) / 'legacy.sqlite')
+        with sqlite3.connect(old_path) as db:
+            db.execute("CREATE TABLE deliveries (delivery TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, "
+                       "body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL)")
+            db.execute("INSERT INTO deliveries VALUES ('old', 'digest', X'00', 'sig', 'event', 'processing')")
+        Path(old_path).chmod(0o600)
+        old_store = app_host.Store(old_path)
+        self.assertTrue(old_store.enqueue('new', b'new', 'signature', 'event', 101, 42))
+        self.assertIsNone(old_store.claim())
+        with self.assertRaises(app_host.HostError):
+            old_store.reconcile('old')
+
     def test_missing_authorization_control_does_not_mint_or_approve(self):
         client_factory = mock.Mock(return_value=self.github)
         host = app_host.WebhookHost(self.config, self.secret, self.store, client_factory,
