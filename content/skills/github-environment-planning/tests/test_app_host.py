@@ -68,6 +68,30 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(self.send(host, CONTENT_LENGTH=str(app_host.MAX_BODY + 1)), '413 Payload Too Large')
         self.assertEqual(self.state(), [])
 
+    def test_signed_ping_acknowledges_without_queue_or_callback(self):
+        ping = json.dumps({'zen': 'Keep it logically awesome', 'hook_id': 42}).encode()
+        signature = 'sha256=' + hmac.new(self.secret, ping, hashlib.sha256).hexdigest()
+        args = {'HTTP_X_GITHUB_EVENT': 'ping', 'HTTP_X_HUB_SIGNATURE_256': signature,
+                'CONTENT_LENGTH': str(len(ping)), 'wsgi.input': io.BytesIO(ping)}
+        host = self.host()
+        self.assertEqual(self.send(host, **args), '200 OK')
+        self.assertEqual(self.state(), [])
+        self.assertEqual(self.github.posts, [])
+        self.assertFalse(host.process_one())
+        args['wsgi.input'] = io.BytesIO(ping)
+        args['HTTP_X_HUB_SIGNATURE_256'] = 'sha256=' + '0' * 64
+        self.assertEqual(self.send(host, **args), '400 Bad Request')
+        self.assertEqual(self.state(), [])
+
+    def test_signed_ping_rejects_non_object_json(self):
+        ping = b'[]'
+        signature = 'sha256=' + hmac.new(self.secret, ping, hashlib.sha256).hexdigest()
+        self.assertEqual(self.send(self.host(), HTTP_X_GITHUB_EVENT='ping',
+                                   HTTP_X_HUB_SIGNATURE_256=signature,
+                                   CONTENT_LENGTH=str(len(ping)),
+                                   **{'wsgi.input': io.BytesIO(ping)}), '400 Bad Request')
+        self.assertEqual(self.state(), [])
+
     def test_durable_replay_detection_and_missing_controls_block_approval(self):
         host = self.host()
         self.assertEqual(self.send(host), '202 Accepted')

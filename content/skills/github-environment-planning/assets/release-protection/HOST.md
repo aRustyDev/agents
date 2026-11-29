@@ -85,6 +85,8 @@ request before persisting a bounded payload, then returns 202 once queued.
 Delivery IDs and signed-body digests are deduplicated durably. Event headers are
 not signed by GitHub, so routing remains constrained by both the verified body
 and the policy's expected event and action.
+An authenticated GitHub `ping` receives a successful response without being
+queued or triggering a policy callback. Invalid signatures are rejected.
 
 Run a separate worker which calls `host.process_one()` until it returns `False`,
 then sleeps briefly before polling again. Run the worker continuously; WSGI

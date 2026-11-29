@@ -16,7 +16,8 @@ selected by the maintainer.
 Use the [verification scripts](assets/scripts/README.md) for repository opt-in
 and signed artifact evidence. Apply the [release protection policy](assets/release-protection/README.md)
 only with its separately provisioned and qualified App, admission fence, and
-owner verifiers.
+owner verifiers. Review the [admission-fence qualification](references/admission-fence.md)
+before enabling release-key access.
 
 ## Plan
 

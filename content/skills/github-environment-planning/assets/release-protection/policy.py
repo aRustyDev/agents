@@ -70,7 +70,7 @@ def _valid_config(config):
         raise Denied("Invalid configured GitHub API origin")
 
 
-def _parse_request(config, raw_body, signature, event, secret):
+def _validate_signature(raw_body, signature, secret):
     if not isinstance(secret, bytes) or not secret or not isinstance(raw_body, bytes):
         raise Denied("Missing webhook secret or body")
     if (len(raw_body) > 1024 * 1024 or not isinstance(signature, str)
@@ -79,6 +79,10 @@ def _parse_request(config, raw_body, signature, event, secret):
     expected = "sha256=" + hmac.new(secret, raw_body, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, signature):
         raise Denied("Invalid webhook signature")
+
+
+def _parse_request(config, raw_body, signature, event, secret):
+    _validate_signature(raw_body, signature, secret)
     if event != "deployment_protection_rule":
         raise Denied("Unexpected webhook event")
     try:

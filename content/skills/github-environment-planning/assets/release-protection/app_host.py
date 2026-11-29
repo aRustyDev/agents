@@ -246,6 +246,11 @@ class WebhookHost:
                 return respond("400 Bad Request", "Incomplete body")
             signature = environ.get("HTTP_X_HUB_SIGNATURE_256", "")
             event = environ.get("HTTP_X_GITHUB_EVENT", "")
+            if event == "ping":
+                policy._validate_signature(raw, signature, self.secret)
+                if not isinstance(json.loads(raw), dict):
+                    return respond("400 Bad Request", "Invalid ping payload")
+                return respond("200 OK", "Ping accepted")
             # Authenticate and validate before allowing a request to occupy durable state.
             policy._parse_request(self.config, raw, signature, event, self.secret)
             if not self.store.enqueue(delivery, raw, signature, event):
