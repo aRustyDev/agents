@@ -20,6 +20,12 @@ independent review. A change of even one byte requires a newly reviewed digest.
 
 The checker requires three separately trusted adapters:
 
+`oidc_validator.py` and `graph_github.py` supply implementations of these
+interfaces. They are not automatically wired into the host. The OIDC adapter
+requires the system TLS trust store and OpenSSL; the GitHub reader requires a
+repository-scoped token with `actions: read` and `contents: read`. Both must be
+qualified for the operator's deployment before use.
+
 - `validate_token(token, issuer, audience)` returns a claims dictionary only
   after cryptographically validating the signed JWT, a fixed GitHub issuer,
   trusted GitHub JWKS and allowed signature algorithms, exact audience and
@@ -33,8 +39,8 @@ The checker requires three separately trusted adapters:
   It must fail closed on pagination or authentication failures. Each job carries
   GitHub's `id`, `run_id`, `run_attempt` and `name`; the `id` must identify the
   job's check run, not a caller-provided mapping. A bare assertion of
-  completeness from untrusted input is not evidence. The supplied host client
-  does not yet support the required safe pagination.
+  completeness from untrusted input is not evidence. Use the graph reader's
+  bounded pagination rather than the host client's unpaginated `get` method.
 - `read_workflow(path, commit_sha)` obtains raw file bytes from the configured
   repository at exactly that immutable commit, rejecting redirects across
   origins, non-files, truncation and ambiguous results. It must not resolve a
@@ -60,6 +66,16 @@ separately configured test digest. Each job's own identity passed; the second
 job was rejected when presented as the first. The fixture used a non-default
 branch and no protected environment. Its digest tested byte binding, not the
 reviewed production graph contract or an independent host receipt.
+
+A subsequent [fixture run](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46231148943)
+used the supplied OIDC and GitHub adapters with real signed tokens and the
+workflow's scoped `GITHUB_TOKEN`. Both jobs validated their own identity, and
+the sibling was rejected when presented as the other job. A separate read used
+a short-lived test App installation token with `actions: read` and
+`contents: read` to retrieve the complete job list and immutable workflow bytes.
+The fixture used placeholder release-App identities. These tests used a
+non-default branch without a protected environment; they do not qualify App
+separation, production trust configuration, receipt delivery, or a fence.
 
 Before any operational use, independently qualify the adapters, the binding
 between GitHub's OIDC `workflow_sha`, `workflow_ref`, `check_run_id` and the

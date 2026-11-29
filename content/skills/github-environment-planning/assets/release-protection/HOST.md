@@ -3,22 +3,25 @@
 `app_host.py` supplies a WSGI webhook ingress and a separate worker around the
 release-protection policy core. It is a library for a trusted deployment, not
 an independently provisioned GitHub App or proof that a deployment is safe.
-It does not supply an operation verifier or admission fence. A host without
-both never mints an installation token or sends an approval callback.
+It does not supply an operation verifier, admission fence, or authorization
+change control. A host missing any of them never mints an installation token
+or sends an approval callback.
 
 Construct `WebhookHost` from protected, operator-managed configuration. Supply
 `policy.Config`, the webhook secret as bytes, a `Store` pointing at a private
 persistent SQLite file, and a zero-argument client factory that calls
 `installation_client(config, app_id, private_key_path, permissions,
 policy_app_id=..., release_app_id=..., release_installation_id=...)`. Supply
-only independently reviewed operation-verifier and admission-fence functions.
+only independently reviewed operation-verifier, admission-fence, and
+authorization-change-control functions.
 The policy App and key must be distinct from the release App and its environment
 secret. App installation must be limited to the configured repository.
 
 `host_runner.py` is a runnable TLS WSGI and worker entrypoint for fixtures and
 controlled single-host installations. It requires an operator-installed Python
 module whose `build_controls(policy_config)` returns the qualified operation
-verifier and independently enforced admission-fence factory. There is no
+verifier, independently enforced admission-fence factory, and independently
+enforced authorization-change-control factory, in that order. There is no
 default control module. A missing module or missing callable prevents startup.
 The standard-library WSGI server is intended for fixtures; use a qualified
 production WSGI server for a production deployment.
@@ -37,7 +40,7 @@ reviewed repository, App, installation and environment IDs:
   },
   "policy_app_id": 501, "release_app_id": 502,
   "release_installation_id": 202,
-  "permissions": {"deployments": "write", "actions": "read", "actions_variables": "read"}
+  "permissions": {"deployments": "write", "actions": "read", "actions_variables": "read", "contents": "read"}
 }
 ```
 
@@ -65,7 +68,8 @@ to differ from the release App and its installation. It exchanges the JWT for
 an installation token restricted to the configured numeric
 repository ID and requested permissions. Request `deployments: write`,
 `actions: read`, and `actions_variables: read` (shown as Variables read in
-GitHub's App settings), plus only the additional read scopes
+GitHub's App settings). The graph reader also needs `contents: read` to fetch
+workflow bytes, plus only the additional read scopes
 required by qualified policy. Other write scopes are rejected. The response
 must confirm the expected repository and permissions. The token and private key
 are never logged or persisted by the host. Store the private key and webhook
@@ -115,7 +119,8 @@ The separately enforced fence must prevent the GitHub run/environment callback
 from approving a different deployment attempt, including across reruns and
 replays. A database lock or another API read cannot do that. The operation
 verifier must independently validate GitHub's current operation-specific state,
-protection and source evidence. Qualify both controls against a real GitHub App
+protection and source evidence. Qualify the verifier and both independent
+controls against a real GitHub App
 and disposable protected environment before enabling release-key access. The
 provided local tests use fake policy dependencies and do not establish this
 fence, real GitHub App permissions, webhook ref formatting, or live activation.
@@ -134,6 +139,13 @@ for GitHub-initiated changes and external evidence revocation as well. Explicitl
 identify administrators and other principals who can change or bypass the
 controls, and include their conduct in the trust assumptions. If any relevant
 writer can make an unordered change, this control is not qualified.
+
+The host requires the separate `authorization_fence` interface described in
+the [policy core](README.md). Its context begins before policy snapshots and
+remains active through callback processing. It must preserve enforcement when
+the callback result is uncertain or the process crashes; exiting a Python
+context or checking `confirm` does not itself provide that property. No such
+control is shipped or qualified by this host.
 
 Choose the guarantee before implementing the control. For **no new approvals
 after revocation completes**, order the revocation against callback acceptance

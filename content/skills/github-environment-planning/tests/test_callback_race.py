@@ -4,6 +4,8 @@ The API model below deliberately models a rerun admitted between the final read
 and the callback. It does not assert undocumented GitHub callback internals.
 It demonstrates why the callback's run/environment arguments cannot select the
 attempt whose evidence the host checked.
+Both fence fixtures used here are deliberately insufficient and do not enforce
+admission or authorization ordering against external writers.
 """
 import contextlib
 import hashlib
@@ -49,6 +51,7 @@ class CallbackRaceTests(unittest.TestCase):
             case.config, body, signature, "deployment_protection_rule", case.secret,
             fixture, lambda snapshot, github: True, lock,
             lambda snapshot, github: contextlib.nullcontext(UnsafeHostOnlyFence()),
+            fixtures.fake_authorization,
         )
         self.assertEqual(result["attempt"], checked_attempt)
         self.assertEqual(lock_keys, [(101, 42, 23)])
@@ -100,6 +103,7 @@ class CallbackRaceTests(unittest.TestCase):
             case.config, body, signature, "deployment_protection_rule", case.secret,
             fixture, lambda snapshot, github: True, lambda key: contextlib.nullcontext(),
             lambda snapshot, github: contextlib.nullcontext(fence),
+            fixtures.fake_authorization,
         )
 
         self.assertEqual(fence.confirmations, 2)

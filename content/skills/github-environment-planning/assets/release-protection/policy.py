@@ -4,6 +4,7 @@ The hosting application supplies the App authentication, durable per-deployment
 lock, and independently verified operation evidence. No verifier means no grant.
 """
 from dataclasses import dataclass
+from contextlib import contextmanager
 import hashlib
 import hmac
 import json
@@ -13,6 +14,16 @@ from urllib.parse import urlsplit, quote
 
 class Denied(Exception):
     """A protection request could not be authorized."""
+
+
+@contextmanager
+def _record_errors(state):
+    """Record errors before an enclosing injected context can suppress them."""
+    try:
+        yield
+    except BaseException:
+        state["error"] = True
+        raise
 
 
 @dataclass(frozen=True)
@@ -175,7 +186,8 @@ def _snapshot(config, request, github):
             "operation": rule.operation}
 
 
-def approve(config, raw_body, signature, event, secret, github, verify_operation, lock, fence=None):
+def approve(config, raw_body, signature, event, secret, github, verify_operation, lock, fence=None,
+            authorization_fence=None):
     """Check and approve a request with trusted, installation-scoped dependencies.
 
     github.get/post are authenticated API calls rooted at config.api_origin.
@@ -185,16 +197,29 @@ def approve(config, raw_body, signature, event, secret, github, verify_operation
     fence(snapshot, github) must hold an independently enforced admission fence
     over the exact callback through completion; it yields an object exposing
     confirm(snapshot, github), returning True only for a still-valid fence.
-    Failed checks raise Denied, and never send an approval callback.
+    authorization_fence(request, github) must independently enforce ordering
+    of all mutable authorization inputs, from before verification until the
+    callback is settled. Its yielded confirm(snapshot, github) must return
+    True only while that protection is held. On an uncertain callback it must
+    preserve the control until reconciliation, including across process loss.
+    Failed pre-callback checks raise Denied without sending an approval. A
+    callback or cleanup failure is ambiguous and also raises Denied; reconcile
+    GitHub before any retry because the callback may already have succeeded.
     """
     _valid_config(config)
     request = _parse_request(config, raw_body, signature, event, secret)
-    if not callable(verify_operation) or not callable(lock) or not callable(fence):
-        raise Denied("Independent verifier, durable lock, or admission fence unavailable")
+    if not all(callable(value) for value in (verify_operation, lock, fence, authorization_fence)):
+        raise Denied("Independent verifier, durable lock, admission or authorization fence unavailable")
     prefix = f"/repos/{quote(config.owner, safe='')}/{quote(config.repo, safe='')}"
+    callback_returned = False
+    context_state = {"error": False}
     try:
-        with lock((config.repository_id, request["run_id"], config.environment_id)):
+        with lock((config.repository_id, request["run_id"], config.environment_id)), \
+                _record_errors(context_state), authorization_fence(request, github) as authorization, \
+                _record_errors(context_state):
             first = _snapshot(config, request, github)
+            if authorization.confirm(first, github) is not True:
+                raise Denied("Authorization change control is not verified")
             if verify_operation(first, github) is not True:
                 raise Denied("Operation or independent protections not verified")
             with fence(first, github) as admission:
@@ -205,10 +230,15 @@ def approve(config, raw_body, signature, event, secret, github, verify_operation
                     raise Denied("Authorization changed before callback")
                 if admission.confirm(second, github) is not True:
                     raise Denied("Admission fence was lost before callback")
+                if authorization.confirm(second, github) is not True:
+                    raise Denied("Authorization change control was lost before callback")
                 github.post(f"{prefix}/actions/runs/{request['run_id']}/deployment_protection_rule",
                             {"environment_name": config.environment_name, "state": "approved"})
+                callback_returned = True
     except Denied:
         raise
     except Exception as error:
         raise Denied("Authoritative validation or callback unavailable") from error
+    if context_state["error"] or not callback_returned:
+        raise Denied("Control or callback outcome unavailable")
     return second

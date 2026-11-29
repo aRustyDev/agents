@@ -37,9 +37,12 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         raise app_host.HostError('Webhook secret is unavailable')
     if not callable(controls):
         raise app_host.HostError('Qualified controls are required')
-    operation, fence = controls(config)
-    if not callable(operation) or not callable(fence):
-        raise app_host.HostError('Qualified verifier and admission fence are required')
+    try:
+        operation, fence, authorization_fence = controls(config)
+    except (TypeError, ValueError) as exc:
+        raise app_host.HostError('Qualified verifier and both fences are required') from exc
+    if not all(callable(value) for value in (operation, fence, authorization_fence)):
+        raise app_host.HostError('Qualified verifier and both fences are required')
     if any(type(value) is not int or value < 1 for value in (app_id, release_id, release_installation_id)):
         raise app_host.HostError('Invalid App identities')
     if app_id == release_id or config.installation_id == release_installation_id:
@@ -48,7 +51,8 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         config, str(app_id), private_key_path, permissions,
         policy_app_id=app_id, release_app_id=release_id,
         release_installation_id=release_installation_id)
-    return app_host.WebhookHost(config, secret, app_host.Store(database_path), factory, operation, fence)
+    return app_host.WebhookHost(config, secret, app_host.Store(database_path), factory, operation, fence,
+                                authorization_fence)
 
 
 def run(args):

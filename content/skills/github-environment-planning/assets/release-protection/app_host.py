@@ -1,8 +1,8 @@
 """Single-host GitHub App webhook ingress and durable policy worker.
 
 Run only behind a TLS-terminating WSGI server with a persistent local SQLite
-volume. The caller must supply qualified operation and independent fence
-implementations before any approval is possible.
+volume. The caller must supply a qualified operation verifier and independent
+admission and authorization-change controls before any approval is possible.
 """
 import base64
 import hashlib
@@ -213,7 +213,8 @@ class Store:
 
 
 class WebhookHost:
-    def __init__(self, config, webhook_secret, store, client_factory, operation_verifier=None, fence=None):
+    def __init__(self, config, webhook_secret, store, client_factory, operation_verifier=None, fence=None,
+                 authorization_fence=None):
         policy._valid_config(config)
         if not isinstance(webhook_secret, bytes) or not webhook_secret:
             raise HostError("Missing webhook secret")
@@ -223,6 +224,7 @@ class WebhookHost:
         self.client_factory = client_factory
         self.operation_verifier = operation_verifier
         self.fence = fence
+        self.authorization_fence = authorization_fence
 
     def __call__(self, environ, start_response):
         def respond(status, message):
@@ -267,11 +269,12 @@ class WebhookHost:
             return False
         delivery, raw, signature, event = item
         try:
-            if not callable(self.operation_verifier) or not callable(self.fence):
-                raise HostError("Qualified operation verifier and admission fence are required")
+            if not all(callable(value) for value in (self.operation_verifier, self.fence, self.authorization_fence)):
+                raise HostError("Qualified operation verifier and both independent fences are required")
             client = self.client_factory()
             policy.approve(self.config, raw, signature, event, self.secret, client,
-                           self.operation_verifier, self.store.callback_lock, self.fence)
+                           self.operation_verifier, self.store.callback_lock, self.fence,
+                           self.authorization_fence)
         except Exception:
             # The callback may have succeeded before a network failure or process
             # interruption. Never automatically replay an ambiguous approval.

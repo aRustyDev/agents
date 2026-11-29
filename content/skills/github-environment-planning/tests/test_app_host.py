@@ -21,7 +21,7 @@ sys.path.insert(0, str(PATH))
 import app_host
 import host_runner
 import policy
-from test_release_protection import GitHubFixture, FakeAdmission
+from test_release_protection import GitHubFixture, FakeAdmission, fake_authorization
 
 
 class AppHostTests(unittest.TestCase):
@@ -55,7 +55,8 @@ class AppHostTests(unittest.TestCase):
         return status[0]
 
     def host(self, verifier=None, fence=None):
-        return app_host.WebhookHost(self.config, self.secret, self.store, lambda: self.github, verifier, fence)
+        return app_host.WebhookHost(self.config, self.secret, self.store, lambda: self.github, verifier, fence,
+                                    fake_authorization)
 
     def state(self):
         with sqlite3.connect(self.db) as db:
@@ -120,6 +121,17 @@ class AppHostTests(unittest.TestCase):
         self.send(host)
         self.assertTrue(host.process_one())
         self.assertFalse(host.process_one())
+        self.assertEqual(self.state(), [('needs_reconciliation',)])
+
+    def test_missing_authorization_control_does_not_mint_or_approve(self):
+        client_factory = mock.Mock(return_value=self.github)
+        host = app_host.WebhookHost(self.config, self.secret, self.store, client_factory,
+                                   lambda snapshot, github: True,
+                                   lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+        self.send(host)
+        self.assertTrue(host.process_one())
+        client_factory.assert_not_called()
+        self.assertEqual(self.github.posts, [])
         self.assertEqual(self.state(), [('needs_reconciliation',)])
 
     def test_webhook_enqueue_remains_available_while_callback_is_locked(self):
@@ -236,13 +248,18 @@ class AppHostTests(unittest.TestCase):
             host_runner.build_host(settings, self.secret, 'key', runner_db, None)
         with self.assertRaises(app_host.HostError):
             host_runner.build_host(settings, self.secret, 'key', runner_db, lambda cfg: (lambda *_: True, None))
+        with self.assertRaises(app_host.HostError):
+            host_runner.build_host(settings, self.secret, 'key', runner_db,
+                                   lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(), None))
         host = host_runner.build_host(settings, self.secret, 'key', runner_db,
-                                      lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext()))
+                                      lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(),
+                                                   fake_authorization))
         self.assertIsInstance(host, app_host.WebhookHost)
         settings['release_app_id'] = settings['policy_app_id']
         with self.assertRaises(app_host.HostError):
             host_runner.build_host(settings, self.secret, 'key', runner_db,
-                                   lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext()))
+                                   lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(),
+                                                fake_authorization))
 
     def test_runner_reports_worker_failure(self):
         config = Path(self.temp.name) / 'config.json'

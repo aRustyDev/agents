@@ -47,6 +47,15 @@ class FakeAdmission:
         return snapshot == self.expected
 
 
+class FakeAuthorization:
+    def confirm(self, snapshot, github):
+        return True
+
+
+def fake_authorization(request, github):
+    return contextlib.nullcontext(FakeAuthorization())
+
+
 class ReleaseProtectionTests(unittest.TestCase):
     def setUp(self):
         self.secret = b"secret-for-test"
@@ -69,7 +78,8 @@ class ReleaseProtectionTests(unittest.TestCase):
         return policy.approve(self.config, body, sig, event, self.secret if secret is None else secret,
                               self.github, self.verifier if verifier is None else verifier,
                               lambda key: contextlib.nullcontext(),
-                              lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+                              lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)),
+                              fake_authorization)
 
     def denied(self):
         with self.assertRaises(policy.Denied):
@@ -169,8 +179,121 @@ class ReleaseProtectionTests(unittest.TestCase):
         with self.assertRaises(policy.Denied):
             policy.approve(self.config, body, sig, "deployment_protection_rule", self.secret,
                            self.github, self.verifier, lambda key: contextlib.nullcontext(),
-                           lambda snapshot, github: contextlib.nullcontext(LostAdmission()))
+                           lambda snapshot, github: contextlib.nullcontext(LostAdmission()), fake_authorization)
         self.assertFalse(self.github.posts)
+
+    def test_missing_lost_or_failing_authorization_control_never_approves(self):
+        body = json.dumps(self.payload).encode()
+        sig = "sha256=" + hmac.new(self.secret, body, hashlib.sha256).hexdigest()
+        admission = lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot))
+        args = (self.config, body, sig, "deployment_protection_rule", self.secret,
+                self.github, self.verifier, lambda key: contextlib.nullcontext(), admission)
+        with self.assertRaises(policy.Denied):
+            policy.approve(*args)
+
+        class Control:
+            def __init__(self, failure):
+                self.calls = 0
+                self.failure = failure
+            def confirm(self, snapshot, github):
+                self.calls += 1
+                if self.calls == self.failure:
+                    raise RuntimeError("lost control")
+                return self.calls != 2
+
+        for failure in (0, 1, 2):
+            with self.subTest(failure=failure):
+                with self.assertRaises(policy.Denied):
+                    policy.approve(*args, lambda request, github: contextlib.nullcontext(Control(failure)))
+        def unavailable(request, github):
+            raise RuntimeError("control unavailable")
+        with self.assertRaises(policy.Denied):
+            policy.approve(*args, unavailable)
+        self.assertEqual(self.github.posts, [])
+
+    def test_authorization_control_covers_snapshots_verification_and_callback(self):
+        active = []
+        original_get, original_post = self.github.get, self.github.post
+        @contextlib.contextmanager
+        def control(request, github):
+            active.append(True)
+            try:
+                yield FakeAuthorization()
+            finally:
+                active.pop()
+        def get(path):
+            self.assertTrue(active)
+            return original_get(path)
+        def post(path, data):
+            self.assertTrue(active)
+            return original_post(path, data)
+        def verify(snapshot, github):
+            self.assertTrue(active)
+            return True
+        self.github.get, self.github.post = get, post
+        body = json.dumps(self.payload).encode()
+        sig = "sha256=" + hmac.new(self.secret, body, hashlib.sha256).hexdigest()
+        policy.approve(self.config, body, sig, "deployment_protection_rule", self.secret, self.github,
+                       verify, lambda key: contextlib.nullcontext(),
+                       lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)), control)
+        self.assertFalse(active)
+        self.assertEqual(len(self.github.posts), 1)
+
+    def test_suppressed_callback_error_still_requires_reconciliation(self):
+        @contextlib.contextmanager
+        def faulty_control(request, github):
+            try:
+                yield FakeAuthorization()
+            except OSError:
+                pass  # Deliberately broken control suppresses an uncertain callback.
+        def lost_response(path, data):
+            raise OSError("response lost")
+        self.github.post = lost_response
+        body = json.dumps(self.payload).encode()
+        sig = "sha256=" + hmac.new(self.secret, body, hashlib.sha256).hexdigest()
+        with self.assertRaisesRegex(policy.Denied, "Control or callback outcome unavailable"):
+            policy.approve(self.config, body, sig, "deployment_protection_rule", self.secret, self.github,
+                           self.verifier, lambda key: contextlib.nullcontext(),
+                           lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)), faulty_control)
+
+    def test_suppressed_post_callback_fence_error_requires_reconciliation(self):
+        @contextlib.contextmanager
+        def faulty_authorization(request, github):
+            try:
+                yield FakeAuthorization()
+            except OSError:
+                pass  # A broken outer context hides the admission cleanup error.
+        @contextlib.contextmanager
+        def faulty_admission(snapshot, github):
+            yield FakeAdmission(snapshot)
+            raise OSError("admission cleanup failed")
+        body = json.dumps(self.payload).encode()
+        sig = "sha256=" + hmac.new(self.secret, body, hashlib.sha256).hexdigest()
+        with self.assertRaisesRegex(policy.Denied, "Control or callback outcome unavailable"):
+            policy.approve(self.config, body, sig, "deployment_protection_rule", self.secret, self.github,
+                           self.verifier, lambda key: contextlib.nullcontext(),
+                           faulty_admission, faulty_authorization)
+        self.assertEqual(len(self.github.posts), 1)
+
+    def test_suppressed_authorization_cleanup_error_requires_reconciliation(self):
+        @contextlib.contextmanager
+        def faulty_lock(key):
+            try:
+                yield
+            except OSError:
+                pass
+        @contextlib.contextmanager
+        def faulty_authorization(request, github):
+            yield FakeAuthorization()
+            raise OSError("authorization cleanup failed")
+        body = json.dumps(self.payload).encode()
+        sig = "sha256=" + hmac.new(self.secret, body, hashlib.sha256).hexdigest()
+        with self.assertRaisesRegex(policy.Denied, "Control or callback outcome unavailable"):
+            policy.approve(self.config, body, sig, "deployment_protection_rule", self.secret, self.github,
+                           self.verifier, faulty_lock,
+                           lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)),
+                           faulty_authorization)
+        self.assertEqual(len(self.github.posts), 1)
 
     def test_stale_deployment_replay_is_denied_and_shares_callback_lock(self):
         lock_keys = []
@@ -186,7 +309,8 @@ class ReleaseProtectionTests(unittest.TestCase):
             body = json.dumps(self.payload).encode()
             sig = "sha256=" + hmac.new(self.secret, body, hashlib.sha256).hexdigest()
             args = (self.config, body, sig, "deployment_protection_rule", self.secret, self.github,
-                    verifier, lock, lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+                    verifier, lock, lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)),
+                    fake_authorization)
             if deployment_id == 33:
                 with self.assertRaises(policy.Denied):
                     policy.approve(*args)

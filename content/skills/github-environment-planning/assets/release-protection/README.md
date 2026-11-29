@@ -4,12 +4,14 @@ This is a Python policy core for a separately installed GitHub App custom
 `deployment_protection_rule` on the release environment. The companion
 [host library](HOST.md) provides webhook ingress, GitHub App authentication and
 a single-host durable worker. The operator must separately provision the App,
-qualified operation verifier and independent admission fence. Until those
+qualified operation verifier, independent admission fence, and independent
+authorization-change control. Until those
 components are implemented and qualified, release activation remains blocked.
 
 The host must receive the untouched webhook bytes and the GitHub event and
 `X-Hub-Signature-256` headers over HTTPS. Call `approve(config, raw_body,
-signature, event, secret, github, verify_operation, lock, fence)` with a secret read
+signature, event, secret, github, verify_operation, lock, fence,
+authorization_fence)` with a secret read
 from the host's protected configuration, never a request parameter. The core
 checks HMAC before parsing, pins the configured repository and installation,
 accepts only a `requested` event for the configured environment and protected
@@ -66,8 +68,17 @@ mechanism against reruns, cancellation, replay, and administrative bypass. If
 the guarantee cannot be proven, return failure and keep release disabled. This
 core ships no production fence implementation.
 
-The attempt fence must be accompanied by qualified ordering of authorization
-changes against approvals. Opt-in, branch and PR state, release evidence, and
+`authorization_fence(request, github)` is mandatory and independent of the
+attempt fence. It must return a context manager that enforces ordering of all
+relevant authorization changes before the first snapshot until callback
+settlement, including across failures and uncertain responses. Its yielded
+object must expose `confirm(snapshot, github)` and return the Boolean `True`
+only while that independently enforced control applies. A Boolean assertion,
+local lock, or fake is not a qualified control; the external mechanism must
+constrain every relevant writer and preserve uncertainty through reconciliation.
+The core ships no production authorization-change control.
+
+Opt-in, branch and PR state, release evidence, and
 protections can change after the final read. A host-local lock cannot constrain
 other GitHub writers. The operator must define whether revocation stops new
 approvals or also prevents subsequent secret delivery, and account for accepted
@@ -120,7 +131,7 @@ the worker's later recheck is still required before credential use or a write.
 
 Run the local policy tests with
 `python3 -m unittest discover -s content/skills/github-environment-planning/tests -p test_release_protection.py -v`.
-Tests use a fake API client, lock, and fence; they do not qualify the actual
+Tests use a fake API client, lock, and fences; they do not qualify the actual
 GitHub App, verifier, fence, provider identity, protections, replay handling,
 or live callback.
 Verify those in a disposable repository before activating the rule. In
