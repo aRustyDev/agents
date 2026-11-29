@@ -132,6 +132,15 @@ cannot support this invariant. Even a proven attempt guard does not prevent
 opt-in, operation evidence, or environment protections from changing between
 the final check and callback.
 
+In the public disposable fixture, an inert single-job workflow with the
+attempt-1 condition waited on the custom rule on its first attempt. After
+cancellation, [full](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46229732082),
+[failed-only](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46229738594),
+and [specific-job](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46229744458)
+reruns each skipped that job on attempt 2, ran no steps, and had no pending
+environment. No approval callback was sent. These observations cover that
+fixture, not other workflow graphs or a delayed callback crossing attempts.
+
 An unprivileged preflight's verified GitHub OIDC `workflow_sha` claim may help
 bind evidence to workflow bytes, but it must also be bound to the same
 repository, run, and attempt and to the complete graph GitHub executes. Neither

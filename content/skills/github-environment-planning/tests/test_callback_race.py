@@ -69,6 +69,44 @@ class CallbackRaceTests(unittest.TestCase):
             )
         self.assertEqual(case.github.posts, [])
 
+    def test_simulated_host_only_fence_cannot_prevent_opt_in_revocation(self):
+        case = fixtures.ReleaseProtectionTests()
+        case.setUp()
+        fixture = fixtures.GitHubFixture()
+        variable_path = "/repos/acme/project/actions/variables/REPO_INIT_RELEASE_ENABLED"
+        observed_at_callback = []
+
+        class DeliberatelyInsufficientHostFence:
+            def __init__(self):
+                self.confirmations = 0
+
+            def confirm(self, snapshot, github):
+                self.confirmations += 1
+                if self.confirmations == 2:
+                    # Simulate revocation after the last snapshot, just before
+                    # the callback. This local fence does not prevent it.
+                    fixture.responses[variable_path]["value"] = "false"
+                return True
+
+        def callback(path, body):
+            observed_at_callback.append(fixture.responses[variable_path]["value"])
+            fixture.posts.append((path, body))
+
+        fixture.post = callback
+        fence = DeliberatelyInsufficientHostFence()
+        body = json.dumps(case.payload).encode()
+        signature = "sha256=" + hmac.new(case.secret, body, hashlib.sha256).hexdigest()
+        policy.approve(
+            case.config, body, signature, "deployment_protection_rule", case.secret,
+            fixture, lambda snapshot, github: True, lambda key: contextlib.nullcontext(),
+            lambda snapshot, github: contextlib.nullcontext(fence),
+        )
+
+        self.assertEqual(fence.confirmations, 2)
+        self.assertEqual(fixture.gets.count(variable_path), 2)
+        self.assertEqual(observed_at_callback, ["false"])
+        self.assertEqual(fixture.posts[0][1], {"environment_name": "release", "state": "approved"})
+
 
 if __name__ == "__main__":
     unittest.main()
