@@ -12,10 +12,14 @@ import ssl
 import sys
 import threading
 from pathlib import Path
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 import app_host
+import graph_evidence
+import graph_github
+import oidc_validator
 import policy
+import preflight_evidence
 
 
 def build_host(settings, secret, private_key_path, database_path, controls):
@@ -37,12 +41,6 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         raise app_host.HostError('Webhook secret is unavailable')
     if not callable(controls):
         raise app_host.HostError('Qualified controls are required')
-    try:
-        operation, fence, authorization_fence = controls(config)
-    except (TypeError, ValueError) as exc:
-        raise app_host.HostError('Qualified verifier and both fences are required') from exc
-    if not all(callable(value) for value in (operation, fence, authorization_fence)):
-        raise app_host.HostError('Qualified verifier and both fences are required')
     if any(type(value) is not int or value < 1 for value in (app_id, release_id, release_installation_id)):
         raise app_host.HostError('Invalid App identities')
     if app_id == release_id or config.installation_id == release_installation_id:
@@ -51,8 +49,57 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         config, str(app_id), private_key_path, permissions,
         policy_app_id=app_id, release_app_id=release_id,
         release_installation_id=release_installation_id)
-    return app_host.WebhookHost(config, secret, app_host.Store(database_path), factory, operation, fence,
+    evidence = None
+    if 'preflight' in settings:
+        try:
+            if not isinstance(settings['preflight'], dict):
+                raise ValueError('Invalid preflight settings')
+            data = dict(settings['preflight'])
+            if not isinstance(data.get('reviewed_sha256'), list):
+                raise ValueError('Missing reviewed graph digests')
+            data['reviewed_sha256'] = tuple(data['reviewed_sha256'])
+            graph_config = graph_evidence.GraphConfig(**data)
+            matching = [rule for rule in config.rules if rule.workflow_id == graph_config.run_workflow_id
+                        and rule.path == graph_config.workflow_path and rule.event == graph_config.event]
+            if (len(matching) != 1 or type(graph_config.run_workflow_id) is not int
+                    or type(graph_config.repository_id) is not int or graph_config.repository_id != config.repository_id
+                    or not isinstance(graph_config.preflight_job_name, str) or not graph_config.preflight_job_name
+                    or not 1 <= len(graph_config.reviewed_sha256) <= 64
+                    or any(not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
+                           for digest in graph_config.reviewed_sha256)
+                    or len(set(graph_config.reviewed_sha256)) != len(graph_config.reviewed_sha256)
+                    or graph_config.default_ref != f'refs/heads/{config.default_branch}'
+                    or graph_config.workflow_ref != f'{config.owner}/{config.repo}/{graph_config.workflow_path}@{graph_config.default_ref}'
+                    or not isinstance(permissions, dict) or permissions.get('contents') != 'read'):
+                raise ValueError('Preflight identity or content permission mismatch')
+            validator = oidc_validator.GitHubOIDCValidator(graph_config.audience)
+            def reader_factory():
+                client = factory()
+                return graph_github.GitHubGraphReader(config.api_origin, config.owner, config.repo,
+                                                       config.repository_id, client.token)
+            evidence = preflight_evidence.PreflightEvidence(graph_config, validator, reader_factory)
+        except (TypeError, ValueError, KeyError, oidc_validator.OIDCDenied) as exc:
+            raise app_host.HostError('Invalid preflight configuration') from exc
+    try:
+        operation, fence, authorization_fence = controls(config, evidence) if evidence is not None else controls(config)
+    except (TypeError, ValueError) as exc:
+        raise app_host.HostError('Qualified verifier and both fences are required') from exc
+    if not all(callable(value) for value in (operation, fence, authorization_fence)):
+        raise app_host.HostError('Qualified verifier and both fences are required')
+    if evidence is not None:
+        operator_operation = operation
+        def operation(snapshot, github):
+            return evidence.matches(snapshot) and operator_operation(snapshot, github) is True
+    host = app_host.WebhookHost(config, secret, app_host.Store(database_path), factory, operation, fence,
                                 authorization_fence)
+    return preflight_evidence.PreflightIngress(host, evidence) if evidence is not None else host
+
+
+
+class QuietRequestHandler(WSGIRequestHandler):
+    def log_message(self, format, *args):
+        # Request lines can contain attacker-supplied credentials in URLs.
+        pass
 
 
 def run(args):
@@ -66,7 +113,7 @@ def run(args):
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls.minimum_version = ssl.TLSVersion.TLSv1_2
         tls.load_cert_chain(args.tls_cert_file, args.tls_key_file)
-        server = make_server(args.bind, args.port, host)
+        server = make_server(args.bind, args.port, host, handler_class=QuietRequestHandler)
         server.socket = tls.wrap_socket(server.socket, server_side=True)
         server.base_environ['HTTPS'] = 'on'
         server.timeout = 1

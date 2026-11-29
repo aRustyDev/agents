@@ -1,0 +1,175 @@
+import dataclasses
+import io
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1] / 'assets/release-protection'))
+import test_graph_evidence
+import graph_evidence
+import preflight_evidence
+
+
+class PreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = test_graph_evidence.GraphEvidenceTests()
+        self.fixture.setUp()
+        self.fixture.cfg = preflight_evidence.graph_evidence.GraphConfig(**dataclasses.asdict(self.fixture.cfg))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(**dataclasses.asdict(self.fixture.listing))
+        self.fixture.listing = dataclasses.replace(self.fixture.listing, jobs=tuple(self.fixture.listing.jobs))
+        self.now = 100
+        self.evidence = preflight_evidence.PreflightEvidence(
+            self.fixture.cfg, self.fixture.validate, lambda: self.fixture, clock=lambda: self.now, capacity=1)
+        # Graph fixture methods already provide authenticated job and file reads.
+        self.fixture.list_jobs = self.fixture.list_jobs
+        self.fixture.read_workflow = self.fixture.read
+        self.delegations = []
+        def webhook(environ, start_response):
+            self.delegations.append(environ['PATH_INFO'])
+            start_response('202 Accepted', [])
+            return [b'webhook']
+        self.ingress = preflight_evidence.PreflightIngress(webhook, self.evidence)
+
+    def request(self, payload=b'authenticated-token', **overrides):
+        env = {'PATH_INFO': '/preflight', 'REQUEST_METHOD': 'POST', 'wsgi.url_scheme': 'https',
+               'CONTENT_TYPE': 'text/plain', 'CONTENT_LENGTH': str(len(payload)),
+               'QUERY_STRING': '', 'wsgi.input': io.BytesIO(payload)}
+        env.update(overrides)
+        status = []
+        result = self.ingress(env, lambda value, headers: status.append((value, headers)))
+        return status[0][0], b''.join(result)
+
+    def test_verified_ingress_then_matching_exact_snapshot(self):
+        self.assertEqual(self.request()[0], '202 Accepted')
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        self.assertEqual(self.request()[0], '202 Accepted')
+        for key, value in [('run_id', 43), ('attempt', 2), ('sha', 'c' * 40),
+                           ('workflow_id', 8), ('event', 'workflow_run'), ('ref', 'refs/tags/main')]:
+            with self.subTest(key=key):
+                self.assertFalse(self.evidence.matches({**self.fixture.snapshot, key: value}))
+        self.assertFalse(any('authenticated-token' in repr(v) for v in self.evidence._records.values()))
+
+    def test_expiry_restart_and_replay_cannot_extend(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.fixture.claims['exp'] = 120
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.now = 110
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.now = 100
+        restarted = preflight_evidence.PreflightEvidence(self.fixture.cfg, self.fixture.validate,
+                                                        lambda: self.fixture, clock=lambda: self.now)
+        self.assertFalse(restarted.matches(self.fixture.snapshot))
+
+    def test_expiry_is_rechecked_after_waiting_for_store_lock(self):
+        class AdvancingLock:
+            def __init__(self, parent):
+                self.parent = parent
+            def __enter__(self):
+                self.parent.now = 110
+            def __exit__(self, *args):
+                return False
+        self.evidence._lock = AdvancingLock(self)
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence._records)
+        self.now = 100
+        import threading
+        self.evidence._lock = threading.Lock()
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.evidence._lock = AdvancingLock(self)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertFalse(self.evidence._records)
+
+    def test_malformed_and_untrusted_tokens_never_store_evidence(self):
+        for token in ('forged-token', '', None, 'x' * 32769):
+            with self.subTest(token_type=type(token).__name__):
+                self.assertFalse(self.evidence.submit(token))
+        self.fixture.contents += b'bad'
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
+    def test_incomplete_jobs_and_conflicting_record_fail_closed(self):
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, False)
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, True)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.fixture.claims['sha'] = 'c' * 40
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+
+    def test_bad_requests_and_webhook_delegation(self):
+        for options in ({'REQUEST_METHOD': 'GET'}, {'wsgi.url_scheme': 'http'},
+                        {'QUERY_STRING': 'token=x'}, {'CONTENT_TYPE': 'application/json'},
+                        {'CONTENT_LENGTH': '32769'}, {'CONTENT_LENGTH': '100'}, {'CONTENT_LENGTH': 'invalid'}):
+            with self.subTest(options=options):
+                self.assertEqual(self.request(**options)[0], '400 Bad Request')
+        self.assertEqual(self.request(b'forged-token')[0], '403 Forbidden')
+        status, body = self.request(PATH_INFO='/webhook')
+        self.assertEqual((status, body, self.delegations), ('202 Accepted', b'webhook', ['/webhook']))
+
+    def test_capacity_and_resource_limit_are_fail_closed(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.fixture.claims['run_id'] = '43'
+        self.fixture.jobs = tuple({**job, 'run_id': 43} for job in self.fixture.jobs)
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(43, 1, 2, self.fixture.jobs, True)
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches({**self.fixture.snapshot, 'run_id': 43}))
+        for _ in range(8):
+            self.assertTrue(self.evidence._inflight.acquire(blocking=False))
+        try:
+            self.assertFalse(self.evidence.submit('authenticated-token'))
+        finally:
+            for _ in range(8):
+                self.evidence._inflight.release()
+
+
+class RunnerIntegrationTests(unittest.TestCase):
+    def test_opt_in_requires_matching_evidence_before_operator_verifier(self):
+        import tempfile
+        import host_runner
+        fixture = test_graph_evidence.GraphEvidenceTests()
+        fixture.setUp()
+        settings = {
+            'policy': {'owner': 'acme', 'repo': 'project', 'repository_id': 101,
+                       'installation_id': 19, 'default_branch': 'main',
+                       'environment_name': 'release', 'environment_id': 23,
+                       'opt_in_name': 'REPO_INIT_RELEASE_ENABLED',
+                       'rules': [{'workflow_id': 7, 'path': '.github/workflows/release.yml',
+                                  'event': 'push', 'operation': 'bootstrap'}]},
+            'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20,
+            'permissions': {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read',
+                            'contents': 'read'},
+            'preflight': {**dataclasses.asdict(fixture.cfg), 'reviewed_sha256': list(fixture.cfg.reviewed_sha256)},
+        }
+        calls = []
+        def controls(config, evidence):
+            def operation(snapshot, github):
+                calls.append(snapshot['run_id'])
+                return True
+            return operation, lambda *_: None, lambda *_: None
+        with tempfile.TemporaryDirectory() as temp:
+            host = host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db'), controls)
+            self.assertIsInstance(host, preflight_evidence.PreflightIngress)
+            self.assertFalse(host.webhook.operation_verifier(fixture.snapshot, None))
+            self.assertEqual(calls, [])
+            evidence = host.evidence
+            evidence.validator = fixture.validate
+            evidence.clock = lambda: 100
+            fixture.listing = preflight_evidence.graph_evidence.JobListing(
+                42, 1, 2, fixture.jobs, True)
+            fixture.read_workflow = fixture.read
+            evidence.reader_factory = lambda: fixture
+            self.assertTrue(evidence.submit('authenticated-token'))
+            self.assertFalse(host.webhook.operation_verifier({**fixture.snapshot, 'run_id': 43}, None))
+            self.assertEqual(calls, [])
+            self.assertTrue(host.webhook.operation_verifier(fixture.snapshot, None))
+            self.assertEqual(calls, [42])
+            settings['permissions']['contents'] = 'write'
+            with self.assertRaises(host_runner.app_host.HostError):
+                host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db2'), controls)
+            settings['permissions']['contents'] = 'read'
+            settings['preflight']['reviewed_sha256'] = ['caller-selected']
+            with self.assertRaises(host_runner.app_host.HostError):
+                host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db3'), controls)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,63 @@
+# Opt-in preflight evidence ingress
+
+This component is an additional operation prerequisite, **not an admission or
+authorization fence**. The host continues to require both independently
+qualified fences and an independently qualified operation verifier. A live
+fixture and these local tests do not qualify any of them.
+
+To opt in, add a `preflight` object to the trusted host settings with the exact
+fields of `graph_evidence.GraphConfig`: `repository_id`, `run_workflow_id`,
+`workflow_ref`, `workflow_path`, `default_ref`, `event`, `audience`,
+`preflight_job_name`, and `reviewed_sha256` (an array of independently reviewed
+lowercase SHA-256 workflow-byte digests). The identity and event must match one
+configured policy rule, the ref must name that repository's default branch, and
+the policy App needs Contents read as well as its other required permissions.
+Read [GRAPH.md](GRAPH.md) before selecting or reviewing a digest. This version
+supports exactly one workflow configuration: all other policy workflows fail
+the preflight check. Omit the object to retain the existing host interface.
+
+In a [disposable fixture run](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46231706451),
+the preflight ingress used the GitHub OIDC validator and a test App's scoped
+read-only installation token. It accepted the expected job, rejected a sibling
+job, and matched the expected run while rejecting a different attempt. Its
+webhook handler was deny-only; no deployment callback was sent. The fixture
+exercised the ingress and adapters, not a production host, operation verifier,
+or either independent fence.
+
+With this object, the operator's trusted control module exposes
+`build_controls(config, evidence)` instead of `build_controls(config)`. The
+host requires `evidence.matches(snapshot)` on *both* operation checks before
+calling the operator verifier; the operator may also inspect that method. This
+check does not replace operation-specific proofs or either fence.
+
+The opt-in wrapper exposes `POST /preflight` over HTTPS, exact content type
+`text/plain`, no query string, with a raw short-lived GitHub OIDC JWT in the
+request body. The reviewed unprotected preflight job must obtain a token for the
+configured audience, send it before the environment job can start, and fail its
+job if the response is not 202. Do not put tokens in URLs, logs, artifacts,
+outputs, or repository variables. Configure every ingress, proxy, WSGI server,
+error reporter and trace collector to omit request bodies, authorization headers
+and query strings; the supplied runner suppresses request-line logs. Use private
+ingress where practical. A TLS terminator must securely set the WSGI scheme and
+prevent direct backend access, just as for `/webhook`. The JWT validator fetches
+only the fixed GitHub issuer's JWKS and requires system TLS and OpenSSL.
+
+The endpoint validates the signed JWT and then independently checks exact job
+membership and reviewed immutable workflow bytes. It stores only bound identity
+fields and expiration in bounded process memory, never the JWT. The token is a
+bearer credential: an observer could replay it before expiry, but it can only
+produce the same run-bound evidence and cannot extend its lifetime. Conflicting
+replays, expired tokens, other runs/attempts and any verification failure are
+rejected. Secure transport and log controls remain mandatory. Expiration is
+checked at both policy validations. Restart loses all evidence, and a long environment wait can expire it. A still
+valid token may be safely resubmitted to the same host; after expiry, obtaining
+fresh eligible evidence requires a new workflow run. The protected job only
+qualifies on attempt 1, so rerunning the same workflow cannot restore eligibility.
+
+Each verification has a bounded request size and in-process concurrency and
+record limits. These do not prevent slow-client, connection, or repeated-invalid-
+token exhaustion: apply ingress rate, connection, body-read and request time
+limits. The supplied WSGI server is a fixture server, not a hardened production
+service. Keep authoritative host configuration and clock protected and ensure
+JWKS/API availability; failures deny. Do not rely on a host-local evidence cache
+to bind GitHub's callback to an attempt or to freeze mutable authorization state.

@@ -1,0 +1,149 @@
+"""Bounded, memory-only preflight evidence ingress; not an admission fence."""
+from dataclasses import dataclass
+import math
+import re
+import threading
+import time
+
+import graph_evidence
+import oidc_validator
+
+
+@dataclass(frozen=True)
+class _Record:
+    repository_id: int
+    workflow_id: int
+    workflow_path: str
+    run_id: int
+    attempt: int
+    sha: str
+    ref: str
+    event: str
+    expires: int
+
+
+class PreflightEvidence:
+    """Verify OIDC and graph with trusted host adapters, retain no JWT.
+
+    A process restart loses all evidence. A match is only one input to an
+    independently qualified operation verifier and both mandatory fences.
+    """
+    def __init__(self, config, validator, reader_factory, *, clock=time.time,
+                 capacity=1024, max_inflight=8):
+        if (not isinstance(config, graph_evidence.GraphConfig) or not callable(validator)
+                or not callable(reader_factory) or not callable(clock)
+                or type(capacity) is not int or not 1 <= capacity <= 10000
+                or type(max_inflight) is not int or not 1 <= max_inflight <= 32):
+            raise ValueError('Invalid preflight configuration')
+        self.config = config
+        self.validator = validator
+        self.reader_factory = reader_factory
+        self.clock = clock
+        self.capacity = capacity
+        self._records = {}
+        self._lock = threading.Lock()
+        self._inflight = threading.BoundedSemaphore(max_inflight)
+
+    def submit(self, token):
+        """Authenticate before retaining only the identity-bound result."""
+        if not isinstance(token, str) or not 0 < len(token) <= 32768:
+            return False
+        if not self._inflight.acquire(blocking=False):
+            return False
+        try:
+            cfg = self.config
+            claims = self.validator(token, oidc_validator.ISSUER, cfg.audience)
+            if not isinstance(claims, dict):
+                return False
+            number = claims.get('run_id')
+            if not isinstance(number, str) or not re.fullmatch(r'[1-9][0-9]{0,19}', number):
+                return False
+            snapshot = {'repository_id': cfg.repository_id, 'workflow_id': cfg.run_workflow_id,
+                        'workflow_path': cfg.workflow_path, 'run_id': int(number), 'attempt': 1,
+                        'sha': claims.get('sha'), 'ref': cfg.default_ref, 'event': cfg.event}
+            reader = self.reader_factory()
+            graph = graph_evidence.GraphEvidence(cfg, self.validator, reader.list_jobs,
+                                                 reader.read_workflow, self.clock)
+            if not graph.verify(token, snapshot):
+                return False
+            expires = claims.get('exp')
+            if type(expires) is not int:
+                return False
+            record = _Record(**snapshot, expires=expires)
+            key = (record.repository_id, record.run_id, record.attempt)
+            with self._lock:
+                now = self.clock()
+                if type(now) not in (int, float) or not math.isfinite(now) or now >= expires:
+                    return False
+                self._records = {k: v for k, v in self._records.items() if v.expires > now}
+                old = self._records.get(key)
+                # Replay is idempotent and never extends the original lifetime.
+                if old is not None:
+                    return old == record
+                if len(self._records) >= self.capacity:
+                    return False
+                self._records[key] = record
+            return True
+        except Exception:
+            return False
+        finally:
+            self._inflight.release()
+
+    def matches(self, snapshot):
+        try:
+            if not isinstance(snapshot, dict):
+                return False
+            key = (snapshot.get('repository_id'), snapshot.get('run_id'), snapshot.get('attempt'))
+            if any(type(v) is not int or v <= 0 for v in key):
+                return False
+            with self._lock:
+                now = self.clock()
+                if type(now) not in (int, float) or not math.isfinite(now):
+                    return False
+                record = self._records.get(key)
+                if record is None:
+                    return False
+                if record.expires <= now:
+                    del self._records[key]
+                    return False
+                return all(type(snapshot.get(name)) is type(getattr(record, name))
+                           and snapshot[name] == getattr(record, name)
+                           for name in ('repository_id', 'workflow_id', 'workflow_path', 'run_id',
+                                        'attempt', 'sha', 'ref', 'event'))
+        except Exception:
+            return False
+
+
+class PreflightIngress:
+    """Compose a protected preflight endpoint with the unchanged webhook app."""
+    def __init__(self, webhook, evidence):
+        if not callable(webhook) or not isinstance(evidence, PreflightEvidence):
+            raise ValueError('Invalid preflight ingress')
+        self.webhook = webhook
+        self.evidence = evidence
+
+    def process_one(self):
+        return self.webhook.process_one()
+
+    def __call__(self, environ, start_response):
+        if environ.get('PATH_INFO') != '/preflight':
+            return self.webhook(environ, start_response)
+        def respond(status):
+            body = b'Accepted' if status.startswith('202') else b'Unavailable'
+            start_response(status, [('Content-Type', 'text/plain'), ('Content-Length', str(len(body))),
+                                    ('Cache-Control', 'no-store')])
+            return [body]
+        try:
+            if (environ.get('REQUEST_METHOD') != 'POST' or environ.get('wsgi.url_scheme') != 'https'
+                    or environ.get('QUERY_STRING', '') or environ.get('CONTENT_TYPE') != 'text/plain'):
+                return respond('400 Bad Request')
+            length = int(environ.get('CONTENT_LENGTH', ''))
+            if not 0 < length <= 32768:
+                return respond('400 Bad Request')
+            raw = environ['wsgi.input'].read(length)
+            if len(raw) != length:
+                return respond('400 Bad Request')
+            token = raw.decode('ascii')
+            return respond('202 Accepted' if self.evidence.submit(token) else '403 Forbidden')
+        except Exception:
+            return respond('400 Bad Request')

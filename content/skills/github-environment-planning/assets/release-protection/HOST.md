@@ -163,6 +163,16 @@ denial without a callback. Run, deployment, verifier, lock, and fence data were
 mocked in that test. It exercises the reread, not revocation after the final
 check or an independently enforced authorization control.
 
+In another disposable-repository test, a separate GitHub CLI process changed
+the real opt-in variable from `true` to `false` while the host's SQLite
+callback lock was held; the changed value was visible before that lock was
+released. No callback was sent. This directly demonstrates that the local lock
+does not restrict GitHub-side writers.
+GitHub's [organization repository role permissions](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization#permissions-for-each-role)
+also grant built-in Write, Maintain, and Admin roles the ability to update
+Actions variables. A controller's limited token scopes alone cannot establish
+exclusive control over those other principals.
+
 For **no secret access after revocation completes**, an approval response alone
 is not enough: an already approved job may still be queued for a runner. The
 operator must independently establish and enforce the ordering through secret
@@ -205,8 +215,9 @@ bind evidence to workflow bytes, but it must also be bound to the same
 repository, run, and attempt and to the complete graph GitHub executes. Neither
 that evidence provider nor the first-attempt restriction is qualified here.
 The isolated [graph evidence checker](GRAPH.md) provides binding checks but
-requires trusted adapters and independent graph review. Never substitute either
-proposal for the independent fence.
+requires trusted adapters and independent graph review. The optional
+[preflight ingress](PREFLIGHT.md) connects those adapters to host operation
+checks; it does not provide either independent fence.
 
 GitHub recommends acknowledging webhook deliveries within ten seconds. This
 host persists before acknowledging and does its network work in the worker.
