@@ -1,0 +1,249 @@
+import base64
+import contextlib
+import hashlib
+import hmac
+import importlib.util
+import io
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+PATH = Path(__file__).resolve().parents[1] / 'assets/release-protection'
+sys.path.insert(0, str(PATH))
+import app_host
+import host_runner
+import policy
+from test_release_protection import GitHubFixture, FakeAdmission
+
+
+class AppHostTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.db = str(Path(self.temp.name) / 'deliveries.sqlite')
+        self.store = app_host.Store(self.db)
+        self.secret = b'test-webhook-secret'
+        self.config = policy.Config('acme', 'project', 101, 19, 'main', 'release', 23,
+                                    'REPO_INIT_RELEASE_ENABLED', (policy.WorkflowRule(7, '.github/workflows/proposal.yml', 'push', 'bootstrap'),))
+        self.payload = {'action': 'requested', 'environment': 'release', 'repository': {'id': 101, 'full_name': 'acme/project'},
+                        'installation': {'id': 19}, 'deployment': {'id': 33}, 'sha': 'a' * 40,
+                        'ref': 'refs/heads/main', 'event': 'push',
+                        'deployment_callback_url': 'https://api.github.com/repos/acme/project/actions/runs/42/deployment_protection_rule'}
+        self.body = json.dumps(self.payload).encode()
+        self.sig = 'sha256=' + hmac.new(self.secret, self.body, hashlib.sha256).hexdigest()
+        self.github = GitHubFixture()
+
+    def environment(self, **kwargs):
+        result = {'REQUEST_METHOD': 'POST', 'PATH_INFO': '/webhook', 'wsgi.url_scheme': 'https',
+                  'CONTENT_LENGTH': str(len(self.body)), 'wsgi.input': io.BytesIO(self.body),
+                  'HTTP_X_GITHUB_DELIVERY': '12345678-1234-1234-1234-123456789abc',
+                  'HTTP_X_GITHUB_EVENT': 'deployment_protection_rule', 'HTTP_X_HUB_SIGNATURE_256': self.sig}
+        result.update(kwargs)
+        return result
+
+    def send(self, host, **kwargs):
+        status = []
+        host(self.environment(**kwargs), lambda value, headers: status.append(value))
+        return status[0]
+
+    def host(self, verifier=None, fence=None):
+        return app_host.WebhookHost(self.config, self.secret, self.store, lambda: self.github, verifier, fence)
+
+    def state(self):
+        with sqlite3.connect(self.db) as db:
+            return db.execute('SELECT status FROM deliveries').fetchall()
+
+    def test_webhook_rejects_invalid_tls_signature_and_oversize_before_enqueue(self):
+        host = self.host()
+        self.assertEqual(self.send(host, **{'wsgi.url_scheme': 'http', 'HTTP_X_FORWARDED_PROTO': 'https'}), '403 Forbidden')
+        self.assertEqual(self.send(host, HTTP_X_HUB_SIGNATURE_256='sha256=' + '0' * 64), '400 Bad Request')
+        self.assertEqual(self.send(host, CONTENT_LENGTH=str(app_host.MAX_BODY + 1)), '413 Payload Too Large')
+        self.assertEqual(self.state(), [])
+
+    def test_durable_replay_detection_and_missing_controls_block_approval(self):
+        host = self.host()
+        self.assertEqual(self.send(host), '202 Accepted')
+        self.assertEqual(self.send(host, HTTP_X_GITHUB_DELIVERY='ffffffff-ffff-ffff-ffff-ffffffffffff'), '202 Accepted')
+        self.assertEqual(len(self.state()), 1)
+        self.assertTrue(host.process_one())
+        self.assertEqual(self.state(), [('needs_reconciliation',)])
+        self.assertEqual(self.github.posts, [])
+        self.assertFalse(host.process_one())
+
+    def test_fixture_qualified_policy_runs_once_and_records_completion(self):
+        host = self.host(lambda snapshot, github: True,
+                         lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+        self.assertEqual(self.send(host), '202 Accepted')
+        self.assertTrue(host.process_one())
+        self.assertEqual(self.state(), [('completed',)])
+        self.assertEqual(len(self.github.posts), 1)
+        self.assertFalse(host.process_one())
+
+    def test_ambiguous_callback_never_automatically_retries(self):
+        def fail(path, data):
+            raise OSError('lost reply')
+        self.github.post = fail
+        host = self.host(lambda snapshot, github: True,
+                         lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+        self.send(host)
+        self.assertTrue(host.process_one())
+        self.assertFalse(host.process_one())
+        self.assertEqual(self.state(), [('needs_reconciliation',)])
+
+    def test_webhook_enqueue_remains_available_while_callback_is_locked(self):
+        completed = threading.Event()
+        host = self.host()
+        statuses = []
+        def submit():
+            statuses.append(self.send(host))
+            completed.set()
+        with self.store.callback_lock((101, 42, 23)):
+            thread = threading.Thread(target=submit)
+            thread.start()
+            acknowledged = completed.wait(2)
+        thread.join(timeout=5)
+        self.assertTrue(acknowledged, 'Webhook ingress blocked on callback lock')
+        self.assertEqual(statuses, ['202 Accepted'])
+
+    def test_store_rejects_unsafe_directory_and_symlinked_database(self):
+        unsafe = Path(self.temp.name) / 'unsafe'
+        unsafe.mkdir(mode=0o777)
+        unsafe.chmod(0o777)
+        with self.assertRaises(app_host.HostError):
+            app_host.Store(unsafe / 'queue.sqlite')
+        target = Path(self.temp.name) / 'actual'
+        target.write_text('do not overwrite')
+        link = Path(self.temp.name) / 'linked'
+        link.symlink_to(target)
+        with self.assertRaises(app_host.HostError):
+            app_host.Store(link)
+        self.assertEqual(target.read_text(), 'do not overwrite')
+
+    def test_api_client_rejects_external_paths_and_redirects(self):
+        client = app_host.GitHubClient('https://api.github.com', 'secret')
+        for path in ('https://bad.test/', '//bad.test/', '/repos/a/../b', '/path?token=x'):
+            with self.assertRaises(app_host.HostError):
+                client.get(path)
+        handler = app_host.NoRedirect()
+        with self.assertRaises(app_host.HostError):
+            handler.redirect_request(None, None, 302, '', None, 'https://bad.test/')
+
+    def test_github_app_jwt_is_rsa_signed_with_short_expiry(self):
+        key = Path(self.temp.name) / 'key.pem'
+        public = Path(self.temp.name) / 'public.pem'
+        subprocess.run(['openssl', 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048', '-out', str(key)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        with public.open('wb') as output:
+            subprocess.run(['openssl', 'pkey', '-in', str(key), '-pubout'], stdout=output, stderr=subprocess.DEVNULL, check=True)
+        token = app_host.app_jwt('1234', key, now=1000)
+        header, payload, signature = token.split('.')
+        decode = lambda value: base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
+        self.assertEqual(json.loads(decode(header))['alg'], 'RS256')
+        self.assertEqual(json.loads(decode(payload)), {'iat': 940, 'exp': 1540, 'iss': '1234'})
+        sig_path = Path(self.temp.name) / 'signature'
+        sig_path.write_bytes(decode(signature))
+        result = subprocess.run(['openssl', 'dgst', '-sha256', '-verify', str(public), '-signature', str(sig_path)],
+                                input=(header + '.' + payload).encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0)
+
+    def test_installation_token_is_narrowed_and_scope_checked(self):
+        permissions = {'deployments': 'write', 'actions': 'read', 'variables': 'read'}
+        response = {'token': 'temporary-token', 'repositories': [{'id': 101}], 'permissions': permissions}
+        clients = []
+        class FakeClient:
+            def __init__(self, origin, token):
+                self.token = token
+                clients.append(self)
+            def get(self, path):
+                if path == '/app':
+                    return {'id': 22}
+                return {'id': 19, 'app_id': 22}
+            def post(self, path, body):
+                self.path = path
+                self.body = body
+                return response
+        with mock.patch.object(app_host, 'GitHubClient', FakeClient), mock.patch.object(app_host, 'app_jwt', return_value='app-jwt'):
+            identity = {'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20}
+            result = app_host.installation_client(self.config, '22', 'key', permissions, **identity)
+            self.assertEqual(result.token, 'temporary-token')
+            self.assertEqual(clients[0].body['repository_ids'], [101])
+            response['repositories'] = [{'id': 102}]
+            with self.assertRaises(app_host.HostError):
+                app_host.installation_client(self.config, '22', 'key', permissions, **identity)
+            with self.assertRaises(app_host.HostError):
+                app_host.installation_client(self.config, '22', 'key', {**permissions, 'contents': 'write'}, **identity)
+            response['repositories'] = [{'id': 101}]
+            with self.assertRaises(app_host.HostError):
+                app_host.installation_client(self.config, '22', 'key', permissions, **{**identity, 'release_app_id': 22})
+            with self.assertRaises(app_host.HostError):
+                app_host.installation_client(self.config, '22', 'key', permissions, **{**identity, 'release_installation_id': 19})
+            with self.assertRaises(app_host.HostError):
+                app_host.installation_client(self.config, '22', 'key', permissions, **{**identity, 'policy_app_id': 24})
+
+    def test_runner_requires_explicit_control_bundle_and_independent_app(self):
+        settings = {
+            'policy': {
+                'owner': 'acme', 'repo': 'project', 'repository_id': 101,
+                'installation_id': 19, 'default_branch': 'main',
+                'environment_name': 'release', 'environment_id': 23,
+                'opt_in_name': 'REPO_INIT_RELEASE_ENABLED',
+                'rules': [{'workflow_id': 7, 'path': '.github/workflows/proposal.yml',
+                           'event': 'push', 'operation': 'bootstrap'}],
+            },
+            'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20,
+            'permissions': {'deployments': 'write', 'actions': 'read', 'variables': 'read'},
+        }
+        runner_db = str(Path(self.temp.name) / 'runner.sqlite')
+        with self.assertRaises(app_host.HostError):
+            host_runner.build_host(settings, self.secret, 'key', runner_db, None)
+        with self.assertRaises(app_host.HostError):
+            host_runner.build_host(settings, self.secret, 'key', runner_db, lambda cfg: (lambda *_: True, None))
+        host = host_runner.build_host(settings, self.secret, 'key', runner_db,
+                                      lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext()))
+        self.assertIsInstance(host, app_host.WebhookHost)
+        settings['release_app_id'] = settings['policy_app_id']
+        with self.assertRaises(app_host.HostError):
+            host_runner.build_host(settings, self.secret, 'key', runner_db,
+                                   lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext()))
+
+    def test_runner_reports_worker_failure(self):
+        config = Path(self.temp.name) / 'config.json'
+        secret = Path(self.temp.name) / 'webhook-secret'
+        config.write_text('{}')
+        secret.write_bytes(self.secret)
+        args = SimpleNamespace(config=str(config), webhook_secret_file=str(secret),
+                               controls_module='trusted_controls', private_key_file='key',
+                               database=self.db, tls_cert_file='cert', tls_key_file='tls-key',
+                               bind='127.0.0.1', port=8443)
+        class BrokenHost:
+            def process_one(self):
+                raise OSError('offline')
+        class FakeServer:
+            socket = object()
+            base_environ = {}
+            timeout = None
+            def handle_request(self):
+                time.sleep(0.01)
+            def server_close(self):
+                pass
+        server = FakeServer()
+        module = SimpleNamespace(build_controls=lambda cfg: None)
+        tls = mock.Mock()
+        with mock.patch.object(host_runner.importlib, 'import_module', return_value=module), \
+             mock.patch.object(host_runner, 'build_host', return_value=BrokenHost()), \
+             mock.patch.object(host_runner, 'make_server', return_value=server), \
+             mock.patch.object(host_runner.ssl, 'SSLContext', return_value=tls), \
+             mock.patch('sys.stderr', new_callable=io.StringIO):
+            self.assertEqual(host_runner.run(args), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

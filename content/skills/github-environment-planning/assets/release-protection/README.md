@@ -1,10 +1,11 @@
 # Independent release protection policy core
 
 This is a Python policy core for a separately installed GitHub App custom
-`deployment_protection_rule` on the release environment. It does not create a
-GitHub App, expose an HTTP endpoint, mint installation tokens, verify release
-operations, or deploy a policy. Until those owner-supplied components are
-implemented and qualified, the release environment must remain disabled.
+`deployment_protection_rule` on the release environment. The companion
+[host library](HOST.md) provides webhook ingress, GitHub App authentication and
+a single-host durable worker. The operator must separately provision the App,
+qualified operation verifier and independent admission fence. Until those
+components are implemented and qualified, release activation remains blocked.
 
 The host must receive the untouched webhook bytes and the GitHub event and
 `X-Hub-Signature-256` headers over HTTPS. Call `approve(config, raw_body,

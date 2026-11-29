@@ -1,0 +1,124 @@
+# GitHub App host
+
+`app_host.py` supplies a WSGI webhook ingress and a separate worker around the
+release-protection policy core. It is a library for a trusted deployment, not
+an independently provisioned GitHub App or proof that a deployment is safe.
+It does not supply an operation verifier or admission fence. A host without
+both never mints an installation token or sends an approval callback.
+
+Construct `WebhookHost` from protected, operator-managed configuration. Supply
+`policy.Config`, the webhook secret as bytes, a `Store` pointing at a private
+persistent SQLite file, and a zero-argument client factory that calls
+`installation_client(config, app_id, private_key_path, permissions,
+policy_app_id=..., release_app_id=..., release_installation_id=...)`. Supply
+only independently reviewed operation-verifier and admission-fence functions.
+The policy App and key must be distinct from the release App and its environment
+secret. App installation must be limited to the configured repository.
+
+`host_runner.py` is a runnable TLS WSGI and worker entrypoint for fixtures and
+controlled single-host installations. It requires an operator-installed Python
+module whose `build_controls(policy_config)` returns the qualified operation
+verifier and independently enforced admission-fence factory. There is no
+default control module. A missing module or missing callable prevents startup.
+The standard-library WSGI server is intended for fixtures; use a qualified
+production WSGI server for a production deployment.
+
+The settings JSON has this shape, with the numeric values replaced by the
+reviewed repository, App, installation and environment IDs:
+
+```json
+{
+  "policy": {
+    "owner": "example", "repo": "project", "repository_id": 101,
+    "installation_id": 201, "default_branch": "main",
+    "environment_name": "release", "environment_id": 301,
+    "opt_in_name": "REPO_INIT_RELEASE_ENABLED",
+    "rules": [{"workflow_id": 401, "path": ".github/workflows/release-proposal.yml", "event": "push", "operation": "bootstrap"}]
+  },
+  "policy_app_id": 501, "release_app_id": 502,
+  "release_installation_id": 202,
+  "permissions": {"deployments": "write", "actions": "read", "variables": "read"}
+}
+```
+
+Add the reviewed workflow rules and required additional read permissions for
+the selected RC and stable operations. Store this file and the controls module
+where only the host operator can change them. Supply file paths to the runner:
+
+```sh
+python3 host_runner.py --config /secure/settings.json \
+  --webhook-secret-file /secure/webhook-secret --private-key-file /secure/policy-app.pem \
+  --database /secure/state/deliveries.sqlite --tls-cert-file /secure/server.crt \
+  --tls-key-file /secure/server.key --controls-module trusted_release_controls \
+  --bind 127.0.0.1 --port 8443
+```
+
+The webhook secret file must contain the exact secret bytes, with no added
+newline. The process exits nonzero if the worker unexpectedly stops. A worker
+that was interrupted during a delivery requires the reconciliation below.
+
+The `app_id` JWT issuer must be the numeric policy App ID as a string and must
+match the integer `policy_app_id`. The client generates a short-lived RS256 App
+JWT using the `openssl` binary,
+checks the App and installation identities through GitHub, and requires both
+to differ from the release App and its installation. It exchanges the JWT for
+an installation token restricted to the configured numeric
+repository ID and requested permissions. Request `deployments: write`,
+`actions: read`, and `variables: read`, plus only the additional read scopes
+required by qualified policy. Other write scopes are rejected. The response
+must confirm the expected repository and permissions. The token and private key
+are never logged or persisted by the host. Store the private key and webhook
+secret in the deployment's secret manager and restrict access to the host
+identity. Rotate them according to the operator's incident process.
+
+The API client accepts only normalized relative paths and HTTPS origins. It
+rejects redirects so credentials cannot be forwarded to another host. Configure
+`api_origin` and all repository, App, environment, branch, and workflow identities
+from trusted server-side configuration, never from webhook input. Use the system
+TLS trust store and ensure outbound DNS and certificate validation are reliable.
+
+Serve the `WebhookHost` WSGI callable only on `/webhook` through an HTTPS WSGI
+server. A trusted ingress may terminate TLS if it sets `wsgi.url_scheme` to
+`https` and prevents clients from reaching the backend directly. The library
+does not trust an `X-Forwarded-Proto` header. It verifies the signature and
+request before persisting a bounded payload, then returns 202 once queued.
+Delivery IDs and signed-body digests are deduplicated durably. Event headers are
+not signed by GitHub, so routing remains constrained by both the verified body
+and the policy's expected event and action.
+
+Run a separate worker which calls `host.process_one()` until it returns `False`,
+then sleeps briefly before polling again. Run the worker continuously; WSGI
+request threads do not process queued deliveries. A worker claims each delivery
+before any API write and does not automatically retry interrupted, denied, or
+ambiguous callbacks. A `processing` or `needs_reconciliation` record requires an
+operator to inspect GitHub's actual pending decision and reconcile it before any
+redelivery or replacement. GitHub callback success followed by a lost response
+must never be treated as permission to approve another attempt.
+
+`Store` uses SQLite transactions as a durable queue and an exclusive,
+database-wide callback lock in a separate database file, so a slow callback
+does not block webhook ingestion. Both files must be on a private persistent
+local filesystem and accessible only to one host machine. The parent directory
+must be owned by the host user and not group- or world-writable, and its
+ancestors must be protected against replacement. The files are created
+with mode 0600; group- or world-accessible files are rejected. Multiple worker
+processes on that host coordinate through SQLite. A local SQLite lock is not a
+distributed lock and is not the independent admission fence. Do not run this
+host on multiple machines or on a filesystem without reliable SQLite locking.
+For a multi-host deployment, replace `Store` with a durable transactional queue
+and lock with equivalent crash and replay semantics before activation.
+
+The separately enforced fence must prevent the GitHub run/environment callback
+from approving a different deployment attempt, including across reruns and
+replays. A database lock or another API read cannot do that. The operation
+verifier must independently validate GitHub's current operation-specific state,
+protection and source evidence. Qualify both controls against a real GitHub App
+and disposable protected environment before enabling release-key access. The
+provided local tests use fake policy dependencies and do not establish this
+fence, real GitHub App permissions, webhook ref formatting, or live activation.
+
+GitHub recommends acknowledging webhook deliveries within ten seconds. This
+host persists before acknowledging and does its network work in the worker.
+Monitor queue age and reconciliation state and protect stored webhook metadata.
+The host does not create environments, enable a protection rule, or deploy
+itself.
