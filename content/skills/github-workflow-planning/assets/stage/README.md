@@ -1,0 +1,98 @@
+# Stage integration example
+
+This template is a handoff to the environment and release owners. A real stage
+job must run protected controller code from the default-branch commit that
+started it. Copy `.github/scripts/repo-init-stage.py` and the workflow to the
+same destinations in the target repository. Install the reviewed adapters below
+from the environment, testing, and release owners before selecting stage. The
+workflow's preflight fails when those adapters are absent, before any job can
+enter the stage environment. Do not treat this example as evidence that an
+environment, protection, signing key, identity, or deployment target exists.
+
+The `request_id` is an untrusted lookup key, never authority. The authorization
+adapter at `.github/repo-init-stage/authorize` receives a file containing that
+key. On every invocation it must fetch and verify current repository opt-in,
+the exact named repository, protected controller identity and event, stage
+environment and all required protections, authorized target and scoped deploy
+identity, and the eligible release PR and source revision. A candidate must be
+the current exact head of the eligible App-authored PR, with validated refs,
+signatures and issuance receipt. A squash request must resolve the reviewed
+PR's exact squash commit from the eligible default-branch push, prove branch
+ancestry and review, and verify the final-head candidate-stage receipt. For
+both, verify the trusted producer workflow and successful run and attempt,
+artifact ID, signed producer attestation, archive digest, bundle subject digest, and canonical
+asset inventory. A normal PR synthetic merge SHA cannot authorize candidate
+stage. Missing, ambiguous, stale, revoked, unreadable, or mismatched facts must
+return nonzero and no authorization. In particular, do not merely trust data
+in the request, an unsigned JSON document, a name, or a latest-run lookup.
+These checks belong to #868 and #872 and require their qualified independent
+metadata and protection controls. The adapter must also require that the
+protected deploy, integrate, verify-serving and record-evidence adapters exist
+and have been reviewed and bound to the stage-only identity.
+
+On success the adapter writes only a JSON object to stdout with `authorized`
+set to true and these nonempty string fields: `repository_id`, `pull_request`,
+`mode` (`candidate` or `squash`), `source_sha`, `artifact_id`,
+`archive_sha256` (lowercase SHA-256 without prefix), `producer_workflow`,
+`producer_run_id`, `producer_attempt`, `target`, `bundle_path`,
+`bundle_sha256`, `attestation_digest`, and `inventory_digest`. The last two
+use `sha256:` followed by lowercase hex. The archive digest is bound by the
+verified signed predicate. The separate bundle digest is the attestation subject
+for the bundle within that archive. Neither may come from the request alone.
+The inventory digest binds the canonical individual asset inventory; a squash
+verifier compares it to the release owner's reviewed stable inventory.
+Revalidation must reproduce the full
+identity, while independently re-reading all mutable eligibility, opt-in and
+protections. JSON is an output of trusted verification, not an attestation.
+
+The stage job uses one repository-scoped `deploy-stage` concurrency group with
+`queue: max` and no cancellation. It reauthorizes after approval and queueing,
+downloads the exact artifact ID, verifies its archive and bundle digests, and reauthorizes
+again immediately before the first target write. Trusted deploy and integration
+adapters consume the verified authorization and archive from runner temp. They
+must not execute candidate-controlled local code with stage credentials. The
+integration adapter verifies the actual serving revision throughout its suite
+using the testing owner's revision-bound route or equivalent authoritative
+proof. `verify-serving` independently checks the target's revision and asset
+digests after integration. Failure or cancellation yields no evidence.
+
+Before recording success, the job reauthorizes once more to reject a
+superseded candidate or revoked opt-in. The trusted `record-evidence` adapter
+must create durable signed evidence binding the complete candidate or squash
+identity, trusted stage workflow and job, run and attempt, artifact ID,
+archive and attestation digests, target, verified serving revision, asset
+inventory, and passing integration verdict. The release owner independently
+verifies the receipt and confirms the exact stage workflow, run attempt, and
+job completed successfully before using it for publication. A receipt recorded
+before a job is cancelled or fails is not passing stage evidence. The stage
+lock must remain held through this step. Candidate and post-merge controllers
+must use the same concurrency group when adapting this workflow.
+
+Preflight and the stage job each mint a repository-scoped metadata App token
+using `REPO_INIT_PREFLIGHT_APP_ID` and `REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY`.
+The App needs Variables read and the minimum repository read access needed for
+environment policy, artifact and attestation verification. It has no deploy or
+release write permissions. The stage job mints a fresh token after approval and
+queueing and re-reads `REPO_INIT_STAGE_ENABLED` immediately before target writes
+and before recording evidence. A missing App, unreadable variable, or value
+other than `true` stops the job.
+
+The environment owner must verify that the App installation is limited to the
+named repository and to the approved read-only permissions, and must check the
+reserved metadata-reader secret name for collisions at repository, organization,
+and stage-environment scope. The preflight resolves the secret before entering
+the environment; the stage job resolves it again after entry, where a same-name
+environment secret can take precedence. An unexpected or unreadable scope,
+installation, or collision blocks activation and the stage authorization.
+
+`id-token: write` is scoped to the stage job for an owner-approved OIDC
+adapter. Bind the provider's credential policy to the trusted workflow,
+repository, stage environment and target. The authorization adapter must not
+mint credentials. Do not include release credentials, shell-evaluate request
+contents, or expose secrets to untrusted candidate artifacts. A target that
+cannot enforce the identity boundary remains blocked.
+
+GitHub supports `queue: max`, but actionlint 1.7.12 does not yet recognize it.
+For this template, run actionlint with the narrowly scoped ignore for the
+unexpected `queue` key and separately assert that this key is `max` and the
+group is `deploy-stage` in the rendered workflow.

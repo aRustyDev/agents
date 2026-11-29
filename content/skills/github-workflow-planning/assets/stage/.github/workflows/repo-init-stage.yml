@@ -1,0 +1,135 @@
+name: Stage integration example
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Identifier of the trusted release owner's stage request
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  preflight:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      authorized: ${{ steps.authorize.outputs.authorized }}
+      authorization: ${{ steps.authorize.outputs.authorization }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check stage owner adapters
+        shell: bash
+        run: |
+          set -euo pipefail
+          for adapter in authorize deploy integrate verify-serving record-evidence; do
+            test -x ".github/repo-init-stage/$adapter" || {
+              echo "Missing stage owner adapter: $adapter" >&2
+              exit 1
+            }
+          done
+      - uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
+        id: reader
+        with:
+          app-id: ${{ vars.REPO_INIT_PREFLIGHT_APP_ID }}
+          private-key: ${{ secrets.REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Resolve live stage eligibility
+        id: authorize
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
+          printf '%s' "$REQUEST_ID" > "$RUNNER_TEMP/stage-request"
+          python3 .github/scripts/repo-init-stage.py authorize \
+            --adapter .github/repo-init-stage/authorize \
+            --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
+            --output "$RUNNER_TEMP/stage-authorization.json"
+          echo "authorization=$(jq -c . "$RUNNER_TEMP/stage-authorization.json")" >> "$GITHUB_OUTPUT"
+          echo 'authorized=true' >> "$GITHUB_OUTPUT"
+
+  stage:
+    needs: preflight
+    if: needs.preflight.outputs.authorized == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: stage
+    concurrency:
+      group: deploy-stage
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
+        id: reader
+        with:
+          app-id: ${{ vars.REPO_INIT_PREFLIGHT_APP_ID }}
+          private-key: ${{ secrets.REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Recheck eligibility after approval and queueing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          PREVIOUS: ${{ needs.preflight.outputs.authorization }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
+          printf '%s' "$REQUEST_ID" > "$RUNNER_TEMP/stage-request"
+          printf '%s' "$PREVIOUS" > "$RUNNER_TEMP/stage-previous.json"
+          python3 .github/scripts/repo-init-stage.py authorize \
+            --adapter .github/repo-init-stage/authorize \
+            --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-previous.json" \
+            --output "$RUNNER_TEMP/stage-authorization.json"
+      - name: Download the verified artifact ID and verify its bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          artifact_id=$(jq -er '.artifact_id' "$RUNNER_TEMP/stage-authorization.json")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$RUNNER_TEMP/stage-artifact.zip"
+          python3 .github/scripts/repo-init-stage.py verify-archive \
+            --authorization "$RUNNER_TEMP/stage-authorization.json" --archive "$RUNNER_TEMP/stage-artifact.zip" \
+            --bundle-output "$RUNNER_TEMP/stage-bundle"
+      - name: Deploy and verify integration under the stage lock
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
+          python3 .github/scripts/repo-init-stage.py authorize \
+            --adapter .github/repo-init-stage/authorize \
+            --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
+            --previous "$RUNNER_TEMP/stage-authorization.json" --output "$RUNNER_TEMP/stage-before-write.json"
+          .github/repo-init-stage/deploy "$RUNNER_TEMP/stage-authorization.json" "$RUNNER_TEMP/stage-bundle"
+          .github/repo-init-stage/integrate "$RUNNER_TEMP/stage-authorization.json"
+          .github/repo-init-stage/verify-serving "$RUNNER_TEMP/stage-authorization.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
+          python3 .github/scripts/repo-init-stage.py authorize \
+            --adapter .github/repo-init-stage/authorize \
+            --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-authorization.json" \
+            --output "$RUNNER_TEMP/stage-final.json"
+          .github/repo-init-stage/record-evidence "$RUNNER_TEMP/stage-final.json" "$RUNNER_TEMP/stage-artifact.zip"
