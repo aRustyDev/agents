@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Select CI lanes and verify same-attempt workflow evidence."""
+import argparse
+import fnmatch
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+
+def fail(message):
+    raise ValueError(message)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as source:
+        return json.load(source)
+
+
+def lanes_from(path):
+    declaration = read_json(path)
+    lanes = declaration.get("lanes")
+    if declaration.get("version") != 1 or not isinstance(lanes, list) or not lanes:
+        fail("Invalid lane declaration")
+    ids, jobs = set(), set()
+    for lane in lanes:
+        if not isinstance(lane, dict):
+            fail("Invalid lane")
+        for key in ("id", "job", "workflow", "check"):
+            if not isinstance(lane.get(key), str) or not lane[key]:
+                fail(f"Lane missing {key}")
+        for key in ("events", "paths", "cells"):
+            if not isinstance(lane.get(key), list) or not all(isinstance(v, str) and v for v in lane[key]):
+                fail(f"Invalid {key} for {lane['id']}")
+        if not lane["events"] or not lane["paths"] or not lane["cells"] or len(set(lane["cells"])) != len(lane["cells"]):
+            fail(f"Invalid events, paths, or cells for {lane['id']}")
+        if lane["id"] in ids or lane["job"] in jobs or lane["job"] == "selector":
+            fail("Duplicate lane ID or job")
+        ids.add(lane["id"])
+        jobs.add(lane["job"])
+    return lanes
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+
+
+def changed_paths(event_name, event):
+    if event_name == "pull_request":
+        pr = event["pull_request"]
+        base, head = pr["base"]["sha"], pr["head"]["sha"]
+        compare_base = git("merge-base", base, head).decode().strip()
+    elif event_name == "push":
+        base, head = event["before"], event["after"]
+        compare_base = base
+    else:
+        return None, None, None
+    # Disabling rename detection reports both old and new paths as delete/add.
+    changed = git("diff", "--no-renames", "--name-only", "-z", compare_base, head, "--")
+    return base, head, [os.fsdecode(value) for value in changed.split(b"\0") if value]
+
+
+def matches(path, pattern):
+    if fnmatch.fnmatchcase(path, pattern):
+        return True
+    # A recursive glob also includes files directly in its parent directory.
+    return "/**/" in pattern and matches(path, pattern.replace("/**/", "/", 1))
+
+
+def identity(args):
+    return {"tested_sha": args.tested_sha, "run_id": str(args.run_id), "attempt": str(args.attempt)}
+
+
+def select(args):
+    lanes = lanes_from(args.lanes)
+    event = read_json(args.event)
+    try:
+        base, head, paths = changed_paths(args.event_name, event)
+        reason = "full diff unavailable" if paths is None else "complete diff"
+    except (KeyError, subprocess.CalledProcessError, OSError, UnicodeError):
+        base = head = None
+        paths = None
+        reason = "full diff unavailable"
+    decisions = []
+    for lane in lanes:
+        applicable = args.event_name in lane["events"]
+        selected = applicable and (paths is None or any(matches(path, pattern) for path in paths for pattern in lane["paths"]))
+        decisions.append({"id": lane["id"], "decision": "expected" if selected else "excluded", "reason": reason if selected or applicable else "event not applicable", "cells": lane["cells"] if selected else []})
+    plan = {"version": 1, **identity(args), "base": base, "head": head, "decisions": decisions}
+    Path(args.output).write_text(json.dumps(plan, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def verify_identity(record, expected):
+    if any(record.get(key) != value for key, value in expected.items()):
+        fail("Evidence is missing or from another SHA, run, or attempt. Re-run all jobs.")
+
+
+def check_wiring(args):
+    lanes = lanes_from(args.lanes)
+    ruby = "require 'yaml'; require 'json'; puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))"
+    try:
+        workflow = json.loads(subprocess.check_output(["ruby", "-e", ruby, args.workflow], stderr=subprocess.PIPE))
+    except (subprocess.CalledProcessError, FileNotFoundError) as error:
+        fail(f"Cannot parse caller workflow with Ruby: {error}")
+    jobs = workflow.get("jobs", {})
+    if "selector" not in jobs or jobs.get("gate", {}).get("if") not in ("always()", "${{ always() }}"):
+        fail("Caller needs a selector and an always-running gate")
+    needs = jobs.get("gate", {}).get("needs", [])
+    if isinstance(needs, str):
+        needs = [needs]
+    expected = {"selector", *(lane["job"] for lane in lanes)}
+    if not isinstance(needs, list) or set(needs) != expected or len(needs) != len(expected):
+        fail("Gate needs must contain the selector and every declared lane job")
+    for lane in lanes:
+        job = jobs.get(lane["job"], {})
+        if job.get("uses") != "./" + lane["workflow"]:
+            fail(f"Caller workflow does not match lane {lane['id']}")
+        dependencies = job.get("needs", [])
+        if isinstance(dependencies, str):
+            dependencies = [dependencies]
+        if "selector" not in dependencies:
+            fail(f"Lane {lane['id']} must depend on selector")
+
+
+def index(args):
+    lanes = lanes_from(args.lanes)
+    lines = ["# Workflow index", "", "| Lane | Workflow and job | Check | Events | Paths | Cells | Command and cwd | Permissions | Inputs and artifacts | Concurrency | Prerequisites | Gate |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    def clean(value):
+        return value.replace("|", "\\|").replace("\n", " ")
+    for lane in lanes:
+        columns = [lane["id"], lane["workflow"] + " / " + lane["job"], lane["check"], ", ".join(lane["events"]), ", ".join(lane["paths"]), ", ".join(lane["cells"]), lane.get("command", "pending") + " / " + lane.get("cwd", "."), lane.get("permissions", "pending"), lane.get("handoffs", "pending"), lane.get("concurrency", "pending"), lane.get("prerequisites", "pending"), "yes"]
+        lines.append("| " + " | ".join(clean(value) for value in columns) + " |")
+    Path(args.output).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def matrix_verdict(args):
+    cells = json.loads(args.cells)
+    if not isinstance(cells, list) or not cells or len(set(cells)) != len(cells) or not all(isinstance(x, str) and x for x in cells):
+        fail("Invalid expected cells")
+    records = []
+    for path in Path(args.records).rglob("*.json"):
+        record = read_json(path)
+        verify_identity(record, identity(args))
+        if record.get("lane") != args.lane or record.get("result") != "success":
+            fail("Invalid cell evidence")
+        records.append(record.get("cell"))
+    if len(records) != len(cells) or set(records) != set(cells):
+        fail("Missing, duplicate, or unexpected cell evidence. Re-run all jobs.")
+    result = {"lane": args.lane, **identity(args), "result": "success"}
+    Path(args.output).write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def gate(args):
+    lanes = lanes_from(args.lanes)
+    plan = read_json(args.plan)
+    needs = read_json(args.needs)
+    verify_identity(plan, identity(args))
+    if plan.get("version") != 1 or needs.get("selector", {}).get("result") != "success":
+        fail("Selector failed or plan is invalid")
+    selector_plan = needs["selector"].get("outputs", {}).get("plan")
+    if not selector_plan or json.loads(selector_plan) != plan:
+        fail("Selector output does not match plan. Re-run all jobs.")
+    decisions = plan.get("decisions")
+    if not isinstance(decisions, list) or len(decisions) != len(lanes):
+        fail("Missing or duplicate lane decisions")
+    indexed = {d.get("id"): d for d in decisions if isinstance(d, dict)}
+    if len(indexed) != len(lanes) or set(indexed) != {lane["id"] for lane in lanes}:
+        fail("Unknown, missing, or duplicate lane decisions")
+    for lane in lanes:
+        decision = indexed[lane["id"]]
+        if not isinstance(decision.get("reason"), str) or not decision["reason"]:
+            fail("Lane decision lacks reason")
+        result = needs.get(lane["job"], {})
+        if decision.get("decision") == "excluded" and decision.get("cells") == []:
+            if result.get("result") != "skipped":
+                fail(f"Excluded lane {lane['id']} was not skipped")
+            continue
+        if decision.get("decision") != "expected" or decision.get("cells") != lane["cells"]:
+            fail(f"Invalid decision for {lane['id']}")
+        if result.get("result") != "success":
+            fail(f"Expected lane {lane['id']} did not succeed")
+        verdict = json.loads(result.get("outputs", {}).get("verdict") or "{}")
+        verify_identity(verdict, identity(args))
+        if verdict.get("lane") != lane["id"] or verdict.get("result") != "success":
+            fail(f"Invalid verdict for {lane['id']}")
+    print("All expected lanes passed.")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("select", "gate", "matrix-verdict"):
+        command = sub.add_parser(name)
+        command.add_argument("--tested-sha", required=True)
+        command.add_argument("--run-id", required=True)
+        command.add_argument("--attempt", required=True)
+        if name in ("select", "gate"):
+            command.add_argument("--lanes", required=True)
+        if name == "select":
+            command.add_argument("--event", required=True)
+            command.add_argument("--event-name", required=True)
+            command.add_argument("--output", required=True)
+        elif name == "gate":
+            command.add_argument("--plan", required=True)
+            command.add_argument("--needs", required=True)
+        else:
+            command.add_argument("--lane", required=True)
+            command.add_argument("--cells", required=True)
+            command.add_argument("--records", required=True)
+            command.add_argument("--output", required=True)
+    wiring = sub.add_parser("check-wiring")
+    wiring.add_argument("--lanes", required=True)
+    wiring.add_argument("--workflow", required=True)
+    index_parser = sub.add_parser("index")
+    index_parser.add_argument("--lanes", required=True)
+    index_parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    try:
+        {"select": select, "gate": gate, "matrix-verdict": matrix_verdict, "check-wiring": check_wiring, "index": index}[args.command](args)
+    except (ValueError, TypeError, KeyError, OSError, json.JSONDecodeError) as error:
+        print(f"CI evidence error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,207 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "assets" / "repo-init-ci.py"
+EXAMPLE = SCRIPT.parent / "example" / ".github"
+
+
+class WorkflowGateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "fixture@example.test")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.hooksPath", "/dev/null")
+        self.write("src/main.txt", "source\n")
+        self.write("docs/intro.md", "docs\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+        self.base = self.git("rev-parse", "HEAD").strip()
+        self.lanes = {
+            "version": 1,
+            "lanes": [
+                {"id": "test", "job": "test", "workflow": ".github/workflows/test.yml",
+                 "check": "test", "events": ["pull_request", "push", "workflow_dispatch", "merge_group"],
+                 "paths": ["src/**", "Cargo.lock"], "cells": ["linux", "windows"]},
+                {"id": "docs", "job": "docs", "workflow": ".github/workflows/docs.yml",
+                 "check": "docs", "events": ["pull_request", "push", "workflow_dispatch", "merge_group"],
+                 "paths": ["docs/**"], "cells": ["build"]},
+            ],
+        }
+        self.json("lanes.json", self.lanes)
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, text=True)
+
+    def write(self, name, value):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value)
+        return path
+
+    def json(self, name, value):
+        return self.write(name, json.dumps(value))
+
+    def run_cli(self, *args):
+        return subprocess.run(["python3", str(SCRIPT), *map(str, args)], cwd=self.root,
+                              text=True, capture_output=True)
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "change")
+        return self.git("rev-parse", "HEAD").strip()
+
+    def select(self, head, event_name="pull_request", base=None):
+        event = {"pull_request": {"base": {"sha": base or self.base}, "head": {"sha": head}},
+                 "before": base or self.base, "after": head}
+        self.json("event.json", event)
+        result = self.run_cli("select", "--lanes", "lanes.json", "--event", "event.json",
+                              "--event-name", event_name, "--tested-sha", head,
+                              "--run-id", "100", "--attempt", "1", "--output", "plan.json")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        return json.loads((self.root / "plan.json").read_text())
+
+    def test_docs_only_and_full_run_events(self):
+        self.write("docs/intro.md", "updated docs\n")
+        head = self.commit()
+        decisions = {d["id"]: d for d in self.select(head)["decisions"]}
+        self.assertEqual(decisions["docs"]["decision"], "expected")
+        self.assertEqual(decisions["test"]["decision"], "excluded")
+        self.assertTrue(decisions["test"]["reason"])
+        for event_name in ("workflow_dispatch", "merge_group"):
+            with self.subTest(event=event_name):
+                decisions = self.select(head, event_name)["decisions"]
+                self.assertTrue(all(d["decision"] == "expected" for d in decisions))
+
+    def test_cross_scope_rename_and_missing_base_are_conservative(self):
+        self.git("mv", "src/main.txt", "docs/main.txt")
+        head = self.commit()
+        decisions = self.select(head)["decisions"]
+        self.assertTrue(all(d["decision"] == "expected" for d in decisions))
+        decisions = self.select(head, base="0" * 40)["decisions"]
+        self.assertTrue(all(d["decision"] == "expected" for d in decisions))
+
+    def test_deletion_and_shared_input_select_consumers(self):
+        self.lanes["lanes"][1]["paths"].append("Cargo.lock")
+        self.json("lanes.json", self.lanes)
+        self.git("rm", "src/main.txt")
+        head = self.commit()
+        decisions = {d["id"]: d for d in self.select(head)["decisions"]}
+        self.assertEqual(decisions["test"]["decision"], "expected")
+        self.assertEqual(decisions["docs"]["decision"], "excluded")
+        self.write("Cargo.lock", "shared input\n")
+        head = self.commit()
+        decisions = self.select(head)["decisions"]
+        self.assertTrue(all(d["decision"] == "expected" for d in decisions))
+
+    def test_gate_accepts_exclusion_only_if_job_skipped(self):
+        self.write("docs/intro.md", "updated docs\n")
+        head = self.commit()
+        plan = self.select(head)
+        verdict = {"lane": "docs", "tested_sha": head, "run_id": "100",
+                   "attempt": "1", "result": "success"}
+        needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
+                 "test": {"result": "skipped", "outputs": {}},
+                 "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict)}}}
+        self.json("needs.json", needs)
+        args = ("gate", "--lanes", "lanes.json", "--plan", "plan.json", "--needs", "needs.json",
+                "--tested-sha", head, "--run-id", "100", "--attempt", "1")
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        needs["test"]["result"] = "failure"
+        self.json("needs.json", needs)
+        self.assertNotEqual(self.run_cli(*args).returncode, 0)
+
+    def test_invalid_declaration_fails(self):
+        self.lanes["lanes"].append(dict(self.lanes["lanes"][0]))
+        self.json("lanes.json", self.lanes)
+        self.json("event.json", {})
+        result = self.run_cli("select", "--lanes", "lanes.json", "--event", "event.json",
+                              "--event-name", "workflow_dispatch", "--tested-sha", self.base,
+                              "--run-id", "100", "--attempt", "1", "--output", "plan.json")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_empty_path_declaration_fails(self):
+        self.lanes["lanes"][0]["paths"] = []
+        self.json("lanes.json", self.lanes)
+        result = self.run_cli("index", "--lanes", "lanes.json", "--output", "index.md")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_wiring_requires_correct_workflows_and_dependencies(self):
+        lanes = EXAMPLE / "ci-lanes.json"
+        original = (EXAMPLE / "workflows" / "ci.yml").read_text()
+        workflow = self.write("ci.yml", original)
+        args = ("check-wiring", "--lanes", lanes, "--workflow", workflow)
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        for changed in (
+            original.replace("needs: [selector, test]", "needs: [selector]"),
+            original.replace("needs: selector\n    if:", "needs: []\n    if:"),
+            original.replace("./.github/workflows/reusable-test.yml", "./.github/workflows/other.yml"),
+        ):
+            with self.subTest(workflow=changed):
+                self.assertNotEqual(changed, original)
+                workflow.write_text(changed)
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+
+    def test_gate_requires_same_attempt_and_successful_lane_verdicts(self):
+        plan = self.select(self.base, "workflow_dispatch")
+        verdict = lambda lane: {"lane": lane, "tested_sha": self.base, "run_id": "100",
+                                "attempt": "1", "result": "success"}
+        needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
+                 "test": {"result": "success", "outputs": {"verdict": json.dumps(verdict("test"))}},
+                 "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict("docs"))}}}
+        self.json("needs.json", needs)
+        args = ("gate", "--lanes", "lanes.json", "--plan", "plan.json", "--needs", "needs.json",
+                "--tested-sha", self.base, "--run-id", "100", "--attempt", "1")
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        for label, change in (
+            ("failed job", lambda n: n["test"].update(result="failure")),
+            ("missing job", lambda n: n.pop("test")),
+            ("stale attempt", lambda n: n["test"]["outputs"].update(verdict=json.dumps({**verdict("test"), "attempt": "2"}))),
+            ("wrong sha", lambda n: n["test"]["outputs"].update(verdict=json.dumps({**verdict("test"), "tested_sha": "bad"}))),
+            ("missing verdict", lambda n: n["test"]["outputs"].clear()),
+        ):
+            with self.subTest(label=label):
+                modified = json.loads(json.dumps(needs))
+                change(modified)
+                self.json("needs.json", modified)
+                self.assertNotEqual(self.run_cli(*args).returncode, 0)
+        plan["decisions"].pop()
+        self.json("plan.json", plan)
+        needs["selector"]["outputs"]["plan"] = json.dumps(plan)
+        self.json("needs.json", needs)
+        self.assertNotEqual(self.run_cli(*args).returncode, 0)
+
+    def test_matrix_requires_each_current_attempt_cell(self):
+        records = self.root / "records"
+        records.mkdir()
+        args = ("matrix-verdict", "--lane", "test", "--cells", '["linux","windows"]',
+                "--records", records, "--tested-sha", self.base, "--run-id", "100",
+                "--attempt", "2", "--output", "verdict.json")
+        def record(cell, attempt):
+            self.json(f"records/{cell}.json", {"lane": "test", "cell": cell,
+                      "tested_sha": self.base, "run_id": "100", "attempt": str(attempt), "result": "success"})
+        record("linux", 2)
+        self.assertNotEqual(self.run_cli(*args).returncode, 0)
+        record("windows", 1)
+        self.assertNotEqual(self.run_cli(*args).returncode, 0)
+        record("windows", 2)
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertEqual(json.loads((self.root / "verdict.json").read_text())["result"], "success")
+        self.write("records/duplicate.json", (records / "linux.json").read_text())
+        self.assertNotEqual(self.run_cli(*args).returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

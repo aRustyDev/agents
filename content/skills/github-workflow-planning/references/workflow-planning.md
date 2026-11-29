@@ -1,0 +1,86 @@
+# Workflow planning reference
+
+The workflow planning skill owns the CI caller, lane declaration, aggregate
+gate, and workflow index. Lint, test, docs, Docker, Cargo and other specialists
+own their workflows, configuration and commands. Record unresolved handoffs
+instead of inventing a command or workflow.
+
+## Plan lanes
+
+Inventory the default branch, existing events and workflows, required check
+names and producers, package roots, commands, toolchains, runners, services,
+and shared inputs including lockfiles, toolchain configuration and local
+actions. A lane is independently selectable. Give each lane a stable ID,
+caller job, reusable workflow path, displayed check name, events and path
+scope, command and working directory, permissions, input and artifact
+handoffs, concurrency, prerequisites, and whether the gate evaluates it.
+Identify each planned matrix cell with a stable lane-local ID.
+
+Use the same declaration to generate or review the index and wire the caller.
+Each gated lane must resolve to a static caller job and the gate's `needs`.
+On pull requests, calculate one expected or excluded decision per configured
+lane before executing jobs. An exclusion includes a reason. A selected matrix
+includes its exact planned cells. Missing, duplicate, unknown, or conflicting
+lane decisions are errors.
+
+For a pull request, compare the merge base and event head. For a push, compare
+the before and after commits. Evaluate deleted files and both paths of a
+rename, including shared inputs for every consumer. If revision availability,
+rename information, or complete path coverage cannot be proven, select every
+applicable lane and record the reason. Manual and merge-queue runs select all
+applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
+changes. Record selection commits separately from the SHA actually checked
+out and tested; ordinary pull-request CI can test GitHub's synthetic merge
+commit.
+
+## Gate and evidence
+
+The gate evaluates direct dependencies after failures and skips. An expected
+job must succeed, and an expected reusable workflow must additionally return
+an explicit passing verdict. Each matrix cell emits a completion record only
+after its required steps succeed. The reusable workflow's verdict checks that
+the current attempt has exactly one successful record for every expected cell.
+Each record identifies the lane, cell, verified checkout SHA, run ID and run
+attempt. Include the attempt in evidence artifact names. Reusable workflow
+matrix outputs alone do not provide every cell's result.
+
+The selector, expected lane verdicts, and matrix records must agree on the
+current run, attempt and tested SHA. Missing, duplicate, conflicting, failed,
+skipped or cancelled expected evidence fails the gate. A whole-run
+cancellation provides no passing evidence. If a partial rerun leaves missing
+or prior-attempt evidence, report the affected lane or cell and instruct the
+maintainer to use **Re-run all jobs**. Show expected and excluded lanes and
+reasons in the run summary.
+
+## Existing checks and protections
+
+Reuse a unique equivalent existing lane and its displayed identity. When a
+required check is being replaced, record its trigger, displayed name,
+producing app if pinned, and rules requiring it. Keep it reporting while a
+separately identifiable replacement proves itself on configured PR and
+merge-queue events. Give the repository configuration owner the actual
+replacement identity and run links. That owner performs an explicitly
+requested cutover and verifies read-back before the old trigger is retired.
+Unreadable requirements, collisions, ambiguous matches and pending cutovers
+block dependent edits. An independent lane with complete wiring can proceed.
+
+Use job-scoped permissions, timeouts, read-only fork PR checks, and maintained
+actions pinned to full commit SHAs. Cancel superseded read-only PR runs per
+PR. First-run discovery, builds, tests and dry runs omit `environment` and
+deployment secrets. Initial setup changes no required checks. Before proposing
+a required check, collect actual check-run identity and links demonstrating a
+pass, intentional exclusion, and real failure on each configured event.
+
+## Verification
+
+Validate the skill and rendered workflows with the repository's checks and
+`actionlint`. Exercise greenfield and incremental adoption, unique and
+ambiguous existing check matches, and an unchanged second preview. Test a
+docs-only change, deletion, cross-package rename, shared input and unavailable
+base; the last must select all applicable lanes. Test malformed declarations,
+missing or failing cells, incorrect checkout SHA, skipped expected jobs and
+mixed attempts; each must fail the gate. Confirm that a full passing rerun
+produces complete current-attempt evidence.
+
+Approved design: [workflow plan](https://github.com/aRustyDev/agents/issues/842#issuecomment-7235413660)
+and [shared interfaces](https://github.com/aRustyDev/agents/issues/859#issuecomment-7234750389).

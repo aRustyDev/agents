@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lanes": [
+    {
+      "id": "test",
+      "job": "test",
+      "workflow": ".github/workflows/reusable-test.yml",
+      "check": "test",
+      "events": ["pull_request", "push", "workflow_dispatch", "merge_group"],
+      "paths": ["src/**", "tests/**", "pyproject.toml", ".github/**"],
+      "cells": ["linux", "windows"],
+      "command": "python -m unittest discover -s tests",
+      "cwd": ".",
+      "permissions": "contents: read",
+      "handoffs": "Expected cells; one evidence artifact per cell and verdict",
+      "concurrency": "PR runs cancel superseded runs",
+      "prerequisites": "Python and project test suite"
+    }
+  ]
+}
