@@ -8,6 +8,9 @@ from the environment, testing, and release owners before selecting stage. The
 workflow's preflight fails when those adapters are absent, before any job can
 enter the stage environment. Do not treat this example as evidence that an
 environment, protection, signing key, identity, or deployment target exists.
+Copy the environment-planning skill's `assets/scripts/repo-opt-in.py` to
+`.github/scripts/repo-init-env/repo-opt-in.py`; see that skill's script guide
+for the reader App and other prerequisites.
 
 The `request_id` is an untrusted lookup key, never authority. The authorization
 adapter at `.github/repo-init-stage/authorize` receives a file containing that

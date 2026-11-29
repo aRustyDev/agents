@@ -38,6 +38,7 @@ jobs:
       - name: Check owner-supplied prerequisites
         run: |
           test -f .github/scripts/repo-init-deploy.py
+          test -f .github/scripts/repo-init-env/repo-opt-in.py
           test -f .github/scripts/repo-init/verify-dev.sh
           test -f .github/scripts/repo-init/deploy-dev.sh
       - uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
@@ -59,8 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          value=$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_DEV_ENABLED" --jq .value)
-          test "$value" = true
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role dev
           bash .github/scripts/repo-init/verify-dev.sh preflight
           echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Report blocked dev prerequisites
@@ -110,8 +110,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          value=$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_DEV_ENABLED" --jq .value)
-          test "$value" = true
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role dev
           rm -f "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"
           bash .github/scripts/repo-init/verify-dev.sh recheck
           python3 .github/scripts/repo-init-deploy.py --role dev \

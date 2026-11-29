@@ -39,6 +39,9 @@ to this repository and have Variables read plus the minimum additional read
 access required to inspect environment settings and attestations. Never grant
 it content, deployment, or release write access.
 
+Copy the environment-planning skill's `assets/scripts/repo-opt-in.py` to
+`.github/scripts/repo-init-env/repo-opt-in.py` before enabling a wrapper.
+
 The environment owner must verify that the App installation is limited to the
 named repository and to the approved read-only permissions, and must check the
 reserved metadata-reader secret name for collisions at repository, organization,
