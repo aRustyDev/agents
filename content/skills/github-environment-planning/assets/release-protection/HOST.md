@@ -120,6 +120,24 @@ and disposable protected environment before enabling release-key access. The
 provided local tests use fake policy dependencies and do not establish this
 fence, real GitHub App permissions, webhook ref formatting, or live activation.
 
+One candidate for narrowing the attempt race is a GitHub-evaluated job-level
+condition that permits the protected job only on run attempt 1; a retry would
+require a new workflow run. This is not a qualified fence. It depends on GitHub
+re-evaluating the condition before environment admission for every rerun type,
+and on independently verifying the exact executed workflow graph contains only
+one possible job targeting the environment. A pending-environment count does
+not prove that uniqueness. Dynamic environment names, matrices, and reusable
+workflows require particular scrutiny; mutable or unverified graph components
+cannot support this invariant. Even a proven attempt guard does not prevent
+opt-in, operation evidence, or environment protections from changing between
+the final check and callback.
+
+An unprivileged preflight's verified GitHub OIDC `workflow_sha` claim may help
+bind evidence to workflow bytes, but it must also be bound to the same
+repository, run, and attempt and to the complete graph GitHub executes. Neither
+that evidence provider nor the first-attempt restriction is implemented or
+qualified here. Never substitute either proposal for the independent fence.
+
 GitHub recommends acknowledging webhook deliveries within ten seconds. This
 host persists before acknowledging and does its network work in the worker.
 Monitor queue age and reconciliation state and protect stored webhook metadata.
