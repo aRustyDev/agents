@@ -106,23 +106,27 @@ The queue reserves `(repository_id, run_id)` when a delivery is claimed and
 keeps other deliveries for that run queued while the reservation is `processing`
 or `needs_reconciliation`. This deliberately covers every environment for the
 run. Claim and reservation occur in one SQLite transaction, and a crash leaves
-the reservation in place; unrelated runs can continue. A known successful
-callback releases the reservation when its delivery is recorded `completed`.
+the reservation in place; unrelated runs can continue. A `completed` callback
+leaves a permanent run tombstone, blocking every later delivery for that run.
 For a `needs_reconciliation` record, a trusted operator may call
-`Store.reconcile(delivery_id)` only after independently resolving the callback's
-actual outcome and confirming that releasing the reservation is safe. This
-records `reconciled` and never retries that delivery; it does not prove GitHub
-approved the intended attempt. An interrupted `processing` record may still
-belong to an active worker and cannot be reconciled by that method: stop all
-workers and investigate before any offline state repair.
+`Store.reconcile(delivery_id)` after independently investigating the callback's
+actual outcome. The resulting `reconciled` status also permanently blocks the
+same run: a new workflow run is required for a later approval. Reconciliation
+records investigation, not proof that GitHub approved the intended attempt or
+that a delayed request cannot still arrive. An interrupted `processing` record
+may still belong to an active worker and cannot be reconciled by that method:
+stop all workers and investigate before any offline state repair.
 
-On upgrade, unresolved records created by the older queue have no stored run
-identity and block all claims. Stop workers, preserve the database, and
-independently reconcile each unmapped queued, processing, or ambiguous record
-before offline state repair. Do not infer an attempt from a pending-environments
-response or clear an unknown callback solely because its HTTP response was lost.
-The reservation is host-side recovery control, not a GitHub admission fence or
-authorization-change control.
+On upgrade, records created by the older queue have no stored run identity.
+Unknown-target queued, processing, ambiguous, completed, and reconciled records
+block all claims, including unrelated runs, until trusted offline migration.
+Stop all workers, preserve the original database, and independently inspect and
+map each record to its exact repository and run before repair. Never discard a
+completed or reconciled tombstone just to restore throughput. If its target or
+callback outcome cannot be established, keep the host blocked. Do not infer an
+attempt from a pending-environments response or clear an unknown callback solely
+because its HTTP response was lost. The reservation is host-side defense in
+depth, not a GitHub admission fence or authorization-change control.
 
 `Store` uses SQLite transactions as a durable queue and an exclusive,
 database-wide callback lock in a separate database file, so a slow callback
@@ -231,6 +235,12 @@ and [specific-job](https://github.com/aRustyDev/issue-868-protection-fixture/act
 reruns each skipped that job on attempt 2, ran no steps, and had no pending
 environment. No approval callback was sent. These observations cover that
 fixture, not other workflow graphs or a delayed callback crossing attempts.
+
+In a separate [two-job fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46324516749),
+the unprivileged upstream job completed while the guarded release job waited.
+GitHub rejected a request to rerun that completed upstream job at that time.
+This is one observed workflow and does not establish a platform guarantee for
+other graphs, rerun paths, or an in-flight callback.
 
 In a separate [disposable run](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46232603783)
 without the attempt-1 guard, a canceled attempt and its later rerun produced

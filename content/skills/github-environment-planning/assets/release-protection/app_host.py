@@ -160,8 +160,9 @@ class Store:
             db.execute("CREATE TABLE IF NOT EXISTS deliveries (delivery TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL)")
             columns = {row[1] for row in db.execute("PRAGMA table_info(deliveries)")}
             if "target" not in columns:
-                # Old unresolved records have unknown targets and block claims
-                # globally until an operator reconciles them offline.
+                # Legacy records have unknown targets. Every record that may
+                # have produced a callback blocks claims globally until an
+                # operator resolves and safely maps it offline.
                 db.execute("ALTER TABLE deliveries ADD COLUMN target TEXT")
             db.execute("CREATE INDEX IF NOT EXISTS deliveries_target_status ON deliveries(target, status)")
 
@@ -198,13 +199,13 @@ class Store:
         with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("SELECT 1 FROM deliveries WHERE target IS NULL AND "
-                          "status IN ('queued', 'processing', 'needs_reconciliation') LIMIT 1").fetchone():
+                          "status IN ('queued', 'processing', 'needs_reconciliation', 'completed', 'reconciled') LIMIT 1").fetchone():
                 return None
             row = db.execute(
                 "SELECT q.delivery, q.body, q.signature, q.event FROM deliveries AS q "
                 "WHERE q.status='queued' AND NOT EXISTS "
                 "(SELECT 1 FROM deliveries AS held WHERE held.target=q.target "
-                "AND held.status IN ('processing', 'needs_reconciliation')) "
+                "AND held.status IN ('processing', 'needs_reconciliation', 'completed', 'reconciled')) "
                 "ORDER BY q.rowid LIMIT 1").fetchone()
             if row:
                 db.execute("UPDATE deliveries SET status='processing' WHERE delivery=?", (row[0],))
@@ -220,7 +221,7 @@ class Store:
                 raise HostError("Delivery is not being processed")
 
     def reconcile(self, delivery):
-        """Record an operator-reconciled ambiguous delivery; never retries it."""
+        """Record reconciliation without reopening the callback target."""
         with closing(self._connect()) as db, db:
             changed = db.execute("UPDATE deliveries SET status='reconciled' WHERE delivery=? "
                                  "AND status='needs_reconciliation' AND target IS NOT NULL", (delivery,)).rowcount

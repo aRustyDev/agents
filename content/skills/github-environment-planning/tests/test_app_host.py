@@ -112,6 +112,23 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(len(self.github.posts), 1)
         self.assertFalse(host.process_one())
 
+    def test_completed_callback_blocks_distinct_later_delivery_after_restart(self):
+        host = self.host(lambda snapshot, github: True,
+                         lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+        self.assertEqual(self.send(host), '202 Accepted')
+        self.assertTrue(host.process_one())
+        self.assertEqual(len(self.github.posts), 1)
+        later = dict(self.payload, fixture_nonce='later-deployment-request')
+        raw = json.dumps(later).encode()
+        signature = 'sha256=' + hmac.new(self.secret, raw, hashlib.sha256).hexdigest()
+        self.assertEqual(self.send(host, HTTP_X_GITHUB_DELIVERY='ffffffff-ffff-ffff-ffff-ffffffffffff',
+                                   HTTP_X_HUB_SIGNATURE_256=signature, CONTENT_LENGTH=str(len(raw)),
+                                   **{'wsgi.input': io.BytesIO(raw)}), '202 Accepted')
+        host.store = app_host.Store(self.db)
+        self.assertFalse(host.process_one())
+        self.assertEqual(len(self.github.posts), 1)
+        self.assertEqual(self.state(), [('completed',), ('queued',)])
+
     def test_ambiguous_callback_never_automatically_retries(self):
         def fail(path, data):
             raise OSError('lost reply')
@@ -145,9 +162,9 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(self.state(), [('needs_reconciliation',), ('queued',)])
         self.assertEqual(len(calls), 1)
         # This operator action is valid only after independently resolving the
-        # uncertain callback; it does not establish attempt identity.
+        # uncertain callback; the run remains permanently quarantined.
         restarted.reconcile(first_delivery)
-        self.assertIsNotNone(restarted.claim())
+        self.assertIsNone(restarted.claim())
 
     def test_crash_reservation_blocks_same_run_but_not_another_run(self):
         for delivery, body, run in [('one', b'one', 42), ('two', b'two', 42), ('three', b'three', 43)]:
