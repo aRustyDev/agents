@@ -63,6 +63,19 @@ jobs:
           test "$value" = true
           bash .github/scripts/repo-init/verify-dev.sh preflight
           echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Report blocked dev prerequisites
+        if: failure()
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          Dev preflight could not verify its prerequisites. The deployment job cannot enter the environment.
+
+          - Environment planning and repository configuration owners must verify repository opt-in, reader access, environment protections, and the provisioned target.
+          - The artifact or release owner must verify the eligible source revision and signed producer artifact evidence.
+          - The deployment owner must supply the reviewed verifier, deploy script, and scoped provider identity.
+
+          Inspect the failed preflight step for the unresolved prerequisite.
+          SUMMARY
   deploy:
     needs: preflight
     if: ${{ needs.preflight.outputs.ready == 'true' }}

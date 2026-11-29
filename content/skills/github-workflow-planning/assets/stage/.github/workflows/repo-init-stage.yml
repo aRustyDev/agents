@@ -59,6 +59,19 @@ jobs:
             --output "$RUNNER_TEMP/stage-authorization.json"
           echo "authorization=$(jq -c . "$RUNNER_TEMP/stage-authorization.json")" >> "$GITHUB_OUTPUT"
           echo 'authorized=true' >> "$GITHUB_OUTPUT"
+      - name: Report blocked stage prerequisites
+        if: failure()
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          Stage preflight could not verify its prerequisites. The stage job cannot enter the environment.
+
+          - Environment planning and repository configuration owners must verify repository opt-in, reader access, stage protections, and the provisioned target.
+          - The release owner must verify the eligible release request, source revision, and signed producer artifact evidence.
+          - The deployment and testing owners must supply the reviewed stage adapters and scoped provider identity.
+
+          Inspect the failed preflight step for the unresolved prerequisite.
+          SUMMARY
 
   stage:
     needs: preflight
