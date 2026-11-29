@@ -120,6 +120,53 @@ and disposable protected environment before enabling release-key access. The
 provided local tests use fake policy dependencies and do not establish this
 fence, real GitHub App permissions, webhook ref formatting, or live activation.
 
+## Authorization changes and callback recovery
+
+An attempt fence alone does not keep authorization evidence current. An
+operator must define and qualify how authorization changes are ordered against
+approvals. Identify every mutable input used by the selected operation,
+including the repository opt-in, branch and PR state, reviews, stage and
+release evidence, App installation, and environment and branch protections.
+For a serialized control, all permitted writers and automation for those inputs
+must participate in the same independently enforced control; a host mutex or
+an assertion that a lease exists does not constrain a GitHub writer. Account
+for GitHub-initiated changes and external evidence revocation as well. Explicitly
+identify administrators and other principals who can change or bypass the
+controls, and include their conduct in the trust assumptions. If any relevant
+writer can make an unordered change, this control is not qualified.
+
+Choose the guarantee before implementing the control. For **no new approvals
+after revocation completes**, order the revocation against callback acceptance
+and specify how already accepted approvals are handled. A callback can have
+been accepted even when its response is lost. Do not declare revocation complete,
+release the control, or retry an ambiguous callback as though it failed until
+the uncertainty is resolved under the chosen guarantee. A crash must preserve
+that uncertainty; do not rely on an expiring process-local lock to release it.
+The host records interrupted and ambiguous deliveries for reconciliation, but
+it does not enforce this change control or prove which attempt was approved.
+
+In a disposable repository test, the first policy snapshot read the real opt-in
+variable as `true`; changing it to `false` before the second snapshot caused a
+denial without a callback. Run, deployment, verifier, lock, and fence data were
+mocked in that test. It exercises the reread, not revocation after the final
+check or an independently enforced authorization control.
+
+For **no secret access after revocation completes**, an approval response alone
+is not enough: an already approved job may still be queued for a runner. The
+operator must independently establish and enforce the ordering through secret
+handoff for every affected job, or choose a weaker guarantee. GitHub documents
+that a job can access environment secrets after it is sent to a runner. Once
+the plaintext key has been handed to a runner, this host cannot recall it;
+stopping later key use requires a separate credential and token incident
+response. An in-job check can gate cooperative use but cannot undo key delivery.
+Neither the serialization control nor the secret-handoff guarantee is
+implemented or qualified here. Keep release activation blocked until the
+required controls and their crash and bypass behavior are independently proven.
+
+See GitHub's [deployment environment semantics](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments),
+[custom protection callback API](https://docs.github.com/en/rest/actions/workflow-runs#review-custom-deployment-protection-rules-for-a-workflow-run),
+and [App private-key management](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps).
+
 One candidate for narrowing the attempt race is a GitHub-evaluated job-level
 condition that permits the protected job only on run attempt 1; a retry would
 require a new workflow run. This is not a qualified fence. It depends on GitHub
@@ -144,8 +191,10 @@ fixture, not other workflow graphs or a delayed callback crossing attempts.
 An unprivileged preflight's verified GitHub OIDC `workflow_sha` claim may help
 bind evidence to workflow bytes, but it must also be bound to the same
 repository, run, and attempt and to the complete graph GitHub executes. Neither
-that evidence provider nor the first-attempt restriction is implemented or
-qualified here. Never substitute either proposal for the independent fence.
+that evidence provider nor the first-attempt restriction is qualified here.
+The isolated [graph evidence checker](GRAPH.md) provides binding checks but
+requires trusted adapters and independent graph review. Never substitute either
+proposal for the independent fence.
 
 GitHub recommends acknowledging webhook deliveries within ten seconds. This
 host persists before acknowledging and does its network work in the worker.

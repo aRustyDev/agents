@@ -66,6 +66,15 @@ mechanism against reruns, cancellation, replay, and administrative bypass. If
 the guarantee cannot be proven, return failure and keep release disabled. This
 core ships no production fence implementation.
 
+The attempt fence must be accompanied by qualified ordering of authorization
+changes against approvals. Opt-in, branch and PR state, release evidence, and
+protections can change after the final read. A host-local lock cannot constrain
+other GitHub writers. The operator must define whether revocation stops new
+approvals or also prevents subsequent secret delivery, and account for accepted
+callbacks with lost responses, crashes, administrators, and any key already
+delivered to a runner. The required control is not supplied by this core; see
+the [authorization change and recovery contract](HOST.md#authorization-changes-and-callback-recovery).
+
 `verify_operation(snapshot, github)` is mandatory trusted code maintained by
 the environment and release owners. It must independently confirm:
 

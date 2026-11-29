@@ -1,0 +1,146 @@
+"""Narrow, offline-composable workflow graph evidence; not an admission fence.
+
+All adapters and configuration are host trust anchors, never webhook inputs.
+See GRAPH.md for their mandatory contracts and qualification requirements.
+"""
+from dataclasses import dataclass
+import hashlib
+import re
+import time
+
+
+class GraphDenied(Exception):
+    """Evidence is missing, inconsistent, or unavailable."""
+
+
+@dataclass(frozen=True)
+class GraphConfig:
+    repository_id: int
+    run_workflow_id: int
+    workflow_ref: str
+    workflow_path: str
+    default_ref: str
+    event: str
+    audience: str
+    preflight_job_name: str
+    reviewed_sha256: tuple
+
+
+@dataclass(frozen=True)
+class JobListing:
+    """An adapter's complete, authenticated result for a single run attempt."""
+    run_id: int
+    attempt: int
+    total_count: int
+    jobs: tuple
+    complete: bool
+
+
+def _positive(value):
+    return type(value) is int and value > 0
+
+
+def _require(condition):
+    if not condition:
+        raise GraphDenied('Workflow graph evidence unavailable or inconsistent')
+
+
+class GraphEvidence:
+    """Check signed preflight identity and reviewed immutable workflow bytes.
+
+    validate_token(token, issuer, audience) must verify a JWT against GitHub's
+    trusted keys, allowed algorithms, issuer, audience and temporal claims. It
+    must return verified claims or raise. list_jobs(run_id, attempt) must read
+    every page from GitHub and return JobListing. read_workflow(path, sha) must
+    fetch exact bytes at the commit from the configured repository. None may
+    derive its trust anchors from the token or the triggering request.
+    """
+    def __init__(self, config, validate_token, list_jobs, read_workflow, clock=time.time):
+        self.config = config
+        self.validate_token = validate_token
+        self.list_jobs = list_jobs
+        self.read_workflow = read_workflow
+        self.clock = clock
+
+    def verify(self, token, snapshot):
+        try:
+            self._verify(token, snapshot)
+            return True
+        except Exception:
+            return False
+
+    def _verify(self, token, snapshot):
+        cfg = self.config
+        _require(isinstance(cfg, GraphConfig) and _positive(cfg.repository_id)
+                 and _positive(cfg.run_workflow_id)
+                 and isinstance(cfg.workflow_path, str)
+                 and re.fullmatch(r'\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml', cfg.workflow_path)
+                 and all(isinstance(v, str) and v for v in
+                         (cfg.workflow_ref, cfg.default_ref, cfg.event, cfg.audience, cfg.preflight_job_name))
+                 and cfg.default_ref.startswith('refs/heads/')
+                 and re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/'
+                                  + re.escape(cfg.workflow_path) + '@' + re.escape(cfg.default_ref),
+                                  cfg.workflow_ref)
+                 and cfg.event in ('push', 'workflow_run')
+                 and isinstance(cfg.reviewed_sha256, tuple) and bool(cfg.reviewed_sha256)
+                 and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v)
+                         for v in cfg.reviewed_sha256)
+                 and len(set(cfg.reviewed_sha256)) == len(cfg.reviewed_sha256))
+        _require(callable(self.validate_token) and callable(self.list_jobs) and callable(self.read_workflow)
+                 and callable(self.clock) and isinstance(token, str) and 0 < len(token) <= 32768
+                 and isinstance(snapshot, dict))
+        run_id = snapshot.get('run_id')
+        attempt = snapshot.get('attempt')
+        sha = snapshot.get('sha')
+        _require(_positive(run_id) and type(attempt) is int and attempt == 1
+                 and type(snapshot.get('repository_id')) is int and snapshot['repository_id'] == cfg.repository_id
+                 and type(snapshot.get('workflow_id')) is int and snapshot['workflow_id'] == cfg.run_workflow_id
+                 and snapshot.get('workflow_path') == cfg.workflow_path
+                 and snapshot.get('ref') == cfg.default_ref and snapshot.get('event') == cfg.event
+                 and isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha))
+        claims = self.validate_token(token, 'https://token.actions.githubusercontent.com', cfg.audience)
+        _require(isinstance(claims, dict)
+                 and claims.get('iss') == 'https://token.actions.githubusercontent.com'
+                 and claims.get('aud') == cfg.audience
+                 and claims.get('repository_id') == str(cfg.repository_id)
+                 and claims.get('run_id') == str(run_id)
+                 and claims.get('run_attempt') == str(attempt)
+                 and claims.get('workflow_ref') == cfg.workflow_ref
+                 and claims.get('ref') == cfg.default_ref and claims.get('ref_type') == 'branch'
+                 and claims.get('event_name') == cfg.event and claims.get('sha') == sha)
+        now = self.clock()
+        _require(type(now) in (int, float) and type(claims.get('exp')) is int
+                 and type(claims.get('iat')) is int and claims['iat'] <= now < claims['exp']
+                 and (claims.get('nbf') is None or type(claims['nbf']) is int and claims['nbf'] <= now))
+        workflow_sha = claims.get('workflow_sha')
+        check_id = claims.get('check_run_id')
+        _require(isinstance(workflow_sha, str) and re.fullmatch(r'[0-9a-f]{40}', workflow_sha)
+                 and isinstance(check_id, str) and re.fullmatch(r'[1-9][0-9]*', check_id))
+        reusable_claims = ('job_workflow_ref' in claims, 'job_workflow_sha' in claims)
+        _require(reusable_claims == (False, False)
+                 or (reusable_claims == (True, True)
+                     and claims['job_workflow_ref'] == cfg.workflow_ref
+                     and claims['job_workflow_sha'] == workflow_sha))
+        listing = self.list_jobs(run_id, attempt)
+        _require(isinstance(listing, JobListing) and listing.complete is True
+                 and type(listing.run_id) is int and listing.run_id == run_id
+                 and type(listing.attempt) is int and listing.attempt == attempt
+                 and isinstance(listing.jobs, tuple) and type(listing.total_count) is int
+                 and listing.total_count == len(listing.jobs) and len(listing.jobs) > 0)
+        seen_ids = set()
+        seen_names = set()
+        matches = []
+        for job in listing.jobs:
+            _require(isinstance(job, dict) and _positive(job.get('id'))
+                     and type(job.get('run_id')) is int and job['run_id'] == run_id
+                     and type(job.get('run_attempt')) is int and job['run_attempt'] == attempt
+                     and isinstance(job.get('name'), str) and bool(job['name'])
+                     and job['id'] not in seen_ids and job['name'] not in seen_names)
+            seen_ids.add(job['id'])
+            seen_names.add(job['name'])
+            if job['name'] == cfg.preflight_job_name:
+                matches.append(job)
+        _require(len(matches) == 1 and str(matches[0]['id']) == check_id)
+        contents = self.read_workflow(cfg.workflow_path, workflow_sha)
+        _require(isinstance(contents, bytes) and 0 < len(contents) <= 1024 * 1024
+                 and hashlib.sha256(contents).hexdigest() in cfg.reviewed_sha256)
