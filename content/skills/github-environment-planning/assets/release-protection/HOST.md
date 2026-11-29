@@ -210,6 +210,13 @@ reruns each skipped that job on attempt 2, ran no steps, and had no pending
 environment. No approval callback was sent. These observations cover that
 fixture, not other workflow graphs or a delayed callback crossing attempts.
 
+In a separate disposable run without the attempt-1 guard, the first attempt
+was canceled while waiting and its rerun produced a different pending
+deployment under the same run and callback endpoint. The delayed callback was
+not sent, so the outcome of applying it to that later attempt remains untested.
+Do not infer attempt-specific callback binding from the distinct deployment
+IDs: the callback request identifies the run and environment.
+
 An unprivileged preflight's verified GitHub OIDC `workflow_sha` claim may help
 bind evidence to workflow bytes, but it must also be bound to the same
 repository, run, and attempt and to the complete graph GitHub executes. Neither
