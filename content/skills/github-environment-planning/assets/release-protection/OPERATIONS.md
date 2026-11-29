@@ -30,6 +30,15 @@ own cryptographic and authoritative checks, otherwise they must raise.
 - `verify_release_app(snapshot, app_id, installation_id, github)` verifies the
   configured release App and installation for the named repository. It must
   not request the release private key from the protected environment.
+- `verify_source_ref(snapshot, github)` is mandatory when `webhook_ref` is the
+  bare default branch name. It must establish from authenticated historical
+  event evidence that the triggering ref was exactly
+  `refs/heads/<configured default branch>`, bound to the snapshot's repository,
+  workflow, run, attempt, event, SHA and deployment. A run's `head_branch`,
+  commit ancestry, or the current absence of an equally named tag does not
+  establish the historical ref. Reject missing, stale, or ambiguous evidence.
+  There is currently no qualified provider of this proof; bare-ref requests
+  therefore remain blocked until one is implemented and validated.
 - `verify_bootstrap(snapshot, github)` verifies the eligible protected push,
   selected package/version baseline, single writer and any prior PR. It must
   support the first run with no prior PR or tags.

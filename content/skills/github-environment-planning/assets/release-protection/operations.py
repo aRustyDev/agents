@@ -134,6 +134,11 @@ class OperationVerifier:
         _require(isinstance(snapshot, dict) and type(snapshot.get("repository_id")) is int
                  and snapshot["repository_id"] == cfg.repository_id and _sha(snapshot.get("sha"))
                  and snapshot.get("ref") == f"refs/heads/{cfg.default_branch}", "Wrong repository or ref")
+        webhook_ref = snapshot.get("webhook_ref")
+        _require(webhook_ref in (cfg.default_branch, snapshot["ref"]), "Wrong signed webhook ref")
+        if webhook_ref == cfg.default_branch:
+            _require(self.evidence.verify_source_ref(snapshot, github) is True,
+                     "Bare webhook ref is not independently bound to the default branch")
         _require(_positive(snapshot.get("installation_id"))
                  and snapshot["installation_id"] != cfg.release_installation_id,
                  "The policy installation must be separate from the release App")

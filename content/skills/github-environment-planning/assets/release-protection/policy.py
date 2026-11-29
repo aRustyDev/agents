@@ -101,7 +101,8 @@ def _parse_request(config, raw_body, signature, event, secret):
         sha, ref, trigger = payload["sha"], payload["ref"], payload["event"]
         if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise Denied("Invalid workflow SHA")
-        if ref != f"refs/heads/{config.default_branch}":
+        branch_ref = f"refs/heads/{config.default_branch}"
+        if ref not in (config.default_branch, branch_ref):
             raise Denied("Workflow does not run on the protected default branch")
         callback = urlsplit(payload["deployment_callback_url"])
         configured = urlsplit(config.api_origin)
@@ -112,7 +113,8 @@ def _parse_request(config, raw_body, signature, event, secret):
         match = re.fullmatch(re.escape(prefix) + r"([1-9][0-9]*)/deployment_protection_rule", callback.path)
         if not match:
             raise Denied("Untrusted callback path")
-        return {"run_id": int(match.group(1)), "deployment_id": deployment_id, "sha": sha, "ref": ref, "event": trigger}
+        return {"run_id": int(match.group(1)), "deployment_id": deployment_id, "sha": sha,
+                "ref": branch_ref, "webhook_ref": ref, "event": trigger}
     except (KeyError, TypeError, ValueError, UnicodeDecodeError) as error:
         raise Denied("Malformed protection webhook") from error
 
@@ -178,7 +180,8 @@ def approve(config, raw_body, signature, event, secret, github, verify_operation
 
     github.get/post are authenticated API calls rooted at config.api_origin.
     verify_operation(snapshot, github) must independently establish operation and
-    protection evidence and return True; lock(key) is a durable exclusive lock.
+    protection evidence, including the exact source branch for a bare webhook
+    ref, and return True; lock(key) is a durable exclusive lock.
     fence(snapshot, github) must hold an independently enforced admission fence
     over the exact callback through completion; it yields an object exposing
     confirm(snapshot, github), returning True only for a still-valid fence.

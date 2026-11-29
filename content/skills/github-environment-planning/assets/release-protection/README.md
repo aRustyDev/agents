@@ -16,10 +16,12 @@ accepts only a `requested` event for the configured environment and protected
 default ref, and validates the callback URL against the configured HTTPS API
 origin and exact repository/run endpoint. It never fetches the URL supplied by
 the webhook. GitHub permits a null `deployment` and does not clearly guarantee
-the top-level `ref` format across all events. This core deliberately rejects a
-missing deployment ID and accepts only `refs/heads/<configured default branch>`.
-Verify actual signed deliveries for the intended product and event before
-activation; do not relax these checks without an authoritative binding.
+the top-level `ref` format across all events. This core rejects a missing
+deployment ID and accepts the configured default branch's full or bare name.
+The signed original is retained as `webhook_ref`: a bare name is ambiguous
+between a branch and a tag and must be independently bound to the exact
+historical branch by the operation verifier. In the absence of that proof it
+must fail closed. Verify actual signed deliveries before activation.
 
 Configure numeric repository, installation and environment IDs; the real
 repository-level opt-in name; and an allowlist of `WorkflowRule` entries. Each
@@ -73,6 +75,10 @@ the environment and release owners. It must independently confirm:
   exact run **attempt**, App installation, workflow and environment; the
   GitHub webhook itself does not carry an attempt, and the pending-environments
   endpoint alone does not prove this binding;
+- when `webhook_ref` is bare, authenticated historical evidence proves its
+  exact source was the configured branch for this repository, workflow, run,
+  attempt, event, SHA and deployment; a current branch name or tag lookup is
+  insufficient;
 - the workflow revision is authorized and its operation's evidence matches the
   current repository and source. Bootstrap verifies the eligible protected
   push and configured App. RC update verifies the trusted observer, App-authored

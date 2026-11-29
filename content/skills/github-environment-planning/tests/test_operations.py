@@ -25,6 +25,7 @@ class Evidence:
                                          'assets_digest': 'sha256:' + 'd' * 64}}
 
     def verify_protections(self, *args): return self.allowed
+    def verify_source_ref(self, *args): return self.allowed
     def verify_release_app(self, *args): return self.allowed
     def verify_bootstrap(self, *args): return self.allowed
     def verify_issuance(self, *args): return self.allowed
@@ -78,6 +79,7 @@ class OperationTests(unittest.TestCase):
         self.api = GitHub()
         self.verifier = module.OperationVerifier(config, self.evidence)
         self.snapshot = {'repository_id': 1, 'installation_id': 12, 'sha': 'a' * 40, 'ref': 'refs/heads/main',
+                         'webhook_ref': 'refs/heads/main',
                          'operation': 'bootstrap', 'event': 'push'}
 
     def test_bootstrap_requires_verified_owner_and_protected_ancestry(self):
@@ -150,6 +152,21 @@ class OperationTests(unittest.TestCase):
         self.assertFalse(self.verifier(self.snapshot, self.api))
         self.verifier.evidence = self.evidence
         self.snapshot['ref'] = 'refs/tags/v1.0.0'
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
+    def test_bare_ref_requires_independent_exact_historical_branch_evidence(self):
+        self.snapshot['webhook_ref'] = 'main'
+        seen = []
+        self.evidence.verify_source_ref = lambda snapshot, github: seen.append(snapshot.copy()) or True
+        self.assertTrue(self.verifier(self.snapshot, self.api))
+        self.assertEqual(seen, [self.snapshot])
+        self.evidence.verify_source_ref = lambda *args: False
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.evidence.verify_source_ref = None
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.snapshot['webhook_ref'] = 'refs/tags/main'
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.snapshot.pop('webhook_ref')
         self.assertFalse(self.verifier(self.snapshot, self.api))
 
     def test_policy_and_release_installations_must_be_independent(self):
