@@ -6,6 +6,11 @@ invocation permissions and every alternate writer. This code does not prove
 that protection or prevent administrative rollback. Deploy disabled and invoke
 only synchronously, with no automatic invocation, SDK or proxy retries. A lost
 response is ambiguous; do not retry or infer history from the current read.
+
+The public client-context marker is a fixture-only synchronous-invocation gate,
+not a secret or caller authentication. It relies on Lambda supplying the real
+context object and not passing ClientContext on asynchronous Invoke calls.
+It does not cancel in-flight synchronous calls or prove the queue is drained.
 """
 import os
 
@@ -17,11 +22,18 @@ _DOMAIN = 'a' * 64
 _INCARNATION = 'b' * 64
 _SNAPSHOT = 'c' * 64
 _REPOSITORY = 1
+_CLIENT_CONTEXT = {'purpose': 'issue-868-fixture-synchronous-v1'}
 
 
 def handler(event, context):
     """Submit one code-constructed transaction and confirm current fixture state."""
-    if (type(event) is not dict or event
+    try:
+        client_context = getattr(context, 'client_context', None)
+        marker = getattr(client_context, 'custom', None)
+    except Exception:
+        raise RuntimeError('Fixture request denied') from None
+    if (type(event) is not dict or event or type(marker) is not dict
+            or marker != _CLIENT_CONTEXT
             or os.environ.get('FIXTURE_INITIALIZATION_ENABLED') != 'true'):
         raise RuntimeError('Fixture request denied')
     try:

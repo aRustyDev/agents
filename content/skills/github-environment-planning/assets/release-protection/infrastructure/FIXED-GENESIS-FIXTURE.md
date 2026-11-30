@@ -39,12 +39,25 @@ are isolated. Do not enable any journal ingress on the basis of this fixture.
 
 For a future approved live test, use only an empty disposable fixture, allow
 only a reviewed synchronous invocation with `{}`, and disable retries at every
-client and proxy. This template does not enforce synchronous-only invocation:
+client and proxy. The current initializer additionally requires a public marker
+in the Lambda-provided client context: the base64 encoding of
+`{"custom":{"purpose":"issue-868-fixture-synchronous-v1"}}`. AWS documents
+that its Invoke API passes client context only for synchronous invocations.
+An event payload containing a marker does not supply the runtime context. This
+gate assumes AWS supplies an authentic context to the deployed code; it does
+not authenticate the caller, exclude other event sources, cancel in-flight
+synchronous requests, prove a queue drained, or protect code or configuration.
+Any principal that can invoke synchronously can copy the public marker. Test
+the context's actual shape and gate behavior before relying on this defense.
+See the [Invoke API](https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html)
+and [Python context object](https://docs.aws.amazon.com/lambda/latest/dg/python-context.html).
+
+This template does not prevent asynchronous invocation:
 same-account identities with broad Lambda permissions may invoke it, including
 asynchronously. Lambda can queue and retry asynchronous events, and reserved
 concurrency zero does not prove queued requests have drained. **This blocks
-production qualification** until effective invocation policies exclude all asynchronous
-callers and preexisting queued work is independently excluded; omitting event
+production qualification** until effective invocation policies exclude all
+asynchronous callers and preexisting queued work is independently excluded; omitting event
 sources and APIs does not establish either condition. Review the AWS
 [identity-based invocation permissions](https://docs.aws.amazon.com/lambda/latest/dg/access-control-identity-based.html)
 and [asynchronous retry behavior](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html).
@@ -67,8 +80,9 @@ role, function, log group, table and artifact cleanup; do not touch unrelated
 resources or recovery history. The template disables PITR for this disposable
 fixture, and must not be applied to an existing or production table.
 
-In one live synthetic fixture, the deployed package digest, table ID, role ID,
-disabled state and absence of event-source mappings were checked before
+Before the client-context gate was added, one live synthetic fixture checked
+the deployed package digest, table ID, role ID, disabled state and absence of
+event-source mappings before
 activation. The deployment principal was explicitly denied a direct table
 write, and a separate read-only principal was explicitly denied invocation by
 the installed function resource policy. One synchronous invocation reported
@@ -81,3 +95,30 @@ independently read the table, prove which invocation won, drain a potential
 asynchronous queue, enumerate all administrative paths, or establish journal
 anti-rollback. It did not use a GitHub callback or release credential and does
 not qualify ingress, recovery or production authorization controls.
+
+A subsequent disposable fixture used a separately authenticated reader role
+and a temporary table policy exception for reads; writes by that reader and
+its direct invocation of the initializer were denied. Before enrollment the
+reader saw the pinned table empty. After one synchronous fixture invocation,
+the reader independently verified the exact two-row genesis using an atomic
+transactional read, scanned the table with consistent reads and found no extra
+rows, and rechecked the table identity. The initializer was disabled before
+that observation. The separate stack, table, function, role, log group, exact
+artifact version and bucket were removed; no matching system backup was found.
+
+The reader implementation is `verify_synthetic_genesis.py`. Its full-table
+scan is not a snapshot, and the fixture does not establish quiescence or
+independent administration. A current read cannot prove which invocation
+created the state, rule out an intervening privileged change, establish
+anti-rollback, or qualify recovery or GitHub authorization controls.
+
+A separate live Lambda fixture with no journal or table permissions reported
+the public client-context marker for a synchronous invocation. It reported no
+marker for one asynchronous invocation, even with the marker supplied in the
+request header and event body. The fixture function, execution role and log
+group were removed. This tests context transport in those invocations; it does
+not prove queue drainage, caller identity, or the behavior of all event
+sources. AWS documents that new asynchronous events submitted when reserved
+concurrency is zero go to a configured failure destination or dead-letter
+queue without retries; this does not show that older or in-flight events have
+drained. See [asynchronous invocation records](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html).

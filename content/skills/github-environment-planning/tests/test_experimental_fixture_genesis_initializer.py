@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -39,6 +40,11 @@ class GenesisClient(AtomicReadClient):
         return self.write_response
 
 
+def sync_context():
+    return SimpleNamespace(client_context=SimpleNamespace(
+        custom={'purpose': 'issue-868-fixture-synchronous-v1'}))
+
+
 class InitializerTests(unittest.TestCase):
     def setUp(self):
         self.client = GenesisClient()
@@ -47,7 +53,7 @@ class InitializerTests(unittest.TestCase):
 
     def run_handler(self, event=None):
         with patch.dict(os.environ, self.env, clear=True), patch.object(initializer.dynamo, 'make_client', return_value=self.client):
-            return initializer.handler({} if event is None else event, None)
+            return initializer.handler({} if event is None else event, sync_context())
 
     def test_fixed_synthetic_transaction_and_full_confirmation(self):
         self.assertEqual(self.run_handler(), {'result': 'synthetic-genesis-observed'})
@@ -70,7 +76,23 @@ class InitializerTests(unittest.TestCase):
         with patch.object(initializer.dynamo, 'make_client') as make:
             for event in (None, [], {'table': fixture.ARN}, {'request': {}}, ''):
                 with self.subTest(event=event), self.assertRaises(RuntimeError):
-                    initializer.handler(event, None)
+                    initializer.handler(event, sync_context())
+            make.assert_not_called()
+
+    def test_missing_or_spoofed_client_context_rejected_before_creating_client(self):
+        contexts = (None, SimpleNamespace(client_context=None),
+                    SimpleNamespace(client_context=SimpleNamespace(custom=None)),
+                    SimpleNamespace(client_context=SimpleNamespace(custom={})),
+                    SimpleNamespace(client_context=SimpleNamespace(custom={
+                        'purpose': 'issue-868-fixture-synchronous-v1', 'extra': 'value'})))
+        with patch.dict(os.environ, self.env, clear=True), patch.object(initializer.dynamo, 'make_client') as make:
+            for context in contexts:
+                with self.subTest(context=context), self.assertRaises(RuntimeError):
+                    initializer.handler({}, context)
+            # A marker in the event cannot substitute for the runtime context.
+            with self.assertRaises(RuntimeError):
+                initializer.handler({'client_context': {'custom': {
+                    'purpose': 'issue-868-fixture-synchronous-v1'}}}, None)
             make.assert_not_called()
 
     def test_bad_table_identity_stops_before_write(self):
@@ -88,7 +110,7 @@ class InitializerTests(unittest.TestCase):
                 else:
                     env['FIXTURE_INITIALIZATION_ENABLED'] = flag
                 with patch.dict(os.environ, env, clear=True), self.assertRaises(RuntimeError):
-                    initializer.handler({}, None)
+                    initializer.handler({}, sync_context())
                 make.assert_not_called()
 
     def test_ambiguous_outcomes_do_not_retry_or_disclose_error(self):
