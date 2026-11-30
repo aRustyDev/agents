@@ -117,6 +117,13 @@
                   ],
                   "Resource": {
                     "Ref": "JournalTableArn"
+                  },
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}"
+                      }
+                    }
                   }
                 },
                 {
@@ -129,10 +136,30 @@
                     "Ref": "JournalTableArn"
                   },
                   "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}"
+                      }
+                    },
                     "ForAnyValue:StringEquals": {
                       "dynamodb:EnclosingOperation": [
                         "TransactWriteItems"
                       ]
+                    }
+                  }
+                },
+                {
+                  "Sid": "DenyJournalAccessOutsidePinnedFunction",
+                  "Effect": "Deny",
+                  "Action": "dynamodb:*",
+                  "Resource": {
+                    "Ref": "JournalTableArn"
+                  },
+                  "Condition": {
+                    "ArnNotEqualsIfExists": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}"
+                      }
                     }
                   }
                 },

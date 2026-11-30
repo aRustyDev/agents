@@ -5,6 +5,14 @@ automatic deployment, an anti-rollback authority, or permission to use a real
 release key, GitHub callback, repository, or authorization state. The helper
 only prepares local nonsecret files. No helper command below calls AWS.
 
+The temporary initializer procedure below is not qualified: a request accepted
+before revocation may still finish later. The separate offline fixed-genesis
+model explores a service-owned, identical conditional transaction that would
+make delayed duplicates harmless after the exact genesis exists. It is not an
+AWS implementation, and depends on independently excluding all other writers,
+deletion, rollback, service-code changes and role misuse. Do not treat either
+approach as ready to activate ingress.
+
 `journal-fixture-prerequisites.json` creates a versioned private artifact bucket
 and three separate roles trusted by an explicitly supplied operator role. Route
 permissions are disabled by default, and the initializer has no permissions.

@@ -48,6 +48,22 @@ class InfrastructureTests(unittest.TestCase):
                          ['TransactWriteItems'])
         self.assertEqual(writes[0]['Resource'], {'Ref': 'JournalTableArn'})
 
+    def test_runtime_role_pins_all_journal_access_to_unqualified_function_arn(self):
+        role = load('journal-runtime-disabled.json')['Resources']['RuntimeRole']['Properties']
+        statements = role['Policies'][0]['PolicyDocument']['Statement']
+        expected = {'Fn::Sub': 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'}
+        journal_allows = [s for s in statements if s['Effect'] == 'Allow'
+                          and s.get('Resource') == {'Ref': 'JournalTableArn'}]
+        actions = {action for statement in journal_allows for action in statement['Action']}
+        self.assertEqual(actions, {'dynamodb:DescribeTable', 'dynamodb:GetItem', 'dynamodb:Query',
+                                   'dynamodb:PutItem', 'dynamodb:UpdateItem'})
+        for statement in journal_allows:
+            self.assertEqual(statement['Condition']['ArnEquals']['lambda:SourceFunctionArn'], expected)
+        denied = next(s for s in statements if s.get('Sid') == 'DenyJournalAccessOutsidePinnedFunction')
+        self.assertEqual((denied['Effect'], denied['Action'], denied['Resource']),
+                         ('Deny', 'dynamodb:*', {'Ref': 'JournalTableArn'}))
+        self.assertEqual(denied['Condition']['ArnNotEqualsIfExists']['lambda:SourceFunctionArn'], expected)
+
     def test_policy_templates_separate_action_and_recovery_and_deny_direct_invoke(self):
         api = load('journal-runtime-disabled.json')['Resources']['Api']['Properties']['Policy']['Statement']
         intents = next(statement for statement in api if statement['Sid'] == 'DenyNonActionReservation')

@@ -39,6 +39,26 @@ independent confirmation of every boundary below. The IAM role permits only
 transaction-enclosed item writes to the pinned table, but transactions can
 still be unconditional: the role and its deployment must remain trusted.
 
+The runtime role's identity policy allows DynamoDB access only from the pinned
+unqualified function ARN and explicitly denies table operations when
+`lambda:SourceFunctionArn` is absent or different. This can limit use of the
+role by another Lambda, but does not establish that credentials from the pinned
+function cannot be reused. AWS documents the condition for
+[identity policies and SCPs, not resource policies](https://docs.aws.amazon.com/lambda/latest/dg/permissions-source-function-arn.html).
+The template does not establish that the condition is enforced in the account:
+test it against the real function and a separate function using the same role.
+Protect `iam:PassRole`, the role and its policies, function code and
+configuration, function deletion and recreation, and administrators who can
+change those protections. The same function ARN does not prove that its code
+has not changed. Account root and authorized policy administrators remain trusted.
+
+In a read-only IAM simulator exercise with synthetic ARNs, the proposed
+table-scoped policy denied even the matching source-function context. Simpler
+controls suggest a simulator handling difference for this context key with
+resource-scoped requests, but the cause has not been established. Treat the result as
+inconclusive, not evidence of either successful isolation or usable access;
+only a controlled live test can establish how the deployed policy behaves.
+
 To build a local review artifact without uploading or overwriting an existing
 file, run:
 
