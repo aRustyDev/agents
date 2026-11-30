@@ -68,9 +68,9 @@ class SerializedCheckpoint:
         finally:
             os.close(fd)
 
-    def run(self, action):
+    def run(self, target, action):
         with self._exclusive():
-            return self._checkpoint.run(action)
+            return self._checkpoint.run(target, action)
 
     def recover(self, expected, evidence, verifier):
         with self._exclusive():

@@ -13,6 +13,7 @@ import experimental_checkpoint_lock as lock
 
 
 DOMAIN = 'a' * 64
+TARGET = checkpoint.Target('callback', 101, 'release', 'approve', 42, 1, 100, 6)
 SNAPSHOT = (b'queue', b'other-security-state')
 DIGEST = checkpoint.snapshot_digest(SNAPSHOT)
 
@@ -40,7 +41,7 @@ class LockTests(unittest.TestCase):
         self.path = os.path.realpath(str(Path(self.temp.name) / 'checkpoint.lock'))
         self.authority = Authority()
         self.control = lock.SerializedCheckpoint(
-            checkpoint.Checkpoint(self.authority, lambda: SNAPSHOT, DOMAIN), self.path)
+            checkpoint.Checkpoint(self.authority, lambda: SNAPSHOT, DOMAIN, repository_id=101), self.path)
 
     def child(self, mode):
         source = '''
@@ -49,12 +50,13 @@ sys.path.insert(0, sys.argv[1])
 import experimental_checkpoint as cp
 import experimental_checkpoint_lock as lk
 d = 'a' * 64
+TARGET = cp.Target('callback', 101, 'release', 'approve', 42, 1, 100, 6)
 s = (b'queue', b'other-security-state')
 digest = cp.snapshot_digest(s)
 mode = sys.argv[3]
 class Authority:
     def __init__(self):
-        self.record = cp.Record(d, 1, 'settled', digest) if mode == 'run' else cp.Record(d, 2, 'intent', digest, 'f' * 32)
+        self.record = cp.Record(d, 1, 'settled', digest) if mode == 'run' else cp.Record(d, 2, 'intent', digest, 'f' * 32, TARGET)
     def read(self): return self.record
     def compare_and_swap(self, expected, replacement):
         if self.record != expected: return False
@@ -66,8 +68,8 @@ def hold():
 class Verifier:
     def verify(self, *args): hold()
 authority = Authority()
-wrapped = lk.SerializedCheckpoint(cp.Checkpoint(authority, lambda:s, d), sys.argv[2])
-if mode == 'run': wrapped.run(hold)
+wrapped = lk.SerializedCheckpoint(cp.Checkpoint(authority, lambda:s, d, repository_id=101), sys.argv[2])
+if mode == 'run': wrapped.run(TARGET, hold)
 else: wrapped.recover(authority.record, None, Verifier())
 '''
         child = subprocess.Popen([sys.executable, '-c', source, str(ASSETS), self.path, mode],
@@ -91,19 +93,19 @@ else: wrapped.recover(authority.record, None, Verifier())
         child = self.child('run')
         try:
             with self.assertRaises(lock.LockError):
-                self.control.run(lambda: self.fail('competing action ran'))
+                self.control.run(TARGET, lambda: self.fail('competing action ran'))
             with self.assertRaises(lock.LockError):
                 self.control.recover(None, None, None)
             self.assertEqual(self.authority.reads, 0)
         finally:
             self.release(child)
-        self.assertEqual(self.control.run(lambda: 'ran after lock release'), 'ran after lock release')
+        self.assertEqual(self.control.run(TARGET, lambda: 'ran after lock release'), 'ran after lock release')
 
     def test_recovery_lock_blocks_other_process_action(self):
         child = self.child('recover')
         try:
             with self.assertRaises(lock.LockError):
-                self.control.run(lambda: self.fail('action raced recovery'))
+                self.control.run(TARGET, lambda: self.fail('action raced recovery'))
             self.assertEqual(self.authority.reads, 0)
         finally:
             self.release(child)
@@ -112,9 +114,9 @@ else: wrapped.recover(authority.record, None, Verifier())
         def fail():
             raise OSError('simulated unknown side effect')
         with self.assertRaises(OSError):
-            self.control.run(fail)
+            self.control.run(TARGET, fail)
         with self.assertRaises(checkpoint.CheckpointError):
-            self.control.run(lambda: self.fail('intent must remain unresolved'))
+            self.control.run(TARGET, lambda: self.fail('intent must remain unresolved'))
         self.assertEqual(self.authority.record.phase, 'intent')
 
     def test_crash_releases_lock_but_an_existing_intent_blocks_restart(self):
@@ -126,6 +128,7 @@ sys.path.insert(0,sys.argv[1])
 import experimental_checkpoint as cp
 import experimental_checkpoint_lock as lk
 domain='a'*64
+TARGET=cp.Target('callback',101,'release','approve',42,1,100,6)
 snapshot=(b'queue',b'other-security-state')
 digest=cp.snapshot_digest(snapshot)
 class Authority:
@@ -136,27 +139,27 @@ class Authority:
             f.flush()
             os.fsync(f.fileno())
         return True
-control=lk.SerializedCheckpoint(cp.Checkpoint(Authority(),lambda:snapshot,domain),sys.argv[2])
-control.run(lambda:os._exit(37))
+control=lk.SerializedCheckpoint(cp.Checkpoint(Authority(),lambda:snapshot,domain,repository_id=101),sys.argv[2])
+control.run(TARGET, lambda:os._exit(37))
 '''
         result = subprocess.run([sys.executable, '-c', source, str(ASSETS), self.path, marker],
                                 capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 37)
         operation = Path(marker).read_text()
         self.assertEqual(len(operation), 32)
-        self.authority.record = checkpoint.Record(DOMAIN, 2, 'intent', DIGEST, operation)
+        self.authority.record = checkpoint.Record(DOMAIN, 2, 'intent', DIGEST, operation, TARGET)
         with self.assertRaises(checkpoint.CheckpointError):
-            self.control.run(lambda: self.fail('crash intent must block restart'))
+            self.control.run(TARGET, lambda: self.fail('crash intent must block restart'))
         self.assertEqual(self.authority.reads, 1)
 
     def test_rejects_insecure_or_aliased_lock_path(self):
-        cp = checkpoint.Checkpoint(self.authority, lambda: SNAPSHOT, DOMAIN)
+        cp = checkpoint.Checkpoint(self.authority, lambda: SNAPSHOT, DOMAIN, repository_id=101)
         with self.assertRaises(lock.LockError):
             lock.SerializedCheckpoint(cp, 'relative.lock')
         Path(self.path).touch(mode=0o666)
         os.chmod(self.path, 0o666)
         with self.assertRaises(lock.LockError):
-            self.control.run(lambda: self.fail('insecure lock accepted'))
+            self.control.run(TARGET, lambda: self.fail('insecure lock accepted'))
         os.unlink(self.path)
         target = Path(self.temp.name) / 'other'
         target.touch(mode=0o600)

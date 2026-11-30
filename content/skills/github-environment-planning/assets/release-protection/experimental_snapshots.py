@@ -1,4 +1,4 @@
-"""Unwired logical digests for three SQLite stores; not an anti-rollback fence.
+"""Unwired logical digests for four SQLite stores; not an anti-rollback fence.
 
 The caller MUST hold one independently qualified exclusive boundary across
 snapshot, reservation, operation and recovery. All writers must participate,
@@ -6,8 +6,8 @@ and the filesystem, parent directories and SQLite connections must be trusted
 against replacement. The read transactions below do not create a common
 point-in-time snapshot across databases or prevent another writer acting.
 
-This reader does not cover preflight state, policy and key configuration,
-authorization inputs, or any other state outside these three stores. Those
+This reader does not cover policy and key configuration, authorization inputs,
+or any other state outside these four stores. Those
 must also be bound before a complete controller can use a checkpoint.
 """
 from contextlib import ExitStack, closing
@@ -20,6 +20,7 @@ import stat
 
 import owner_attestation
 import writer_sequencer
+import durable_preflight
 
 
 class SnapshotError(Exception):
@@ -53,7 +54,9 @@ def _open_store(path):
 
 
 def _digest(label, rows):
-    digest = hashlib.sha256(b'issue-868/logical-store/v1\0' + label + b'\0')
+    # Version 2 requires a preflight ledger. Existing v1 checkpoints cannot
+    # silently become valid against the expanded security boundary.
+    digest = hashlib.sha256(b'issue-868/logical-store/v2\0' + label + b'\0')
     for row in rows:
         data = json.dumps(row, ensure_ascii=True, separators=(',', ':'), allow_nan=False).encode('ascii')
         digest.update(len(data).to_bytes(8, 'big'))
@@ -93,9 +96,18 @@ def _queue_digest(db):
     return _digest(b'queue', rows())
 
 
-def _other_digest(sequencer, challenges):
+def _other_digest(sequencer, challenges, preflight, evidence):
     writer_sequencer.WriterSequencer._validate(sequencer)
     owner_attestation.ChallengeStore._validate(challenges)
+    evidence._validate(preflight)
+    entries = preflight.execute('SELECT repository_id, run_id, attempt, payload '
+                                'FROM preflight_records ORDER BY repository_id, run_id, attempt').fetchall()
+    if len(entries) > evidence.capacity:
+        raise SnapshotError('Preflight ledger exceeds capacity')
+    for repo, run, attempt, payload in entries:
+        record = durable_preflight._decode(payload, evidence.config)
+        if (repo, run, attempt) != (record.repository_id, record.run_id, record.attempt):
+            raise SnapshotError('Preflight record identity mismatch')
     def rows():
         yield ('operations',)
         for row in sequencer.execute('SELECT id, kind, state FROM operations ORDER BY id'):
@@ -105,24 +117,34 @@ def _other_digest(sequencer, challenges):
             yield row
         yield ('clock',)
         yield challenges.execute('SELECT id, latest FROM clock_watermark').fetchone()
-    return _digest(b'sequencer-and-challenges', rows())
+        yield ('preflight-meta',)
+        yield preflight.execute('SELECT id, config_digest, watermark FROM preflight_meta').fetchone()
+        yield ('preflight-records',)
+        yield from entries
+    return _digest(b'sequencer-challenges-preflight', rows())
 
 
-def snapshot(queue_path, sequencer_path, challenge_path):
+def snapshot(queue_path, sequencer_path, challenge_path, evidence):
     """Return two opaque digests suitable for the experimental checkpoint.
 
-    Requires a private, stable filesystem and an external lock covering every
+    Requires enrolled durable preflight evidence, a private, stable filesystem
+    and an external lock covering every
     participating writer. No credentials, signed statements, raw webhook
     payloads or signatures are returned. This does not verify snapshot
     provenance, trust configuration, local recovery, or authority freshness.
     """
     try:
-        paths = [os.path.abspath(os.fspath(path)) for path in (queue_path, sequencer_path, challenge_path)]
-        if len(set(paths)) != 3:
+        if not isinstance(evidence, durable_preflight.DurablePreflightEvidence) or evidence._unavailable:
+            raise SnapshotError('Enrolled preflight evidence is unavailable')
+        paths = [os.path.abspath(os.fspath(path)) for path in (queue_path, sequencer_path, challenge_path, evidence.path)]
+        if len(set(paths)) != 4:
             raise SnapshotError('Store paths must be distinct')
         with ExitStack() as stack:
-            queue, sequencer, challenges = [stack.enter_context(closing(_open_store(path))) for path in paths]
-            return _queue_digest(queue), _other_digest(sequencer, challenges)
+            queue, sequencer, challenges, preflight = [stack.enter_context(closing(_open_store(path))) for path in paths]
+            info = os.stat(evidence.path, follow_symlinks=False)
+            if (info.st_dev, info.st_ino) != evidence._identity:
+                raise SnapshotError('Enrolled preflight ledger was replaced')
+            return _queue_digest(queue), _other_digest(sequencer, challenges, preflight, evidence)
     except (OSError, sqlite3.Error, UnicodeError, ValueError, owner_attestation.AttestationError,
-            writer_sequencer.SequencerError) as exc:
+            writer_sequencer.SequencerError, durable_preflight.DurablePreflightError) as exc:
         raise SnapshotError('Snapshot unavailable or invalid') from exc

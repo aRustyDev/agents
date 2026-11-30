@@ -1,4 +1,6 @@
 import os
+import dataclasses
+import hashlib
 from pathlib import Path
 import sqlite3
 import sys
@@ -9,7 +11,10 @@ from itertools import combinations
 ASSETS = Path(__file__).resolve().parents[1] / 'assets/release-protection'
 sys.path.insert(0, str(ASSETS))
 import app_host
+import test_graph_evidence
+import durable_preflight
 import experimental_checkpoint as checkpoint
+TARGET = checkpoint.Target('callback', 101, 'release', 'approve', 42, 1, 100, 6)
 import experimental_checkpoint_lock as checkpoint_lock
 import experimental_snapshots as snapshots
 import owner_attestation
@@ -35,16 +40,27 @@ class SnapshotTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.paths = [str(Path(self.tmp.name) / name) for name in ('queue', 'sequencer', 'challenge')]
+        self.paths = [str(Path(self.tmp.name) / name) for name in ('queue', 'sequencer', 'challenge', 'preflight')]
         self.queue = app_host.Store(self.paths[0])
         self.sequencer = writer_sequencer.WriterSequencer(self.paths[1])
         self.challenges = owner_attestation.ChallengeStore(self.paths[2], clock=lambda: 1000)
+        self.fixture = test_graph_evidence.GraphEvidenceTests()
+        self.fixture.setUp()
+        graph = durable_preflight.preflight_evidence.graph_evidence
+        self.fixture.cfg = graph.GraphConfig(**dataclasses.asdict(self.fixture.cfg))
+        self.fixture.listing = graph.JobListing(**dataclasses.asdict(self.fixture.listing))
+        self.fixture.list_jobs = self.fixture.list_jobs
+        self.fixture.read_workflow = self.fixture.read
+        self.now = 100
+        self.preflight = durable_preflight.DurablePreflightEvidence(
+            self.fixture.cfg, self.fixture.validate, lambda: self.fixture, self.paths[3],
+            clock=lambda: self.now, bootstrap=True)
 
     def read(self):
-        return snapshots.snapshot(*self.paths)
+        return snapshots.snapshot(*self.paths[:3], self.preflight)
 
     def controller(self, authority, domain):
-        control = checkpoint.Checkpoint(authority, self.read, domain)
+        control = checkpoint.Checkpoint(authority, self.read, domain, repository_id=101)
         return checkpoint_lock.SerializedCheckpoint(control, os.path.realpath(os.path.join(self.tmp.name, 'boundary.lock')))
 
     def test_snapshots_are_stable_and_do_not_expose_webhook_or_nonce(self):
@@ -78,6 +94,29 @@ class SnapshotTests(unittest.TestCase):
         before = self.read()
         self.challenges.observe(1001)
         self.assertNotEqual(before[1], self.read()[1])
+        before = self.read()
+        self.assertTrue(self.preflight.submit('authenticated-token'))
+        self.assertNotEqual(before[1], self.read()[1])
+        before = self.read()
+        self.assertTrue(self.preflight.matches(self.fixture.snapshot))
+        self.assertNotEqual(before[1], self.read()[1])
+        before = self.read()
+        self.now = 101
+        self.assertFalse(self.preflight.submit('bad-token'))
+        self.assertNotEqual(before[1], self.read()[1])
+
+    def test_four_store_format_cannot_match_v1_digest(self):
+        # Old snapshots use a different domain even for an empty queue.
+        old_empty = hashlib.sha256(b'issue-868/logical-store/v1\0queue\0').digest()
+        self.assertNotEqual(old_empty, self.read()[0])
+
+    def test_preflight_schema_and_config_are_checked(self):
+        with sqlite3.connect(self.paths[3]) as db:
+            db.execute("UPDATE preflight_meta SET config_digest=?", ('0' * 64,))
+        with self.assertRaises(snapshots.SnapshotError):
+            self.read()
+        with self.assertRaises(snapshots.SnapshotError):
+            snapshots.snapshot(*self.paths[:3], None)
 
     def test_queue_order_is_covered(self):
         self.queue.enqueue('first', b'one', 's1', 'event', 4, 5)
@@ -89,16 +128,18 @@ class SnapshotTests(unittest.TestCase):
 
     def test_old_store_snapshot_changes_checkpoint_digest(self):
         original = self.read()
-        backups = [str(Path(self.tmp.name) / ('backup' + str(i))) for i in range(3)]
+        backups = [str(Path(self.tmp.name) / ('backup' + str(i))) for i in range(4)]
         for path, backup in zip(self.paths, backups):
             with sqlite3.connect(path) as source, sqlite3.connect(backup) as copy:
                 source.backup(copy)
         self.queue.enqueue('delivery', b'body', 'sig', 'event', 4, 5)
         self.sequencer.run('callback', lambda: None)
         self.challenges.issue()
+        self.assertTrue(self.preflight.submit('authenticated-token'))
+        self.assertTrue(self.preflight.matches(self.fixture.snapshot))
         newer = self.read()
         self.assertNotEqual(checkpoint.snapshot_digest(original), checkpoint.snapshot_digest(newer))
-        for index in range(3):
+        for index in range(4):
             # Restore one older store, leaving the others at their newer state.
             with sqlite3.connect(self.paths[index]) as source, sqlite3.connect(backups[index] + '.new') as copy:
                 source.backup(copy)
@@ -123,10 +164,10 @@ class SnapshotTests(unittest.TestCase):
     def test_readonly_rejects_missing_aliased_and_unsafe_paths(self):
         absent = str(Path(self.tmp.name) / 'missing')
         with self.assertRaises(snapshots.SnapshotError):
-            snapshots.snapshot(absent, *self.paths[1:])
+            snapshots.snapshot(absent, *self.paths[1:3], self.preflight)
         self.assertFalse(Path(absent).exists())
         with self.assertRaises(snapshots.SnapshotError):
-            snapshots.snapshot(self.paths[0], self.paths[0], self.paths[2])
+            snapshots.snapshot(self.paths[0], self.paths[0], self.paths[2], self.preflight)
         os.chmod(self.paths[0], 0o644)
         with self.assertRaises(snapshots.SnapshotError):
             self.read()
@@ -142,8 +183,8 @@ class SnapshotTests(unittest.TestCase):
     def test_simulated_checkpoint_blocks_every_restored_store_combination(self):
         # Simulated authority and verifier: this exercises state binding, not
         # external authority durability or real recovery verification.
-        old = [str(Path(self.tmp.name) / ('old' + str(i))) for i in range(3)]
-        new = [str(Path(self.tmp.name) / ('new' + str(i))) for i in range(3)]
+        old = [str(Path(self.tmp.name) / ('old' + str(i))) for i in range(4)]
+        new = [str(Path(self.tmp.name) / ('new' + str(i))) for i in range(4)]
         for source_path, target_path in zip(self.paths, old):
             with sqlite3.connect(source_path) as source, sqlite3.connect(target_path) as target:
                 source.backup(target)
@@ -154,7 +195,9 @@ class SnapshotTests(unittest.TestCase):
             self.queue.enqueue('delivery', b'body', 'sig', 'event', 4, 5)
             self.sequencer.run('callback', lambda: None)
             self.challenges.issue()
-        control.run(action)
+            self.assertTrue(self.preflight.submit('authenticated-token'))
+            self.assertTrue(self.preflight.matches(self.fixture.snapshot))
+        control.run(TARGET, action)
         intent = authority.read()
         expected_digest = checkpoint.snapshot_digest(self.read())
         class SimulatedVerifier:
@@ -166,14 +209,14 @@ class SnapshotTests(unittest.TestCase):
             with sqlite3.connect(source_path) as source, sqlite3.connect(target_path) as target:
                 source.backup(target)
         sink = []
-        for count in range(1, 4):
-            for indexes in combinations(range(3), count):
+        for count in range(1, 5):
+            for indexes in combinations(range(4), count):
                 with self.subTest(restored=indexes):
                     for index in indexes:
                         with sqlite3.connect(old[index]) as source, sqlite3.connect(self.paths[index]) as target:
                             source.backup(target)
                     with self.assertRaises(checkpoint.CheckpointError):
-                        self.controller(authority, domain).run(lambda: sink.append('called'))
+                        self.controller(authority, domain).run(TARGET, lambda: sink.append('called'))
                     self.assertEqual(sink, [])
                     for index in indexes:
                         with sqlite3.connect(new[index]) as source, sqlite3.connect(self.paths[index]) as target:
@@ -187,11 +230,11 @@ class SnapshotTests(unittest.TestCase):
             self.queue.enqueue('delivery', b'body', 'sig', 'event', 4, 5)
             raise OSError('simulated uncertain side effect')
         with self.assertRaises(OSError):
-            control.run(partial_action)
+            control.run(TARGET, partial_action)
         self.assertEqual(authority.read().phase, 'intent')
         sink = []
         with self.assertRaises(checkpoint.CheckpointError):
-            self.controller(authority, domain).run(lambda: sink.append('called'))
+            self.controller(authority, domain).run(TARGET, lambda: sink.append('called'))
         self.assertEqual(sink, [])
 
 

@@ -105,6 +105,13 @@ no operator clears that quarantine without investigation. These process-local
 controls do not protect externally initiated callbacks or establish distributed
 coordination.
 
+`durable_preflight.py` is an experimental alternative that persists pins,
+expiry tombstones and a clock watermark without storing tokens. It requires
+explicit enrollment and is not wired into the host runner. It does not prevent
+database rollback or provide a durable shared quarantine after an ambiguous
+commit; a process-local storage error latch is lost on restart. See
+[anti-rollback and recovery](ANTI-ROLLBACK.md) before considering integration.
+
 Each verification has a bounded request size and in-process concurrency and
 record limits. These do not prevent slow-client, connection, or repeated-invalid-
 token exhaustion: apply ingress rate, connection, body-read and request time
