@@ -78,6 +78,21 @@ class WriterSequencerTests(unittest.TestCase):
         with self.assertRaises(writer_sequencer.SequencerError):
             restarted.reconcile(operation_id, 'applied')
 
+    def test_simulated_database_rollback_can_erase_unresolved_barrier(self):
+        # Counterexample: local schema checks cannot detect restoration of a
+        # previously valid database. This does not qualify the sequencer.
+        old_database = Path(self.path).read_bytes()
+        def unknown_callback():
+            raise OSError('simulated lost response')
+        with self.assertRaises(OSError):
+            self.sequencer.run('callback', unknown_callback)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('callback', 'uncertain'))
+        Path(self.path).write_bytes(old_database)
+        restarted = writer_sequencer.WriterSequencer(self.path)
+        self.assertIsNone(restarted.unresolved())
+        self.assertEqual(restarted.run('mutation', lambda: 'simulated direct acceptance'),
+                         'simulated direct acceptance')
+
     def test_exceptions_and_lost_response_remain_uncertain(self):
         for kind in ('callback', 'mutation'):
             with self.subTest(kind=kind):

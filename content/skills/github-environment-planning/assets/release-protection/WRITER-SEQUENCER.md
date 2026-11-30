@@ -33,8 +33,12 @@ On one trusted host, construct `WriterSequencer` with an absolute path to a
 private, persistent SQLite database on a local filesystem with reliable SQLite
 transactions and `flock`. Use one canonical database and lock path for every
 cooperating operation. Protect the containing directory and all ancestors from
-replacement; protect the files and operator identity from other writers. Do not
-use path aliases, multiple database copies, network filesystems, distributed
+replacement; protect the files and operator identity from other writers. The
+sequencer has no independent anti-rollback anchor: restoring an older, valid
+database snapshot can erase a later unresolved barrier. Prevent rollback and
+require independently reviewed offline recovery before using a restored or
+replacement database. Do not use path aliases, multiple database copies,
+network filesystems, distributed
 hosts, or action processes that can continue writing after the lock-holding
 process dies. These restrictions are requirements, not properties verified by
 the sequencer. The database stores random operation IDs, kinds, and states; it

@@ -3,6 +3,8 @@ import io
 import sys
 import threading
 import unittest
+from unittest import mock
+from types import SimpleNamespace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / 'assets/release-protection'))
@@ -365,6 +367,10 @@ class RunnerIntegrationTests(unittest.TestCase):
             self.assertFalse(host.webhook.operation_verifier(fixture.snapshot, None))
             self.assertEqual(calls, [])
             evidence = host.evidence
+            with mock.patch.object(host_runner.app_host, 'installation_client', return_value=SimpleNamespace(token='test-token')), \
+                    mock.patch.object(host_runner.graph_github, 'GitHubGraphReader') as graph_reader:
+                evidence.reader_factory()
+                self.assertEqual(graph_reader.call_args.kwargs['max_jobs'], 2)
             evidence.validator = fixture.validate
             evidence.clock = lambda: 100
             fixture.listing = preflight_evidence.graph_evidence.JobListing(

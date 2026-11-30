@@ -121,6 +121,13 @@ that a delayed request cannot still arrive. An interrupted `processing` record
 may still belong to an active worker and cannot be reconciled by that method:
 stop all workers and investigate before any offline state repair.
 
+The queue has no independent anti-rollback anchor. Restoring an older valid
+database snapshot can erase a delivery, its uncertain reservation, or its
+permanent run tombstone even though the schema is valid. Protect persistent
+state against rollback and require independently reviewed offline recovery
+before using a restored or replacement database. If the prior callback outcome
+or affected run cannot be established, keep the host blocked.
+
 On upgrade, records created by the older queue have no stored run identity.
 Unknown-target queued, processing, ambiguous, completed, and reconciled records
 block all claims, including unrelated runs, until trusted offline migration.

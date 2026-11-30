@@ -57,6 +57,35 @@ class GraphGitHubTests(unittest.TestCase):
                     with self.assertRaises(graph_github.GraphGitHubError):
                         self.reader.list_jobs(42, 1)
 
+    def test_strict_job_limit_rejects_count_or_extra_data_without_later_pages(self):
+        reader = graph_github.GitHubGraphReader('https://api.github.com', 'acme', 'repo', 12,
+                                               'test-token', max_jobs=2)
+        for result in ({'total_count': 3, 'jobs': [self.job(1), self.job(2)]},
+                       {'total_count': 2, 'jobs': [self.job(1), self.job(2), self.job(3)]}):
+            with self.subTest(result=result), mock.patch.object(reader, '_get', side_effect=[self.repo, result]) as get:
+                with self.assertRaises(graph_github.GraphGitHubError):
+                    reader.list_jobs(42, 1)
+                self.assertEqual(get.call_count, 2)  # Repository plus first jobs page only.
+        for bad in (True, 0, -1, 1.5, '2', graph_github.PAGE_SIZE * graph_github.MAX_PAGES + 1):
+            with self.subTest(max_jobs=bad), self.assertRaises(graph_github.GraphGitHubError):
+                graph_github.GitHubGraphReader('https://api.github.com', 'acme', 'repo', 12,
+                                              'test-token', max_jobs=bad)
+
+    def test_strict_job_limit_rejects_increasing_count_on_later_page(self):
+        with mock.patch.object(graph_github, 'PAGE_SIZE', 1):
+            reader = graph_github.GitHubGraphReader('https://api.github.com', 'acme', 'repo', 12,
+                                                   'test-token', max_jobs=2)
+            with mock.patch.object(reader, '_get', side_effect=[self.repo,
+                    {'total_count': 2, 'jobs': [self.job(1)]},
+                    {'total_count': 3, 'jobs': [self.job(2)]}]) as get:
+                with self.assertRaises(graph_github.GraphGitHubError):
+                    reader.list_jobs(42, 1)
+                self.assertEqual(get.call_count, 3)  # No third jobs page.
+            with mock.patch.object(reader, '_get', side_effect=[self.repo,
+                    {'total_count': 2, 'jobs': [self.job(1)]},
+                    {'total_count': 2, 'jobs': [self.job(2)]}]):
+                self.assertEqual(len(reader.list_jobs(42, 1).jobs), 2)
+
     def test_invalid_repository_and_typed_ids_are_rejected(self):
         for run_id, attempt in [(True, 1), (42, True), (0, 1), (42, 0)]:
             with self.subTest(run=run_id, attempt=attempt), self.assertRaises(graph_github.GraphGitHubError):

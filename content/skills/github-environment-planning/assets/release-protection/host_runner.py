@@ -107,7 +107,8 @@ def build_host(settings, secret, private_key_path, database_path, controls):
             def reader_factory():
                 client = factory()
                 return graph_github.GitHubGraphReader(config.api_origin, config.owner, config.repo,
-                                                       config.repository_id, client.token)
+                                                       config.repository_id, client.token,
+                                                       max_jobs=len(graph_config.expected_job_names))
             evidence = preflight_evidence.PreflightEvidence(graph_config, validator, reader_factory)
         except (TypeError, ValueError, KeyError, oidc_validator.OIDCDenied) as exc:
             raise app_host.HostError('Invalid preflight configuration') from exc

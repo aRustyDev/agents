@@ -189,6 +189,20 @@ class AppHostTests(unittest.TestCase):
             restarted.reconcile('one')  # A processing worker may still be active.
         self.assertIsNone(restarted.claim())
 
+    def test_simulated_queue_rollback_can_erase_run_quarantine(self):
+        # Counterexample: an older valid database cannot prove it contains all
+        # previously accepted callback decisions or reservations.
+        old_database = Path(self.db).read_bytes()
+        self.assertTrue(self.store.enqueue('one', b'one', 'signature', 'event', 101, 42))
+        self.assertEqual(self.store.claim()[0], 'one')
+        self.store.finish('one', 'needs_reconciliation')
+        self.assertTrue(self.store.enqueue('two', b'two', 'signature', 'event', 101, 42))
+        self.assertIsNone(self.store.claim())
+        Path(self.db).write_bytes(old_database)
+        restarted = app_host.Store(self.db)
+        self.assertTrue(restarted.enqueue('three', b'three', 'signature', 'event', 101, 42))
+        self.assertEqual(restarted.claim()[0], 'three')
+
     def test_concurrent_workers_cannot_claim_the_same_run(self):
         for delivery in ('one', 'two'):
             self.assertTrue(self.store.enqueue(delivery, delivery.encode(), 'signature', 'event', 101, 42))

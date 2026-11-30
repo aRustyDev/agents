@@ -37,7 +37,11 @@ qualified for the operator's deployment before use.
 - `list_jobs(run_id, attempt)` queries the authenticated GitHub attempt-specific
   jobs endpoint, follows all pages to exhaustion, and returns `JobListing` with
   `complete=True` only if all pages were retrieved consistently and uniquely.
-  It must fail closed on pagination or authentication failures. Each job carries
+  It must fail closed on pagination or authentication failures. The host sets a
+  two-job reader limit and rejects a larger reported total before fetching
+  additional pages. This bounds work, not jobs GitHub might schedule later.
+  A read-only fixture check accepted a completed two-job attempt and rejected
+  a completed three-job attempt with the limit set to two. Each job carries
   GitHub's `id`, `run_id`, `run_attempt`, `name` and `head_sha`; the `id` must identify the
   job's check run, not a caller-provided mapping. A bare assertion of
   completeness from untrusted input is not evidence. Use the graph reader's

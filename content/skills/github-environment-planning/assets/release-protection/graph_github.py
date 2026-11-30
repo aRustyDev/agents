@@ -35,7 +35,11 @@ def _positive(value):
 class GitHubGraphReader:
     """Read a complete attempt's jobs and workflow bytes at an immutable SHA."""
 
-    def __init__(self, origin, owner, repo, repository_id, token):
+    def __init__(self, origin, owner, repo, repository_id, token, *, max_jobs=None):
+        if max_jobs is None:
+            max_jobs = PAGE_SIZE * MAX_PAGES
+        if type(max_jobs) is not int or not 1 <= max_jobs <= PAGE_SIZE * MAX_PAGES:
+            raise GraphGitHubError('Invalid maximum job count')
         if not isinstance(origin, str):
             raise GraphGitHubError('Invalid API origin')
         try:
@@ -55,6 +59,7 @@ class GitHubGraphReader:
         self.origin = origin.rstrip('/')
         self.prefix = '/repos/' + quote(owner, safe='') + '/' + quote(repo, safe='')
         self.repository_id = repository_id
+        self.max_jobs = max_jobs
         self.token = token
         self.opener = request.build_opener(_NoRedirect())
 
@@ -96,8 +101,9 @@ class GitHubGraphReader:
                 raise GraphGitHubError('Invalid jobs response')
             total = result.get('total_count')
             batch = result.get('jobs')
-            if (type(total) is not int or total < 0 or total > PAGE_SIZE * MAX_PAGES
+            if (type(total) is not int or total < 0 or total > self.max_jobs
                     or not isinstance(batch, list) or len(batch) > PAGE_SIZE
+                    or len(batch) > total or len(jobs) + len(batch) > self.max_jobs
                     or (expected is not None and total != expected)):
                 raise GraphGitHubError('Invalid or changing job count')
             expected = total
