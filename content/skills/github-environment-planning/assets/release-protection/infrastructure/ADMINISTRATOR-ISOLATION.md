@@ -121,6 +121,26 @@ does not verify the resulting signature or signed package, bind it to a running
 function, establish source provenance or signer custody, or authorize release
 or recovery.
 
+In a separate synthetic role fixture, a managed boundary explicitly denied
+`signer:AddProfilePermission` against a verified nonexistent profile. The
+fixture administrator changed the boundary's default policy version without
+changing its attached ARN; a later delegation request reached Signer's
+not-found response. Restoring the original version again produced an explicit
+deny. An earlier post-change response was unrecorded and inconclusive. The
+role and boundary were removed, and no Signer profile or job was created. This
+shows that the boundary's policy versions and their administrators must be
+protected; it does not establish real signer custody.
+
+`experimental_signer_output_observation.py` is an unwired fixture-only reader
+that compares job output location and a separately pinned S3 version's bytes
+with Lambda signing metadata and code digest. `DescribeSigningJob` does not
+identify the output S3 version, so this check cannot prove the job produced
+the pinned version. Its tests use fake clients; it does not independently
+verify an AWS signature, authenticate custody or pins, establish freshness,
+or authorize release or recovery. `experimental_fixture_signed_package.py`
+tests a detached RSA signature over a separate synthetic ZIP format; it is not
+the AWS Signer format and cannot verify an AWS-signed deployment package.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
