@@ -1,11 +1,14 @@
 import importlib.util
+from dataclasses import replace
 from pathlib import Path
 import unittest
+import sys
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'assets/release-protection/operations.py'
+sys.path.insert(0, str(SCRIPT.parent))
+from graph_evidence import JobListing
 spec = importlib.util.spec_from_file_location('operations', SCRIPT)
 module = importlib.util.module_from_spec(spec)
-import sys
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 
@@ -18,10 +21,10 @@ class Evidence:
                         'assets_digest': 'sha256:' + 'd' * 64,
                         'candidate_stage': {'kind': 'candidate', 'source_sha': 'b' * 40,
                                             'result': 'success', 'run_id': 30, 'run_attempt': 1,
-                                            'job_id': 301, 'workflow_id': 8},
+                                            'job_id': 301, 'check_run_id': 90301, 'workflow_id': 8},
                         'squash_stage': {'kind': 'squash', 'source_sha': 'c' * 40,
                                          'result': 'success', 'run_id': 31, 'run_attempt': 1,
-                                         'job_id': 311, 'workflow_id': 8,
+                                         'job_id': 311, 'check_run_id': 90311, 'workflow_id': 8,
                                          'assets_digest': 'sha256:' + 'd' * 64}}
 
     def verify_protections(self, *args): return self.allowed
@@ -38,6 +41,7 @@ class Evidence:
 
 class GitHub:
     def __init__(self):
+        self.origin = 'https://api.github.com'
         self.pr = {'number': 5, 'state': 'open', 'user': {'id': 9},
                    'base': {'ref': 'main', 'repo': {'id': 1}},
                    'head': {'ref': 'release', 'sha': 'b' * 40, 'repo': {'id': 1}},
@@ -47,6 +51,11 @@ class GitHub:
                          'event': 'pull_request', 'path': '.github/workflows/observer.yml@main',
                          'pull_requests': [{'number': 5, 'head': {'sha': 'b' * 40}}]}
         self.runs = {20: self.observer, 30: self.stage(30), 31: self.stage(31)}
+        self.jobs = {number: [{'id': number * 10 + 1, 'run_id': number, 'run_attempt': 1,
+                               'head_sha': 'f' * 40, 'status': 'completed', 'conclusion': 'success',
+                               'check_run_url': f'{self.origin}/repos/org/repo/check-runs/{90000 + number * 10 + 1}'}]
+                     for number in (30, 31)}
+        self.complete = True
         self.verified = True
         self.comparison = 'ahead'
 
@@ -54,7 +63,12 @@ class GitHub:
     def stage(number):
         return {'id': number, 'run_attempt': 1, 'workflow_id': 8, 'status': 'completed',
                 'conclusion': 'success', 'repository': {'id': 1},
-                'head_repository': {'id': 1}, 'head_branch': 'main'}
+                'head_repository': {'id': 1}, 'head_branch': 'main', 'head_sha': 'f' * 40}
+
+    def list_attempt_jobs(self, owner, repo, repository_id, run_id, attempt, *, max_jobs):
+        assert (owner, repo, repository_id, max_jobs) == ('org', 'repo', 1, 5)
+        jobs = tuple(self.jobs[run_id])
+        return JobListing(run_id, attempt, len(jobs), jobs, self.complete)
 
     def get(self, path):
         if '/branches/' in path:
@@ -74,7 +88,7 @@ class GitHub:
 class OperationTests(unittest.TestCase):
     def setUp(self):
         config = module.OperationConfig('org', 'repo', 1, 'main', 9, 10, 11, 'release',
-                                        7, '.github/workflows/observer.yml', 8)
+                                        7, '.github/workflows/observer.yml', 8, 5)
         self.evidence = Evidence()
         self.api = GitHub()
         self.verifier = module.OperationVerifier(config, self.evidence)
@@ -145,6 +159,72 @@ class OperationTests(unittest.TestCase):
         self.assertFalse(self.verifier(self.snapshot, self.api))
         self.api.runs[31]['head_repository']['id'] = 1
         self.api.runs[31]['head_branch'] = 'feature'
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
+    def test_stage_requires_exact_complete_successful_job_and_check_run(self):
+        self.stable()
+        self.assertTrue(self.verifier(self.snapshot, self.api))
+        receipt = self.evidence.release['squash_stage']
+        job = self.api.jobs[31][0]
+        cases = [('job_id', 312), ('check_run_id', 90312)]
+        for key, value in cases:
+            with self.subTest(receipt=key):
+                original = receipt[key]
+                receipt[key] = value
+                self.assertFalse(self.verifier(self.snapshot, self.api))
+                receipt[key] = original
+        for key, value in [('run_attempt', 2), ('head_sha', 'e' * 40), ('status', 'in_progress'),
+                           ('conclusion', 'failure'), ('check_run_url', 'https://other.invalid/check-runs/90311')]:
+            with self.subTest(job=key):
+                original = job[key]
+                job[key] = value
+                self.assertFalse(self.verifier(self.snapshot, self.api))
+                job[key] = original
+        self.api.complete = False
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.api.complete = True
+        self.api.jobs[31].append(dict(job))
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
+    def test_stage_job_lookup_failure_and_missing_check_run_fail_closed(self):
+        self.stable()
+        del self.evidence.release['candidate_stage']['check_run_id']
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.evidence.release['candidate_stage']['check_run_id'] = 90301
+        self.api.list_attempt_jobs = lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError('unavailable'))
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
+    def test_stage_job_listing_identity_and_check_url_use_exact_configured_origin(self):
+        self.stable()
+        original = self.api.list_attempt_jobs
+        for run_id, attempt, total in ((32, 1, 1), (31, 2, 1), (31, 1, 2)):
+            with self.subTest(run=run_id, attempt=attempt, total=total):
+                def listing(owner, repo, repository_id, requested_run, requested_attempt, *, max_jobs):
+                    original_listing = original(owner, repo, repository_id, requested_run, requested_attempt,
+                                                max_jobs=max_jobs)
+                    if requested_run != 31:
+                        return original_listing
+                    return JobListing(run_id, attempt, total, original_listing.jobs, True)
+                self.api.list_attempt_jobs = listing
+                self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.api.list_attempt_jobs = original
+        self.api.origin = 'https://ghe.example/api/v3'
+        for run_id in (30, 31):
+            check_id = 90000 + run_id * 10 + 1
+            self.api.jobs[run_id][0]['check_run_url'] = f'{self.api.origin}/repos/org/repo/check-runs/{check_id}'
+        self.assertTrue(self.verifier(self.snapshot, self.api))
+        self.api.jobs[31][0]['check_run_url'] += '?unexpected=1'
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
+    def test_stage_job_limit_is_reviewed_configuration(self):
+        self.stable()
+        for value in (0, True, 10001):
+            with self.subTest(limit=value):
+                self.verifier.config = replace(self.verifier.config, stage_max_jobs=value)
+                self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.verifier.config = replace(self.verifier.config, stage_max_jobs=5)
+        self.api.jobs[31].extend({'id': 400 + i, 'run_id': 31, 'run_attempt': 1,
+                                  'head_sha': 'f' * 40} for i in range(5))
         self.assertFalse(self.verifier(self.snapshot, self.api))
 
     def test_missing_evidence_and_wrong_ref_fail_closed(self):

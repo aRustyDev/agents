@@ -6,6 +6,7 @@ issuance, observer and stage evidence rather than returning requester claims.
 from dataclasses import dataclass
 import re
 from urllib.parse import quote
+from graph_evidence import JobListing
 
 
 class OperationDenied(Exception):
@@ -38,6 +39,7 @@ class OperationConfig:
     observer_workflow_id: int
     observer_workflow_path: str
     stage_workflow_id: int
+    stage_max_jobs: int
 
 
 class OperationVerifier:
@@ -106,7 +108,7 @@ class OperationVerifier:
                  and receipt.get("source_sha") == source
                  and receipt.get("result") == "success"
                  and _positive(receipt.get("run_id")) and _positive(receipt.get("run_attempt"))
-                 and _positive(receipt.get("job_id"))
+                 and _positive(receipt.get("job_id")) and _positive(receipt.get("check_run_id"))
                  and type(receipt.get("workflow_id")) is int
                  and receipt["workflow_id"] == self.config.stage_workflow_id,
                  "Stage receipt identity does not match")
@@ -116,8 +118,34 @@ class OperationVerifier:
         self._check_success(run, receipt["run_id"], receipt["run_attempt"], self.config.stage_workflow_id)
         _require(type(run.get("head_repository", {}).get("id")) is int
                  and run["head_repository"]["id"] == self.config.repository_id
-                 and run.get("head_branch") == self.config.default_branch,
+                 and run.get("head_branch") == self.config.default_branch and _sha(run.get("head_sha")),
                  "Stage workflow did not run from the trusted default branch")
+        try:
+            listing = github.list_attempt_jobs(self.config.owner, self.config.repo, self.config.repository_id,
+                                              receipt["run_id"], receipt["run_attempt"],
+                                              max_jobs=self.config.stage_max_jobs)
+        except Exception as error:
+            raise OperationDenied("Stage job listing is unavailable") from error
+        _require(isinstance(listing, JobListing) and listing.complete is True
+                 and type(listing.run_id) is int and listing.run_id == receipt["run_id"]
+                 and type(listing.attempt) is int and listing.attempt == receipt["run_attempt"]
+                 and isinstance(listing.jobs, tuple) and type(listing.total_count) is int
+                 and 0 < listing.total_count == len(listing.jobs) <= self.config.stage_max_jobs,
+                 "Stage job listing is incomplete")
+        ids = set()
+        matched = []
+        for job in listing.jobs:
+            _require(isinstance(job, dict) and _positive(job.get("id")) and job["id"] not in ids
+                     and type(job.get("run_id")) is int and job["run_id"] == receipt["run_id"]
+                     and type(job.get("run_attempt")) is int and job["run_attempt"] == receipt["run_attempt"]
+                     and job.get("head_sha") == run["head_sha"], "Stage job listing is inconsistent")
+            ids.add(job["id"])
+            if job["id"] == receipt["job_id"]:
+                matched.append(job)
+        check_url = f"{github.origin}{self.prefix}/check-runs/{receipt['check_run_id']}"
+        _require(len(matched) == 1 and matched[0].get("check_run_url") == check_url
+                 and matched[0].get("status") == "completed" and matched[0].get("conclusion") == "success",
+                 "Stage job or check-run identity is not successful")
         _require(self.evidence.verify_stage_receipt(snapshot, receipt, run, github) is True,
                  "Stage receipt signature, job, or provenance is not verified")
 
@@ -127,7 +155,8 @@ class OperationVerifier:
                      for value in (cfg.owner, cfg.repo)), "Invalid repository")
         _require(all(_positive(value) for value in (cfg.repository_id, cfg.release_bot_id, cfg.release_app_id,
                                                     cfg.release_installation_id, cfg.observer_workflow_id,
-                                                    cfg.stage_workflow_id)), "Missing configured identities")
+                                                    cfg.stage_workflow_id, cfg.stage_max_jobs))
+                 and cfg.stage_max_jobs <= 10000, "Missing configured identities or invalid stage job limit")
         _require(isinstance(cfg.default_branch, str) and cfg.default_branch and isinstance(cfg.release_head_ref, str)
                  and cfg.release_head_ref and cfg.observer_workflow_path.startswith(".github/workflows/"),
                  "Missing protected refs or observer workflow")

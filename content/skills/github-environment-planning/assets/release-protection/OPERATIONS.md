@@ -3,9 +3,14 @@
 `operations.py` provides `OperationVerifier(config, evidence)` for the policy
 core's `verify_operation` argument. The host constructs `OperationConfig` from
 reviewed server-side configuration, never from a webhook or workflow input.
+Install `graph_evidence.py` with `operations.py`, and `graph_github.py` with
+the host client for the mandatory attempt-job lookup. A missing dependency
+blocks the provider; it does not permit an unchecked receipt.
 Bind the repository ID, default branch, release bot, release App and its
 installation, release branch, observer workflow ID and path, and stage
-workflow ID to independently reviewed values. The `github` client is the
+workflow ID and a `stage_max_jobs` bound (1–10000) to independently reviewed
+values. Existing host integrations must explicitly provide the new bound; never
+derive it from a receipt or requester. The `github` client is the
 policy host's authenticated read-only API client. API and evidence failures
 stop the policy callback.
 
@@ -52,7 +57,7 @@ own cryptographic and authoritative checks, otherwise they must raise.
 - `resolve_stable(snapshot, github)` verifies and returns `pr_number`,
   `final_head`, `squash_sha`, `assets_digest`, `candidate_stage`, and
   `squash_stage`. Receipt objects contain `kind`, `source_sha`, `result`,
-  `run_id`, `run_attempt`, `job_id`, `workflow_id`, and for squash
+  `run_id`, `run_attempt`, `job_id`, `check_run_id`, `workflow_id`, and for squash
   `assets_digest`. The asset digest uses `sha256:<lowercase hex>`.
 - `verify_merge(snapshot, pr, squash, github)` verifies final-head approval,
   review and actual squash-signature/message policies, Git ancestry, and that
@@ -71,9 +76,16 @@ own cryptographic and authoritative checks, otherwise they must raise.
   the receipt. The reader rejects redirects, mismatched identities, duplicate
   jobs, changing counts and incomplete pages. Each call fetches fresh pages;
   pagination is not an atomic snapshot and a stable count does not rule out
-  concurrent replacements. The owner must independently evaluate freshness,
-  job membership, successful completion and the signed receipt. This reader
-  does not implement or qualify the receipt verifier.
+  concurrent replacements. The operation verifier uses that reader directly,
+  matching `job_id` and the separately supplied `check_run_id` through the
+  job's exact check-run URL, run, attempt, head SHA and successful completion.
+  It still requires this evidence method to verify the signed receipt, its
+  timing and the signer-to-job binding independently. The GitHub attestation
+  certificate observed in the synthetic fixture binds workflow and attempt
+  but does not identify a job; a signed job-ID claim and a matching successful
+  job alone do not prove which job signed. Target and producer provenance,
+  freshness, and any independently reviewed graph or job-bound witness remain
+  required. Neither this lookup nor the interface qualifies those controls.
 - `verify_publication(snapshot, release, github)` verifies the approved stable
   tag protections, immutability and all publication prerequisites, including
   the asset inventory that will be published.
