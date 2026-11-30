@@ -73,6 +73,35 @@ attached `Enforce` configuration. It does not authenticate its clients or
 pins, inspect effective IAM, fully inspect runtime and routing, verify signing
 job status or custody, establish freshness, or authorize release or recovery.
 
+In a separate disposable fixture, a scoped deployer role could update only the
+synthetic function and read its exact signing configuration. Explicit denies
+blocked that role's attempts to detach or attach the configuration and change
+its policy; an unsigned update was rejected under `Enforce`. Before the read
+grant was added, Lambda denied the update because it could not read the
+signing configuration. After the fixture administrator detached the
+configuration, the same deployer installed the unsigned update. The operator
+could assume and administer the deployer, so this is a test of selected role
+paths, not independent administrator isolation. The function, roles and
+configuration were removed; no Signer profile or signing job was created.
+
+The fixture's deny for Signer actions returned explicit denies in IAM
+simulation for profile creation, job initiation, adding profile permissions,
+cancellation and revocation. No real Signer action was tested; simulation
+does not establish effective organization controls, cross-account grants or
+signer custody. In particular, [`signer:PutSigningProfile`](https://docs.aws.amazon.com/service-authorization/latest/reference/list_signer.html)
+has no resource type in the authorization reference, so a deny scoped only to
+a single profile ARN does not cover profile creation. Review profile and
+cross-account permissions, job initiation, revocation and indirect deployment
+administration before trusting a signer boundary.
+
+`experimental_signer_job_observation.py` is an unwired fixture-only reader for
+pinned Signer profile and job metadata, including status, requester and expiry.
+Its tests use fake clients; it does not inspect effective signing permissions,
+prove custody, authenticate its pins or clock, bind a signed artifact to a
+function, establish freshness, or authorize recovery. A separate local test
+also demonstrates that an administrator can detach the configuration after
+an observer's final read while the observer still returns a matching digest.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned

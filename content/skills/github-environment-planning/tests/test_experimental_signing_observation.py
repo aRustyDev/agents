@@ -28,6 +28,7 @@ class FakeSTS:
 class FakeIAM:
     def __init__(self, p):
         self.meta = Meta('https://iam.amazonaws.com')
+        self.signer_admin_state = {'status': 'active', 'authorized_signers': ('reviewed',)}
         self.role = {'Arn': p.writer_role_arn, 'RoleId': p.writer_role_id,
                      'AssumeRolePolicyDocument': {'Version': '2012-10-17', 'Statement': [
                          {'Effect': 'Allow', 'Principal': {'Service': 'lambda.amazonaws.com'},
@@ -120,6 +121,39 @@ class SigningObservationTests(unittest.TestCase):
         self.client.get_function_configuration = changed
         with self.assertRaises(observer.SigningObservationError):
             self.observe()
+
+    def test_attachment_can_change_after_last_read_before_digest_returns(self):
+        # The observation is not a lock. A trusted configuration administrator
+        # may detach the config after the second attachment read but before the
+        # caller receives the digest. All sampled fields still match their pins.
+        original = self.client.get_code_signing_config
+        calls = []
+
+        def detach_after_read(**kwargs):
+            value = original(**kwargs)
+            calls.append('signing config read')
+            if len(calls) == 2:
+                self.client.attachment = {}
+            return value
+
+        self.client.get_code_signing_config = detach_after_read
+        self.assertRegex(self.observe(), r'^[0-9a-f]{64}$')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(self.client.attachment, {})
+        with self.assertRaises(observer.SigningObservationError):
+            self.observe()
+
+    def test_signer_admin_changes_are_not_part_of_the_observation(self):
+        # These separate fixture states stand for policy/custody changes made
+        # by an administrator. They are not passed to the observer, which does
+        # not inspect signer job permissions or current profile status. A
+        # matching digest therefore cannot prove who may sign the next package.
+        before = self.observe()
+        self.iam.signer_admin_state['authorized_signers'] = ('reviewed', 'unreviewed')
+        self.assertEqual(self.observe(), before)
+        self.iam.signer_admin_state['status'] = 'revoked'
+        self.assertEqual(self.observe(), before)
+        self.assertEqual(self.iam.signer_admin_state['status'], 'revoked')
 
     def test_endpoint_and_provider_errors_fail_closed_without_details(self):
         self.client.meta.endpoint_url = 'https://attacker.invalid'
