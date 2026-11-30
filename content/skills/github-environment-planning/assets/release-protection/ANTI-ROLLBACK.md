@@ -153,6 +153,16 @@ verifier: it cannot establish the truth of the assertion, report contents,
 quiescence, or remote settlement. It also needs a protected clock; a local
 test demonstrates that rewinding time can revive an expired assertion.
 
+`experimental_recovery_inspection.py` is an unwired fixture-only inspector.
+It checks that separately supplied report bytes match the signed report digest
+and bind the intent and snapshot to an independently supplied authority
+incarnation, history revision and hash-chain head. It checks hash framing and
+the final intent but does not validate all prior history transitions. It has no
+recovery-verifier interface and cannot establish that the witness is current,
+that the report is true, that an old request has settled, or that writers are
+excluded. A copied or rolled-back witness can pass; no successful inspection
+authorizes recovery. This format is for synthetic tests only.
+
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,
 or production configuration. Azure Blob's [conditional ETag updates](https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage)

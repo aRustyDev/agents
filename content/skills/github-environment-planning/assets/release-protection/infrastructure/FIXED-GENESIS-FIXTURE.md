@@ -122,3 +122,17 @@ sources. AWS documents that new asynchronous events submitted when reserved
 concurrency is zero go to a configured failure destination or dead-letter
 queue without retries; this does not show that older or in-flight events have
 drained. See [asynchronous invocation records](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html).
+
+Another separate synthetic Lambda probe had only log-write and self-concurrency
+read permissions, with no journal or release access. A synchronous invocation
+began, an asynchronous event was accepted while it was running, and the
+function's reserved concurrency was set to zero. The running invocation itself
+reported seeing zero, then seeing concurrency restored to one, and completed.
+The asynchronous event was not observed starting within the bounded observation
+window; that result is inconclusive and does not prove whether it was dropped,
+queued, or would have run later. The function was disabled and removed after a
+bounded wait, along with its dedicated role and log group. No inference about
+queue drainage, administrator isolation, GitHub callbacks, or recovery follows.
+The fixture set function-error retries to zero; AWS may still retry throttling
+or service errors until the configured event age expires. See [Lambda retry
+behavior](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html).
