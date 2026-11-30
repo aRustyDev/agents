@@ -68,6 +68,16 @@ requested cutover and verifies read-back before the old trigger is retired.
 Unreadable requirements, collisions, ambiguous matches and pending cutovers
 block dependent edits. An independent lane with complete wiring can proceed.
 
+Inventory both check runs and commit statuses, their displayed context names,
+actual producers, and any app source pinned by a branch rule or ruleset. A
+check run and a commit status with the same required name must both pass;
+duplicate job names across workflows can also make required-check results
+ambiguous. Choose a distinct replacement identity and block a migration if its
+source or name cannot be verified. Confirm actual emitted contexts on the
+protected events rather than inferring them from a job ID. See GitHub's
+[required-check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+and [protected-branch guidance](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
 Use job-scoped permissions, timeouts, read-only fork PR checks, and maintained
 actions pinned to full commit SHAs. Cancel superseded read-only PR runs per
 PR. First-run discovery, builds, tests and dry runs omit `environment` and
