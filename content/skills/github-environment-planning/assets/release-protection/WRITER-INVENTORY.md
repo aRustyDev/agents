@@ -30,9 +30,12 @@ owner visibility are required; inaccessible endpoints make the observation
 unavailable. The token is only used in memory for GET requests to fixed
 `https://api.github.com`, with TLS, bounded responses and redirects rejected.
 All collaborator, deploy-key, invitation and workflow pages must be consumed;
-page limits, malformed next links, duplicate IDs, inconsistent totals and
-changed branch heads fail closed. Do not use a policy App installation token as
-proof that it can see all owner-level data. The supported API pages are not an
+page limits, malformed links, duplicate IDs, inconsistent totals and
+changed branch heads fail closed. GitHub may use a numeric repository URL in
+pagination metadata; its ID and endpoint must match the pinned repository, and
+the adapter synthesizes the next request at the configured owner/repository
+path instead of fetching the supplied link. Do not use a policy App installation
+token as proof that it can see all owner-level data. The supported API pages are not an
 atomic snapshot and the owner must independently confirm that the chosen token
 has complete visibility. Store the manifest and any token in protected local
 storage; do not log tokens, public key material, identity-bearing API bodies,
@@ -56,4 +59,6 @@ other relevant writers. Record numeric IDs and exact expected bytes in the
 protected reviewed manifest without copying secret values. For a transport
 fixture, a self-generated manifest can check API compatibility only; it is not
 independent review. Keep the independent admission and authorization fences in
-place regardless of the auditor's output.
+place regardless of the auditor's output. The optional
+[owner assertion verifier](OWNER-ATTESTATION.md) can record a signed review,
+but does not prove completeness or prevent an out-of-band write.

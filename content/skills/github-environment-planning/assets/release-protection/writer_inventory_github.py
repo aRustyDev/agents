@@ -79,12 +79,16 @@ class GitHubPersonalReader:
         except Exception as exc:
             raise InventoryReadError('Repository observation unavailable') from exc
 
-    @staticmethod
-    def _next(link, path, base_params, page):
+    def _next(self, link, path, base_params, page, *, empty_page=False):
         if link is None:
             return False
         if not isinstance(link, str) or len(link) > 8192:
             _deny()
+        if not path.startswith(self.prefix + '/'):
+            _deny()
+        # GitHub can canonicalize Link paths to numeric repository IDs. The
+        # alternate may only identify this pinned repository and endpoint.
+        numeric_path = '/repositories/' + str(self.repository_id) + path[len(self.prefix):]
         relations = {}
         for part in link.split(','):
             match = re.fullmatch(r'\s*<([^>]+)>;\s*rel="([a-z]+)"\s*', part)
@@ -96,7 +100,8 @@ class GitHubPersonalReader:
             except ValueError:
                 _deny()
             query = dict(pairs)
-            if ((value.scheme, value.netloc, value.path) != ('https', 'api.github.com', path)
+            if ((value.scheme, value.netloc) != ('https', 'api.github.com')
+                    or value.path not in (path, numeric_path)
                     or value.fragment or len(pairs) != len(base_params) + 2
                     or len(query) != len(pairs) or query.get('per_page') != str(PAGE_SIZE)
                     or any(query.get(k) != v for k, v in base_params.items())
@@ -106,7 +111,9 @@ class GitHubPersonalReader:
         if ('next' in relations and relations['next'] != page + 1
                 or 'prev' in relations and relations['prev'] != page - 1
                 or 'first' in relations and relations['first'] != 1
-                or 'last' in relations and relations['last'] < page
+                or ('last' in relations and relations['last'] < page
+                    and not (empty_page and page > 1 and relations['last'] == page - 1
+                             and 'next' not in relations))
                 or 'last' in relations and relations['last'] > page and 'next' not in relations
                 or 'last' in relations and 'next' in relations and relations['next'] > relations['last']):
             _deny()
@@ -117,6 +124,7 @@ class GitHubPersonalReader:
         base = dict(params or {})
         result = []
         expected_total = None
+        terminal_probe = False
         for page in range(1, MAX_PAGES + 1):
             body, link = self._get(path, {**base, 'per_page': str(PAGE_SIZE), 'page': str(page)})
             if field is None:
@@ -134,14 +142,16 @@ class GitHubPersonalReader:
             result.extend(batch)
             if expected_total is not None and len(result) > expected_total:
                 _deny()
-            next_page = self._next(link, path, base, page)
+            next_page = self._next(link, path, base, page, empty_page=not batch and terminal_probe)
             if next_page:
                 if not batch:
                     _deny()
+                terminal_probe = False
                 continue
             if len(batch) == PAGE_SIZE:
                 # Probe the next numeric page; missing Link must not silently
                 # truncate a full page.
+                terminal_probe = True
                 continue
             if expected_total is not None and len(result) != expected_total:
                 _deny()
