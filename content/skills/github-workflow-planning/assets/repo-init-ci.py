@@ -140,6 +140,11 @@ def verify_identity(record, expected):
 
 def check_wiring(args):
     lanes = lanes_from(args.lanes)
+    default_branch = args.default_branch
+    if (not default_branch or default_branch.startswith("-")
+            or subprocess.run(["git", "check-ref-format", "refs/heads/" + default_branch],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0):
+        fail("Invalid or unsupported default branch")
     ruby = "require 'yaml'; require 'json'; puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))"
     try:
         workflow = json.loads(subprocess.check_output(["ruby", "-e", ruby, args.workflow], stderr=subprocess.PIPE))
@@ -168,6 +173,32 @@ def check_wiring(args):
             fail("Caller has invalid pull_request configuration")
         if isinstance(pr, dict) and ("paths" in pr or "paths-ignore" in pr):
             fail("Caller pull_request must not use workflow-level path filters")
+        if isinstance(pr, dict) and "types" in pr:
+            types = pr["types"]
+            if (not isinstance(types, list) or not all(isinstance(value, str) for value in types)
+                    or not {"opened", "synchronize", "reopened"}.issubset(types)):
+                fail("Caller pull_request types must include opened, synchronize, and reopened")
+    if isinstance(triggers, dict):
+        for event in ("push", "pull_request"):
+            config = triggers[event]
+            if config is None:
+                continue
+            if not isinstance(config, dict):
+                fail(f"Caller has invalid {event} configuration")
+            if event == "push" and ("paths" in config or "paths-ignore" in config):
+                fail("Caller push must not use workflow-level path filters")
+            # Do not guess GitHub's ordered glob/negation semantics. Unfiltered
+            # branches or a literal included default branch are provable here.
+            if "branches-ignore" in config:
+                fail(f"Cannot prove {event} covers the default branch with branches-ignore")
+            if "branches" in config:
+                branches = config["branches"]
+                if (re.search(r"[!+*?\[\]\\]", default_branch)
+                        or not isinstance(branches, list) or not all(isinstance(value, str) and value for value in branches)
+                        or any(value.startswith("!") for value in branches) or default_branch not in branches):
+                    fail(f"Cannot prove {event} covers the default branch")
+            elif event == "push" and ("tags" in config or "tags-ignore" in config):
+                fail("Caller push tag filters do not include default-branch pushes")
     for lane in lanes:
         if not set(lane["events"]).issubset(events):
             fail(f"Lane {lane['id']} declares events absent from the caller")
@@ -305,6 +336,7 @@ def main():
     wiring = sub.add_parser("check-wiring")
     wiring.add_argument("--lanes", required=True)
     wiring.add_argument("--workflow", required=True)
+    wiring.add_argument("--default-branch", required=True)
     index_parser = sub.add_parser("index")
     index_parser.add_argument("--lanes", required=True)
     index_parser.add_argument("--output", required=True)

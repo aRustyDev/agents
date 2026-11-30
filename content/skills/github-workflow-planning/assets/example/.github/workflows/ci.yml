@@ -29,11 +29,13 @@ jobs:
       - name: Select lanes
         id: select
         shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 .github/scripts/repo-init-ci.py check-wiring \
-            --lanes .github/ci-lanes.json --workflow .github/workflows/ci.yml
+            --lanes .github/ci-lanes.json --workflow .github/workflows/ci.yml --default-branch "$DEFAULT_BRANCH"
           python3 .github/scripts/repo-init-ci.py select \
             --lanes .github/ci-lanes.json --event "$GITHUB_EVENT_PATH" \
             --event-name "$GITHUB_EVENT_NAME" --tested-sha "$GITHUB_SHA" \
