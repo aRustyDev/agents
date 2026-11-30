@@ -139,6 +139,44 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertFalse(self.evidence.matches(self.fixture.snapshot))
 
+    def test_expired_pinned_record_cannot_be_reset_by_new_token_between_checks(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))  # First policy check pins ID 6.
+        self.now = 110
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.fixture.claims.update(iat=110, nbf=110, exp=130)
+        changed = (self.fixture.jobs[0], {**self.fixture.jobs[1], 'id': 9})
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, changed, True)
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))  # Second policy check must deny.
+        record = self.evidence._records[(101, 42, 1)]
+        self.assertEqual(record.protected_job_id, 6)
+        self.assertEqual(record.expires, 110)
+
+    def test_expired_pinned_entries_consume_bounded_capacity_unpinned_entries_do_not(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        self.now = 110
+        self.fixture.claims.update(run_id='43', iat=110, nbf=110, exp=130)
+        jobs = tuple({**job, 'run_id': 43} for job in self.fixture.jobs)
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(43, 1, 2, jobs, True)
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertEqual(len(self.evidence._records), 1)
+        self.assertEqual(next(iter(self.evidence._records.values())).protected_job_id, 6)
+
+        unpinned = preflight_evidence.PreflightEvidence(self.fixture.cfg, self.fixture.validate,
+                                                       lambda: self.fixture, clock=lambda: self.now, capacity=1)
+        self.now = 100
+        self.fixture.claims.update(run_id='42', iat=90, nbf=90, exp=110)
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, True)
+        self.assertTrue(unpinned.submit('authenticated-token'))  # No policy check, so no pin.
+        self.now = 110
+        self.fixture.claims.update(run_id='43', iat=110, nbf=110, exp=130)
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(43, 1, 2, jobs, True)
+        self.assertTrue(unpinned.submit('authenticated-token'))
+        self.assertNotIn((101, 42, 1), unpinned._records)
+        self.assertEqual(len(unpinned._records), 1)
+
     def test_concurrent_first_matches_pin_only_one_protected_job_id(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         barrier = threading.Barrier(2)

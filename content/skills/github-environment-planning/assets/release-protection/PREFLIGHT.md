@@ -29,6 +29,15 @@ was deny-only; no deployment callback was sent. The fixture
 exercised the ingress and adapters, not a production host, operation verifier,
 or either independent fence.
 
+In a later [dependent-job fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46333593390),
+the host denied a match while GitHub listed only preflight and accepted after
+the expected protected job appeared. An intentionally misconfigured
+[three-job fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46333762128)
+matched while its third job was not yet listed, then failed the fresh check
+when that job appeared. The test's digest deliberately approved an invalid
+graph: it demonstrates why reviewed complete workflow bytes and an independent
+fence remain necessary. Neither fixture sent a callback.
+
 With this object, the operator's trusted control module exposes
 `build_controls(config, evidence)` instead of `build_controls(config)`. The
 host requires `evidence.matches(snapshot)` on *both* operation checks before
@@ -61,10 +70,23 @@ bearer credential: an observer could replay it before expiry, but it can only
 produce the same run-bound evidence and cannot extend its lifetime. Conflicting
 replays, expired tokens, other runs/attempts and any verification failure are
 rejected. Secure transport and log controls remain mandatory. Expiration is
-checked at both policy validations. Restart loses all evidence, and a long environment wait can expire it. A still
-valid token may be safely resubmitted to the same host; after expiry, obtaining
-fresh eligible evidence requires a new workflow run. The protected job only
-qualifies on attempt 1, so rerunning the same workflow cannot restore eligibility.
+checked at both policy validations. A still-valid identical token may be
+resubmitted without changing the pin. Once a policy check pins a protected job,
+the expired record remains as a process-local tombstone and renewed tokens for
+that run are rejected; use a new workflow run. An expired record that was never
+pinned may be removed and replaced by another independently validated token
+while the eligible attempt-1 preflight job is still able to obtain one.
+Tombstones count against the bounded record capacity; exhaustion denies new
+evidence instead of evicting pins.
+
+The opt-in ingress and worker must share the same single process and evidence
+instance. Pins are not shared between processes or hosts. Restart loses all
+preflight records and pins. The SQLite queue keeps a claimed `processing`
+delivery quarantined across restart, but this assumes the worker claimed the
+delivery before its policy checks, all workers use the same durable queue, and
+no operator clears that quarantine without investigation. These process-local
+controls do not protect externally initiated callbacks or establish distributed
+coordination.
 
 Each verification has a bounded request size and in-process concurrency and
 record limits. These do not prevent slow-client, connection, or repeated-invalid-

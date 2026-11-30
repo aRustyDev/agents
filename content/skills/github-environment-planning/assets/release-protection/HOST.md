@@ -139,7 +139,9 @@ local filesystem and accessible only to one host machine. The parent directory
 must be owned by the host user and not group- or world-writable, and its
 ancestors must be protected against replacement. The files are created
 with mode 0600; group- or world-accessible files are rejected. Multiple worker
-processes on that host coordinate through SQLite. A local SQLite lock is not a
+processes on that host coordinate through SQLite, but the optional preflight
+evidence and its pins are process-local: when preflight is enabled, ingress and
+worker must share one process and evidence instance. A local SQLite lock is not a
 distributed lock and is not the independent admission fence. Do not run this
 host on multiple machines or on a filesystem without reliable SQLite locking.
 For a multi-host deployment, replace `Store` with a durable transactional queue

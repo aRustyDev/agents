@@ -81,7 +81,10 @@ class PreflightEvidence:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now) or now >= expires:
                     return False
-                self._records = {k: v for k, v in self._records.items() if v.expires > now}
+                # Never discard an authorization pin merely because its token
+                # expired: a later token for the same run must not reset it.
+                self._records = {k: v for k, v in self._records.items()
+                                 if v.expires > now or v.protected_job_id is not None}
                 old = self._records.get(key)
                 # Replay is idempotent and never extends the original lifetime.
                 if old is not None:
@@ -112,7 +115,8 @@ class PreflightEvidence:
                 if record is None:
                     return False
                 if record.expires <= now:
-                    del self._records[key]
+                    if record.protected_job_id is None:
+                        del self._records[key]
                     return False
                 if not all(type(snapshot.get(name)) is type(getattr(record, name))
                            and snapshot[name] == getattr(record, name) for name in fields):
