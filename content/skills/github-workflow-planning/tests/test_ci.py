@@ -278,7 +278,7 @@ class WorkflowGateTests(unittest.TestCase):
                 result = self.run_cli(*args)
                 self.assertNotEqual(result.returncode, 0, result.stdout)
 
-    def test_wiring_accepts_list_and_single_event_trigger_forms(self):
+    def test_wiring_accepts_list_and_mapping_trigger_forms(self):
         original = (EXAMPLE / "workflows" / "ci.yml").read_text()
         prefix = "on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
         self.assertIn(prefix, original)
@@ -287,9 +287,37 @@ class WorkflowGateTests(unittest.TestCase):
         self.json("lanes.json", lane)
         args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
         self.assertEqual(self.run_cli(*args).returncode, 0)
-        workflow.write_text(original.replace(prefix, "on: pull_request"))
-        lane["lanes"][0]["events"] = ["pull_request"]
+        workflow.write_text(original)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+
+    def test_wiring_requires_pr_push_and_manual_even_when_lanes_omit_them(self):
+        original = (EXAMPLE / "workflows" / "ci.yml").read_text()
+        prefix = "on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
+        self.assertIn(prefix, original)
+        lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
+        workflow = self.write("ci.yml", original)
+        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
+        for missing in ("pull_request", "push", "workflow_dispatch"):
+            with self.subTest(missing=missing):
+                events = [event for event in ("pull_request", "push", "workflow_dispatch", "merge_group")
+                          if event != missing]
+                lane["lanes"][0]["events"] = events
+                self.json("lanes.json", lane)
+                workflow.write_text(original.replace(prefix, "on: [" + ", ".join(events) + "]"))
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Caller is missing required workflow events: " + missing, result.stderr)
+        for single in ("pull_request", "push", "workflow_dispatch"):
+            with self.subTest(single=single):
+                lane["lanes"][0]["events"] = [single]
+                self.json("lanes.json", lane)
+                workflow.write_text(original.replace(prefix, "on: " + single))
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Caller is missing required workflow events", result.stderr)
+        lane["lanes"][0]["events"] = ["pull_request", "push", "workflow_dispatch"]
         self.json("lanes.json", lane)
+        workflow.write_text(original.replace(prefix, "on: [pull_request, push, workflow_dispatch]"))
         self.assertEqual(self.run_cli(*args).returncode, 0)
 
     def test_wiring_rejects_pr_path_filters_but_allows_branch_and_type_filters(self):
