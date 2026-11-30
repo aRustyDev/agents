@@ -120,7 +120,7 @@ def snapshot_digest(snapshot: tuple[bytes, bytes]) -> str:
 
 
 def _validate(record: object) -> Record:
-    if not isinstance(record, Record) or type(record.generation) is not int or record.generation < 0:
+    if type(record) is not Record or type(record.generation) is not int or record.generation < 0:
         raise CheckpointError('invalid authority record')
     if (type(record.domain) is not str or len(record.domain) != 64
             or any(c not in '0123456789abcdef' for c in record.domain)):

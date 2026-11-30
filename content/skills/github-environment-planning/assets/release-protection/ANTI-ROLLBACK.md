@@ -138,6 +138,15 @@ authority would need to enforce those one-way transitions in the same journal,
 and every sender would need to use a one-shot, target-bound transport. It cannot
 settle an already-started request or bind GitHub's callback to an attempt.
 
+`experimental_unsent_journal.py` models those competing claims in one
+conditional append stream. Its v3 format is incompatible with the existing v2
+history, supports only one operation, and never sends or settles one. Under
+independently protected journal and all-sender participation assumptions, an
+unsent claim defeats a later compliant start; it still does not prove local
+snapshot provenance or settlement of a previously started callback. Tests also
+show that restoring or rewriting the authority defeats a hash chain. This
+model is not integrated into the AWS service or a recovery verifier.
+
 `recovery_attestation.py` verifies a signed recovery assertion tied to the
 intent, repository, snapshot and outcome. It is a parser, not a recovery
 verifier: it cannot establish the truth of the assertion, report contents,
