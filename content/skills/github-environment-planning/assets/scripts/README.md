@@ -17,6 +17,10 @@ are `--repo`, `--repository-id`, `--run`, `--attempt`, `--artifact`,
 `--predicate-type`, `--bundle-path`, and `--output-dir`. The output directory
 must already exist and be private to this invocation. On success it contains
 `bundle`, `verified-attestation.json`, and `artifact-record.json`.
+The verifier requires GitHub CLI 2.102.0 or newer, which fixes the
+[signer-workflow prefix matching advisory](https://github.com/cli/cli/security/advisories/GHSA-wjmr-j3rp-mh2g).
+The version check does not authenticate the executable; the controller owner
+must install and independently verify a reviewed CLI build.
 
 Derive the expected repository, producer run and attempt, workflow ID, source
 SHA, artifact ID, signer workflow, pinned signer revision and predicate type
@@ -35,6 +39,12 @@ name that exact run and attempt, its source repository ID and URL to match,
 and its source repository digest to match the producer run's `head_sha`. The
 producer workflow revision and the explicitly checked-out candidate SHA are
 separate identities. Failed verification clears any previous output files.
+
+The verifier requires one matching entry among those returned by the GitHub
+CLI. The CLI fetches at most 30 attestations by default, so this does not prove
+there are no other matches outside its returned set. Global uniqueness, if
+required by the owner, needs independently complete enumeration and review;
+raising the CLI limit alone does not prove completeness.
 
 The signer must be a qualified trusted workflow whose execution and predicate
 construction cannot be controlled by candidate code. A verified predicate is

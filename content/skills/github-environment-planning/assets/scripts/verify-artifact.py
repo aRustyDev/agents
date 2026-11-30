@@ -36,6 +36,15 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def require_safe_gh_version():
+    # GHSA-wjmr-j3rp-mh2g: older releases can treat --signer-workflow as a
+    # prefix, accepting a different workflow with the same initial path.
+    version = gh("--version")
+    match = re.match(rb"\Agh version ([0-9]+)\.([0-9]+)\.([0-9]+) \([^\r\n]*\)(?:\r?\n|$)", version)
+    require(match is not None and tuple(map(int, match.groups())) >= (2, 102, 0),
+            "GitHub CLI 2.102.0 or newer is required for signer verification")
+
+
 def verify(args):
     output = Path(args.output_dir)
     require(output.is_dir(), "Output directory is missing")
@@ -54,6 +63,7 @@ def verify(args):
     require(args.bundle_path and not args.bundle_path.startswith("/") and "\\" not in args.bundle_path
             and all(part not in ("", ".", "..") for part in args.bundle_path.split("/")),
             "Invalid bundle path")
+    require_safe_gh_version()
     root = f"repos/{args.repo}/actions"
     repository = api(f"repos/{args.repo}")
     require(str(repository.get("id")) == args.repository_id
@@ -112,7 +122,7 @@ def verify(args):
                     and statement.get("predicateType") == args.predicate_type and isinstance(predicate, dict)
                     and all(predicate.get(key) == value for key, value in expected.items())):
                 matches.append(entry)
-        require(len(matches) == 1, "Missing or ambiguous trusted per-attempt predicate")
+        require(len(matches) == 1, "Missing or ambiguous trusted per-attempt predicate in CLI results")
         # The verified result is emitted for an independent authorization owner.
         (output / "bundle").write_bytes(bundle)
         (output / "verified-attestation.json").write_text(json.dumps(matches[0], sort_keys=True) + "\n", encoding="utf-8")

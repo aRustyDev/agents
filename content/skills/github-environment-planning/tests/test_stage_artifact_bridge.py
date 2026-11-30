@@ -38,7 +38,9 @@ root = pathlib.Path(os.environ["FAKE_GITHUB"])
 args = sys.argv[1:]
 with (root / "calls").open("a") as out:
     out.write(json.dumps(args) + "\\n")
-if args[0] == "attestation":
+if args == ["--version"]:
+    print("gh version 2.102.0 (2026-09-30)")
+elif args[0] == "attestation":
     expected = json.loads((root / "expected-pins.json").read_text())
     for option, value in expected.items():
         if option not in args or args[args.index(option) + 1] != value:

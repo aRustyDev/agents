@@ -125,7 +125,9 @@ urllib.request.build_opener = lambda *handlers: Opener()
 import json, os, pathlib, sys
 root = pathlib.Path(os.environ["FAKE_GITHUB"])
 args = sys.argv[1:]
-if args[0] == "attestation":
+if args == ["--version"]:
+    print("gh version 2.102.0 (2026-09-30)")
+elif args[0] == "attestation":
     if (root / "deny-attestation").exists():
         sys.exit(1)
     expected = {"--signer-workflow": "fixture/repo/.github/workflows/build.yml",

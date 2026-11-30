@@ -38,6 +38,8 @@ class ArtifactTests(unittest.TestCase):
                             'sourceRepositoryDigest': 'c' * 40}
 
     def response(self, *arguments):
+        if arguments == ('--version',):
+            return b'gh version 2.102.0 (2026-09-30)\n'
         if arguments[0] == 'attestation':
             self.assertIn('--signer-workflow', arguments)
             self.assertIn('--signer-digest', arguments)
@@ -63,6 +65,15 @@ class ArtifactTests(unittest.TestCase):
         record = json.loads((Path(self.temp.name) / 'artifact-record.json').read_text())
         self.assertEqual(record['bundle_sha256'], module.digest(b'verified bytes'))
         self.assertNotEqual(record['archive_sha256'], 'sha256:' + record['bundle_sha256'])
+
+    def test_rejects_vulnerable_or_unparseable_cli_before_api_requests(self):
+        for version in (b'gh version 2.101.0 (2026-08-01)\n',
+                        b'gh version 2.103.0-pre (2026-10-01)\n', b'unexpected\n'):
+            with self.subTest(version=version):
+                with patch.object(module, 'gh', return_value=version) as command:
+                    with self.assertRaises(module.VerificationError):
+                        module.verify(self.args)
+                    command.assert_called_once_with('--version')
 
     def test_rejects_prior_attempt_even_for_identical_bytes(self):
         self.predicate['producer_attempt'] = '1'
