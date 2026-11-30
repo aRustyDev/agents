@@ -67,7 +67,7 @@ class GitHubClient:
         self.token = token
         self.opener = request.build_opener(NoRedirect())
 
-    def _request(self, method, path, body=None):
+    def _request(self, method, path, body=None, *, expected_status=None):
         # Only relative, normalized paths are accepted; callback URLs are never fetched.
         if (not isinstance(path, str) or not path.startswith("/") or path.startswith("//")
                 or "?" in path or "#" in path or "\\" in path
@@ -87,7 +87,8 @@ class GitHubClient:
                     r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*/deployment_protection_rule",
                     path))
                 if (response.status < 200 or response.status >= 300 or len(data) > MAX_RESPONSE
-                        or (callback and response.status != 204)):
+                        or (callback and response.status != 204)
+                        or (expected_status is not None and response.status != expected_status)):
                     raise HostError("Invalid GitHub API response")
         except (error.URLError, TimeoutError, OSError) as exc:
             raise HostError("GitHub API unavailable") from exc
@@ -103,6 +104,14 @@ class GitHubClient:
 
     def post(self, path, body):
         return self._request("POST", path, body)
+
+    def patch_variable(self, path, body):
+        """Update a repository variable only on the documented 204 response."""
+        if (not isinstance(path, str)
+                or not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/variables/[A-Z][A-Z0-9_]*", path)
+                or not isinstance(body, dict) or set(body) != {"value"} or body["value"] not in ("true", "false")):
+            raise HostError("Invalid repository variable path")
+        return self._request("PATCH", path, body, expected_status=204)
 
 
 def validate_installation_permissions(permissions):

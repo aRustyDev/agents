@@ -79,6 +79,11 @@ def verify_listing(config, listing, run_id, attempt, check_id, *, require_all):
     expected = set(config.expected_job_names)
     _require(names <= expected and (not require_all or names == expected)
              and len(preflight) == 1 and str(preflight[0]['id']) == str(check_id))
+    if require_all:
+        _require(len(protected) == 1 and preflight[0].get('status') == 'completed'
+                 and preflight[0].get('conclusion') == 'success'
+                 and protected[0].get('status') == 'waiting'
+                 and 'conclusion' in protected[0] and protected[0]['conclusion'] is None)
     return protected[0]['id'] if len(protected) == 1 else None
 
 

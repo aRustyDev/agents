@@ -113,6 +113,30 @@ class PreflightTests(unittest.TestCase):
         self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, True)
         self.assertTrue(self.evidence.matches(self.fixture.snapshot))
 
+    def test_authorization_requires_completed_preflight_and_waiting_protected_job(self):
+        # The uploader is still running at ingress; no completion is required yet.
+        ingress = ({**self.fixture.jobs[0], 'status': 'in_progress', 'conclusion': None},)
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 1, ingress, True)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        good = self.fixture.jobs
+        cases = [({**good[0], 'status': 'in_progress', 'conclusion': None}, good[1]),
+                 ({**good[0], 'status': 'completed', 'conclusion': 'failure'}, good[1]),
+                 ({k: v for k, v in good[0].items() if k != 'status'}, good[1]),
+                 ({k: v for k, v in good[0].items() if k != 'conclusion'}, good[1]),
+                 (good[0], {**good[1], 'status': 'completed', 'conclusion': 'success'}),
+                 (good[0], {**good[1], 'status': 'in_progress'}),
+                 (good[0], {**good[1], 'conclusion': 'cancelled'}),
+                 (good[0], {k: v for k, v in good[1].items() if k != 'status'}),
+                 (good[0], {k: v for k, v in good[1].items() if k != 'conclusion'})]
+        for jobs in cases:
+            with self.subTest(jobs=jobs):
+                self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, jobs, True)
+                self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, good, True)
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, cases[4], True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
     def test_extra_or_replaced_jobs_and_read_failures_deny_cached_evidence(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertTrue(self.evidence.matches(self.fixture.snapshot))

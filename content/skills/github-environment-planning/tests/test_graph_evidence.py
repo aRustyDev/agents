@@ -28,8 +28,10 @@ class GraphEvidenceTests(unittest.TestCase):
                        'workflow_ref': self.cfg.workflow_ref, 'ref': self.cfg.default_ref, 'ref_type': 'branch',
                        'event_name': 'push', 'sha': 'a' * 40, 'workflow_sha': 'b' * 40,
                        'check_run_id': '5', 'iat': 90, 'nbf': 90, 'exp': 110}
-        self.jobs = ({'id': 5, 'run_id': 42, 'run_attempt': 1, 'name': 'preflight'},
-                     {'id': 6, 'run_id': 42, 'run_attempt': 1, 'name': 'release'})
+        self.jobs = ({'id': 5, 'run_id': 42, 'run_attempt': 1, 'name': 'preflight',
+                      'status': 'completed', 'conclusion': 'success'},
+                     {'id': 6, 'run_id': 42, 'run_attempt': 1, 'name': 'release',
+                      'status': 'waiting', 'conclusion': None})
         self.listing = module.JobListing(42, 1, 2, self.jobs, True)
         self.validated = []
         self.reads = []

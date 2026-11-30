@@ -55,7 +55,10 @@ preflight in the complete attempt-specific list. At preflight submission, every
 observed job name must be in the configured set; the dependent job may not yet
 be listed. At each policy operation check, the host fetches the complete current
 job list again, requires exactly both expected names, and rechecks the signed
-preflight check-run ID. The first successful policy match pins the protected
+preflight check-run ID. It requires the preflight job to be completed with a
+success conclusion and the protected job to be waiting with an explicit null
+conclusion. Other or unavailable job states deny; initial preflight submission
+may occur while that preflight job is still running. The first successful policy match pins the protected
 job ID in the evidence record; later matches reject a replacement ID. Missing,
 additional, duplicate, replaced, or unreadable jobs deny. A current job list is not a complete proof of jobs that could be
 scheduled later, and names do not prove which environment a job targets. The

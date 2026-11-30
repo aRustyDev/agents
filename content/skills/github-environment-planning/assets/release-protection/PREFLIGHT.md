@@ -61,7 +61,9 @@ membership and reviewed immutable workflow bytes. It stores only bound identity
 fields and expiration in bounded process memory, never the JWT. Each policy
 match re-reads the complete current attempt job list and requires
 exactly the reviewed pair of job names and the original preflight check-run ID.
-The first successful policy check pins the protected job ID; later checks must
+The preflight job must have completed successfully and the protected job must
+be waiting with an explicit null conclusion; other job states deny. The first
+successful policy check pins the protected job ID; later checks must
 see the same ID. Job/API failure or evidence expiry during that read denies. This costs extra
 GitHub API calls and can deny when a dependent job has not yet appeared. Job
 names alone do not identify the protected environment, prove future graph
