@@ -31,7 +31,9 @@ For a pull request, compare the merge base and event head. For a push, compare
 the before and after commits. Evaluate deleted files and both paths of a
 rename, including shared inputs for every consumer. If revision availability,
 rename information, or complete path coverage cannot be proven, select every
-applicable lane and record the reason. Manual and merge-queue runs select all
+applicable lane and record the reason. A changed Git submodule records only a
+gitlink in the parent repository, so its nested changed paths are unknown and
+the selector runs all applicable lanes. Manual and merge-queue runs select all
 applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
 changes. Record selection commits separately from the SHA actually checked
 out and tested; ordinary pull-request CI can test GitHub's synthetic merge
