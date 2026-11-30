@@ -152,6 +152,14 @@ and bucket were removed. AWS retains canceled profile and audit metadata under
 its retention policies. The fixture did not establish independent signer
 custody or effective administrator isolation.
 
+A separate empty-bucket fixture recreated the signer role policy with a fresh
+bucket. The role was denied `HeadBucket`, bucket location and bucket versioning
+reads, then allowed all three after a temporary bucket-scoped policy granted
+`s3:ListBucket`, `s3:GetBucketLocation` and `s3:GetBucketVersioning`. The
+temporary policy, role and bucket were removed. Versioned-object permission
+was simulated only; no object or Signer call was made. These results do not
+identify Signer's internal check or prove that signing would succeed.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
