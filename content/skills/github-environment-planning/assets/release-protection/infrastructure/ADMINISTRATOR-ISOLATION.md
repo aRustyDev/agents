@@ -218,6 +218,43 @@ delivery path only; it does not exclude other service principals, protect
 policy administrators, authenticate prior events, prove Signer wrote a
 version, or authorize release or recovery.
 
+A further queue-administration fixture explicitly denied a scoped deployer's
+same-policy `SetQueueAttributes` request, assumption of a synthetic queue
+administrator role, changes to its own boundary and trust, and a no-op
+boundary default-version change. The trusted operator removed the boundary;
+the direct queue update succeeded and the deployer obtained an admin session
+that could perform the same update. After the boundary was restored, new
+direct updates and new admin-role assumptions were explicitly denied, while
+the already issued admin session still performed the update. This shows that
+restoring the caller's boundary did not revoke that tested downstream role
+session; it does not establish a general drain guarantee. The admin role's
+policy and all fixture roles, boundary and queue were removed and verified
+absent. A first admin-role assumption after boundary removal was explicitly
+denied before IAM propagation; the positive control followed a separate
+definite-denial recovery. The shared operator and untested paths remain in
+the trust boundary.
+
+A synthetic `iam:PassRole` fixture used an empty Lambda execution role. A
+deployer with an identity allow for the exact role and function was explicitly
+denied creating the function while its boundary denied passing the role.
+After the trusted operator removed the boundary and IAM propagation, the
+deployer created the function and its synthetic code reported the pinned
+execution role identity. The boundary was restored and the function, roles
+and boundary were removed and verified absent. An initial post-removal
+creation was explicitly denied before propagation. No signing role, profile,
+job or release credential was used; this tests one indirect service-role
+path, not independent signer custody.
+
+`experimental_signer_artifact_observation.py` is an unwired fixture-only
+composition of the existing source and output readers. It rejects unequal
+Signer pins before reads and compares two rounds of observations. Fake-client
+tests cover mismatched pins and changed observations. This is not an atomic
+snapshot or independent signature, freshness, custody or release verifier,
+and does not prove that the Signer job wrote the selected output version.
+The real signing fixture's submitting session also wrote directly to the
+destination prefix during preflight, so that session identity alone cannot
+distinguish the job output from a competing write.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
