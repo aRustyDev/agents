@@ -1,6 +1,7 @@
 import dataclasses
 import io
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -105,6 +106,74 @@ class PreflightTests(unittest.TestCase):
         status, body = self.request(PATH_INFO='/webhook')
         self.assertEqual((status, body, self.delegations), ('202 Accepted', b'webhook', ['/webhook']))
 
+    def test_preflight_subset_requires_all_expected_jobs_at_match(self):
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 1, (self.fixture.jobs[0],), True)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, True)
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+
+    def test_extra_or_replaced_jobs_and_read_failures_deny_cached_evidence(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        original = self.fixture.listing
+        extra = {'id': 7, 'run_id': 42, 'run_attempt': 1, 'name': 'release (matrix)'}
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 3, self.fixture.jobs + (extra,), True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        replaced = ({**self.fixture.jobs[0], 'id': 8}, self.fixture.jobs[1])
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, replaced, True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.fixture.listing = dataclasses.replace(original, complete=False)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.evidence.reader_factory = lambda: (_ for _ in ()).throw(OSError('unavailable'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
+    def test_protected_job_id_is_pinned_and_token_replay_stays_idempotent(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        replaced = (self.fixture.jobs[0], {**self.fixture.jobs[1], 'id': 9})
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, replaced, True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
+    def test_concurrent_first_matches_pin_only_one_protected_job_id(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        barrier = threading.Barrier(2)
+        lock = threading.Lock()
+        next_ids = iter((6, 9))
+        def factory():
+            with lock:
+                protected_id = next(next_ids)
+            class Reader:
+                def list_jobs(self, run, attempt):
+                    barrier.wait(timeout=5)
+                    jobs = (self_fixture.jobs[0], {**self_fixture.jobs[1], 'id': protected_id})
+                    return preflight_evidence.graph_evidence.JobListing(run, attempt, 2, jobs, True)
+            return Reader()
+        self_fixture = self.fixture
+        self.evidence.reader_factory = factory
+        results = []
+        workers = [threading.Thread(target=lambda: results.append(self.evidence.matches(self.fixture.snapshot)))
+                   for _ in range(2)]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=10)
+            self.assertFalse(worker.is_alive())
+        self.assertEqual(sorted(results), [False, True])
+
+    def test_expiry_during_job_refresh_denies(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        original = self.fixture.list_jobs
+        def delayed(run_id, attempt):
+            self.now = 110
+            return original(run_id, attempt)
+        self.fixture.list_jobs = delayed
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
     def test_capacity_and_resource_limit_are_fail_closed(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.fixture.claims['run_id'] = '43'
@@ -137,7 +206,8 @@ class RunnerIntegrationTests(unittest.TestCase):
             'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20,
             'permissions': {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read',
                             'contents': 'read'},
-            'preflight': {**dataclasses.asdict(fixture.cfg), 'reviewed_sha256': list(fixture.cfg.reviewed_sha256)},
+            'preflight': {**dataclasses.asdict(fixture.cfg), 'reviewed_sha256': list(fixture.cfg.reviewed_sha256),
+                          'expected_job_names': list(fixture.cfg.expected_job_names)},
         }
         calls = []
         def controls(config, evidence):
@@ -169,6 +239,16 @@ class RunnerIntegrationTests(unittest.TestCase):
             settings['preflight']['reviewed_sha256'] = ['caller-selected']
             with self.assertRaises(host_runner.app_host.HostError):
                 host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db3'), controls)
+            settings['preflight']['reviewed_sha256'] = list(fixture.cfg.reviewed_sha256)
+            for names in (None, [], ['preflight'], ['preflight', 'preflight'], ['preflight', 'release', 'extra']):
+                with self.subTest(names=names):
+                    if names is None:
+                        settings['preflight'].pop('expected_job_names', None)
+                    else:
+                        settings['preflight']['expected_job_names'] = names
+                    with self.assertRaises(host_runner.app_host.HostError):
+                        host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db4'), controls)
+
 
 
 if __name__ == '__main__':

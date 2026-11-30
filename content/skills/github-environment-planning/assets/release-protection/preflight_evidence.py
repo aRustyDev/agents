@@ -1,9 +1,10 @@
 """Bounded, memory-only preflight evidence ingress; not an admission fence."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 import re
 import threading
 import time
+from typing import Optional
 
 import graph_evidence
 import oidc_validator
@@ -19,7 +20,9 @@ class _Record:
     sha: str
     ref: str
     event: str
+    check_run_id: int
     expires: int
+    protected_job_id: Optional[int] = None
 
 
 class PreflightEvidence:
@@ -69,7 +72,10 @@ class PreflightEvidence:
             expires = claims.get('exp')
             if type(expires) is not int:
                 return False
-            record = _Record(**snapshot, expires=expires)
+            check_id = claims.get('check_run_id')
+            if not isinstance(check_id, str) or not re.fullmatch(r'[1-9][0-9]{0,19}', check_id):
+                return False
+            record = _Record(**snapshot, check_run_id=int(check_id), expires=expires)
             key = (record.repository_id, record.run_id, record.attempt)
             with self._lock:
                 now = self.clock()
@@ -79,7 +85,7 @@ class PreflightEvidence:
                 old = self._records.get(key)
                 # Replay is idempotent and never extends the original lifetime.
                 if old is not None:
-                    return old == record
+                    return replace(old, protected_job_id=None) == record
                 if len(self._records) >= self.capacity:
                     return False
                 self._records[key] = record
@@ -96,6 +102,8 @@ class PreflightEvidence:
             key = (snapshot.get('repository_id'), snapshot.get('run_id'), snapshot.get('attempt'))
             if any(type(v) is not int or v <= 0 for v in key):
                 return False
+            fields = ('repository_id', 'workflow_id', 'workflow_path', 'run_id',
+                      'attempt', 'sha', 'ref', 'event')
             with self._lock:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):
@@ -106,12 +114,32 @@ class PreflightEvidence:
                 if record.expires <= now:
                     del self._records[key]
                     return False
-                return all(type(snapshot.get(name)) is type(getattr(record, name))
-                           and snapshot[name] == getattr(record, name)
-                           for name in ('repository_id', 'workflow_id', 'workflow_path', 'run_id',
-                                        'attempt', 'sha', 'ref', 'event'))
+                if not all(type(snapshot.get(name)) is type(getattr(record, name))
+                           and snapshot[name] == getattr(record, name) for name in fields):
+                    return False
+            # Jobs can be scheduled after the preflight list was read. Refresh
+            # the complete attempt listing at each policy verification. This is
+            # still a snapshot, not a fence against later GitHub changes.
+            reader = self.reader_factory()
+            listing = reader.list_jobs(record.run_id, record.attempt)
+            protected_id = graph_evidence.verify_listing(self.config, listing, record.run_id, record.attempt,
+                                                         record.check_run_id, require_all=True)
+            with self._lock:
+                now = self.clock()
+                if type(now) not in (int, float) or not math.isfinite(now):
+                    return False
+                current = self._records.get(key)
+                if (current is None or now >= current.expires
+                        or replace(current, protected_job_id=None) != replace(record, protected_job_id=None)
+                        or type(protected_id) is not int or protected_id <= 0):
+                    return False
+                if current.protected_job_id is None:
+                    self._records[key] = replace(current, protected_job_id=protected_id)
+                    return True
+                return current.protected_job_id == protected_id
         except Exception:
             return False
+
 
 
 class PreflightIngress:

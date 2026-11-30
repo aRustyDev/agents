@@ -57,13 +57,17 @@ def build_host(settings, secret, private_key_path, database_path, controls):
             data = dict(settings['preflight'])
             if not isinstance(data.get('reviewed_sha256'), list):
                 raise ValueError('Missing reviewed graph digests')
+            if not isinstance(data.get('expected_job_names'), list):
+                raise ValueError('Missing expected job names')
             data['reviewed_sha256'] = tuple(data['reviewed_sha256'])
+            data['expected_job_names'] = tuple(data['expected_job_names'])
             graph_config = graph_evidence.GraphConfig(**data)
             matching = [rule for rule in config.rules if rule.workflow_id == graph_config.run_workflow_id
                         and rule.path == graph_config.workflow_path and rule.event == graph_config.event]
             if (len(matching) != 1 or type(graph_config.run_workflow_id) is not int
                     or type(graph_config.repository_id) is not int or graph_config.repository_id != config.repository_id
                     or not isinstance(graph_config.preflight_job_name, str) or not graph_config.preflight_job_name
+                    or not graph_evidence.valid_job_names(graph_config)
                     or not 1 <= len(graph_config.reviewed_sha256) <= 64
                     or any(not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
                            for digest in graph_config.reviewed_sha256)

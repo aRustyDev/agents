@@ -24,6 +24,7 @@ class GraphConfig:
     audience: str
     preflight_job_name: str
     reviewed_sha256: tuple
+    expected_job_names: tuple
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,42 @@ def _positive(value):
 def _require(condition):
     if not condition:
         raise GraphDenied('Workflow graph evidence unavailable or inconsistent')
+
+
+def valid_job_names(config):
+    names = config.expected_job_names
+    return (isinstance(names, tuple) and len(names) == 2
+            and all(isinstance(name, str) and name and len(name) <= 255 for name in names)
+            and len(set(names)) == 2 and config.preflight_job_name in names)
+
+
+def verify_listing(config, listing, run_id, attempt, check_id, *, require_all):
+    """Check a complete current job list, without claiming future graph closure."""
+    _require(valid_job_names(config) and isinstance(listing, JobListing) and listing.complete is True
+             and type(listing.run_id) is int and listing.run_id == run_id
+             and type(listing.attempt) is int and listing.attempt == attempt
+             and isinstance(listing.jobs, tuple) and type(listing.total_count) is int
+             and listing.total_count == len(listing.jobs) and len(listing.jobs) > 0)
+    ids = set()
+    names = set()
+    preflight = []
+    protected = []
+    for job in listing.jobs:
+        _require(isinstance(job, dict) and _positive(job.get('id'))
+                 and type(job.get('run_id')) is int and job['run_id'] == run_id
+                 and type(job.get('run_attempt')) is int and job['run_attempt'] == attempt
+                 and isinstance(job.get('name'), str) and bool(job['name'])
+                 and job['id'] not in ids and job['name'] not in names)
+        ids.add(job['id'])
+        names.add(job['name'])
+        if job['name'] == config.preflight_job_name:
+            preflight.append(job)
+        else:
+            protected.append(job)
+    expected = set(config.expected_job_names)
+    _require(names <= expected and (not require_all or names == expected)
+             and len(preflight) == 1 and str(preflight[0]['id']) == str(check_id))
+    return protected[0]['id'] if len(protected) == 1 else None
 
 
 class GraphEvidence:
@@ -81,7 +118,7 @@ class GraphEvidence:
                  and re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/'
                                   + re.escape(cfg.workflow_path) + '@' + re.escape(cfg.default_ref),
                                   cfg.workflow_ref)
-                 and cfg.event in ('push', 'workflow_run')
+                 and cfg.event in ('push', 'workflow_run') and valid_job_names(cfg)
                  and isinstance(cfg.reviewed_sha256, tuple) and bool(cfg.reviewed_sha256)
                  and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v)
                          for v in cfg.reviewed_sha256)
@@ -122,25 +159,7 @@ class GraphEvidence:
                      and claims['job_workflow_ref'] == cfg.workflow_ref
                      and claims['job_workflow_sha'] == workflow_sha))
         listing = self.list_jobs(run_id, attempt)
-        _require(isinstance(listing, JobListing) and listing.complete is True
-                 and type(listing.run_id) is int and listing.run_id == run_id
-                 and type(listing.attempt) is int and listing.attempt == attempt
-                 and isinstance(listing.jobs, tuple) and type(listing.total_count) is int
-                 and listing.total_count == len(listing.jobs) and len(listing.jobs) > 0)
-        seen_ids = set()
-        seen_names = set()
-        matches = []
-        for job in listing.jobs:
-            _require(isinstance(job, dict) and _positive(job.get('id'))
-                     and type(job.get('run_id')) is int and job['run_id'] == run_id
-                     and type(job.get('run_attempt')) is int and job['run_attempt'] == attempt
-                     and isinstance(job.get('name'), str) and bool(job['name'])
-                     and job['id'] not in seen_ids and job['name'] not in seen_names)
-            seen_ids.add(job['id'])
-            seen_names.add(job['name'])
-            if job['name'] == cfg.preflight_job_name:
-                matches.append(job)
-        _require(len(matches) == 1 and str(matches[0]['id']) == check_id)
+        verify_listing(cfg, listing, run_id, attempt, check_id, require_all=False)
         contents = self.read_workflow(cfg.workflow_path, workflow_sha)
         _require(isinstance(contents, bytes) and 0 < len(contents) <= 1024 * 1024
                  and hashlib.sha256(contents).hexdigest() in cfg.reviewed_sha256)

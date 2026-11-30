@@ -19,7 +19,7 @@ class GraphEvidenceTests(unittest.TestCase):
         self.cfg = module.GraphConfig(101, 7, 'acme/project/.github/workflows/release.yml@refs/heads/main',
                                       '.github/workflows/release.yml', 'refs/heads/main', 'push',
                                       'https://example.invalid/preflight', 'preflight',
-                                      (hashlib.sha256(self.contents).hexdigest(),))
+                                      (hashlib.sha256(self.contents).hexdigest(),), ('preflight', 'release'))
         self.snapshot = {'repository_id': 101, 'workflow_id': 7, 'workflow_path': self.cfg.workflow_path,
                          'run_id': 42, 'attempt': 1, 'sha': 'a' * 40,
                          'event': 'push', 'ref': 'refs/heads/main'}
@@ -131,6 +131,18 @@ class GraphEvidenceTests(unittest.TestCase):
         self.assertFalse(self.verify())
         self.evidence.config = dataclasses.replace(self.cfg, reviewed_sha256=('wrong',))
         self.assertFalse(self.verify())
+
+    def test_reviewed_two_job_shape_rejects_extra_or_invalid_configuration(self):
+        extra = {'id': 7, 'run_id': 42, 'run_attempt': 1, 'name': 'release (matrix)'}
+        self.listing = module.JobListing(42, 1, 3, self.jobs + (extra,), True)
+        self.assertFalse(self.verify())
+        self.listing = module.JobListing(42, 1, 1, (self.jobs[0],), True)
+        self.assertTrue(self.verify())  # Dependent job may not be scheduled yet.
+        for names in ((), ('preflight',), ('preflight', 'preflight'), ('other', 'release'),
+                      ('preflight', 'release', 'extra')):
+            with self.subTest(names=names):
+                self.evidence.config = dataclasses.replace(self.cfg, expected_job_names=names)
+                self.assertFalse(self.verify())
 
     def test_adapter_exception_fails_closed(self):
         def fail(*args):

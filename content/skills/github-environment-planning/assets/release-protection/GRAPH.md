@@ -11,8 +11,9 @@ workflow byte sequence** and bound to this repository, workflow path and event.
 The reviewer must verify that the workflow has exactly one static protected job,
 with the intended attempt-1 job-level condition, and one non-environment
 preflight job, whose unique static displayed name is `preflight_job_name`.
-Reject reusable-workflow calls, dynamic environment names, matrices, duplicate
-job names and any other graph feature that could add or redirect a protected
+Configure `expected_job_names` as exactly the two distinct, reviewed static
+display names of those jobs. Reject reusable-workflow calls, dynamic environment
+names, matrices, duplicate job names and any other graph feature that could add or redirect a protected
 job. Reviewers must separately constrain scripts and actions to avoid untrusted
 side effects. A digest does not prove these semantic properties by itself. Do not
 accept digests from tokens, webhooks, workflow inputs, or repository data without
@@ -50,14 +51,27 @@ qualified for the operator's deployment before use.
 
 A trusted host passes the verified protection-policy snapshot and the raw OIDC
 JWT, not parsed requester claims. The token's check run must identify the named
-preflight in the complete attempt-specific list. The signed `ref_type` must be
-`branch`. GitHub may include `job_workflow_ref` and `job_workflow_sha` for an
+preflight in the complete attempt-specific list. At preflight submission, every
+observed job name must be in the configured set; the dependent job may not yet
+be listed. At each policy operation check, the host fetches the complete current
+job list again, requires exactly both expected names, and rechecks the signed
+preflight check-run ID. The first successful policy match pins the protected
+job ID in the evidence record; later matches reject a replacement ID. Missing,
+additional, duplicate, replaced, or unreadable jobs deny. A current job list is not a complete proof of jobs that could be
+scheduled later, and names do not prove which environment a job targets. The
+signed `ref_type` must be `branch`. GitHub may include `job_workflow_ref` and
+`job_workflow_sha` for an
 ordinary job; both must be absent or both must exactly match the caller workflow
 ref and commit. Matching claims do not prove the absence of reusable workflow
 calls; that property requires independent review of the allowlisted bytes. The
 result is `False` on missing, mismatched, malformed or unavailable evidence.
 Tokens and claims must not be logged. Protect any stored evidence and use the
 token's short lifetime.
+
+In a [two-job timing fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46332556220),
+the attempt-specific jobs endpoint listed only the running preflight while its
+dependent job had not yet been scheduled. This observed behavior explains why
+the initial check permits a subset; the later checks require the complete pair.
 
 In a [disposable GitHub fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46230354029),
 two sibling jobs exercised this checker with in-memory JWT signature validation,
