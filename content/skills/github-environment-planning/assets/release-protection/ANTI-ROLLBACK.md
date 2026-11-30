@@ -99,6 +99,36 @@ The actual journal, authenticated current-head reads, immutable retention,
 recovery evidence and protection from administrative rollback are all external
 requirements. Local fake-journal tests do not establish those guarantees.
 
+`experimental_dynamodb_journal.py` is a candidate single-region transport for
+that journal. It reads a strongly consistent head and complete paginated
+history, checks the head again, and conditionally appends the next entry and
+advances the head in one transaction. It does not provision, enroll, or host
+an authority service. Direct DynamoDB write credentials can bypass these
+conditions, so a separately administered service must exclusively control
+the table and validate every operation. Protect the table identity and its
+administration from replacement and rollback; table identity checks alone do
+not fence replacement between requests. Do not use asynchronous replicas,
+backups or restored tables as an authoritative history without separately
+establishing continuity. Every read scans the bounded history, which can be
+expensive and eventually exhausts capacity. Only mock-client tests have run;
+no AWS service, IAM configuration, durability or throughput is qualified.
+
+`experimental_journal_service.py` is an unwired service core that reads the
+current head or bounded validated history and constructs a new intent after
+checking a trusted injected principal and resource allowlists. It rejects raw
+appends and all recovery.
+It does not authenticate IAM, serve HTTP, or authorize a GitHub effect. Its
+server-generated intent ID also requires a client integration that consumes the
+returned record; the existing checkpoint CAS interface is not that integration.
+The supplied principal object is trustworthy only when a separately protected
+ingress constructs it from authenticated server-side context.
+
+`recovery_attestation.py` verifies a signed recovery assertion tied to the
+intent, repository, snapshot and outcome. It is a parser, not a recovery
+verifier: it cannot establish the truth of the assertion, report contents,
+quiescence, or remote settlement. It also needs a protected clock; a local
+test demonstrates that rewinding time can revive an expired assertion.
+
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,
 or production configuration. Azure Blob's [conditional ETag updates](https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage)
