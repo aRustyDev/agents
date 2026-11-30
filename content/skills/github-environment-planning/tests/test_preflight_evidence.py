@@ -197,6 +197,20 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertFalse(self.evidence.matches(self.fixture.snapshot))
 
+    def test_restart_loses_job_pin_if_same_evidence_is_resubmitted(self):
+        # Counterexample for the in-memory evidence component alone: restart
+        # loses the first pin. A separate durable queue reservation might block
+        # the wider flow, but it must not be assumed to restore this pin.
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        changed = (self.fixture.jobs[0], {**self.fixture.jobs[1], 'id': 9})
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, changed, True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        restarted = preflight_evidence.PreflightEvidence(self.fixture.cfg, self.fixture.validate,
+                                                         lambda: self.fixture, clock=lambda: self.now)
+        self.assertTrue(restarted.submit('authenticated-token'))
+        self.assertTrue(restarted.matches(self.fixture.snapshot))
+
     def test_expired_pinned_record_cannot_be_reset_by_new_token_between_checks(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertTrue(self.evidence.matches(self.fixture.snapshot))  # First policy check pins ID 6.

@@ -6,10 +6,11 @@ callback tombstone, an unresolved operation, or consumption of a signed
 challenge. SQLite transactions and schema checks do not detect such a restore.
 Do not activate release access on the strength of these databases alone.
 
-The experimental checkpoint protocol in `experimental_checkpoint.py` is not connected to
-the host, sequencer, or owner-attestation verifier. It is not a production
-storage adapter or a qualified fence. An independent authority and exhaustive
-integration remain required before it could protect these components.
+The experimental checkpoint protocol, logical snapshot reader, local lock and
+Blob conditional-store core are not connected to the host, sequencer, or
+owner-attestation verifier. They do not provide a deployed authority or a
+qualified fence. An independent authority and exhaustive integration remain
+required before they could protect these components.
 
 ## Independent authority requirements
 
@@ -35,6 +36,20 @@ a substitute: journal and WAL bytes can change independently of logical state.
 Take snapshots under a qualified exclusive boundary; prevent writers from
 changing any included state between verification and reservation.
 
+The current preflight evidence and protected-job pins are process-local and
+disappear on restart. Resubmitting the same still-valid preflight token can
+then pin a different job; a local test demonstrates this for that component.
+The independent queue reservation may block the wider flow, but does not
+restore the lost pin. Persist and anchor the evidence, or independently prove
+a fresh-run-only restart invariant, before integrating a recovery controller.
+
+The experimental intent stores a random operation ID and a prior snapshot
+digest, but not the operation's kind or GitHub target. If local state is lost,
+that record alone cannot tell an operator which external effect needs settlement.
+A qualified authority must durably bind the kind, repository, run, attempt,
+target and relevant decision identity before the effect, without retaining
+credentials or tokens.
+
 An unavailable authority, missing record, mismatched identity or state digest,
 non-settled intent, uncertain conditional update, or incomplete local commit
 must stop the affected controller. There is no automatic initialization, retry,
@@ -43,6 +58,34 @@ whose response is lost might or might not have taken effect; the client must
 perform no action and consult the authority during offline investigation.
 The prototype only accepts recovery of an existing intent. A mismatch against
 a settled record has no built-in recovery path and stays blocked.
+
+## Experimental components
+
+`experimental_snapshots.py` reads and hashes logical queue, sequencer and owner
+challenge state without returning payloads or signatures. It is not a complete
+controller snapshot and does not itself lock out other writers.
+`experimental_checkpoint_lock.py` holds one private host-local lock around an
+experimental checkpoint action or recovery. Every local entry point would need
+to use the same lock; it does not exclude GitHub writers or settle remote calls.
+
+`experimental_blob_authority.py` is a conditional-update core using an injected
+transport; it has no live network adapter, service authentication, deployment,
+or production configuration. Azure Blob's [conditional ETag updates](https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage)
+are a candidate concurrency primitive. The Blob credential must remain inside
+an independently administered service which validates transitions and excludes
+unconditional writes. Storage account keys, management access, service identity,
+resource replacement and privileged recovery are part of that trust boundary.
+The core cannot enforce these requirements itself.
+
+Version retention is not a monotonic head: Azure documents that uploaders can
+[override default immutability policies](https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-version-level-worm-policies),
+and retention can expire. Confirm every version's protection and preserve
+independent continuity evidence. [Asynchronous geo-replication can lose recent
+writes on failover](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy);
+do not treat the normal endpoint after failover as proof of continuity. A
+qualified design must detect such events and remain blocked until independent
+recovery establishes the latest history. No real Blob authority has been
+provisioned or validated for this prototype.
 
 ## Offline recovery requirements
 
