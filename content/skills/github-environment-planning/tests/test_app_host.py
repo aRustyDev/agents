@@ -129,6 +129,18 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(len(self.github.posts), 1)
         self.assertEqual(self.state(), [('completed',), ('queued',)])
 
+    def test_unexpected_success_status_quarantines_callback(self):
+        from test_host_scope_status import Response
+        client = app_host.GitHubClient('https://api.github.com', 'test-token')
+        client.opener = SimpleNamespace(open=lambda *args, **kwargs: Response(202))
+        self.github.post = client.post
+        host = self.host(lambda snapshot, github: True,
+                         lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
+        self.assertEqual(self.send(host), '202 Accepted')
+        self.assertTrue(host.process_one())
+        self.assertEqual(self.state(), [('needs_reconciliation',)])
+        self.assertFalse(host.process_one())
+
     def test_ambiguous_callback_never_automatically_retries(self):
         def fail(path, data):
             raise OSError('lost reply')

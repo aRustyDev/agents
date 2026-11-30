@@ -70,9 +70,11 @@ repository ID and requested permissions. Request `deployments: write`,
 `actions: read`, and `actions_variables: read` (shown as Variables read in
 GitHub's App settings). The graph reader also needs `contents: read` to fetch
 workflow bytes, plus only the additional read scopes
-required by qualified policy. Other write scopes are rejected. The response
-must confirm the expected repository and permissions. The token and private key
-are never logged or persisted by the host. Store the private key and webhook
+required by qualified policy. Other write scopes are rejected. The token
+response must confirm the expected repository and exactly the requested
+permissions, allowing only GitHub's implicit `metadata: read` as an extra
+scope. The token and private key are never logged or persisted by the host.
+Store the private key and webhook
 secret in the deployment's secret manager and restrict access to the host
 identity. Rotate them according to the operator's incident process.
 
@@ -97,7 +99,9 @@ Run a separate worker which calls `host.process_one()` until it returns `False`,
 then sleeps briefly before polling again. Run the worker continuously; WSGI
 request threads do not process queued deliveries. A worker claims each delivery
 before any API write and does not automatically retry interrupted, denied, or
-ambiguous callbacks. A `processing` or `needs_reconciliation` record requires an
+ambiguous callbacks. A callback response other than GitHub's documented HTTP
+204 is treated as uncertain, even if it is another 2xx response. A `processing`
+or `needs_reconciliation` record requires an
 operator to inspect GitHub's actual pending decision and reconcile it before any
 redelivery or replacement. GitHub callback success followed by a lost response
 must never be treated as permission to approve another attempt.
@@ -241,6 +245,12 @@ the unprivileged upstream job completed while the guarded release job waited.
 GitHub rejected a request to rerun that completed upstream job at that time.
 This is one observed workflow and does not establish a platform guarantee for
 other graphs, rerun paths, or an in-flight callback.
+
+A [matrix fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46332020659)
+placed two guarded jobs on the same environment. GitHub reported one pending
+environment but sent separate deployment requests for both jobs, with the same
+run-level callback endpoint. A single pending-environment entry therefore does
+not establish that only one job can receive an approval.
 
 In a separate [disposable run](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46232603783)
 without the attempt-1 guard, a canceled attempt and its later rerun produced

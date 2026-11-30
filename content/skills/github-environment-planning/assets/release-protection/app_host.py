@@ -82,7 +82,11 @@ class GitHubClient:
         try:
             with self.opener.open(req, timeout=10) as response:
                 data = response.read(MAX_RESPONSE + 1)
-                if response.status < 200 or response.status >= 300 or len(data) > MAX_RESPONSE:
+                callback = (method == "POST" and re.fullmatch(
+                    r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*/deployment_protection_rule",
+                    path))
+                if (response.status < 200 or response.status >= 300 or len(data) > MAX_RESPONSE
+                        or (callback and response.status != 204)):
                     raise HostError("Invalid GitHub API response")
         except (error.URLError, TimeoutError, OSError) as exc:
             raise HostError("GitHub API unavailable") from exc
@@ -136,7 +140,8 @@ def installation_client(config, app_id, private_key_path, permissions, *, policy
             or repositories[0].get("id") != config.repository_id
             or not isinstance(returned_permissions, dict)
             or any(returned_permissions.get(key) != value for key, value in permissions.items())
-            or any(value == "write" and key != "deployments" for key, value in returned_permissions.items())):
+            or set(returned_permissions) - (set(permissions) | {"metadata"})
+            or ("metadata" in returned_permissions and returned_permissions["metadata"] != "read")):
         raise HostError("Installation token scope could not be verified")
     return GitHubClient(config.api_origin, response.get("token", ""))
 
