@@ -102,6 +102,25 @@ function, establish freshness, or authorize recovery. A separate local test
 also demonstrates that an administrator can detach the configuration after
 an observer's final read while the observer still returns a matching digest.
 
+A further fixture used a scoped IAM role and an explicit-deny permissions
+boundary against a verified nonexistent synthetic Signer profile. A role
+session's profile read returned not-found while cancellation was explicitly
+denied. The trusted fixture administrator removed the boundary; a subsequent
+synthetic cancellation reached Signer's not-found response. After the
+boundary was restored, cancellation was explicitly denied again. An earlier
+post-removal control returned an unrecorded, inconclusive response. The profile
+remained absent, and the role and boundary were removed. This tests those
+specific calls and shows that an administrator able to remove the boundary is
+inside the trust boundary; it does not test custody of a real signer or other
+effective permissions.
+
+`experimental_signer_source_observation.py` is an unwired fixture-only reader
+that checks a Signer job's synthetic source bucket, object version and bounded
+source bytes against separately supplied pins. Its tests use fake clients. It
+does not verify the resulting signature or signed package, bind it to a running
+function, establish source provenance or signer custody, or authorize release
+or recovery.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
