@@ -49,6 +49,30 @@ change the runtime. Review the selected runtime-management mode and patching
 responsibility. DynamoDB [restores to a new table](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-pitr-recovery-table-restore.html)
 and requires reapplying resource policies.
 
+Lambda [code signing](https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html)
+is a deployment-time control: `Enforce` can reject untrusted updates, but
+attaching it does not replace existing unsigned code. Protect the attachment,
+configuration, allowed publishers, signer permissions and indirect deployment
+paths under the independently reviewed administrator boundary. Also protect
+function configuration, layers, role trust and replacement. A signed artifact
+alone does not establish that a current execution or recovery is authorized.
+
+In one disposable negative-only fixture, Lambda accepted an `Enforce`
+configuration naming a verified nonexistent synthetic publisher. Existing
+unsigned code still ran, and an unsigned update was rejected with
+`CodeVerificationFailedException`. The fixture administrator detached the
+configuration; the unsigned update then succeeded and ran. The function,
+role and signing configuration were removed. No Signer profile or signing job
+was created. This does not test a successful signed deployment, signer custody,
+independent administration, or the integrity of the existing unsigned code.
+
+`experimental_signing_observation.py` is an unwired fixture-only reader. It
+checks a separately supplied code digest, role IDs, signing configuration and
+signature metadata across two observations and rejects unsigned code under an
+attached `Enforce` configuration. It does not authenticate its clients or
+pins, inspect effective IAM, fully inspect runtime and routing, verify signing
+job status or custody, establish freshness, or authorize release or recovery.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
