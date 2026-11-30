@@ -17,6 +17,10 @@ handoffs, concurrency, prerequisites, and whether the gate evaluates it.
 Identify each planned matrix cell with a stable lane-local ID.
 
 Use the same declaration to generate or review the index and wire the caller.
+The index generator owns only its marked table. Keep handwritten material and
+standalone workflow entries outside those markers. If an existing index lacks
+one unambiguous marker pair, block automatic regeneration and resolve its
+ownership through a reviewed edit; do not replace the document.
 Each gated lane must resolve to a static caller job and the gate's `needs`.
 On pull requests, calculate one expected or excluded decision per configured
 lane before executing jobs. An exclusion includes a reason. A selected matrix
