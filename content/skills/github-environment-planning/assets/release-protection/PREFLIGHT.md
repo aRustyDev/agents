@@ -34,6 +34,12 @@ captured one live authorization-time job listing with preflight completed
 successfully, the protected job waiting with no conclusion, and both job SHAs
 matching the run. The host accepted that evidence; no callback was sent.
 
+In a separate [cancellation fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46339078167),
+the same synthetic local preflight record matched real job data while the
+protected job waited, then failed a fresh check after cancellation. It did not
+test token authentication or make a callback; it cannot close the race after a
+final read.
+
 In a later [dependent-job fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46333593390),
 the host denied a match while GitHub listed only preflight and accepted after
 the expected protected job appeared. An intentionally misconfigured

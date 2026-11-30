@@ -179,6 +179,11 @@ identify administrators and other principals who can change or bypass the
 controls, and include their conduct in the trust assumptions. If any relevant
 writer can make an unordered change, this control is not qualified.
 
+The optional [writer drift observer](WRITER-INVENTORY.md) compares supported
+owner-visible repository facts against a reviewed manifest. Its incomplete
+account, platform, and concurrent-change coverage is always reported as
+unknown; it cannot exclude writers or satisfy the authorization fence.
+
 The host requires the separate `authorization_fence` interface described in
 the [policy core](README.md). Its context begins before policy snapshots and
 remains active through callback processing. It must preserve enforcement when
