@@ -23,6 +23,7 @@ class _Record:
     check_run_id: int
     expires: int
     protected_job_id: Optional[int] = None
+    expired: bool = False
 
 
 class PreflightEvidence:
@@ -47,6 +48,17 @@ class PreflightEvidence:
         self._lock = threading.Lock()
         self._inflight = threading.BoundedSemaphore(max_inflight)
 
+    def _expire_locked(self, now):
+        """Record observed expiry irreversibly for pinned evidence."""
+        retained = {}
+        for key, record in self._records.items():
+            if record.expires <= now:
+                if record.protected_job_id is not None:
+                    retained[key] = replace(record, expired=True)
+            else:
+                retained[key] = record
+        self._records = retained
+
     def submit(self, token):
         """Authenticate before retaining only the identity-bound result."""
         if not isinstance(token, str) or not 0 < len(token) <= 32768:
@@ -54,6 +66,11 @@ class PreflightEvidence:
         if not self._inflight.acquire(blocking=False):
             return False
         try:
+            with self._lock:
+                now = self.clock()
+                if type(now) not in (int, float) or not math.isfinite(now):
+                    return False
+                self._expire_locked(now)
             cfg = self.config
             claims = self.validator(token, oidc_validator.ISSUER, cfg.audience)
             if not isinstance(claims, dict):
@@ -79,12 +96,11 @@ class PreflightEvidence:
             key = (record.repository_id, record.run_id, record.attempt)
             with self._lock:
                 now = self.clock()
-                if type(now) not in (int, float) or not math.isfinite(now) or now >= expires:
+                if type(now) not in (int, float) or not math.isfinite(now):
                     return False
-                # Never discard an authorization pin merely because its token
-                # expired: a later token for the same run must not reset it.
-                self._records = {k: v for k, v in self._records.items()
-                                 if v.expires > now or v.protected_job_id is not None}
+                self._expire_locked(now)
+                if now >= expires:
+                    return False
                 old = self._records.get(key)
                 # Replay is idempotent and never extends the original lifetime.
                 if old is not None:
@@ -96,6 +112,15 @@ class PreflightEvidence:
         except Exception:
             return False
         finally:
+            # Validation or a read may fail after time advanced. Preserve any
+            # expiry observed at exit even if no new evidence was accepted.
+            try:
+                with self._lock:
+                    now = self.clock()
+                    if type(now) in (int, float) and math.isfinite(now):
+                        self._expire_locked(now)
+            except Exception:
+                pass
             self._inflight.release()
 
     def matches(self, snapshot):
@@ -111,12 +136,9 @@ class PreflightEvidence:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):
                     return False
+                self._expire_locked(now)
                 record = self._records.get(key)
-                if record is None:
-                    return False
-                if record.expires <= now:
-                    if record.protected_job_id is None:
-                        del self._records[key]
+                if record is None or record.expired:
                     return False
                 if not all(type(snapshot.get(name)) is type(getattr(record, name))
                            and snapshot[name] == getattr(record, name) for name in fields):
@@ -132,8 +154,9 @@ class PreflightEvidence:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):
                     return False
+                self._expire_locked(now)
                 current = self._records.get(key)
-                if (current is None or now >= current.expires
+                if (current is None or current.expired or now >= current.expires
                         or replace(current, protected_job_id=None) != replace(record, protected_job_id=None)
                         or type(protected_id) is not int or protected_id <= 0):
                     return False

@@ -6,6 +6,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -98,16 +99,73 @@ class WriterSequencerTests(unittest.TestCase):
             self.sequencer.run('callback', action)
         self.assertEqual(self.sequencer.unresolved()[1:], ('callback', 'uncertain'))
 
-    def test_simulated_lock_cleanup_error_can_follow_completed_operation(self):
+    def test_unlock_failure_keeps_active_barrier_after_restart(self):
         original = writer_sequencer.fcntl.flock
         def fail_unlock(fd, operation):
             if operation == writer_sequencer.fcntl.LOCK_UN:
                 raise OSError('simulated unlock failure')
             return original(fd, operation)
-        # Counterexample for current cleanup ordering, not a claim about a
-        # particular OS or evidence that an authorization fence is satisfied.
         with mock.patch.object(writer_sequencer.fcntl, 'flock', side_effect=fail_unlock):
             with self.assertRaises(OSError):
+                self.sequencer.run('callback', lambda: 'settled')
+        restarted = writer_sequencer.WriterSequencer(self.path)
+        self.assertEqual(restarted.unresolved()[1:], ('callback', 'active'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.run('mutation', lambda: self.fail('must not run'))
+
+    def test_descriptor_close_failure_keeps_active_barrier_after_restart(self):
+        original_close = writer_sequencer.os.close
+        def fail_close(fd):
+            original_close(fd)
+            raise OSError('simulated close failure')
+        with mock.patch.object(writer_sequencer.os, 'close', side_effect=fail_close):
+            with self.assertRaises(OSError):
+                self.sequencer.run('callback', lambda: 'settled')
+        restarted = writer_sequencer.WriterSequencer(self.path)
+        self.assertEqual(restarted.unresolved()[1:], ('callback', 'active'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.run('mutation', lambda: self.fail('must not run'))
+
+    def test_active_row_blocks_writer_between_unlock_and_finalization(self):
+        at_finalization = threading.Event()
+        allow_finalization = threading.Event()
+        result = []
+        original_finish = self.sequencer._finish
+        def delayed_finish(operation_id, state):
+            if state == 'complete':
+                at_finalization.set()
+                if not allow_finalization.wait(5):
+                    raise RuntimeError('test did not release finalization')
+            return original_finish(operation_id, state)
+        def run_callback():
+            try:
+                result.append(self.sequencer.run('callback', lambda: 'settled'))
+            except Exception as exc:
+                result.append(exc)
+        with mock.patch.object(self.sequencer, '_finish', side_effect=delayed_finish):
+            thread = threading.Thread(target=run_callback)
+            thread.start()
+            self.addCleanup(allow_finalization.set)
+            self.assertTrue(at_finalization.wait(5))
+            self.assertEqual(self.sequencer.unresolved()[1:], ('callback', 'active'))
+            with self.assertRaises(writer_sequencer.SequencerError):
+                self.sequencer.run('mutation', lambda: self.fail('must not run'))
+            allow_finalization.set()
+            thread.join(timeout=5)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(result, ['settled'])
+        self.assertIsNone(self.sequencer.unresolved())
+
+    def test_simulated_error_after_database_commit_may_leave_no_barrier(self):
+        original_finish = self.sequencer._finish
+        def commit_then_error(operation_id, state):
+            original_finish(operation_id, state)
+            if state == 'complete':
+                raise sqlite3.OperationalError('simulated post-commit error')
+        # This models an ambiguous local finalization outcome. The caller must
+        # not infer from an error that the remote callback did not run.
+        with mock.patch.object(self.sequencer, '_finish', side_effect=commit_then_error):
+            with self.assertRaises(sqlite3.OperationalError):
                 self.sequencer.run('callback', lambda: 'settled')
         self.assertIsNone(self.sequencer.unresolved())
 

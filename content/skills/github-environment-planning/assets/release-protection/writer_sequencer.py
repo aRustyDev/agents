@@ -132,10 +132,10 @@ class WriterSequencer:
     def run(self, kind, action):
         """Run one cooperating synchronous callback or mutation.
 
-        An action exception leaves the operation uncertain. A process crash
-        during the action leaves it active. Lock-cleanup errors after completion
-        are a known limitation; see WRITER-SEQUENCER.md. Neither active nor
-        uncertain state expires or is retried automatically.
+        An action exception leaves the operation uncertain. A process crash or
+        lock-cleanup error leaves it active. Neither state expires or is retried
+        automatically. SQLite finalization failures can have an ambiguous local
+        outcome; see WRITER-SEQUENCER.md.
         """
         if kind not in ('callback', 'mutation') or not callable(action):
             raise SequencerError('Invalid cooperating operation')
@@ -146,8 +146,10 @@ class WriterSequencer:
             except BaseException:
                 self._finish(operation_id, 'uncertain')
                 raise
-            self._finish(operation_id, 'complete')
-            return result
+        # The persistent active row blocks other operations after the OS lock
+        # is released. Do not clear it if lock cleanup raises.
+        self._finish(operation_id, 'complete')
+        return result
 
     def unresolved(self):
         """Return nonsecret operation identity for operator investigation."""

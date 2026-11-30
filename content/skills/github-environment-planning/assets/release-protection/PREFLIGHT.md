@@ -29,6 +29,11 @@ was deny-only; no deployment callback was sent. The fixture
 exercised the ingress and adapters, not a production host, operation verifier,
 or either independent fence.
 
+The [paired-state fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46337790178)
+captured one live authorization-time job listing with preflight completed
+successfully, the protected job waiting with no conclusion, and both job SHAs
+matching the run. The host accepted that evidence; no callback was sent.
+
 In a later [dependent-job fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46333593390),
 the host denied a match while GitHub listed only preflight and accepted after
 the expected protected job appeared. An intentionally misconfigured
@@ -76,7 +81,10 @@ rejected. Secure transport and log controls remain mandatory. Expiration is
 checked at both policy validations. A still-valid identical token may be
 resubmitted without changing the pin. Once a policy check pins a protected job,
 the expired record remains as a process-local tombstone and renewed tokens for
-that run are rejected; use a new workflow run. An expired record that was never
+that run are rejected; use a new workflow run. Once this process observes the
+pinned record expired, a later wall-clock rollback cannot revive it. This does
+not detect a clock error that occurs before expiry is observed; the host clock
+remains a trusted dependency. An expired record that was never
 pinned may be removed and replaced by another independently validated token
 while the eligible attempt-1 preflight job is still able to obtain one.
 Tombstones count against the bounded record capacity; exhaustion denies new

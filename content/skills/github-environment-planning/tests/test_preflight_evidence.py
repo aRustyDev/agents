@@ -209,6 +209,56 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(record.protected_job_id, 6)
         self.assertEqual(record.expires, 110)
 
+    def test_pinned_expiry_observed_before_match_survives_clock_rollback(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        self.now = 110
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertTrue(self.evidence._records[(101, 42, 1)].expired)
+        self.now = 100
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+
+    def test_pinned_expiry_during_match_refresh_survives_clock_rollback(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        original = self.fixture.list_jobs
+        def delayed(run_id, attempt):
+            self.now = 110
+            return original(run_id, attempt)
+        self.fixture.list_jobs = delayed
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertTrue(self.evidence._records[(101, 42, 1)].expired)
+        self.now = 100
+        self.fixture.list_jobs = original
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+
+    def test_pinned_expiry_observed_on_submit_survives_clock_rollback(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        self.now = 110
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence._records[(101, 42, 1)].expired)
+        self.now = 100
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
+    def test_pinned_expiry_during_submit_read_survives_clock_rollback(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        original = self.fixture.list_jobs
+        def delayed(run_id, attempt):
+            self.now = 110
+            return original(run_id, attempt)
+        self.fixture.list_jobs = delayed
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence._records[(101, 42, 1)].expired)
+        self.now = 100
+        self.fixture.list_jobs = original
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
     def test_expired_pinned_entries_consume_bounded_capacity_unpinned_entries_do_not(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertTrue(self.evidence.matches(self.fixture.snapshot))
