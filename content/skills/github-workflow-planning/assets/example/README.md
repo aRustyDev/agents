@@ -21,7 +21,10 @@ After editing the declaration, regenerate the index with
 The selector checks static caller and gate dependencies with `check-wiring`;
 this check requires Ruby and its standard YAML library on the runner. Add
 other workflows to the index separately when needed and preserve their details
-when updating the generated table.
+outside the marked table. The generator preserves content outside its single
+marker pair. An existing unmarked or ambiguously marked index requires an
+ownership decision and an explicitly reviewed edit before using the generator;
+it is never overwritten automatically.
 
 The selector output describes every declared lane. Each matrix cell writes a
 completion record only after its commands pass. The reusable workflow collects

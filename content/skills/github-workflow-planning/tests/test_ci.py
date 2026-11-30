@@ -147,6 +147,55 @@ class WorkflowGateTests(unittest.TestCase):
         result = self.run_cli("index", "--lanes", "lanes.json", "--output", "index.md")
         self.assertNotEqual(result.returncode, 0)
 
+    def test_index_preserves_unmanaged_content_and_is_idempotent(self):
+        args = ("index", "--lanes", "lanes.json", "--output", "index.md")
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        index = self.root / "index.md"
+        original = index.read_text()
+        original = original.replace("# Workflow index\n", "# Workflow index\n\nHandwritten introduction.\n")
+        original += "\nStandalone legacy check: quality / clippy.\n"
+        index.write_text(original)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        self.assertEqual(index.read_text(), original)
+        self.lanes["lanes"][0]["check"] = "new test check"
+        self.json("lanes.json", self.lanes)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        changed = index.read_text()
+        self.assertIn("Handwritten introduction.\n", changed)
+        self.assertTrue(changed.endswith("\nStandalone legacy check: quality / clippy.\n"))
+        self.assertIn("new test check", changed)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        self.assertEqual(index.read_text(), changed)
+
+    def test_index_refuses_unmarked_or_ambiguous_documents_without_writing(self):
+        begin = "<!-- BEGIN repo-init workflow index -->"
+        end = "<!-- END repo-init workflow index -->"
+        args = ("index", "--lanes", "lanes.json", "--output", "index.md")
+        for existing in ("# Handwritten index\n", f"{begin}\nmissing end\n",
+                         f"{end}\n{begin}\n", f"{begin}\n{end}\n{begin}\n{end}\n",
+                         f"prefix {begin}\n{end}\n"):
+            with self.subTest(existing=existing):
+                index = self.write("index.md", existing)
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(index.read_text(), existing)
+
+    def test_index_preserves_crlf_outside_managed_block(self):
+        begin = "<!-- BEGIN repo-init workflow index -->"
+        end = "<!-- END repo-init workflow index -->"
+        index = self.root / "index.md"
+        index.write_bytes(f"intro\r\n{begin}\r\nold\r\n{end}\r\nmanual\r\n".encode())
+        args = ("index", "--lanes", "lanes.json", "--output", "index.md")
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        generated = index.read_bytes()
+        self.assertTrue(generated.startswith(b"intro\r\n"))
+        self.assertTrue(generated.endswith(b"\r\nmanual\r\n"))
+        self.assertNotIn(b"\n", generated.replace(b"\r\n", b""))
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        self.assertEqual(index.read_bytes(), generated)
+
     def test_wiring_requires_correct_workflows_and_dependencies(self):
         lanes = EXAMPLE / "ci-lanes.json"
         original = (EXAMPLE / "workflows" / "ci.yml").read_text()

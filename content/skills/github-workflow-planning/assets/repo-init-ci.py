@@ -5,6 +5,7 @@ import fnmatch
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -128,13 +129,34 @@ def check_wiring(args):
 
 def index(args):
     lanes = lanes_from(args.lanes)
-    lines = ["# Workflow index", "", "| Lane | Workflow and job | Check | Events | Paths | Cells | Command and cwd | Permissions | Inputs and artifacts | Concurrency | Prerequisites | Gate |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    begin = "<!-- BEGIN repo-init workflow index -->"
+    end = "<!-- END repo-init workflow index -->"
+    lines = [begin, "| Lane | Workflow and job | Check | Events | Paths | Cells | Command and cwd | Permissions | Inputs and artifacts | Concurrency | Prerequisites | Gate |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     def clean(value):
         return value.replace("|", "\\|").replace("\n", " ")
     for lane in lanes:
         columns = [lane["id"], lane["workflow"] + " / " + lane["job"], lane["check"], ", ".join(lane["events"]), ", ".join(lane["paths"]), ", ".join(lane["cells"]), lane.get("command", "pending") + " / " + lane.get("cwd", "."), lane.get("permissions", "pending"), lane.get("handoffs", "pending"), lane.get("concurrency", "pending"), lane.get("prerequisites", "pending"), "yes"]
         lines.append("| " + " | ".join(clean(value) for value in columns) + " |")
-    Path(args.output).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines.append(end)
+    block = "\n".join(lines)
+    output = Path(args.output)
+    if output.exists():
+        # Do not rewrite an unowned document or normalize its line endings.
+        with output.open(encoding="utf-8", newline="") as source:
+            original = source.read()
+        if original.count(begin) != 1 or original.count(end) != 1:
+            fail("Existing index must have one pair of repo-init markers; resolve ownership before editing")
+        start = re.search(r"(?m)^" + re.escape(begin) + r"(?=\r?$)", original)
+        finish = re.search(r"(?m)^" + re.escape(end) + r"(?=\r?$)", original)
+        if not start or not finish or start.end() >= finish.start():
+            fail("Malformed repo-init index markers; resolve ownership before editing")
+        if "\r\n" in original[start.start():finish.end()]:
+            block = block.replace("\n", "\r\n")
+        rendered = original[:start.start()] + block + original[finish.end():]
+    else:
+        rendered = "# Workflow index\n\n" + block + "\n"
+    with output.open("w", encoding="utf-8", newline="") as destination:
+        destination.write(rendered)
 
 
 def matrix_verdict(args):
