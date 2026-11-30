@@ -27,8 +27,8 @@ def inspect(parser, intent, snapshot_digest, outcome, evidence, report, *,
 
     ``authority_incarnation``, ``witness_revision`` and ``witness_head`` must
     come from a separately protected, independently current source. ``entries``
-    are independently fetched fixture bytes. This checks framing and the final
-    intent, but does not validate the semantic legality of earlier transitions.
+    are independently fetched fixture bytes. The checks validate the modeled
+    transition and recovery-commitment structure, not the truth of evidence.
     """
     try:
         if (type(parser) is not attestation.RecoveryAttestationParser
@@ -52,6 +52,7 @@ def inspect(parser, intent, snapshot_digest, outcome, evidence, report, *,
                 or attestation._canonical(document) != report):
             raise ValueError('report binding mismatch')
         previous = '0' * 64
+        prior = None
         for sequence, raw in enumerate(entries):
             if type(raw) is not bytes or not 0 < len(raw) <= 2048:
                 raise ValueError('invalid history bytes')
@@ -63,6 +64,30 @@ def inspect(parser, intent, snapshot_digest, outcome, evidence, report, *,
                     or item['previous'] != previous or type(item['record']) is not str
                     or attestation._canonical(item) != raw):
                 raise ValueError('invalid history framing')
+            record = blob._decode(item['record'].encode('ascii'))
+            if (record.generation != sequence or record.domain != intent.domain
+                    or (record.phase == 'intent' and record.target.repository_id != intent.target.repository_id)):
+                raise ValueError('invalid historical record')
+            if prior is None:
+                if record.phase != 'settled' or item['recovery'] is not None:
+                    raise ValueError('invalid genesis')
+            elif prior.phase == 'settled':
+                if record.phase != 'intent' or record.digest != prior.digest or item['recovery'] is not None:
+                    raise ValueError('invalid intent transition')
+            else:
+                recovery = item['recovery']
+                if (record.phase != 'settled' or type(recovery) is not dict
+                        or set(recovery) != {'outcome', 'evidence_digest', 'intent_operation',
+                                             'repository_id', 'intent_digest'}
+                        or recovery['outcome'] not in ('applied', 'not_applied')
+                        or type(recovery['evidence_digest']) is not str
+                        or not _HEX.fullmatch(recovery['evidence_digest'])
+                        or recovery['intent_operation'] != prior.operation
+                        or type(recovery['repository_id']) is not int
+                        or recovery['repository_id'] != prior.target.repository_id
+                        or recovery['intent_digest'] != hashlib.sha256(blob._encode(prior)).hexdigest()):
+                    raise ValueError('invalid settlement commitment')
+            prior = record
             previous = hashlib.sha256(raw).hexdigest()
         if (previous != witness_head or item['record'] != blob._encode(intent).decode('ascii')
                 or item['recovery'] is not None or intent.generation != witness_revision - 1):

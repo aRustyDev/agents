@@ -5,6 +5,7 @@ from dataclasses import replace
 
 import test_recovery_attestation as fixture
 import experimental_checkpoint as checkpoint
+import experimental_blob_authority as blob
 import experimental_history_authority as history
 import experimental_recovery_inspection as inspection
 import recovery_attestation as attestation
@@ -25,6 +26,7 @@ class RecoveryInspectionTests(unittest.TestCase):
         self.incarnation = '1' * 64
         previous = '0' * 64
         entries = []
+        prior = None
         for i in range(8):
             if i == 7:
                 record = self.f.intent
@@ -33,9 +35,16 @@ class RecoveryInspectionTests(unittest.TestCase):
                                            f'{i:032x}', self.f.intent.target)
             else:
                 record = checkpoint.Record(self.f.domain, i, 'settled', 'd' * 64)
-            raw = history._entry(i, previous, record)
+            recovery = None
+            if prior is not None and prior.phase == 'intent':
+                recovery = {'outcome': 'applied', 'evidence_digest': 'f' * 64,
+                            'intent_operation': prior.operation,
+                            'repository_id': prior.target.repository_id,
+                            'intent_digest': hashlib.sha256(blob._encode(prior)).hexdigest()}
+            raw = history._entry(i, previous, record, recovery)
             entries.append(raw)
             previous = hashlib.sha256(raw).hexdigest()
+            prior = record
         self.entries, self.head = tuple(entries), previous
         self.report = attestation._canonical({'version': 1,
             'intent_digest': self.f.statement['intent_digest'],
@@ -92,6 +101,61 @@ class RecoveryInspectionTests(unittest.TestCase):
             inspection.inspect(self.f.parser, self.f.intent, self.f.snapshot, 'applied', self.f.envelope(statement),
                                report, authority_incarnation=self.incarnation, witness_revision=len(self.entries),
                                witness_head=self.head, entries=self.entries)
+
+    def test_rehashed_and_resigned_illegal_prior_histories_are_rejected(self):
+        # This is stronger than a corrupted-hash test: the entire altered chain
+        # is internally hash-consistent and its report has a valid signature.
+        for mutation in ('generation', 'domain', 'intent_snapshot', 'settlement_commitment'):
+            with self.subTest(mutation=mutation):
+                chain = [json.loads(raw) for raw in self.entries]
+                if mutation == 'settlement_commitment':
+                    chain[2]['recovery']['intent_operation'] = '0' * 32
+                else:
+                    index = 1 if mutation == 'intent_snapshot' else 2
+                    record = json.loads(chain[index]['record'])
+                    if mutation == 'generation': record['generation'] = 9
+                    elif mutation == 'domain': record['domain'] = '0' * 64
+                    else: record['digest'] = '0' * 64
+                    chain[index]['record'] = attestation._canonical(record).decode('ascii')
+                previous = '0' * 64
+                entries = []
+                for item in chain:
+                    item['previous'] = previous
+                    raw = attestation._canonical(item)
+                    entries.append(raw)
+                    previous = hashlib.sha256(raw).hexdigest()
+                report_doc = json.loads(self.report)
+                report_doc['history_head'] = previous
+                report = attestation._canonical(report_doc)
+                statement = {**self.f.statement,
+                             'report_digest': hashlib.sha256(inspection.REPORT_DOMAIN + report).hexdigest()}
+                evidence = self.f.envelope(statement)
+                with self.assertRaises(inspection.InspectionError):
+                    inspection.inspect(self.f.parser, self.f.intent, self.f.snapshot, 'applied',
+                                       evidence, report, authority_incarnation=self.incarnation,
+                                       witness_revision=len(entries), witness_head=previous, entries=tuple(entries))
+
+    def test_well_formed_commitment_does_not_prove_historical_evidence(self):
+        # An authentic, freshly witnessed history can still contain a claim
+        # whose referenced evidence does not exist. A digest is not evidence.
+        chain = [json.loads(raw) for raw in self.entries]
+        chain[2]['recovery']['evidence_digest'] = '0' * 64
+        previous, entries = '0' * 64, []
+        for item in chain:
+            item['previous'] = previous
+            raw = attestation._canonical(item)
+            entries.append(raw)
+            previous = hashlib.sha256(raw).hexdigest()
+        report_doc = json.loads(self.report)
+        report_doc['history_head'] = previous
+        report = attestation._canonical(report_doc)
+        statement = {**self.f.statement,
+                     'report_digest': hashlib.sha256(inspection.REPORT_DOMAIN + report).hexdigest()}
+        result = inspection.inspect(self.f.parser, self.f.intent, self.f.snapshot, 'applied',
+                                    self.f.envelope(statement), report,
+                                    authority_incarnation=self.incarnation, witness_revision=len(entries),
+                                    witness_head=previous, entries=tuple(entries))
+        self.assertEqual(result.intent_digest, self.f.statement['intent_digest'])
 
 
 if __name__ == '__main__':

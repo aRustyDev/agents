@@ -136,3 +136,19 @@ queue drainage, administrator isolation, GitHub callbacks, or recovery follows.
 The fixture set function-error retries to zero; AWS may still retry throttling
 or service errors until the configured event age expires. See [Lambda retry
 behavior](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html).
+
+In a separate synthetic Lambda and SQS destination fixture, an event accepted
+before concurrency was set to zero produced a failure record reporting
+`RetriesExhausted`, HTTP 403 and an approximate invocation count of zero. An
+event accepted during zero produced `ZeroReservedConcurrency`, also with an
+approximate invocation count of zero. A separate role received both records.
+With concurrency available, a deliberately invalid control event under the
+same restrictive function policy likewise produced HTTP 403 and zero reported
+invocations. After temporarily removing that policy on this inert function, a
+second invalid control reached the handler and produced an unhandled function
+error with one reported invocation. The policy was restored and the function
+disabled; the fixture function, role, log group and queue were removed. This
+comparison suggests the fixture policy affects asynchronous
+dispatch; it does not identify the denied principal or independently establish
+why the earlier event failed. These are individual observations, not proof of
+queue drainage, authorization isolation, or GitHub callback behavior.

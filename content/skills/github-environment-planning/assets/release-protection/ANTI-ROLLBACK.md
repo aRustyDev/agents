@@ -156,12 +156,22 @@ test demonstrates that rewinding time can revive an expired assertion.
 `experimental_recovery_inspection.py` is an unwired fixture-only inspector.
 It checks that separately supplied report bytes match the signed report digest
 and bind the intent and snapshot to an independently supplied authority
-incarnation, history revision and hash-chain head. It checks hash framing and
-the final intent but does not validate all prior history transitions. It has no
+incarnation, history revision and hash-chain head. It checks hash framing,
+modeled transitions and structurally bound prior recovery commitments; it does
+not fetch or verify the evidence for those historical commitments. It has no
 recovery-verifier interface and cannot establish that the witness is current,
 that the report is true, that an old request has settled, or that writers are
 excluded. A copied or rolled-back witness can pass; no successful inspection
 authorizes recovery. This format is for synthetic tests only.
+
+In a disposable live fixture, a separate read-only AWS role read two synthetic
+history entries atomically and scanned the pinned table after the fixture writer
+inserted them. The inspector accepted a locally signed synthetic report and
+rejected altered report, attempt, head and incarnation inputs. The reader's
+write attempt was denied. The table was removed and no matching system backup
+was found. The writer and witness pins were controlled by the same fixture
+operator; this is neither an independently administered witness nor evidence
+of freshness, writer exclusion, an actual remote outcome, or recovery.
 
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,
