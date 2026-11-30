@@ -55,9 +55,17 @@ has not changed. Account root and authorized policy administrators remain truste
 In a read-only IAM simulator exercise with synthetic ARNs, the proposed
 table-scoped policy denied even the matching source-function context. Simpler
 controls suggest a simulator handling difference for this context key with
-resource-scoped requests, but the cause has not been established. Treat the result as
-inconclusive, not evidence of either successful isolation or usable access;
-only a controlled live test can establish how the deployed policy behaves.
+resource-scoped requests, but the cause has not been established.
+
+In a separate disposable live smoke test, two synthetic Lambda functions shared
+one role and accessed an empty table. The function named in the source-function
+condition successfully read and reached the deliberately impossible transaction
+condition; the other function was denied both operations. The table remained
+empty. The stack, functions, role, table and fixture log groups were deleted;
+no system backup was found for that table. This establishes the observed
+behavior for that fixture, not the cause of the simulator discrepancy or
+isolation of the journal's production role, administrators, invocation path or
+other data operations.
 
 To build a local review artifact without uploading or overwriting an existing
 file, run:
