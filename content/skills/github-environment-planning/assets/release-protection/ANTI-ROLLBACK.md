@@ -45,13 +45,26 @@ processes or survive restart. A valid older database can still erase a pin or
 expiry observation. Anchor the evidence or independently prove a fresh-run-only
 restart invariant before integrating a recovery controller.
 
-The experimental intent records nonsecret target information for a callback or
-repository-variable change before invoking the action. Other authorization
-changes are unsupported. The action is still an arbitrary callable: the
-controller must construct or independently validate the exact request from the
-recorded target. Settlement replaces the current head and removes the target,
-so independent immutable intent and outcome history is required to recover
-after local state loss. A conditional current head alone is insufficient.
+The experimental intent records nonsecret target information for a callback,
+repository-variable change or preflight observation before invoking the action.
+Other authorization changes are unsupported. The generic checkpoint accepts an
+arbitrary callable; `experimental_request_binding.py` instead constructs a
+GitHub request from the same reserved target, under the stated trusted-transport
+and independent-fence assumptions. GitHub does not accept an attempt or
+deployment selector in that callback; a variable read followed by a write is
+not an atomic compare-and-swap. A preflight intent is repository-wide and does
+not identify the affected run, which must be investigated conservatively.
+
+Settlement replaces the mutable current head and removes the target. The
+experimental journal authority retains prior records in its assumed append-only
+history and records a claimed applied/not-applied outcome and a digest of
+nonsecret recovery evidence bound to the exact intent. Its verifier is an
+external trust boundary: the commitment itself does not prove the outcome,
+settlement or quiescence. An independently administered, authenticated journal
+and independently verified evidence remain required for recovery after local
+state loss. Preserve the nonsecret evidence independently: its digest cannot
+reconstruct or authenticate it. Hash links alone cannot detect a restored or
+replaced journal.
 
 An unavailable authority, missing record, mismatched identity or state digest,
 non-settled intent, uncertain conditional update, or incomplete local commit
@@ -72,6 +85,19 @@ not itself lock out other writers.
 `experimental_checkpoint_lock.py` holds one private host-local lock around an
 experimental checkpoint action or recovery. Every local entry point would need
 to use the same lock; it does not exclude GitHub writers or settle remote calls.
+`experimental_preflight_quarantine.py` wraps preflight observations with the
+same checkpoint used for modeled GitHub operations. Every result leaves an
+intent requiring independent recovery, including successful observations;
+this is a severe availability limitation. Direct use of the underlying evidence
+or a separate authority bypasses the shared ordering. No host is wired to it.
+
+`experimental_history_authority.py` models a journal as the sole checkpoint
+authority, using conditional append and validating each history transition.
+Its v2 recovery path requires a separately trusted verifier and rejects generic
+intent settlement and older v1 entries; it does not migrate existing history.
+The actual journal, authenticated current-head reads, immutable retention,
+recovery evidence and protection from administrative rollback are all external
+requirements. Local fake-journal tests do not establish those guarantees.
 
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,

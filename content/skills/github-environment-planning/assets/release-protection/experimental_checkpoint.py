@@ -11,9 +11,9 @@ Recovery requires independently verified quiescence (including old processes
 and outstanding network requests), external-effect settlement, and the exact
 local snapshot's provenance. A verifier cannot make these true by assertion.
 The authority's own administration, restoration and authentication are trusted.
-The callback and repository-variable target records are narrowly modeled inputs,
-not verification that the supplied action sends that request. All other effects
-are unsupported. The target disappears from the current record at settlement;
+The callback, repository-variable and preflight target records are narrowly
+modeled inputs, not verification that the supplied action sends that request.
+All other operations are unsupported. The target disappears at settlement;
 independent immutable retention of the complete intent and outcome history is
 required for recovery after local state loss. This module does not enforce it.
 """
@@ -36,8 +36,8 @@ class Target:
     """Nonsecret identity of one modeled GitHub effect.
 
     The caller must independently ensure the actual request matches this
-    descriptor. Only callbacks and repository-variable writes are modeled;
-    other kinds of authorization change are deliberately rejected.
+    descriptor. Only callbacks, repository-variable writes, and preflight
+    observations are modeled; other authorization changes are rejected.
     """
     kind: str
     repository_id: int
@@ -60,6 +60,11 @@ def _validate_target(target: object) -> Target:
                        for x in (target.run_id, target.attempt, target.deployment_id, target.protected_job_id))
                 or target.before is not None):
             raise CheckpointError('invalid callback target')
+    elif target.kind == 'preflight':
+        if (target.resource != 'preflight' or target.action not in ('submit', 'matches')
+                or target.before is not None or any(x is not None for x in
+                    (target.run_id, target.attempt, target.deployment_id, target.protected_job_id))):
+            raise CheckpointError('invalid preflight target')
     elif target.kind == 'repository_variable':
         if (not isinstance(target.resource, str) or not re.fullmatch(r'[A-Z][A-Z0-9_]{0,99}', target.resource)
                 or target.action not in ('set_true', 'set_false')

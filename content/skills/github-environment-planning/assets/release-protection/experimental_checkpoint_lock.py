@@ -75,3 +75,19 @@ class SerializedCheckpoint:
     def recover(self, expected, evidence, verifier):
         with self._exclusive():
             return self._checkpoint.recover(expected, evidence, verifier)
+
+    def recover_with_history(self, expected, outcome, evidence, verifier):
+        """Commit reviewed history recovery under this checkpoint's lock.
+
+        The verifier is independently trusted to establish remote settlement
+        and quiescence. Local exclusion is not proof that a delayed request or
+        a noncooperating writer cannot act.
+        """
+        import experimental_history_authority
+        authority = self._checkpoint._authority
+        if type(authority) is not experimental_history_authority.HistoryAuthority:
+            raise LockError('A history authority is required')
+        with self._exclusive():
+            if self._checkpoint._read() != expected:
+                raise LockError('Recovery intent changed or absent')
+            return authority._recover(expected, self._checkpoint._snapshot, outcome, evidence, verifier)
