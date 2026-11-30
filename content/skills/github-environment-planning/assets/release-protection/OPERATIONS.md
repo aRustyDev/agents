@@ -83,7 +83,10 @@ own cryptographic and authoritative checks, otherwise they must raise.
   timing and the signer-to-job binding independently. The GitHub attestation
   certificate observed in the synthetic fixture binds workflow and attempt
   but does not identify a job; a signed job-ID claim and a matching successful
-  job alone do not prove which job signed. Target and producer provenance,
+  job alone do not prove which job signed. In the [synthetic sibling fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46536582426),
+  a separate signing job attested a receipt claiming a successful stage job;
+  the signature and claimed job membership both verified. This did not bypass
+  the fail-closed evidence provider. Target and producer provenance,
   freshness, and any independently reviewed graph or job-bound witness remain
   required. Neither this lookup nor the interface qualifies those controls.
 - `verify_publication(snapshot, release, github)` verifies the approved stable
