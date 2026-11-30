@@ -255,6 +255,36 @@ The real signing fixture's submitting session also wrote directly to the
 destination prefix during preflight, so that session identity alone cannot
 distinguish the job output from a competing write.
 
+A read-only CloudTrail lookup of the earlier synthetic signed deployment found
+one matching Lambda `UpdateFunctionCode` management event in a bounded
+window. Its request named the recorded S3 bucket, key and version, and its
+service response reported the pinned function digest, signing job and profile.
+The response status was `InProgress`; this event does not itself establish
+completion or an attached `Enforce` configuration. A separate fixture reader
+had observed completion and signing metadata. CloudTrail event and request
+IDs, event time and revisions were first learned from the event, not
+independently precommitted. Neither lookup completeness nor the event proves
+who wrote the S3 version; audit history and administrators remain trusted.
+`experimental_lambda_update_event_observation.py` is an unwired fixture-only
+matcher for supplied events and pins; its fake tests include a forged event.
+It does not authenticate event origin, freshness or history, verify a
+signature, or authorize a release or recovery.
+
+A synthetic queue-admin session fixture attached a role policy explicitly
+denying sessions issued before a cutoff. A previously issued session could
+update the queue before the policy and was explicitly denied on new requests
+after propagation; a session issued after the cutoff was allowed. A single
+long-poll process started before the deny was still pending when a separate
+request from the old session was denied, and received a synthetic marker sent
+after that denial. This observed overlap does not identify when SQS
+authorized the long-poll, rule out stale policy replicas, cover in-flight
+queue writes, or establish a general drain. Before teardown, a queue policy
+explicitly denied the exact fixture role; a fresh role session was denied.
+The role, policies and queue were removed and verified absent. The cutoff
+does not invalidate credentials or block newer sessions, and the shared
+fixture operator could change the relevant policies. Independently protected
+assumption controls and an in-flight request drain remain required.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
