@@ -198,6 +198,12 @@ does not establish that the floor is independently protected or current, check
 all transition semantics, or authorize recovery. Restoring both floor and
 witness can still pass.
 
+`experimental_fixture_witness_floor.py` models a serialized conditional floor
+advance using the exact prior row and a hash-linked suffix. Offline tests cover
+competing advances, stale readers, equal-revision forks, and mismatched suffixes.
+The model does not authenticate the supplied history: a fabricated but linked
+fork can pass, and replacing the floor with an older copy defeats freshness.
+
 A separate synthetic fixture used an execution role whose identity policy
 limited witness writes to transactions from a pinned Lambda function. The
 table policy explicitly denied direct writes by the operator and reader, and
@@ -213,6 +219,16 @@ resource policy; the source-function condition was instead applied in the
 fixture role's identity policy. The table, function, role and log group were
 removed with no matching system backup. Neither placement is a production
 qualification.
+
+In another disposable fixture, direct operator and reader writes to the witness
+table and direct operator assumption of the Lambda writer role were denied.
+The authorized fixture administrator then updated the same Lambda function's
+code and invoked it; a separate reader observed the synthetic witness move
+from revision 2 back to revision 1. The function ARN, execution-role identity
+and table policy stayed the same. The administrator was trusted in this test;
+this demonstrates that raw-write denial and a source-function ARN do not
+independently protect code or witness freshness. The fixture function, role,
+table and log group were removed; no matching system backup was found.
 
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,
