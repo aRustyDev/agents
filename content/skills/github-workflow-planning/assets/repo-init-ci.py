@@ -156,6 +156,14 @@ def check_wiring(args):
         fail("Caller has invalid workflow events")
     if not events:
         fail("Caller has no workflow events")
+    # A workflow-level PR path filter can prevent the caller and gate from
+    # reporting at all. Path selection belongs in the lane selector instead.
+    if isinstance(triggers, dict) and "pull_request" in triggers:
+        pr = triggers["pull_request"]
+        if pr is not None and not isinstance(pr, dict):
+            fail("Caller has invalid pull_request configuration")
+        if isinstance(pr, dict) and ("paths" in pr or "paths-ignore" in pr):
+            fail("Caller pull_request must not use workflow-level path filters")
     for lane in lanes:
         if not set(lane["events"]).issubset(events):
             fail(f"Lane {lane['id']} declares events absent from the caller")

@@ -1,5 +1,12 @@
 # Workflow index
 
+## Workflows
+
+- [`ci.yml`](ci.yml) selects applicable lanes and reports the aggregate CI gate.
+- [`reusable-test.yml`](reusable-test.yml) runs the declared test matrix and reports its cell verdict.
+
+## Selectable lanes
+
 <!-- BEGIN repo-init workflow index -->
 | Lane | Workflow and job | Check | Events | Paths | Cells | Command and cwd | Permissions | Inputs and artifacts | Concurrency | Prerequisites | Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
