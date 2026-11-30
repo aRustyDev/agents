@@ -71,8 +71,30 @@ def changed_paths(event_name, event):
         else:
             compare_base = base
         # Disabling rename detection reports both old and new paths as delete/add.
-        changed = git("diff", "--no-renames", "--name-only", "-z", compare_base, head, "--")
-        return base, head, [os.fsdecode(value) for value in changed.split(b"\0") if value]
+        # Force submodule changes to be visible regardless of local Git settings.
+        changed = git("diff", "--no-renames", "--no-ext-diff", "--ignore-submodules=none",
+                      "--raw", "-z", compare_base, head, "--")
+        if not changed:
+            return base, head, []
+        if not changed.endswith(b"\0"):
+            return base, head, None
+        fields = changed[:-1].split(b"\0")
+        if len(fields) % 2:
+            return base, head, None
+        paths = []
+        for header, path in zip(fields[::2], fields[1::2]):
+            parts = header.split()
+            if (len(parts) != 5 or not re.fullmatch(b":[0-7]{6}", parts[0])
+                    or not re.fullmatch(b"[0-7]{6}", parts[1])
+                    or not all(re.fullmatch(b"[0-9a-f]{4,64}", obj) for obj in parts[2:4])
+                    or not re.fullmatch(b"[A-Z][0-9]*", parts[4]) or not path):
+                return base, head, None
+            # A gitlink identifies only a nested repository commit, not its
+            # changed paths. A parent-repository diff cannot justify exclusions.
+            if parts[0] == b":160000" or parts[1] == b"160000":
+                return base, head, None
+            paths.append(os.fsdecode(path))
+        return base, head, paths
     except (subprocess.CalledProcessError, OSError, UnicodeError):
         # Retain the event's selection commits even when their diff is unavailable.
         return base, head, None

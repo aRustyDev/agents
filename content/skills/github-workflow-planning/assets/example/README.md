@@ -31,6 +31,9 @@ completion record only after its commands pass. The reusable workflow collects
 records for the current run attempt and reports one explicit verdict. The gate
 validates the selector and lane results from its direct dependencies. A partial
 rerun that retains prior-attempt evidence requires **Re-run all jobs**.
+The example rechecks the checkout after the command and before recording the
+cell. These checks detect a changed final HEAD, but do not prove which source
+bytes the command used or rule out a temporary revision change.
 
 Run `actionlint .github/workflows/*.yml` in the rendered scratch repository.
 Initial setup does not change branch protection or configure required checks.
