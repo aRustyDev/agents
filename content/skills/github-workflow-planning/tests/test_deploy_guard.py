@@ -56,6 +56,18 @@ class DeployGuardTests(unittest.TestCase):
         self.bundle.unlink()
         self.assertNotEqual(self.check().returncode, 0)
 
+    def test_duplicate_identity_keys_are_rejected(self):
+        # The guard and deploy adapter must not disagree about which value wins.
+        valid = json.dumps(self.record)
+        for duplicate in ('"target":"other",', '"authorized":false,'):
+            with self.subTest(duplicate=duplicate):
+                self.authorization.write_text("{" + duplicate + valid[1:])
+                result = subprocess.run([sys.executable, str(GUARD), "--role", "dev", "--authorization",
+                                         str(self.authorization), "--bundle", str(self.bundle)],
+                                        env=self.env, text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Duplicate deployment authorization field", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

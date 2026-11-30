@@ -8,6 +8,15 @@ import re
 import sys
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate deployment authorization field")
+        result[key] = value
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--role", choices=("preview", "dev", "prod"), required=True)
@@ -16,7 +25,7 @@ def main():
     args = parser.parse_args()
     try:
         with open(args.authorization, encoding="utf-8") as source:
-            record = json.load(source)
+            record = json.load(source, object_pairs_hook=unique_object)
         if not isinstance(record, dict) or record.get("authorized") is not True:
             raise ValueError("Missing trusted authorization")
         expected = {
