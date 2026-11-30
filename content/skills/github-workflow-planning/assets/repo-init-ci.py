@@ -34,7 +34,8 @@ def lanes_from(path):
         for key in ("events", "paths", "cells"):
             if not isinstance(lane.get(key), list) or not all(isinstance(v, str) and v for v in lane[key]):
                 fail(f"Invalid {key} for {lane['id']}")
-        if not lane["events"] or not lane["paths"] or not lane["cells"] or len(set(lane["cells"])) != len(lane["cells"]):
+        if (not lane["events"] or len(set(lane["events"])) != len(lane["events"])
+                or not lane["paths"] or not lane["cells"] or len(set(lane["cells"])) != len(lane["cells"])):
             fail(f"Invalid events, paths, or cells for {lane['id']}")
         if lane["id"] in ids or lane["job"] in jobs or lane["job"] == "selector":
             fail("Duplicate lane ID or job")
@@ -55,20 +56,35 @@ def changed_paths(event_name, event):
         base, head = event["before"], event["after"]
     else:
         return None, None, None
-    # A shallow history can yield a plausible merge base while hiding another
-    # common ancestor. Do not use it to exclude lanes, even when diff succeeds.
-    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+    try:
+        # A shallow history can yield a plausible merge base while hiding another
+        # common ancestor. Do not use it to exclude lanes, even when diff succeeds.
+        if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+            return base, head, None
+        if event_name == "pull_request":
+            merge_bases = git("merge-base", "--all", base, head).decode().splitlines()
+            # Criss-cross histories can have multiple equally good merge bases.
+            # One arbitrary comparison cannot establish complete path coverage.
+            if len(merge_bases) != 1:
+                return base, head, None
+            compare_base = merge_bases[0]
+        else:
+            compare_base = base
+        # Disabling rename detection reports both old and new paths as delete/add.
+        changed = git("diff", "--no-renames", "--name-only", "-z", compare_base, head, "--")
+        return base, head, [os.fsdecode(value) for value in changed.split(b"\0") if value]
+    except (subprocess.CalledProcessError, OSError, UnicodeError):
+        # Retain the event's selection commits even when their diff is unavailable.
         return base, head, None
-    compare_base = git("merge-base", base, head).decode().strip() if event_name == "pull_request" else base
-    # Disabling rename detection reports both old and new paths as delete/add.
-    changed = git("diff", "--no-renames", "--name-only", "-z", compare_base, head, "--")
-    return base, head, [os.fsdecode(value) for value in changed.split(b"\0") if value]
 
 
 def matches(path, pattern):
     if fnmatch.fnmatchcase(path, pattern):
         return True
-    # A recursive glob also includes files directly in its parent directory.
+    # A recursive glob includes files directly in its parent directory, including
+    # the repository root for patterns such as **/*.toml.
+    if pattern.startswith("**/") and matches(path, pattern[3:]):
+        return True
     return "/**/" in pattern and matches(path, pattern.replace("/**/", "/", 1))
 
 
@@ -107,6 +123,20 @@ def check_wiring(args):
         workflow = json.loads(subprocess.check_output(["ruby", "-e", ruby, args.workflow], stderr=subprocess.PIPE))
     except (subprocess.CalledProcessError, FileNotFoundError) as error:
         fail(f"Cannot parse caller workflow with Ruby: {error}")
+    # Ruby's YAML parser treats the unquoted GitHub key `on` as boolean true;
+    # JSON converts that map key to the string "true".
+    triggers = workflow.get("on", workflow.get("true"))
+    if isinstance(triggers, str):
+        events = {triggers}
+    elif isinstance(triggers, (list, dict)) and all(isinstance(event, str) and event for event in triggers):
+        events = set(triggers)
+    else:
+        fail("Caller has invalid workflow events")
+    if not events:
+        fail("Caller has no workflow events")
+    for lane in lanes:
+        if not set(lane["events"]).issubset(events):
+            fail(f"Lane {lane['id']} declares events absent from the caller")
     jobs = workflow.get("jobs", {})
     if "selector" not in jobs or jobs.get("gate", {}).get("if") not in ("always()", "${{ always() }}"):
         fail("Caller needs a selector and an always-running gate")
