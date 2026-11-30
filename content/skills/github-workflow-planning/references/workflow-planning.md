@@ -38,7 +38,8 @@ applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
 changes: do not put `paths` or `paths-ignore` on the caller's `pull_request`
 trigger. Record selection commits separately from the SHA actually checked
 out and tested; ordinary pull-request CI can test GitHub's synthetic merge
-commit.
+commit. The caller must include `pull_request`, `push`, and
+`workflow_dispatch`; include `merge_group` when a merge queue is selected.
 
 ## Gate and evidence
 
