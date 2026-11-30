@@ -173,6 +173,24 @@ was found. The writer and witness pins were controlled by the same fixture
 operator; this is neither an independently administered witness nor evidence
 of freshness, writer exclusion, an actual remote outcome, or recovery.
 
+`experimental_fixture_witness.py` only decodes a synthetic witness row against
+supplied domain, incarnation and both tables' ARN and TableId pins. It does not
+authenticate those pins or prove that the observed row is fresh. Offline tests
+reject a journal-only rollback and equal-revision fork against a preserved
+witness, and show that rolling back both the witness and journal can pass.
+
+A separate live synthetic fixture used a journal table and a witness table
+with different writer roles. The journal writer's direct witness write and the
+witness role's direct journal write were explicitly denied. A third role read
+both pinned table identities and the witness, which advanced from revision 2
+to 4. After the operator intentionally rolled back only the fixture journal,
+the newer witness rejected the older signed report; substituting the old
+witness values in the local check accepted the same report. Both tables and
+the witness role were removed, with no matching system backup. This shows the
+effect of a preserved witness, not independent administration: the fixture
+operator could assume the witness role and administer both tables. It does not
+prove witness freshness, quiescence, remote settlement or recovery safety.
+
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,
 or production configuration. Azure Blob's [conditional ETag updates](https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage)

@@ -152,3 +152,17 @@ comparison suggests the fixture policy affects asynchronous
 dispatch; it does not identify the denied principal or independently establish
 why the earlier event failed. These are individual observations, not proof of
 queue drainage, authorization isolation, or GitHub callback behavior.
+
+A later paired synthetic Lambda/SQS experiment used the same function code,
+execution role, event shape and concurrency schedules with and without that
+restrictive invocation policy. With no resource policy, an ordinary async
+control succeeded; another event accepted while a synchronous invocation held
+the only concurrency slot also succeeded after zero was set and concurrency
+restored. Fixture logs placed that event's start after the held invocation
+reported observing zero and restoration. Under the restrictive policy, the
+corresponding control and held-slot cases each returned a `RetriesExhausted`
+failure record with HTTP 403 and zero approximate invocations. A separate
+reader received all four records. This comparison isolates the policy as a
+fixture difference but does not identify the denied principal or establish
+queue drainage, absence of duplicates, production authorization, or GitHub
+callback behavior. The fixture function, role, queue and log group were removed.
