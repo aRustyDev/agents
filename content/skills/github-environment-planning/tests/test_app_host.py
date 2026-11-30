@@ -12,7 +12,7 @@ import sys
 import tempfile
 import threading
 import time
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -393,14 +393,16 @@ class AppHostTests(unittest.TestCase):
             def server_close(self):
                 pass
         server = FakeServer()
-        module = SimpleNamespace(build_controls=lambda cfg: None)
+        module = ModuleType('trusted_controls')
+        module.build_controls = lambda cfg: None
         tls = mock.Mock()
-        with mock.patch.object(host_runner.importlib, 'import_module', return_value=module), \
+        with mock.patch.dict(sys.modules, {'trusted_controls': module}), \
              mock.patch.object(host_runner, 'build_host', return_value=BrokenHost()), \
              mock.patch.object(host_runner, 'make_server', return_value=server), \
              mock.patch.object(host_runner.ssl, 'SSLContext', return_value=tls), \
-             mock.patch('sys.stderr', new_callable=io.StringIO):
+             mock.patch.object(sys, 'stderr', new_callable=io.StringIO) as stderr:
             self.assertEqual(host_runner.run(args), 1)
+            self.assertIn('Queue worker stopped; inspect storage before restart', stderr.getvalue())
 
 
 if __name__ == '__main__':
