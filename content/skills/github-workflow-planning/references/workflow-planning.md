@@ -35,7 +35,8 @@ applicable lane and record the reason. A changed Git submodule records only a
 gitlink in the parent repository, so its nested changed paths are unknown and
 the selector runs all applicable lanes. Manual and merge-queue runs select all
 applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
-changes. Record selection commits separately from the SHA actually checked
+changes: do not put `paths` or `paths-ignore` on the caller's `pull_request`
+trigger. Record selection commits separately from the SHA actually checked
 out and tested; ordinary pull-request CI can test GitHub's synthetic merge
 commit.
 
