@@ -89,6 +89,21 @@ class SignerOutputObservationTests(unittest.TestCase):
         self.s3.meta.endpoint_url = 'https://invalid.example'
         with self.assertRaises(output.OutputObservationError): self.observe()
 
+    def test_matching_reuploaded_bytes_do_not_prove_signer_wrote_the_pinned_version(self):
+        # Model an independently written version with identical bytes. Signer
+        # reports the same output bucket/key in both cases but no VersionId.
+        original = self.observe()
+        replacement = replace(self.pins, version='independently-written-version')
+        self.s3.version = replacement.version
+        reuploaded = self.observe(replacement)
+        self.assertRegex(original, r'^[0-9a-f]{64}$')
+        self.assertRegex(reuploaded, r'^[0-9a-f]{64}$')
+        self.assertNotEqual(original, reuploaded)
+        self.assertEqual(self.s3.data, self.package)
+        self.assertNotIn('version', self.job.signer.job['signedObject']['s3'])
+        self.assertEqual([call['VersionId'] for call in self.s3.calls],
+                         [self.pins.version] * 2 + [replacement.version] * 2)
+
     def test_signer_output_does_not_bind_an_s3_version(self):
         # The Signer response contains only bucket/key. Even exact bytes from a
         # separately pinned version do not prove that the job wrote that version.

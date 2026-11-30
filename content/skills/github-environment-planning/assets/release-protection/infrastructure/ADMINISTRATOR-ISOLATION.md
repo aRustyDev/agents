@@ -178,6 +178,46 @@ was canceled; the function, roles, config and bucket were removed and read
 back as absent. The successful job and canceled profile remain under AWS
 retention, as do applicable AWS audit records.
 
+A further fixture used a scoped synthetic deployer role, an empty signer role
+and a managed permissions boundary. With an identity allow for an exact
+canceled fixture profile, the deployer was explicitly denied reading it and
+assuming the signer role. It was also explicitly denied changing the signer
+role trust, adding its inline policy and changing the boundary default version.
+The trusted fixture administrator removed the boundary: the deployer then
+assumed the empty signer role and read the canceled profile. After restoration
+both calls were explicitly denied again. A first profile-read result was not
+recorded; a later read without an identity allow was denied without isolating
+the boundary. The fixture roles and boundary were removed and verified absent.
+No Signer profile or job was changed. The same administrator controlled both
+roles and the boundary, so this establishes neither independent custody nor
+exclusion of other administrative or indirect paths.
+
+A separate S3/SQS fixture wrote identical synthetic bytes twice to one versioned
+key. The two object-created notifications matched the two version IDs and
+their sequencer order; the second became latest while the first remained
+readable by its pinned version. The queue policy granted the S3 service access
+scoped to that bucket, but the trusted same-account fixture operator could
+also send and receive a byte-identical copy of a captured event body through
+its own IAM permissions. This demonstrates that the body alone does not
+authenticate its publisher; it does not show access by an untrusted principal
+or a bypass of a consumer that verifies sender metadata and protected state.
+The bucket and queue were removed and verified absent. No Signer profile or
+job was created or used; these events do not establish Signer-to-version
+provenance, custody or administrative independence. A fake-client regression
+also shows that separately pinned same-byte versions can both satisfy the
+existing output observer without proving who wrote either version.
+
+A separate unversioned S3/SQS fixture tested a narrower publisher control.
+The same fixture operator first sent and received a queue message. After a
+queue policy explicitly denied `sqs:SendMessage` to signed non-service
+principals while allowing the S3 service from the exact fixture bucket and
+account, a real S3 event arrived and the operator's attempt to send a copy of
+that body was explicitly denied. The synthetic bucket and queue were removed
+and verified absent. This tests the selected IAM principal and direct S3
+delivery path only; it does not exclude other service principals, protect
+policy administrators, authenticate prior events, prove Signer wrote a
+version, or authorize release or recovery.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
