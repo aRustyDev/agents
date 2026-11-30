@@ -191,6 +191,29 @@ effect of a preserved witness, not independent administration: the fixture
 operator could assume the witness role and administer both tables. It does not
 prove witness freshness, quiescence, remote settlement or recovery safety.
 
+`experimental_fixture_witness_continuity.py` checks that a current synthetic
+witness extends a separately supplied floor through the exact hash-linked
+suffix, rejecting rollback and equal-revision forks against that floor. It
+does not establish that the floor is independently protected or current, check
+all transition semantics, or authorize recovery. Restoring both floor and
+witness can still pass.
+
+A separate synthetic fixture used an execution role whose identity policy
+limited witness writes to transactions from a pinned Lambda function. The
+table policy explicitly denied direct writes by the operator and reader, and
+the operator could not directly assume the Lambda role. The fixture's fixed
+genesis succeeded once; competing conditional advances yielded one commit
+and one rejected condition, and stale or equal-revision fork requests were
+rejected. A separate role read the pinned table identity and current row.
+The operator could still invoke the function with chosen synthetic heads or
+change code, roles and table policies, so these checks do not establish a
+trusted history writer, independently administered freshness, or recovery.
+The DynamoDB CreateTable API rejected `lambda:SourceFunctionArn` in the table
+resource policy; the source-function condition was instead applied in the
+fixture role's identity policy. The table, function, role and log group were
+removed with no matching system backup. Neither placement is a production
+qualification.
+
 `experimental_blob_authority.py` is a conditional-update core using an injected
 transport; it has no live network adapter, service authentication, deployment,
 or production configuration. Azure Blob's [conditional ETag updates](https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage)

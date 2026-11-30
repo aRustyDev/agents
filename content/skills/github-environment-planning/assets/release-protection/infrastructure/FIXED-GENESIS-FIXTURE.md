@@ -166,3 +166,20 @@ reader received all four records. This comparison isolates the policy as a
 fixture difference but does not identify the denied principal or establish
 queue drainage, absence of duplicates, production authorization, or GitHub
 callback behavior. The fixture function, role, queue and log group were removed.
+
+Another fixture varied IAM conditions on the same synthetic function. The
+original operator-excluding deny and partitions matching an existing principal
+ARN, `aws:PrincipalIsAWSService=true`,
+`aws:PrincipalServiceName=lambda.amazonaws.com`, and
+`Principal.Service=lambda.amazonaws.com` each produced HTTP 403 failure
+records with zero approximate invocations. The matching opposite or missing
+key partitions succeeded. These observations identify the evaluated service
+context as Lambda's service principal for this fixture; they do not reveal
+the actual principal ARN, establish policy propagation for every request,
+or prove that production queue draining or authorization is safe. The fixture
+function, role, queue and log group were removed.
+A separate single-region CloudTrail trail selected only Invoke data events for
+that synthetic function. No matching event arrived during the bounded wait;
+the trail and its bucket were removed. The missing record does not prove that
+no dispatch or authorization occurred. [AWS documents](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/tutorial-trail-logs.html)
+that trail delivery timing is not guaranteed.
