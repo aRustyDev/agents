@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import hashlib
 import re
 import time
+from urllib.parse import urlsplit
 
 
 class GraphDenied(Exception):
@@ -25,6 +26,7 @@ class GraphConfig:
     preflight_job_name: str
     reviewed_sha256: tuple
     expected_job_names: tuple
+    api_origin: str = 'https://api.github.com'
 
 
 @dataclass(frozen=True)
@@ -53,7 +55,28 @@ def valid_job_names(config):
             and len(set(names)) == 2 and config.preflight_job_name in names)
 
 
-def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, require_all):
+def _check_run_prefix(config):
+    """Build the trusted repository's check-run URL prefix from host config."""
+    _require(isinstance(config, GraphConfig) and isinstance(config.api_origin, str)
+             and isinstance(config.workflow_ref, str) and isinstance(config.workflow_path, str)
+             and isinstance(config.default_ref, str))
+    try:
+        origin = urlsplit(config.api_origin)
+        port = origin.port
+    except ValueError:
+        raise GraphDenied('Invalid configured API origin') from None
+    _require(origin.scheme == 'https' and origin.hostname and not origin.username and not origin.password
+             and not origin.query and not origin.fragment and origin.path in ('', '/api/v3')
+             and (port is None or 1 <= port <= 65535))
+    match = re.fullmatch(r'([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/'
+                         + re.escape(config.workflow_path) + '@' + re.escape(config.default_ref),
+                         config.workflow_ref)
+    _require(match is not None and all(part not in ('.', '..') for part in match.groups()))
+    return config.api_origin + '/repos/' + match.group(1) + '/' + match.group(2) + '/check-runs/'
+
+
+def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, require_all,
+                   expected_preflight_job_id=None):
     """Check a complete current job list, without claiming future graph closure."""
     _require(isinstance(head_sha, str) and re.fullmatch(r'[0-9a-f]{40}', head_sha)
              and valid_job_names(config) and isinstance(listing, JobListing) and listing.complete is True
@@ -61,7 +84,11 @@ def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, requ
              and type(listing.attempt) is int and listing.attempt == attempt
              and isinstance(listing.jobs, tuple) and type(listing.total_count) is int
              and listing.total_count == len(listing.jobs) and len(listing.jobs) > 0)
+    _require((type(check_id) is int and check_id > 0)
+             or (isinstance(check_id, str) and re.fullmatch(r'[1-9][0-9]{0,19}', check_id)))
+    check_prefix = _check_run_prefix(config)
     ids = set()
+    check_urls = set()
     names = set()
     preflight = []
     protected = []
@@ -72,7 +99,11 @@ def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, requ
                  and isinstance(job.get('head_sha'), str) and job['head_sha'] == head_sha
                  and isinstance(job.get('name'), str) and bool(job['name'])
                  and job['id'] not in ids and job['name'] not in names)
+        check_url = job.get('check_run_url')
+        _require(isinstance(check_url, str) and re.fullmatch(re.escape(check_prefix) + r'[1-9][0-9]{0,19}', check_url)
+                 and check_url not in check_urls)
         ids.add(job['id'])
+        check_urls.add(check_url)
         names.add(job['name'])
         if job['name'] == config.preflight_job_name:
             preflight.append(job)
@@ -80,7 +111,9 @@ def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, requ
             protected.append(job)
     expected = set(config.expected_job_names)
     _require(names <= expected and (not require_all or names == expected)
-             and len(preflight) == 1 and str(preflight[0]['id']) == str(check_id))
+             and len(preflight) == 1 and preflight[0]['check_run_url'] == check_prefix + str(check_id))
+    if expected_preflight_job_id is not None:
+        _require(_positive(expected_preflight_job_id) and preflight[0]['id'] == expected_preflight_job_id)
     if require_all:
         _require(len(protected) == 1 and preflight[0].get('status') == 'completed'
                  and preflight[0].get('conclusion') == 'success'
@@ -107,11 +140,14 @@ class GraphEvidence:
         self.clock = clock
 
     def verify(self, token, snapshot):
+        return self.verify_preflight_job(token, snapshot) is not None
+
+    def verify_preflight_job(self, token, snapshot):
+        """Return the independently listed API job ID, or None on denial."""
         try:
-            self._verify(token, snapshot)
-            return True
+            return self._verify(token, snapshot)
         except Exception:
-            return False
+            return None
 
     def _verify(self, token, snapshot):
         cfg = self.config
@@ -170,3 +206,4 @@ class GraphEvidence:
         contents = self.read_workflow(cfg.workflow_path, workflow_sha)
         _require(isinstance(contents, bytes) and 0 < len(contents) <= 1024 * 1024
                  and hashlib.sha256(contents).hexdigest() in cfg.reviewed_sha256)
+        return next(job['id'] for job in listing.jobs if job['name'] == cfg.preflight_job_name)

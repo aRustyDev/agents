@@ -11,7 +11,16 @@ fields of `graph_evidence.GraphConfig`: `repository_id`, `run_workflow_id`,
 `preflight_job_name`, `expected_job_names` (an array of the two reviewed static
 display names), and `reviewed_sha256` (an array of independently reviewed
 lowercase SHA-256 workflow-byte digests). The names array is now required;
-previous opt-in settings without it fail closed at startup. The identity and
+previous opt-in settings without it fail closed at startup.
+`api_origin` defaults to `https://api.github.com` and must exactly match the
+reviewed policy host origin; configure it explicitly for another supported
+origin. The check-run URLs returned by the reader must use that origin and the
+configured repository. API job IDs and signed OIDC check-run IDs are distinct
+identities and are both pinned. Existing experimental durable preflight stores
+use an earlier record and configuration digest and cannot be reopened; keep
+them blocked for independently reviewed offline reconciliation rather than
+reinitializing them.
+The identity and
 event must match one
 configured policy rule, the ref must name that repository's default branch, and
 the policy App needs Contents read as well as its other required permissions.
@@ -71,7 +80,8 @@ The endpoint validates the signed JWT and then independently checks exact job
 membership and reviewed immutable workflow bytes. It stores only bound identity
 fields and expiration in bounded process memory, never the JWT. Each policy
 match re-reads the complete current attempt job list and requires
-exactly the reviewed pair of job names, the original preflight check-run ID,
+exactly the reviewed pair of job names, the original preflight check-run URL
+and the separately pinned preflight job ID,
 and the authenticated run head SHA on both job records.
 The preflight job must have completed successfully and the protected job must
 be waiting with an explicit null conclusion; other job states deny. The first

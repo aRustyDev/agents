@@ -100,6 +100,7 @@ def build_host(settings, secret, private_key_path, database_path, controls):
                            for digest in graph_config.reviewed_sha256)
                     or len(set(graph_config.reviewed_sha256)) != len(graph_config.reviewed_sha256)
                     or graph_config.default_ref != f'refs/heads/{config.default_branch}'
+                    or graph_config.api_origin != config.api_origin
                     or graph_config.workflow_ref != f'{config.owner}/{config.repo}/{graph_config.workflow_path}@{graph_config.default_ref}'
                     or not isinstance(permissions, dict) or permissions.get('contents') != 'read'):
                 raise ValueError('Preflight identity or content permission mismatch')

@@ -29,9 +29,11 @@ class GraphEvidenceTests(unittest.TestCase):
                        'event_name': 'push', 'sha': 'a' * 40, 'workflow_sha': 'b' * 40,
                        'check_run_id': '5', 'iat': 90, 'nbf': 90, 'exp': 110}
         self.jobs = ({'id': 5, 'run_id': 42, 'run_attempt': 1, 'name': 'preflight',
-                      'status': 'completed', 'conclusion': 'success', 'head_sha': 'a' * 40},
+                      'status': 'completed', 'conclusion': 'success', 'head_sha': 'a' * 40,
+                      'check_run_url': 'https://api.github.com/repos/acme/project/check-runs/5'},
                      {'id': 6, 'run_id': 42, 'run_attempt': 1, 'name': 'release',
-                      'status': 'waiting', 'conclusion': None, 'head_sha': 'a' * 40})
+                      'status': 'waiting', 'conclusion': None, 'head_sha': 'a' * 40,
+                      'check_run_url': 'https://api.github.com/repos/acme/project/check-runs/6'})
         self.listing = module.JobListing(42, 1, 2, self.jobs, True)
         self.validated = []
         self.reads = []
@@ -57,6 +59,32 @@ class GraphEvidenceTests(unittest.TestCase):
         self.assertTrue(self.verify())
         self.assertEqual(self.reads, [(self.cfg.workflow_path, 'b' * 40)])
         self.assertEqual(self.validated[0][1:], ('https://token.actions.githubusercontent.com', self.cfg.audience))
+
+    def test_signed_check_run_url_is_distinct_from_api_job_id(self):
+        preflight = {**self.jobs[0], 'id': 42_001}
+        self.listing = dataclasses.replace(self.listing, jobs=(preflight, self.jobs[1]))
+        self.assertTrue(self.verify())
+        for bad_url in ('https://evil.invalid/repos/acme/project/check-runs/5',
+                        'https://api.github.com/repos/acme/other/check-runs/5',
+                        'https://api.github.com/repos/acme/project/check-runs/500',
+                        'https://api.github.com/repos/acme/project/check-runs/5?extra=1',
+                        self.jobs[1]['check_run_url'], None):
+            with self.subTest(check_run_url=bad_url):
+                changed = {**preflight, 'check_run_url': bad_url}
+                self.listing = dataclasses.replace(self.listing, jobs=(changed, self.jobs[1]))
+                self.assertFalse(self.verify())
+
+    def test_api_origin_is_reviewed_and_exact(self):
+        for origin in ('http://api.github.com', 'https://user@api.github.com',
+                       'https://api.github.com?query=1', 'https://api.github.com/other'):
+            with self.subTest(origin=origin):
+                self.evidence.config = dataclasses.replace(self.cfg, api_origin=origin)
+                self.assertFalse(self.verify())
+        self.evidence.config = dataclasses.replace(self.cfg, api_origin='https://ghe.invalid/api/v3')
+        jobs = tuple({**job, 'check_run_url': job['check_run_url'].replace(
+            'https://api.github.com', 'https://ghe.invalid/api/v3')} for job in self.jobs)
+        self.listing = dataclasses.replace(self.listing, jobs=jobs)
+        self.assertTrue(self.verify())
 
     def test_plain_claims_and_failed_signature_are_rejected(self):
         self.assertFalse(self.evidence.verify(self.claims, self.snapshot))

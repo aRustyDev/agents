@@ -1,4 +1,6 @@
 import dataclasses
+import hashlib
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -71,6 +73,28 @@ class DurablePreflightTests(unittest.TestCase):
             self.open(cfg=cfg)
         with sqlite3.connect(self.path) as db:
             db.execute('CREATE TABLE unexpected (x INTEGER)')
+        with self.assertRaises(durable_preflight.DurablePreflightError):
+            self.open()
+
+    def test_prior_record_without_separate_preflight_job_id_fails_closed(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        with sqlite3.connect(self.path) as db:
+            value = json.loads(db.execute('SELECT payload FROM preflight_records').fetchone()[0])
+            del value['preflight_job_id']
+            db.execute('UPDATE preflight_records SET payload=?',
+                       (json.dumps(value, sort_keys=True, separators=(',', ':')),))
+        reopened = self.open()
+        self.assertFalse(reopened.matches(self.fixture.snapshot))
+        self.assertFalse(reopened.submit('authenticated-token'))
+
+    def test_prior_configuration_without_api_origin_cannot_reopen(self):
+        legacy = dataclasses.asdict(self.fixture.cfg)
+        del legacy['api_origin']
+        serialized = json.dumps({'config': legacy, 'capacity': 2}, sort_keys=True,
+                                separators=(',', ':'), ensure_ascii=True).encode('ascii')
+        legacy_digest = hashlib.sha256(b'issue-868/preflight-config/v1\0' + serialized).hexdigest()
+        with sqlite3.connect(self.path) as db:
+            db.execute('UPDATE preflight_meta SET config_digest=?', (legacy_digest,))
         with self.assertRaises(durable_preflight.DurablePreflightError):
             self.open()
 

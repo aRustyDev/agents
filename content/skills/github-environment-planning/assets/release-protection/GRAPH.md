@@ -1,7 +1,7 @@
 # Workflow graph evidence component
 
-`graph_evidence.py` is an isolated evidence checker. It is not wired into the
-host and is not an admission fence. It cannot by itself authorize a deployment,
+`graph_evidence.py` is an evidence checker used by the host's optional
+preflight ingress. It is not an admission fence. It cannot by itself authorize a deployment,
 protect environment credentials, or prove that GitHub's callback applies to a
 particular attempt. The independent verifier and fence requirements still apply.
 
@@ -22,7 +22,8 @@ independent review. A change of even one byte requires a newly reviewed digest.
 The checker requires three separately trusted adapters:
 
 `oidc_validator.py` and `graph_github.py` supply implementations of these
-interfaces. They are not automatically wired into the host. The OIDC adapter
+interfaces. The opt-in host preflight composes them as described in
+[PREFLIGHT.md](PREFLIGHT.md). The OIDC adapter
 requires the system TLS trust store and OpenSSL; the GitHub reader requires a
 repository-scoped token with `actions: read` and `contents: read`. Both must be
 qualified for the operator's deployment before use.
@@ -42,8 +43,10 @@ qualified for the operator's deployment before use.
   additional pages. This bounds work, not jobs GitHub might schedule later.
   A read-only fixture check accepted a completed two-job attempt and rejected
   a completed three-job attempt with the limit set to two. Each job carries
-  GitHub's `id`, `run_id`, `run_attempt`, `name` and `head_sha`; the `id` must identify the
-  job's check run, not a caller-provided mapping. A bare assertion of
+  GitHub's `id`, `run_id`, `run_attempt`, `name`, `head_sha` and `check_run_url`.
+  The configured API origin and repository determine the exact allowed check-run
+  URL; the signed OIDC check-run ID must match its final path component. The API
+  job ID is a separate identity, retained and pinned independently. A bare assertion of
   completeness from untrusted input is not evidence. Use the graph reader's
   bounded pagination rather than the host client's unpaginated `get` method.
 - `read_workflow(path, commit_sha)` obtains raw file bytes from the configured
@@ -59,7 +62,8 @@ preflight in the complete attempt-specific list. At preflight submission, every
 observed job name must be in the configured set; the dependent job may not yet
 be listed. At each policy operation check, the host fetches the complete current
 job list again, requires exactly both expected names, and rechecks the signed
-preflight check-run ID. Every listed job must report the exact authenticated
+preflight check-run URL and the original, separately pinned preflight job ID.
+Every listed job must report the exact authenticated
 run head SHA; a missing or inconsistent SHA denies. This is a cross-check, not
 proof of the environment target. It requires the preflight job to be completed with a
 success conclusion and the protected job to be waiting with an explicit null

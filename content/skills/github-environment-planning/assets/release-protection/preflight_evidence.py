@@ -21,6 +21,7 @@ class _Record:
     ref: str
     event: str
     check_run_id: int
+    preflight_job_id: int
     expires: int
     protected_job_id: Optional[int] = None
     expired: bool = False
@@ -84,7 +85,8 @@ class PreflightEvidence:
             reader = self.reader_factory()
             graph = graph_evidence.GraphEvidence(cfg, self.validator, reader.list_jobs,
                                                  reader.read_workflow, self.clock)
-            if not graph.verify(token, snapshot):
+            preflight_job_id = graph.verify_preflight_job(token, snapshot)
+            if type(preflight_job_id) is not int or preflight_job_id <= 0:
                 return False
             expires = claims.get('exp')
             if type(expires) is not int:
@@ -92,7 +94,8 @@ class PreflightEvidence:
             check_id = claims.get('check_run_id')
             if not isinstance(check_id, str) or not re.fullmatch(r'[1-9][0-9]{0,19}', check_id):
                 return False
-            record = _Record(**snapshot, check_run_id=int(check_id), expires=expires)
+            record = _Record(**snapshot, check_run_id=int(check_id), preflight_job_id=preflight_job_id,
+                             expires=expires)
             key = (record.repository_id, record.run_id, record.attempt)
             with self._lock:
                 now = self.clock()
@@ -149,7 +152,8 @@ class PreflightEvidence:
             reader = self.reader_factory()
             listing = reader.list_jobs(record.run_id, record.attempt)
             protected_id = graph_evidence.verify_listing(self.config, listing, record.run_id, record.attempt,
-                                                         record.check_run_id, record.sha, require_all=True)
+                                                         record.check_run_id, record.sha, require_all=True,
+                                                         expected_preflight_job_id=record.preflight_job_id)
             with self._lock:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):

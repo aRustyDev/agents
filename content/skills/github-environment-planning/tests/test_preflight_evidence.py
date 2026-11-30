@@ -186,6 +186,19 @@ class PreflightTests(unittest.TestCase):
         self.evidence.reader_factory = lambda: (_ for _ in ()).throw(OSError('unavailable'))
         self.assertFalse(self.evidence.matches(self.fixture.snapshot))
 
+    def test_separate_signed_check_run_and_listed_job_ids_are_both_pinned(self):
+        original = self.fixture.jobs
+        separate = ({**original[0], 'id': 42001}, original[1])
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, separate, True)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        replaced = ({**separate[0], 'id': 42002}, separate[1])
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, replaced, True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, separate, True)
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+
     def test_protected_job_id_is_pinned_and_token_replay_stays_idempotent(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertTrue(self.evidence.matches(self.fixture.snapshot))
@@ -404,6 +417,10 @@ class RunnerIntegrationTests(unittest.TestCase):
             with self.assertRaises(host_runner.app_host.HostError):
                 host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db3'), controls)
             settings['preflight']['reviewed_sha256'] = list(fixture.cfg.reviewed_sha256)
+            settings['preflight']['api_origin'] = 'https://other.invalid'
+            with self.assertRaises(host_runner.app_host.HostError):
+                host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db-origin'), controls)
+            settings['preflight']['api_origin'] = fixture.cfg.api_origin
             for names in (None, [], ['preflight'], ['preflight', 'preflight'], ['preflight', 'release', 'extra']):
                 with self.subTest(names=names):
                     if names is None:

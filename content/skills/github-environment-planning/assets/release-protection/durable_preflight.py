@@ -62,7 +62,7 @@ def _decode(payload, config):
             raise ValueError('unexpected fields')
         record = preflight_evidence._Record(**obj)
         numeric = (record.repository_id, record.workflow_id, record.run_id, record.attempt,
-                   record.check_run_id, record.expires)
+                   record.check_run_id, record.preflight_job_id, record.expires)
         if (any(type(v) is not int or not 0 < v <= _MAX_INTEGER for v in numeric)
                 or record.attempt != 1 or type(record.expired) is not bool
                 or (record.protected_job_id is not None and
