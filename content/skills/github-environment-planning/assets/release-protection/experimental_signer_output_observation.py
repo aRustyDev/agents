@@ -39,7 +39,8 @@ def _validate(p):
             or type(p.function) is not function_observation.SigningPins
             or type(p.bucket) is not str or not re.fullmatch(r'issue-868-[a-z0-9-]{3,53}', p.bucket)
             or p.bucket.endswith('-') or type(p.key) is not str
-            or not re.fullmatch(r'fixture/[A-Za-z0-9_.-]{1,120}\.zip', p.key)
+            or not (p.key == f'signed/{p.signer.job_id}.zip'
+                    or re.fullmatch(r'fixture/[A-Za-z0-9_.-]{1,120}\.zip', p.key))
             or type(p.version) is not str or not 1 <= len(p.version) <= 1024
             or p.version == 'null' or not re.fullmatch(r'[A-Za-z0-9._+=/-]+', p.version)):
         raise ValueError('Invalid fixture output pins')

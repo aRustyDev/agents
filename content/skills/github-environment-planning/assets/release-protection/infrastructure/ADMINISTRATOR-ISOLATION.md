@@ -141,6 +141,17 @@ or authorize release or recovery. `experimental_fixture_signed_package.py`
 tests a detached RSA signature over a separate synthetic ZIP format; it is not
 the AWS Signer format and cannot verify an AWS-signed deployment package.
 
+A real synthetic AWS Signer fixture created a one-day Lambda signing profile
+and submitted one request from a scoped signer role. CloudTrail recorded an
+access denial for the exact session, profile, source version, destination and
+request token; the response reported that the S3 bucket was inaccessible.
+The underlying permission gap was not identified. No signed artifact was
+produced, so signed deployment, tamper rejection and live observer behavior
+remain unqualified. The profile was canceled and fixture roles, configuration
+and bucket were removed. AWS retains canceled profile and audit metadata under
+its retention policies. The fixture did not establish independent signer
+custody or effective administrator isolation.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned

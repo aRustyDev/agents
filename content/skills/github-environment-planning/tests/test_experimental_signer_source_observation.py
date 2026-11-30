@@ -45,6 +45,13 @@ class SignerSourceObservationTests(unittest.TestCase):
                                          'ExpectedBucketOwner': self.f.p.account}] * 2)
         self.assertTrue(all(stream.closed for stream in self.s3.streams))
 
+    def test_prepared_live_fixture_source_key_is_accepted(self):
+        self.pins = replace(self.pins, key='source/fixture.zip')
+        self.f.signer.job['source']['s3']['key'] = self.pins.key
+        self.assertRegex(self.observe(), r'^[0-9a-f]{64}$')
+        with self.assertRaises(source.SourceObservationError):
+            self.observe(replace(self.pins, key='source/other.zip'))
+
     def test_source_job_location_or_version_mismatch_denied(self):
         for changes in ({'bucketName': 'issue-868-other'}, {'key': 'fixture/other.zip'},
                         {'version': 'v2'}):

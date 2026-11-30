@@ -61,6 +61,16 @@ class SignerJobObservationTests(unittest.TestCase):
                     ('job', {'jobId': self.p.job_id})]
         self.assertEqual(self.signer.calls, expected * 2)
 
+    def test_prepared_live_fixture_profile_name_is_accepted(self):
+        name = 'issue868_real_fixture_' + 'a' * 16
+        self.p = replace(self.p, profile_version_arn=(
+            f'arn:aws:signer:{self.p.region}:{self.p.account}:/signing-profiles/{name}/Version123'))
+        self.signer.profile.update(profileName=name, profileVersionArn=self.p.profile_version_arn)
+        self.signer.job['profileName'] = name
+        self.assertRegex(self.observe(), r'^[0-9a-f]{64}$')
+        self.p = replace(self.p, profile_version_arn=self.p.profile_version_arn.replace('a' * 16, 'notfixture'))
+        with self.assertRaises(observer.SignerObservationError): self.observe()
+
     def test_revoked_canceled_and_mismatched_metadata_fail_closed(self):
         cases = [('profile', 'status', 'Revoked'), ('profile', 'status', 'Canceled'),
                  ('profile', 'revocationRecord', {'revokedBy': 'fixture'}),

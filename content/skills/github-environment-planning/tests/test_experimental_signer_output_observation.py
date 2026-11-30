@@ -46,6 +46,13 @@ class SignerOutputObservationTests(unittest.TestCase):
                                          'ExpectedBucketOwner': self.job.p.account}] * 2)
         self.assertTrue(all(stream.closed for stream in self.s3.streams))
 
+    def test_live_signer_output_key_is_bound_to_job_id(self):
+        self.pins = replace(self.pins, key=f'signed/{self.job.p.job_id}.zip')
+        self.job.signer.job['signedObject']['s3']['key'] = self.pins.key
+        self.assertRegex(self.observe(), r'^[0-9a-f]{64}$')
+        with self.assertRaises(output.OutputObservationError):
+            self.observe(replace(self.pins, key='signed/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.zip'))
+
     def test_job_location_and_function_metadata_mismatches_rejected(self):
         for change in ({'bucketName': 'issue-868-other'}, {'key': 'fixture/other.zip'}):
             with self.subTest(change=change):

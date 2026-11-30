@@ -35,7 +35,8 @@ def _validate(pins):
     if (type(pins) is not SourcePins or type(pins.signer) is not job_observation.SignerPins
             or type(pins.bucket) is not str or not re.fullmatch(r'issue-868-[a-z0-9-]{3,53}', pins.bucket)
             or pins.bucket.endswith('-') or type(pins.key) is not str
-            or not re.fullmatch(r'fixture/[A-Za-z0-9_.-]{1,120}\.zip', pins.key)
+            or not (pins.key == 'source/fixture.zip'
+                    or re.fullmatch(r'fixture/[A-Za-z0-9_.-]{1,120}\.zip', pins.key))
             or type(pins.version) is not str or not 1 <= len(pins.version) <= 1024
             or pins.version == 'null'
             or not re.fullmatch(r'[A-Za-z0-9._+=/-]+', pins.version)

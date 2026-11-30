@@ -37,7 +37,8 @@ def _validate(p):
             or type(p.profile_version_arn) is not str or type(p.job_id) is not str
             or str(uuid.UUID(p.job_id)) != p.job_id or type(p.requested_by) is not str):
         raise ValueError('Invalid fixture pins')
-    pattern = rf'arn:aws:signer:{re.escape(p.region)}:{p.account}:/signing-profiles/(issue_868_[A-Za-z0-9_]{{1,54}})/([A-Za-z0-9]{{10}})'
+    pattern = (rf'arn:aws:signer:{re.escape(p.region)}:{p.account}:/signing-profiles/'
+               r'(issue_868_[A-Za-z0-9_]{1,54}|issue868_real_fixture_[0-9a-f]{16})/([A-Za-z0-9]{10})')
     match = re.fullmatch(pattern, p.profile_version_arn)
     requester = rf'arn:aws:(?:iam::{p.account}:role/issue-868-[A-Za-z0-9_+=,.@-]+|sts::{p.account}:assumed-role/issue-868-[A-Za-z0-9_+=,.@-]+/[A-Za-z0-9_+=,.@-]+)'
     if match is None or not re.fullmatch(requester, p.requested_by):
