@@ -83,14 +83,21 @@ urllib.request.build_opener = lambda *handlers: Opener()
         self.archive = self.root / "fixture.zip"
         with zipfile.ZipFile(self.archive, "w") as archive:
             archive.writestr("build-bundle.tar", b"test bundle")
+        inventory = [{"name": "release.tar", "size": 11, "sha256": hashlib.sha256(b"test bundle").hexdigest()}]
+        inventory_digest = "sha256:" + hashlib.sha256(json.dumps(
+            inventory, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.record = {
-            "authorized": True, "repository_id": "1", "pull_request": "10",
+            "authorized": True, "identity_schema": "repo-init-stage/v1", "repository_id": "1", "pull_request": "10",
             "mode": "candidate", "source_sha": "a" * 40, "artifact_id": "20",
+            "base_repository_id": "1", "head_repository_id": "1",
+            "base_ref": "refs/heads/main", "head_ref": "refs/heads/release/1.2.3",
+            "final_head_sha": "a" * 40, "release_version": "v1.2.3",
             "archive_sha256": hashlib.sha256(self.archive.read_bytes()).hexdigest(),
-            "producer_workflow": ".github/workflows/build.yml", "producer_run_id": "30",
+            "producer_workflow": ".github/workflows/build.yml", "producer_workflow_id": "40",
+            "producer_check_run_id": "41", "producer_run_id": "30",
             "producer_attempt": "1", "target": "stage",
             "bundle_path": "build-bundle.tar", "bundle_sha256": hashlib.sha256(b"test bundle").hexdigest(),
-            "inventory_digest": "sha256:" + "c" * 64,
+            "release_packages": ["example"], "asset_inventory": inventory, "inventory_digest": inventory_digest,
         }
         self.policy = {"version": 1, "repository": "fixture/repo", "repository_id": "1",
                        "producer_workflow": ".github/workflows/build.yml", "producer_workflow_id": "40",
@@ -246,6 +253,7 @@ else:
     def test_superseded_candidate_before_write_cannot_deploy(self):
         self.prepare()
         self.record["source_sha"] = "e" * 40
+        self.record["final_head_sha"] = "e" * 40
         self.current.write_text(json.dumps(self.record))
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
@@ -301,6 +309,7 @@ else:
     def test_superseded_candidate_after_integration_cannot_record_evidence(self):
         self.prepare()
         self.record["source_sha"] = "e" * 40
+        self.record["final_head_sha"] = "e" * 40
         changed = self.root / "changed.json"
         changed.write_text(json.dumps(self.record))
         self.env["CHANGED_RECORD"] = str(changed)

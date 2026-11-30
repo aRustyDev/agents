@@ -67,6 +67,7 @@ else:
                        "signer_workflow": "org/repo/.github/workflows/build.yml", "signer_digest": "b" * 40,
                        "predicate_type": "https://example.org/predicate/v1", "bundle_path": "bundle.tar"}
         self.auth = {"authorized": True, "repository_id": "99", "producer_workflow": ".github/workflows/build.yml",
+                     "producer_workflow_id": "40",
                      "producer_run_id": "10", "producer_attempt": "2", "source_sha": "a" * 40,
                      "artifact_id": "30", "archive_sha256": archive_hash,
                      "bundle_sha256": digest(b"fixture bundle"), "bundle_path": "bundle.tar"}
@@ -114,6 +115,7 @@ else:
                            ("archive_sha256", "0" * 64), ("bundle_sha256", "0" * 64),
                            ("attestation_digest", "sha256:" + "0" * 64),
                            ("producer_workflow", ".github/workflows/other.yml"),
+                           ("producer_workflow_id", "41"),
                            ("bundle_path", "other.tar"), ("repository_id", "100")):
             with self.subTest(key=key):
                 original = self.auth[key]
@@ -121,6 +123,9 @@ else:
                 with self.assertRaises(bridge.BridgeError):
                     self.verify()
                 self.auth[key] = original
+        del self.auth["producer_workflow_id"]
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()
 
     def test_wrong_signed_attempt_and_signer_pins_block(self):
         self.attestation["verificationResult"]["statement"]["predicate"]["producer_attempt"] = "1"

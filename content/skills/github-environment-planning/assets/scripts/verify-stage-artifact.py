@@ -65,7 +65,8 @@ def verify(policy_path, authorization_path, repository, repository_id):
     workflow = policy["producer_workflow"]
     require(isinstance(workflow, str)
             and re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml", workflow) is not None
-            and auth.get("producer_workflow") == workflow,
+            and auth.get("producer_workflow") == workflow
+            and auth.get("producer_workflow_id") == policy["producer_workflow_id"],
             "Producer workflow mismatch")
     require(isinstance(policy["signer_workflow"], str)
             and re.fullmatch(re.escape(repository) + r"/\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml",

@@ -11,15 +11,28 @@ import zipfile
 
 
 FIELDS = (
-    "repository_id", "pull_request", "mode", "source_sha", "artifact_id",
+    "identity_schema", "repository_id", "pull_request", "mode", "source_sha", "artifact_id",
     "archive_sha256", "producer_workflow", "producer_run_id", "producer_attempt",
+    "producer_workflow_id", "producer_check_run_id", "base_repository_id",
+    "head_repository_id", "base_ref", "head_ref", "final_head_sha", "release_version",
     "target", "attestation_digest", "bundle_path", "bundle_sha256", "inventory_digest",
 )
+SQUASH_FIELDS = ("triggering_push_run_id", "triggering_push_attempt", "triggering_push_before_sha",
+                 "triggering_push_sha", "release_notes_digest")
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate stage authorization field")
+        result[key] = value
+    return result
 
 
 def load(path):
     with open(path, encoding="utf-8") as stream:
-        return json.load(stream)
+        return json.load(stream, object_pairs_hook=unique_object)
 
 
 def validate(record):
@@ -29,29 +42,83 @@ def validate(record):
         raise ValueError("Stage authorization is missing an identity field")
     if record["mode"] not in ("candidate", "squash"):
         raise ValueError("Unknown stage mode")
-    if not all(record[key].isdigit() and int(record[key]) > 0 for key in ("repository_id", "pull_request", "artifact_id", "producer_run_id", "producer_attempt")):
+    if record["identity_schema"] != "repo-init-stage/v1":
+        raise ValueError("Unsupported stage identity schema")
+    fields = FIELDS + (SQUASH_FIELDS if record["mode"] == "squash" else ())
+    if set(record) != {"authorized", "release_packages", "asset_inventory", *fields}:
+        raise ValueError("Stage authorization has missing or unknown identity fields")
+    if any(not isinstance(record.get(key), str) or not record[key] for key in fields):
+        raise ValueError("Stage authorization is missing an identity field")
+    if not all(re.fullmatch(r"[1-9][0-9]*", record[key]) for key in
+               ("repository_id", "pull_request", "artifact_id", "producer_run_id", "producer_attempt",
+                "producer_workflow_id", "producer_check_run_id", "base_repository_id", "head_repository_id")):
         raise ValueError("Invalid numeric identity")
+    if record["base_repository_id"] != record["repository_id"] or record["head_repository_id"] != record["repository_id"]:
+        raise ValueError("Release PR must originate in the authorized repository")
+    for key in ("base_ref", "head_ref"):
+        ref = record[key]
+        if (not ref.startswith("refs/heads/") or ref.endswith(("/", ".")) or ".." in ref or "@{" in ref
+                or any(ord(c) < 33 or ord(c) == 127 or c in "~^:?*[\\\\" for c in ref)
+                or any(not part or part.startswith(".") or part.endswith(".lock") for part in ref.split("/"))):
+            raise ValueError("Invalid full branch ref")
+    if not re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml", record["producer_workflow"]):
+        raise ValueError("Invalid producer workflow path")
+    if not re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", record["release_version"]):
+        raise ValueError("Invalid stable release version")
     if not re.fullmatch(r"[0-9a-f]{40}", record["source_sha"]):
         raise ValueError("Invalid source SHA")
+    if not re.fullmatch(r"[0-9a-f]{40}", record["final_head_sha"]):
+        raise ValueError("Invalid final head SHA")
+    if record["mode"] == "candidate" and record["source_sha"] != record["final_head_sha"]:
+        raise ValueError("Candidate source differs from final head")
+    if record["mode"] == "squash":
+        if not all(re.fullmatch(r"[1-9][0-9]*", record[key])
+                   for key in ("triggering_push_run_id", "triggering_push_attempt")):
+            raise ValueError("Invalid triggering push run")
+        if not all(re.fullmatch(r"[0-9a-f]{40}", record[key])
+                   for key in ("triggering_push_before_sha", "triggering_push_sha")):
+            raise ValueError("Invalid triggering push commits")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", record["release_notes_digest"]):
+            raise ValueError("Invalid reviewed release notes digest")
     if not re.fullmatch(r"[0-9a-f]{64}", record["archive_sha256"]):
         raise ValueError("Invalid artifact digest")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", record["attestation_digest"]):
         raise ValueError("Invalid attestation digest")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", record["inventory_digest"]):
         raise ValueError("Invalid asset inventory digest")
+    packages = record["release_packages"]
+    if (not isinstance(packages, list) or not packages
+            or not all(isinstance(name, str) and name and name.strip() == name for name in packages)
+            or packages != sorted(set(packages))):
+        raise ValueError("Invalid canonical release package set")
+    assets = record["asset_inventory"]
+    if not isinstance(assets, list) or not assets:
+        raise ValueError("Missing canonical asset inventory")
+    for asset in assets:
+        if (not isinstance(asset, dict) or set(asset) != {"name", "size", "sha256"}
+                or not isinstance(asset["name"], str) or not asset["name"] or asset["name"].strip() != asset["name"]
+                or type(asset["size"]) is not int or asset["size"] < 0
+                or not isinstance(asset["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", asset["sha256"])):
+            raise ValueError("Invalid asset inventory entry")
+    names = [asset["name"] for asset in assets]
+    if names != sorted(set(names)):
+        raise ValueError("Asset inventory is not in canonical order")
+    canonical = json.dumps(assets, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if "sha256:" + hashlib.sha256(canonical).hexdigest() != record["inventory_digest"]:
+        raise ValueError("Asset inventory digest mismatch")
     if not re.fullmatch(r"[0-9a-f]{64}", record["bundle_sha256"]):
         raise ValueError("Invalid attestation subject digest")
     path = record["bundle_path"]
     if path.startswith("/") or "\\" in path or any(part in ("", ".", "..") for part in path.split("/")):
         raise ValueError("Invalid bundle path")
-    return {key: record[key] for key in FIELDS}
+    return {key: record[key] for key in (*fields, "release_packages", "asset_inventory")}
 
 
 def authorize(args):
     # The adapter is trusted controller code from the pinned protected checkout.
     # It must re-read every policy and provenance fact on each invocation.
     completed = subprocess.run([args.adapter, args.request], check=True, stdout=subprocess.PIPE, text=True)
-    current = validate(json.loads(completed.stdout))
+    current = validate(json.loads(completed.stdout, object_pairs_hook=unique_object))
     if current["repository_id"] != args.repository_id:
         raise ValueError("Stage authorization is for a different repository")
     if args.previous and validate(load(args.previous)) != current:

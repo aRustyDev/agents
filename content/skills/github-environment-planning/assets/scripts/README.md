@@ -79,7 +79,8 @@ repository-qualified workflow path), `signer_digest` (40 lowercase hex
 characters), `predicate_type`, and `bundle_path`. All values except `version`
 are strings. The workflow path and numeric workflow ID must be reviewed as a
 pair; neither a webhook, request, nor unsigned authorization record can choose
-these pins. The reviewed metadata App needs access to the producer run,
+these pins. The authorized producer workflow ID and path must both match the
+reviewed policy. The reviewed metadata App needs access to the producer run,
 artifact, and attestation. Its token is passed only through `GH_TOKEN`.
 
 After obtaining the owner authorization, invoke:

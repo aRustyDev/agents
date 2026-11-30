@@ -38,24 +38,50 @@ metadata and protection controls. The adapter must also require that the
 protected deploy, integrate, verify-serving and record-evidence adapters exist
 and have been reviewed and bound to the stage-only identity.
 
-On success the adapter writes only a JSON object to stdout with `authorized`
-set to true and these nonempty string fields: `repository_id`, `pull_request`,
-`mode` (`candidate` or `squash`), `source_sha`, `artifact_id`,
-`archive_sha256` (lowercase SHA-256 without prefix), `producer_workflow`,
-`producer_run_id`, `producer_attempt`, `target`, `bundle_path`,
-`bundle_sha256`, `attestation_digest`, and `inventory_digest`. The last two
-use `sha256:` followed by lowercase hex. The archive digest is bound by the
-verified signed predicate. The separate bundle digest is the attestation subject
-for the bundle within that archive. Neither may come from the request alone.
+On success the adapter writes only a JSON object to stdout. Its provisional
+identity contract must be adopted and independently verified by the #872 owner
+before activation. It contains `authorized: true` and
+`identity_schema: "repo-init-stage/v1"`, plus these nonempty strings:
+`repository_id`, `pull_request`, `mode` (`candidate` or `squash`),
+`base_repository_id`, `head_repository_id`, `base_ref`, `head_ref`,
+`final_head_sha`, `release_version`, `source_sha`, `artifact_id`,
+`archive_sha256`, `producer_workflow`, `producer_workflow_id`,
+`producer_check_run_id`, `producer_run_id`, `producer_attempt`, `target`,
+`bundle_path`, `bundle_sha256`, `attestation_digest`, and `inventory_digest`.
+Both repository IDs must equal the authorized repository; refs are full
+`refs/heads/...` values. The version is a stable `vMAJOR.MINOR.PATCH` and
+the candidate source must equal final head H. For squash, `source_sha` is
+S and the object also requires `triggering_push_run_id`,
+`triggering_push_attempt`, `triggering_push_before_sha`,
+`triggering_push_sha` (the push's after SHA), and `release_notes_digest`.
+The owner must verify the protected-branch push's exact run and attempt, its
+before/after commits and ancestry, S, reviewed H, and notes from authoritative
+owner-controlled evidence.
+
+`release_packages` is a nonempty, sorted, unique array of selected package
+names. `asset_inventory` is a nonempty array sorted by unique `name`, each
+entry containing exactly `name`, nonnegative integer `size`, and lowercase
+hex `sha256`. `inventory_digest` is `sha256:` plus the digest of the UTF-8
+encoding of this array as Python `json.dumps(assets, ensure_ascii=True,
+sort_keys=True, separators=(",", ":"))`, without a trailing newline. The
+release owner must adopt this canonical representation, verify the actual
+individual asset bytes, and compare it to the reviewed stable inventory.
+`archive_sha256` and `bundle_sha256` are lowercase hex; `attestation_digest`
+and `release_notes_digest` use `sha256:` plus lowercase hex. The archive
+digest is bound by the verified predicate; the bundle digest is the attestation
+subject. These values may not come from the request alone.
+
+The adapter must independently establish the producer workflow, run, attempt,
+and check-run association. A check-run ID stated in an artifact predicate is
+not by itself proof of which job signed. This producer job binding and the
+release-owner receipt verifier remain unqualified. Revalidation must reproduce
+the full identity and inventory while independently re-reading all mutable
+eligibility, opt-in and protections. JSON is an output of trusted verification,
+not an attestation.
 The attestation digest pins the exact sorted-JSON verifier output specified by
 the environment-planning script guide; it is not an independent signature.
 The owner must qualify and pin the verifier and GitHub CLI, since changes to
 their output can cause otherwise equivalent results to fail closed.
-The inventory digest binds the canonical individual asset inventory; a squash
-verifier compares it to the release owner's reviewed stable inventory.
-Revalidation must reproduce the full
-identity, while independently re-reading all mutable eligibility, opt-in and
-protections. JSON is an output of trusted verification, not an attestation.
 
 The stage job uses one repository-scoped `deploy-stage` concurrency group with
 `queue: max` and no cancellation. It reauthorizes after approval and queueing,
