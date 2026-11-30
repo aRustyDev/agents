@@ -263,7 +263,7 @@ class WorkflowGateTests(unittest.TestCase):
         lanes = EXAMPLE / "ci-lanes.json"
         original = (EXAMPLE / "workflows" / "ci.yml").read_text()
         workflow = self.write("ci.yml", original)
-        args = ("check-wiring", "--lanes", lanes, "--workflow", workflow)
+        args = ("check-wiring", "--lanes", lanes, "--workflow", workflow, "--default-branch", "main")
         result = self.run_cli(*args)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         for changed in (
@@ -285,7 +285,7 @@ class WorkflowGateTests(unittest.TestCase):
         lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
         workflow = self.write("ci.yml", original.replace(prefix, "on: [pull_request, push, workflow_dispatch, merge_group]"))
         self.json("lanes.json", lane)
-        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
+        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow, "--default-branch", "main")
         self.assertEqual(self.run_cli(*args).returncode, 0)
         workflow.write_text(original)
         self.assertEqual(self.run_cli(*args).returncode, 0)
@@ -296,7 +296,7 @@ class WorkflowGateTests(unittest.TestCase):
         self.assertIn(prefix, original)
         lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
         workflow = self.write("ci.yml", original)
-        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
+        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow, "--default-branch", "main")
         for missing in ("pull_request", "push", "workflow_dispatch"):
             with self.subTest(missing=missing):
                 events = [event for event in ("pull_request", "push", "workflow_dispatch", "merge_group")
@@ -326,7 +326,7 @@ class WorkflowGateTests(unittest.TestCase):
         pr = "  pull_request:\n"
         self.assertIn(pr, original)
         workflow = self.write("ci.yml", original)
-        args = ("check-wiring", "--lanes", lane, "--workflow", workflow)
+        args = ("check-wiring", "--lanes", lane, "--workflow", workflow, "--default-branch", "main")
         for key in ("paths", "paths-ignore"):
             with self.subTest(filter=key):
                 workflow.write_text(original.replace(pr, f"  pull_request:\n    {key}: ['src/**']\n", 1))
@@ -340,10 +340,62 @@ class WorkflowGateTests(unittest.TestCase):
                 result = self.run_cli(*args)
                 self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_wiring_requires_pr_activity_types_and_unfiltered_push_paths(self):
+        original = (EXAMPLE / "workflows" / "ci.yml").read_text()
+        workflow = self.write("ci.yml", original)
+        args = ("check-wiring", "--lanes", EXAMPLE / "ci-lanes.json", "--workflow", workflow,
+                "--default-branch", "main")
+        for types in ("[opened]", "[opened, synchronize]", "[]", "opened"):
+            with self.subTest(types=types):
+                workflow.write_text(original.replace("  pull_request:\n", f"  pull_request:\n    types: {types}\n", 1))
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("must include opened, synchronize, and reopened", result.stderr)
+        for key in ("paths", "paths-ignore"):
+            with self.subTest(push_filter=key):
+                workflow.write_text(original.replace("  push:\n", f"  push:\n    {key}: ['src/**']\n", 1))
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("push must not use workflow-level path filters", result.stderr)
+
+    def test_wiring_requires_provable_default_branch_coverage(self):
+        original = (EXAMPLE / "workflows" / "ci.yml").read_text()
+        workflow = self.write("ci.yml", original)
+        args = ("check-wiring", "--lanes", EXAMPLE / "ci-lanes.json", "--workflow", workflow,
+                "--default-branch", "main")
+        push = "  push:\n    branches: [main]\n"
+        cases = (
+            original.replace(push, "  push:\n    branches: [other]\n", 1),
+            original.replace(push, "  push:\n    branches: [main, '!main']\n", 1),
+            original.replace(push, "  push:\n    branches-ignore: [other]\n", 1),
+            original.replace(push, "  push:\n    tags: ['v*']\n", 1),
+            original.replace("  pull_request:\n", "  pull_request:\n    branches: [other]\n", 1),
+            original.replace("  pull_request:\n", "  pull_request:\n    branches-ignore: [other]\n", 1),
+        )
+        for changed in cases:
+            with self.subTest(workflow=changed):
+                self.assertNotEqual(original, changed)
+                workflow.write_text(changed)
+                self.assertNotEqual(self.run_cli(*args).returncode, 0)
+        workflow.write_text(original.replace(push, "  push:\n    branches: [main, 'release/**']\n    tags: ['v*']\n", 1))
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        workflow.write_text(original)
+        self.assertNotEqual(self.run_cli(*args[:-1], "trunk").returncode, 0)
+        # GitHub treats '+' as a pattern operator although Git permits it in a
+        # branch name. Equal YAML text does not prove literal coverage.
+        workflow.write_text(original.replace("branches: [main]", "branches: ['release+candidate']", 1))
+        result = self.run_cli(*args[:-1], "release+candidate")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot prove push covers the default branch", result.stderr)
+        workflow.write_text(original.replace(push, "  push:\n", 1))
+        result = self.run_cli(*args[:-1], "release+candidate")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_wiring_rejects_misspelled_or_duplicate_lane_events(self):
         workflow = EXAMPLE / "workflows" / "ci.yml"
         lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
-        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
+        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow, "--default-branch", "main")
         for events in (["pull_requset"], ["pull_request", "pull_request"]):
             with self.subTest(events=events):
                 lane["lanes"][0]["events"] = events
