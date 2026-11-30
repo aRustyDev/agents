@@ -76,7 +76,7 @@ jobs:
             self.assertEqual(second.returncode, 0, second.stderr)
             self.assertEqual(index.read_bytes(), generated)
             wiring = subprocess.run([sys.executable, str(script), "check-wiring", "--lanes",
-                ".github/ci-lanes.json", "--workflow", ".github/workflows/ci.yml"],
+                ".github/ci-lanes.json", "--workflow", ".github/workflows/ci.yml", "--default-branch", "main"],
                 cwd=root, text=True, capture_output=True)
             self.assertEqual(wiring.returncode, 0, wiring.stderr)
             self.assertIn("name: CI gate", (workflows / "ci.yml").read_text())

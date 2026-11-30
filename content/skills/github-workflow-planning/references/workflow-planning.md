@@ -36,7 +36,13 @@ gitlink in the parent repository, so its nested changed paths are unknown and
 the selector runs all applicable lanes. Manual and merge-queue runs select all
 applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
 changes: do not put `paths` or `paths-ignore` on the caller's `pull_request`
-trigger. Record selection commits separately from the SHA actually checked
+or `push` trigger. When specifying PR activity types, include `opened`,
+`synchronize`, and `reopened`. The wiring check takes the repository's
+reviewed default branch, rejects tag-only pushes and cannot prove branch
+coverage through ordered exclusions, `branches-ignore`, or default branch
+names containing GitHub glob metacharacters; use an explicit literal
+default-branch inclusion or an unfiltered branch trigger. Record
+selection commits separately from the SHA actually checked
 out and tested; ordinary pull-request CI can test GitHub's synthetic merge
 commit. The caller must include `pull_request`, `push`, and
 `workflow_dispatch`; include `merge_group` when a merge queue is selected.

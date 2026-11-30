@@ -18,7 +18,8 @@ workflow index together. Keep local reusable workflow paths under
 
 After editing the declaration, regenerate the index with
 `python3 .github/scripts/repo-init-ci.py index --lanes .github/ci-lanes.json --output .github/workflows/README.md`.
-The selector checks static caller and gate dependencies with `check-wiring`;
+The selector checks static caller and gate dependencies with `check-wiring`,
+passing the event repository's default branch for trigger coverage;
 this check requires Ruby and its standard YAML library on the runner. Add
 other workflows to the index separately when needed and preserve their details
 outside the marked table. The generator preserves content outside its single
