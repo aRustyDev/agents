@@ -1,0 +1,87 @@
+# Anti-rollback and recovery boundary
+
+The queue, cooperating-writer sequencer and owner-attestation challenge ledger
+are separate local SQLite databases. A valid older copy of any one can erase a
+callback tombstone, an unresolved operation, or consumption of a signed
+challenge. SQLite transactions and schema checks do not detect such a restore.
+Do not activate release access on the strength of these databases alone.
+
+The experimental checkpoint protocol in `experimental_checkpoint.py` is not connected to
+the host, sequencer, or owner-attestation verifier. It is not a production
+storage adapter or a qualified fence. An independent authority and exhaustive
+integration remain required before it could protect these components.
+
+## Independent authority requirements
+
+Use an independently administered authority outside the host and its backup,
+restore, and credential domains. Its durable state must have linearizable reads
+and conditional updates, a non-repeating revision, and a non-expiring exclusive
+intent. A successful update must survive host loss and rollback. Pin the
+authority, controller, repository and storage-incarnation identities in trusted
+configuration that cannot be rolled back with the host. Protect authority
+administration against deletion, replacement, unconditional writes, and restore
+to an earlier state. Authenticate the authority and its clients. Merely keeping
+a second local file, a hash chain, a signed old snapshot, or a database replica
+in the same rollback domain does not meet these requirements.
+
+The external intent must be recorded before any local mutation or GitHub side
+effect. All cooperating entry points, including webhook ingress, callback
+processing, authorization changes, challenge issuance and consumption, and
+reconciliation, must participate. A consistent canonical logical snapshot
+must cover all security-relevant state in all stores, including every permanent
+run tombstone and unresolved operation, owner challenge and clock watermark,
+review/key epochs, and relevant configuration. Hashing raw SQLite files is not
+a substitute: journal and WAL bytes can change independently of logical state.
+Take snapshots under a qualified exclusive boundary; prevent writers from
+changing any included state between verification and reservation.
+
+An unavailable authority, missing record, mismatched identity or state digest,
+non-settled intent, uncertain conditional update, or incomplete local commit
+must stop the affected controller. There is no automatic initialization, retry,
+expiry, or selection of whichever copy appears newer. An anchor reservation
+whose response is lost might or might not have taken effect; the client must
+perform no action and consult the authority during offline investigation.
+The prototype only accepts recovery of an existing intent. A mismatch against
+a settled record has no built-in recovery path and stays blocked.
+
+## Offline recovery requirements
+
+Recovery is an explicitly trusted, independently reviewed operation, not an
+automatic repair on process startup. Before changing either local or anchor
+state:
+
+1. Stop and isolate every controller, writer and request path; preserve the
+   databases, journals, configuration and current authority record for review.
+2. Establish that no prior actor or in-flight GitHub request can still apply.
+   Process death, an unlocked file, or a lost HTTP response does not establish
+   settlement. If delayed effects or the target attempt remain uncertain, keep
+   release operations blocked.
+3. Reconstruct and verify every affected run tombstone, operation and
+   authorization decision using independent records. Recover all included
+   stores together; an old backup is not evidence that later state never existed.
+4. Bind the recovery decision to the exact current authority revision,
+   operation, repository, controller, storage incarnation and reconstructed
+   snapshot. Revalidate the GitHub writer inventory and authorization inputs;
+   invalidate prior owner assertions and issue fresh challenges only after
+   establishing a trustworthy clock and protected challenge state.
+5. Conditionally record the reviewed recovery against the exact current
+   authority revision. If that update is ambiguous or a concurrent change is
+   observed, remain blocked and investigate rather than repeating an effect.
+
+Authority loss, rollback, replacement, compromised credentials, or incomplete
+history requires a separately reviewed re-establishment of trust; a restored
+authority record cannot itself prove that no later operation occurred. Preserve
+independent evidence and keep the release environment blocked while that is
+unresolved.
+
+The prototype delegates verification to an injected implementation. A no-op or
+misconfigured verifier can clear an intent while the original action is still
+running; a local counterexample test demonstrates this. An operator assertion
+alone is not evidence of quiescence, settlement or snapshot provenance.
+
+GitHub's protection callback does not accept the authority's revision as a
+fencing token. Even a correctly integrated anti-rollback authority would not
+prevent a direct GitHub writer or bind a callback to one attempt. Independent
+admission and authorization-change controls, including their live
+qualification, are still required. The release App key remains in the GitHub
+environment secret.

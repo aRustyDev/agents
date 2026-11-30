@@ -40,6 +40,9 @@ This only detects regressions observed by this ledger: it cannot detect a
 forward-and-back jump between calls, an inaccurate clock that never advanced,
 or restoration of an earlier database snapshot. Trusted clock management and
 anti-rollback persistent storage remain operator responsibilities.
+Restoring an older valid ledger can make an already consumed signed statement
+acceptable again. The experimental [anti-rollback and recovery](ANTI-ROLLBACK.md)
+protocol is not integrated with this verifier.
 The ledger retains consumed entries and fails closed after 10,000 challenges;
 replace it only through an independently reviewed operator procedure that
 preserves the no-rollback and challenge-binding requirements.

@@ -73,6 +73,24 @@ class OwnerAttestationTests(unittest.TestCase):
         self.assertNotIn(raw, Path(self.path).read_bytes())
         self.assertNotIn(signature, Path(self.path).read_bytes())
 
+    def test_restoring_old_challenge_database_permits_signed_assertion_replay(self):
+        # Counterexample: a previously valid SQLite snapshot loses consumption
+        # history. This demonstrates the missing anti-rollback control; it is
+        # not evidence that the challenge ledger is qualified for activation.
+        snapshot = str(Path(self.temp.name) / 'old-challenges.sqlite')
+        with sqlite3.connect(self.path) as source, sqlite3.connect(snapshot) as copy:
+            source.backup(copy)
+        raw = self.canonical(self.statement)
+        signature = self.signature(raw)
+        self.assertEqual(self.verifier.verify(raw, signature, self.challenge), self.statement)
+        self.assertIsNone(self.verifier.verify(raw, signature, self.challenge))
+        with sqlite3.connect(snapshot) as source, sqlite3.connect(self.path) as restored:
+            source.backup(restored)
+        restarted = audit.OwnerAttestationVerifier(self.config, self.jwk,
+                                                   audit.ChallengeStore(self.path, clock=self.clock),
+                                                   clock=self.clock)
+        self.assertEqual(restarted.verify(raw, signature, self.challenge), self.statement)
+
     def test_wrong_binding_inventory_time_and_noncanonical_fail_without_consuming(self):
         changes = [
             {'repository_id': 102}, {'owner_id': 11}, {'controller_app_id': 99},

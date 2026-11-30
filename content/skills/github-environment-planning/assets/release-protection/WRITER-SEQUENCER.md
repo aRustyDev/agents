@@ -48,6 +48,8 @@ state transitions. This state-machine version rejects older databases rather
 than migrating them automatically; preserve and independently reconcile the
 old database offline before any separately reviewed replacement. Incompatible
 schema or malformed state is also rejected rather than automatically repaired.
+The experimental protocol and broader recovery requirements are described in
+[anti-rollback and recovery](ANTI-ROLLBACK.md); that protocol is not integrated.
 
 Call `run('callback', action)` or `run('mutation', action)` for synchronous
 cooperating work. The action must return only when its remote outcome has been

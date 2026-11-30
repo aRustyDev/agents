@@ -127,6 +127,8 @@ permanent run tombstone even though the schema is valid. Protect persistent
 state against rollback and require independently reviewed offline recovery
 before using a restored or replacement database. If the prior callback outcome
 or affected run cannot be established, keep the host blocked.
+See [anti-rollback and recovery](ANTI-ROLLBACK.md) for the required independent
+boundary and the experimental, unwired checkpoint protocol.
 
 On upgrade, records created by the older queue have no stored run identity.
 Unknown-target queued, processing, ambiguous, completed, and reconciled records
