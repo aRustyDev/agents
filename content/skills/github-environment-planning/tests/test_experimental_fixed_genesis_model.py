@@ -96,6 +96,20 @@ class FixedGenesisModelTests(unittest.TestCase):
         self.assertFalse(self.server.observe_genesis())
         self.assertFalse(self.server.submit(self.request))
 
+    def test_each_partial_state_blocks_both_puts_without_changing_surviving_row(self):
+        # Either surviving row must make the *whole* conditional transaction
+        # fail. A missing row alone must never trigger repair or re-enrollment.
+        for missing in ('head', 'entry0'):
+            with self.subTest(missing=missing):
+                server = model.FixedGenesisModel(self.request, self.head, self.entry)
+                self.assertTrue(server.submit(self.request))
+                with server._lock:
+                    del server._rows[missing]
+                before = server.fixture_rows()
+                self.assertFalse(server.observe_genesis())
+                self.assertFalse(server.submit(self.request))
+                self.assertEqual(server.fixture_rows(), before)
+
     def test_exact_pair_alone_does_not_validate_complete_history(self):
         # Counterexample: even an atomic pair read does not discover an extra
         # unauthorized row. A real controller must independently verify the

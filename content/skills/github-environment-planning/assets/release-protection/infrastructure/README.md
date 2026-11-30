@@ -7,6 +7,8 @@ have passed.
 A trusted account administrator controls
 stack changes, table replacement, policy administration, code deployment and
 break-glass recovery.
+See [administrator isolation](ADMINISTRATOR-ISOLATION.md) for the required
+inventory and evidence; role names alone do not establish independent control.
 
 `journal-foundation.json` defines one on-demand DynamoDB table with point-in-time
 recovery, deletion protection, and a resource-policy deny for non-service data

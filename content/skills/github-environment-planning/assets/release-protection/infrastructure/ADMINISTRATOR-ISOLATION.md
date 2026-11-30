@@ -1,0 +1,72 @@
+# Administrator isolation for the journal fixture
+
+This is an evidence plan for a synthetic fixture, not a deployed guardrail or a
+claim that any account satisfies it. Keep live ingress, GitHub callbacks, and
+release operations disabled until an independently administered journal and
+its entire recovery path have been qualified. The release App key remains a
+GitHub environment secret and is not needed for these tests.
+
+## Trust boundary
+
+Identify who can control the AWS organization, account root, the account's IAM
+and deployment services, and any external source of deployment credentials.
+Those who can alter the controls below, their ancestors, or their administrators
+are trusted unless a separately administered effective control excludes them.
+An IAM permission boundary attached to a role does not protect itself from an
+administrator able to replace or remove it. Likewise, a CloudFormation service
+role can let a principal with stack-update access exercise that role's authority;
+inspect existing service roles and indirect deployment paths, not just direct
+API grants. AWS states that a user permitted to operate a stack can use its
+existing service role even without `iam:PassRole`. Verify authority and
+separation with the account owners; separate role names or sessions assumed by
+the same operator are not independent control.
+
+DynamoDB allows account root to delete a table resource policy even when that
+policy explicitly denies root. An applicable Organizations service control
+policy (SCP) may restrict a member-account root, but SCPs do not restrict the
+organization management account or service-linked roles. Do not infer that an
+SCP exists or is effective from an IAM simulation. Treat the administrators
+who can alter an applicable SCP or move the account as trusted. Sources:
+[DeleteResourcePolicy](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_DeleteResourcePolicy.html),
+[Organizations SCPs](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html),
+and [CloudFormation service roles](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html).
+
+## Boundaries to verify
+
+| Boundary | Required evidence before activation |
+| --- | --- |
+| Journal data | Exact table ARN and independently pinned TableId, current resource policy and revision, effective principal and session restrictions, and a reviewed inventory of data writes, bulk, replication, import, backup, restore, deletion, and policy operations. The approved journal service must be the only writer; identity policy action scope alone cannot require the intended transaction conditions. |
+| Enrollment code | Reviewed fixed-genesis transaction is constructed inside a protected service with no caller-controlled transaction body or exposed writer credentials. Its deployed code, configuration, dependencies, execution role, trust policy and permissions must be protected. Verify exact code digest, published version and runtime mode, plus absence of other invoking paths. |
+| Function routing | Exclude direct invocation of `$LATEST`, other versions and aliases, and unreviewed event sources. Protect changes to code, versions, aliases, invocation policies, URLs, triggers, layers, runtime and execution configuration, deletion and recreation. An immutable published version alone is insufficient: the DynamoDB source-function condition matches the **unqualified** function ARN, including other versions of that function. |
+| Role delegation | Identify every principal and service able to assume or pass the writer role, change its trust, policies or boundary, update the function, or change any policy protecting these operations. Protect role deletion and recreation and compare role unique IDs, not only names or ARNs. Include deployment roles, existing stacks, CI, break-glass and delegated administrators. |
+| Recovery and continuity | Pin the table identity and protect an independent current-head witness and recovery verifier. A restored table is a new table and its resource policy must be reapplied. Never select an older copy solely because its bytes or ARN appear valid. Require independently authorized recovery tied to the target table and current history, and retain immutable recovery evidence. |
+
+AWS documents that [`lambda:SourceFunctionArn`](https://docs.aws.amazon.com/lambda/latest/dg/permissions-source-function-arn.html)
+works in identity policies and SCPs, not resource policies, and cannot specify a
+function version or alias. A [published Lambda version](https://docs.aws.amazon.com/lambda/latest/dg/configuration-versions.html)
+freezes code and most configuration, but automatic runtime updates can still
+change the runtime. Review the selected runtime-management mode and patching
+responsibility. DynamoDB [restores to a new table](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-pitr-recovery-table-restore.html)
+and requires reapplying resource policies.
+
+## Scoped qualification
+
+Use only freshly created, synthetic resources and identities with exact pinned
+identifiers. Before any live test, independently approve the test principal,
+resource scope, expected non-destructive requests, rollback, cost and cleanup.
+Observe the effective configuration from a separate read-only identity. Record
+nonsecret evidence of both allowed and denied operations and the exact principal,
+function qualifier, table identity and policy versions. A denial from one test
+principal does not establish exclusion of all administrators or other request
+paths; include effective organization controls and service-role delegation in
+the independent review. A successful simulation is not a live enforcement test.
+
+For enrollment, verify the exact fixed genesis and complete expected history,
+then retry the same service-generated transaction and observe that the state
+cannot change. A cached idempotent success is not itself a second write. Do not
+claim that revocation or a later denial drains accepted in-flight requests. The
+fixed transaction only addresses delayed duplicates while all other writers,
+deletes, restores, and changes to code and configuration remain excluded.
+Verify cleanup and retain only synthetic, nonsecret evidence. Any ambiguous
+result, unreviewed principal, mutable control, unexpected response or change in
+the pinned identity blocks activation.
