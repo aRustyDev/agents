@@ -112,6 +112,14 @@ esac
         self.assertIn("changed while queued", result.stderr)
         self.assertEqual(self.operations(), ["authorize", "authorize"])
 
+    def test_bundle_changed_during_final_authorization_cannot_deploy(self):
+        self.prepare()
+        self.executable(self.adapters / "authorize", '#!/bin/sh\necho authorize >> "$OPERATIONS"\nprintf substituted > "$RUNNER_TEMP/stage-bundle"\ncat "$CURRENT_RECORD"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Bundle bytes changed before deployment", result.stderr)
+        self.assertEqual(self.operations(), ["authorize", "authorize"])
+
     def test_changed_artifact_stops_before_deploy(self):
         result = self.run_step("Recheck eligibility after approval and queueing")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -141,6 +149,14 @@ esac
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate", "verify-serving"])
+
+    def test_archive_changed_during_integration_cannot_record_evidence(self):
+        self.prepare()
+        self.executable(self.adapters / "integrate", '#!/bin/sh\necho integrate >> "$OPERATIONS"\nprintf extra >> "$RUNNER_TEMP/stage-artifact.zip"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not match the verified predicate", result.stderr)
+        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate", "verify-serving", "authorize"])
 
     def test_superseded_candidate_after_integration_cannot_record_evidence(self):
         self.prepare()
