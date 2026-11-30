@@ -160,6 +160,24 @@ temporary policy, role and bucket were removed. Versioned-object permission
 was simulated only; no object or Signer call was made. These results do not
 identify Signer's internal check or prove that signing would succeed.
 
+A subsequent approved fixture used the scoped bucket metadata permissions and
+one new one-day Signer profile. The signer role read the exact source version
+and wrote a temporary destination object before a single signing request; the
+temporary version was removed. Signer reported the job succeeded. An operator
+deployed the observed signed ZIP under `Enforce` and invoked synthetic code.
+A separate reader matched the job, source version, selected output version,
+digest and Lambda signing metadata against fixture-supplied pins. The
+restricted deployer then installed that signed S3 version. It was explicitly
+denied config detachment, config alteration and Signer reads. Unsigned and
+altered ZIP updates returned `CodeVerificationFailed`, with the deployed
+digest unchanged. These results demonstrate the observed fixture operations;
+they do not independently verify the AWS signature, prove that Signer wrote
+the selected S3 version, or establish freshness, signer custody or separate
+administration. Both roles were controlled by the same operator. The profile
+was canceled; the function, roles, config and bucket were removed and read
+back as absent. The successful job and canceled profile remain under AWS
+retention, as do applicable AWS audit records.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned
