@@ -16,6 +16,7 @@ import zipfile
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "stage"
 WORKFLOW = ASSETS / ".github" / "workflows" / "repo-init-stage.yml"
 GUARD = ASSETS / ".github" / "scripts" / "repo-init-stage.py"
+OPT_IN = Path(__file__).resolve().parents[2] / "github-environment-planning" / "assets" / "scripts" / "repo-opt-in.py"
 
 
 def workflow_script(step_name):
@@ -42,6 +43,39 @@ class StageWorkflowExecutionTests(unittest.TestCase):
         self.scripts = self.root / ".github" / "scripts"
         self.scripts.mkdir(parents=True)
         shutil.copy(GUARD, self.scripts / "repo-init-stage.py")
+        opt_in_dir = self.scripts / "repo-init-env"
+        opt_in_dir.mkdir()
+        shutil.copy(OPT_IN, opt_in_dir / "repo-opt-in.py")
+        # Run the real reader, replacing only its HTTPS transport in these subprocesses.
+        # Unknown paths fail instead of falling through to a live network request.
+        (self.root / "sitecustomize.py").write_text('''
+import io
+import json
+import os
+import urllib.request
+
+class Response(io.BytesIO):
+    status = 200
+
+class Opener:
+    def open(self, request, timeout):
+        if request.get_header("Authorization") != "Bearer fixture-token" or timeout != 10:
+            raise OSError("unexpected fixture request")
+        url = request.full_url
+        with open(os.environ["OPT_IN_CALLS"], "a", encoding="utf-8") as calls:
+            calls.write(url + "\\n")
+        if url == "https://api.github.com/repos/fixture/repo":
+            data = {"id": 1, "full_name": "fixture/repo"}
+        elif url == "https://api.github.com/repos/fixture/repo/actions/variables/REPO_INIT_STAGE_ENABLED":
+            with open(os.environ["ENABLED_FILE"], encoding="utf-8") as enabled:
+                value = enabled.read().rstrip("\\n")
+            data = {"name": "REPO_INIT_STAGE_ENABLED", "value": value}
+        else:
+            raise OSError("unexpected fixture URL")
+        return Response(json.dumps(data).encode())
+
+urllib.request.build_opener = lambda *handlers: Opener()
+''')
         self.adapters = self.root / ".github" / "repo-init-stage"
         self.adapters.mkdir(parents=True)
         self.log = self.root / "operations"
@@ -64,7 +98,6 @@ class StageWorkflowExecutionTests(unittest.TestCase):
         self.executable(self.bin / "git", '#!/bin/sh\nprintf "%s\\n" "$GITHUB_SHA"\n')
         self.executable(self.bin / "gh", '''#!/bin/sh
 case "$2" in
-  */actions/variables/REPO_INIT_STAGE_ENABLED) cat "$ENABLED_FILE" ;;
   */actions/artifacts/20/zip) cat "$FIXTURE_ARCHIVE" ;;
   *) exit 1 ;;
 esac
@@ -73,11 +106,13 @@ esac
         for name in ("deploy", "integrate", "verify-serving", "record-evidence"):
             self.executable(self.adapters / name, f'#!/bin/sh\necho {name} >> "$OPERATIONS"\n')
         self.env = {**os.environ, "PATH": str(self.bin) + os.pathsep + os.environ["PATH"],
+                    "PYTHONPATH": str(self.root), "GH_TOKEN": "fixture-token", "GITHUB_API_URL": "https://api.github.com",
                     "RUNNER_TEMP": str(self.runner), "GITHUB_SHA": "d" * 40,
                     "GITHUB_REPOSITORY": "fixture/repo", "GITHUB_REPOSITORY_ID": "1",
                     "REQUEST_ID": "request-1", "PREVIOUS": json.dumps(self.record),
                     "FIXTURE_ARCHIVE": str(self.archive), "OPERATIONS": str(self.log),
-                    "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled)}
+                    "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled),
+                    "OPT_IN_CALLS": str(self.root / "opt-in-calls")}
 
     def executable(self, path, content):
         path.write_text(content)
@@ -102,6 +137,7 @@ esac
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate",
                                              "verify-serving", "authorize", "record-evidence"])
+        self.assertEqual(len((self.root / "opt-in-calls").read_text().splitlines()), 6)
 
     def test_superseded_candidate_before_write_cannot_deploy(self):
         self.prepare()
