@@ -1,0 +1,174 @@
+import os
+import contextlib
+from pathlib import Path
+import select
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ASSETS = Path(__file__).resolve().parents[1] / 'assets/release-protection'
+sys.path.insert(0, str(ASSETS))
+import writer_sequencer
+
+
+class WriterSequencerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = str(Path(self.temp.name) / 'sequencer.sqlite')
+        self.sequencer = writer_sequencer.WriterSequencer(self.path)
+
+    def child(self, source):
+        return subprocess.Popen([sys.executable, '-c', source, str(ASSETS), self.path],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True)
+
+    def test_callback_and_mutation_exclude_each_other_across_processes(self):
+        source = ("import sys; sys.path.insert(0,sys.argv[1]); import writer_sequencer as w; "
+                  "s=w.WriterSequencer(sys.argv[2]); "
+                  "s.run('callback', lambda: (print('ready',flush=True),sys.stdin.readline()))")
+        child = self.child(source)
+        self.addCleanup(lambda: child.kill() if child.poll() is None else None)
+        ready, _, _ = select.select([child.stdout], [], [], 10)
+        self.assertTrue(ready, 'Child did not acquire the sequencer')
+        self.assertEqual(child.stdout.readline().strip(), 'ready')
+        operation = self.sequencer.unresolved()
+        self.assertEqual(operation[1:], ('callback', 'active'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('mutation', lambda: self.fail('must not run'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.reconcile(operation[0], 'applied')
+        child.stdin.write('\n')
+        child.stdin.flush()
+        self.assertEqual(child.wait(timeout=10), 0)
+        child.stdin.close()
+        child.stdout.close()
+        child.stderr.close()
+        self.assertIsNone(self.sequencer.unresolved())
+        self.assertEqual(self.sequencer.run('mutation', lambda: 'done'), 'done')
+
+    def test_crash_keeps_reservation_after_restart_until_operator_reconciles(self):
+        source = ("import os,sys; sys.path.insert(0,sys.argv[1]); import writer_sequencer as w; "
+                  "w.WriterSequencer(sys.argv[2]).run('callback',lambda:os._exit(17))")
+        result = subprocess.run([sys.executable, '-c', source, str(ASSETS), self.path],
+                                capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 17)
+        restarted = writer_sequencer.WriterSequencer(self.path)
+        operation_id, kind, state = restarted.unresolved()
+        self.assertEqual((kind, state), ('callback', 'active'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.run('mutation', lambda: self.fail('must not run'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.reconcile('0' * 32, 'applied')
+        restarted.reconcile(operation_id, 'applied')
+        self.assertIsNone(restarted.unresolved())
+        self.assertEqual(restarted.run('mutation', lambda: 'done'), 'done')
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.reconcile(operation_id, 'applied')
+
+    def test_exceptions_and_lost_response_remain_uncertain(self):
+        for kind in ('callback', 'mutation'):
+            with self.subTest(kind=kind):
+                calls = []
+                def action():
+                    calls.append('possibly-applied')
+                    raise OSError('outcome unknown')
+                with self.assertRaises(OSError):
+                    self.sequencer.run(kind, action)
+                operation_id, stored_kind, state = self.sequencer.unresolved()
+                self.assertEqual((stored_kind, state), (kind, 'uncertain'))
+                with self.assertRaises(writer_sequencer.SequencerError):
+                    self.sequencer.run('callback', lambda: self.fail('must not retry'))
+                self.assertEqual(calls, ['possibly-applied'])
+                self.sequencer.reconcile(operation_id, 'not_applied')
+
+    def test_action_context_exit_failure_retains_uncertain_state(self):
+        @contextlib.contextmanager
+        def failing_cleanup():
+            yield
+            raise RuntimeError('outcome could not be settled')
+        def action():
+            with failing_cleanup():
+                pass
+        with self.assertRaises(RuntimeError):
+            self.sequencer.run('callback', action)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('callback', 'uncertain'))
+
+    def test_private_files_and_unsafe_inputs_are_rejected(self):
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('other', lambda: None)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.reconcile('bad', 'applied')
+        unsafe = Path(self.temp.name) / 'unsafe'
+        unsafe.mkdir(mode=0o777)
+        unsafe.chmod(0o777)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(unsafe / 'state.sqlite')
+        unsafe.chmod(0o755)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(unsafe / 'state.sqlite')
+        link = Path(self.temp.name) / 'link.sqlite'
+        link.symlink_to(self.path)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(link)
+        self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o600)
+
+    def test_unknown_persisted_state_fails_closed(self):
+        path = str(Path(self.temp.name) / 'invalid.sqlite')
+        with sqlite3.connect(path) as db:
+            db.execute('CREATE TABLE operations (id TEXT PRIMARY KEY, kind TEXT NOT NULL, state TEXT NOT NULL)')
+            db.execute("INSERT INTO operations VALUES ('x', 'callback', 'unknown')")
+        Path(path).chmod(0o600)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+
+    def test_nullable_legacy_rows_and_duplicate_ids_fail_closed(self):
+        cases = [
+            [('a' * 32, None, 'active')],
+            [('b' * 32, 'callback', None)],
+            [(None, 'callback', 'active')],
+            [('x', 'callback', 'active')],
+            [('c' * 32, 'callback', 'active'), ('c' * 32, 'mutation', 'complete')],
+        ]
+        for number, records in enumerate(cases):
+            with self.subTest(number=number):
+                path = str(Path(self.temp.name) / f'legacy-{number}.sqlite')
+                with sqlite3.connect(path) as db:
+                    db.execute('CREATE TABLE operations (id TEXT, kind TEXT, state TEXT)')
+                    db.executemany('INSERT INTO operations VALUES (?, ?, ?)', records)
+                Path(path).chmod(0o600)
+                with self.assertRaises(writer_sequencer.SequencerError):
+                    writer_sequencer.WriterSequencer(path)
+
+    def test_conflicting_unsettled_rows_fail_closed(self):
+        path = str(Path(self.temp.name) / 'conflict.sqlite')
+        with sqlite3.connect(path) as db:
+            db.execute(writer_sequencer._TABLE)
+            db.executemany('INSERT INTO operations VALUES (?, ?, ?)',
+                           [('a' * 32, 'callback', 'active'), ('b' * 32, 'mutation', 'uncertain')])
+        Path(path).chmod(0o600)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+
+    def test_changed_unique_index_is_rejected_before_action(self):
+        with sqlite3.connect(self.path) as db:
+            db.execute('DROP INDEX one_unsettled_operation')
+            db.execute('CREATE INDEX one_unsettled_operation ON operations(kind)')
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('callback', lambda: self.fail('must not run'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(self.path)
+
+    def test_malformed_id_in_compatible_schema_is_rejected(self):
+        with sqlite3.connect(self.path) as db:
+            db.execute('PRAGMA ignore_check_constraints = ON')
+            db.execute("INSERT INTO operations VALUES ('bad', 'callback', 'complete')")
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('mutation', lambda: self.fail('must not run'))
+
+
+if __name__ == '__main__':
+    unittest.main()

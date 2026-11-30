@@ -19,6 +19,7 @@ from urllib import error, request
 from urllib.parse import urlsplit
 
 import policy
+import writer_sequencer
 
 
 MAX_BODY = 1024 * 1024
@@ -104,6 +105,18 @@ class GitHubClient:
         return self._request("POST", path, body)
 
 
+def validate_installation_permissions(permissions):
+    """Validate reviewed repository-scoped App permission configuration."""
+    if not isinstance(permissions, dict) or permissions.get("deployments") != "write":
+        raise HostError("Missing deployment rule permission")
+    if permissions.get("actions") != "read" or permissions.get("actions_variables") != "read":
+        raise HostError("Missing metadata read permissions")
+    if any(not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+           or value not in ("read", "write") or (value == "write" and key != "deployments")
+           for key, value in permissions.items()):
+        raise HostError("Unapproved App permissions")
+
+
 def installation_client(config, app_id, private_key_path, permissions, *, policy_app_id,
                         release_app_id, release_installation_id):
     identities = (policy_app_id, release_app_id, release_installation_id, config.installation_id)
@@ -113,13 +126,7 @@ def installation_client(config, app_id, private_key_path, permissions, *, policy
         raise HostError("Policy and release App identities must be independent")
     if app_id != str(policy_app_id):
         raise HostError("JWT issuer does not match the configured policy App ID")
-    if not isinstance(permissions, dict) or permissions.get("deployments") != "write":
-        raise HostError("Missing deployment rule permission")
-    if permissions.get("actions") != "read" or permissions.get("actions_variables") != "read":
-        raise HostError("Missing metadata read permissions")
-    if any(value not in ("read", "write") or (value == "write" and key != "deployments")
-           for key, value in permissions.items()):
-        raise HostError("Unapproved App permissions")
+    validate_installation_permissions(permissions)
     app = GitHubClient(config.api_origin, app_jwt(app_id, private_key_path))
     app_info = app.get("/app")
     installation = app.get(f"/app/installations/{config.installation_id}")
@@ -252,7 +259,7 @@ class Store:
 
 class WebhookHost:
     def __init__(self, config, webhook_secret, store, client_factory, operation_verifier=None, fence=None,
-                 authorization_fence=None):
+                 authorization_fence=None, cooperating_sequencer=None):
         policy._valid_config(config)
         if not isinstance(webhook_secret, bytes) or not webhook_secret:
             raise HostError("Missing webhook secret")
@@ -263,6 +270,9 @@ class WebhookHost:
         self.operation_verifier = operation_verifier
         self.fence = fence
         self.authorization_fence = authorization_fence
+        if cooperating_sequencer is not None and not isinstance(cooperating_sequencer, writer_sequencer.WriterSequencer):
+            raise HostError('Invalid cooperating sequencer')
+        self.cooperating_sequencer = cooperating_sequencer
 
     def __call__(self, environ, start_response):
         def respond(status, message):
@@ -309,10 +319,15 @@ class WebhookHost:
         try:
             if not all(callable(value) for value in (self.operation_verifier, self.fence, self.authorization_fence)):
                 raise HostError("Qualified operation verifier and both independent fences are required")
-            client = self.client_factory()
-            policy.approve(self.config, raw, signature, event, self.secret, client,
-                           self.operation_verifier, self.store.callback_lock, self.fence,
-                           self.authorization_fence)
+            def authorize_and_callback():
+                client = self.client_factory()
+                return policy.approve(self.config, raw, signature, event, self.secret, client,
+                                      self.operation_verifier, self.store.callback_lock, self.fence,
+                                      self.authorization_fence)
+            if self.cooperating_sequencer is None:
+                authorize_and_callback()
+            else:
+                self.cooperating_sequencer.run('callback', authorize_and_callback)
         except Exception:
             # The callback may have succeeded before a network failure or process
             # interruption. Never automatically replay an ambiguous approval.

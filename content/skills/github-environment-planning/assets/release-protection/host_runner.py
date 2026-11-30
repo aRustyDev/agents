@@ -7,6 +7,7 @@ installations. Production operators should use a qualified WSGI server.
 import argparse
 import importlib
 import json
+import os
 import re
 import ssl
 import sys
@@ -20,6 +21,7 @@ import graph_github
 import oidc_validator
 import policy
 import preflight_evidence
+import writer_sequencer
 
 
 def build_host(settings, secret, private_key_path, database_path, controls):
@@ -37,6 +39,7 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         permissions = settings['permissions']
     except (KeyError, TypeError, ValueError, policy.Denied) as exc:
         raise app_host.HostError('Invalid host settings') from exc
+    app_host.validate_installation_permissions(permissions)
     if not isinstance(secret, bytes) or not secret:
         raise app_host.HostError('Webhook secret is unavailable')
     if not callable(controls):
@@ -49,6 +52,30 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         config, str(app_id), private_key_path, permissions,
         policy_app_id=app_id, release_app_id=release_id,
         release_installation_id=release_installation_id)
+    sequencer = None
+    if 'cooperating_sequencer' in settings:
+        try:
+            options = settings['cooperating_sequencer']
+            if not isinstance(options, dict) or set(options) != {'database_path'}:
+                raise ValueError('Invalid sequencer settings')
+            path = options['database_path']
+            if (not isinstance(path, str) or not os.path.isabs(path)
+                    or path != os.path.realpath(path)):
+                raise ValueError('Sequencer path must be absolute and canonical')
+            queue = os.path.realpath(os.fspath(database_path))
+            key = os.path.realpath(os.fspath(private_key_path))
+            queue_lock = queue + '.callback-lock'
+            protected = (queue, queue + '-journal', queue + '-wal', queue + '-shm',
+                         queue_lock, queue_lock + '-journal', queue_lock + '-wal', queue_lock + '-shm', key)
+            new_paths = (path, path + '-journal', path + '-wal', path + '-shm', path + '.lock')
+            for candidate in new_paths:
+                for existing in protected:
+                    if candidate == existing or (os.path.exists(candidate) and os.path.exists(existing)
+                                                 and os.path.samefile(candidate, existing)):
+                        raise ValueError('Sequencer path collides with protected file')
+            sequencer = writer_sequencer.WriterSequencer(path)
+        except (TypeError, ValueError, OSError, writer_sequencer.SequencerError) as exc:
+            raise app_host.HostError('Invalid cooperating sequencer configuration') from exc
     evidence = None
     if 'preflight' in settings:
         try:
@@ -95,7 +122,7 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         def operation(snapshot, github):
             return evidence.matches(snapshot) and operator_operation(snapshot, github) is True
     host = app_host.WebhookHost(config, secret, app_host.Store(database_path), factory, operation, fence,
-                                authorization_fence)
+                                authorization_fence, sequencer)
     return preflight_evidence.PreflightIngress(host, evidence) if evidence is not None else host
 
 

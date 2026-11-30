@@ -147,6 +147,13 @@ host on multiple machines or on a filesystem without reliable SQLite locking.
 For a multi-host deployment, replace `Store` with a durable transactional queue
 and lock with equivalent crash and replay semantics before activation.
 
+The optional [cooperating-writer sequencer](WRITER-SEQUENCER.md) wraps the
+complete policy authorization and callback in a durable, single-host ordering
+barrier shared with other cooperating actions. Configure its canonical database
+path separately from the delivery queue and App key. It does not control direct
+GitHub writes or satisfy either mandatory independent fence; a busy or uncertain
+barrier quarantines the claimed delivery rather than automatically retrying.
+
 The separately enforced fence must prevent the GitHub run/environment callback
 from approving a different deployment attempt, including across reruns and
 replays. A database lock or another API read cannot do that. The operation
