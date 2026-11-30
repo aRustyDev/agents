@@ -285,6 +285,69 @@ does not invalidate credentials or block newer sessions, and the shared
 fixture operator could change the relevant policies. Independently protected
 assumption controls and an in-flight request drain remain required.
 
+A synthetic queue-admin write fixture held delivery of a successful
+`SetQueueAttributes` response in a local SDK hook while a later read from the
+same older session was explicitly denied. The provider had returned success
+before the deny; this is an unresolved client response, not evidence of a
+server write completing afterward. The cooperating `WriterSequencer` remained
+active and rejected a competing callback and reconciliation while the action
+was held. It then remained blocked awaiting reconciliation until the fixture
+operator asserted the known successful outcome. Its local storage and
+caller-supplied reconciliation are trusted; it does not fence direct writers
+or prove an independent request drain. Six concurrent same-value writes all
+returned success before the observed deny.
+
+A subsequent no-op write using that session also returned success after the
+read denial. A second fixture using one SDK client and the same fixed session
+did not observe a denial in 30 reads over about 34 seconds after policy
+installation; that run is inconclusive for the deny/write sequence. A third
+fixture pinned the same session identity and regional endpoint for the AWS
+CLI and SDK: after one CLI read reported explicit denial, four SDK reads and
+four no-op updates succeeded within about two seconds. The SDK recorded
+one wire attempt and a provider request ID for each. A later bounded
+CloudTrail management-event lookup matched all four write request IDs,
+fixture session, queue and attributes with no recorded error; its null
+response elements do not independently prove the HTTP responses. These
+different clients and observations do not identify the cause, prove uniform
+policy propagation or establish a drain. A queue-side deny for the exact
+fixture role was installed before each teardown; the queues and roles were
+removed and independently verified absent.
+
+A fourth disposable queue fixture captured the normal CLI denial text and
+repeated the paired-client check with the same fixed role-session credentials
+and configured regional SQS endpoint. The CLI denial named the pinned role
+session, queue and read action and reported an explicit identity-based policy
+deny without naming a particular statement. Four subsequent SDK reads and
+four same-value updates returned HTTP 200 with one observed SDK transmission
+and a provider request ID each. A later CloudTrail management-event lookup
+matched all four update request IDs, role session, queue and attributes with
+no recorded error; null response elements do not independently prove the HTTP
+responses. The queue role and queue were fenced, removed and independently
+verified absent. This repeat does not identify the cause of the differing
+decisions or establish SQS server authorization timing.
+
+A scoped CloudTrail data-event trail is not assumed to be fixture-only in a
+shared AWS account: AWS documents that delayed events delivered after
+`StopLogging` are not evaluated against the trail selectors. A local plan
+to join Signer output notifications to signed CloudTrail data logs was not
+run in the shared account. Fixture-bucket S3 server access logs may offer
+a narrower, best-effort observation, but have no equivalent signed-log
+guarantee and do not provide a documented Signer job-to-write link. Neither
+option establishes independent custody or Signer-to-version provenance by
+matching time, key, principal or identical bytes alone.
+
+A separate synthetic S3 server-access-log preflight used account-regional
+source and log buckets and an S3-only notification queue. A synthetic
+`PutObject` response and notification matched on request ID, exact version
+and writer identity; the queue explicitly denied a direct IAM sender. No
+matching access-log record appeared during a bounded observation window.
+AWS describes those logs as best effort and potentially delayed for hours,
+so this is inconclusive rather than proof of absence. Logging was disabled,
+the delivery grant removed, and both account-regional buckets and the queue
+were removed and independently verified absent. This does not prove delayed
+deliveries drained or establish Signer-to-version provenance, custody or
+independent administration; no Signer job or profile was created.
+
 ## Scoped qualification
 
 Use only freshly created, synthetic resources and identities with exact pinned

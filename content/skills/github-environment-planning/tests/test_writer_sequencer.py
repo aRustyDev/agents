@@ -78,6 +78,53 @@ class WriterSequencerTests(unittest.TestCase):
         with self.assertRaises(writer_sequencer.SequencerError):
             restarted.reconcile(operation_id, 'applied')
 
+    def test_applied_mutation_with_held_response_keeps_cooperating_callbacks_blocked(self):
+        # The marker models a provider-side success before the caller receives
+        # its response; it does not establish AWS in-flight request semantics.
+        marker = Path(self.temp.name) / 'provider-applied'
+        source = (
+            "import sys\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0, sys.argv[1])\n"
+            "import writer_sequencer as w\n"
+            "s = w.WriterSequencer(sys.argv[2])\n"
+            "def action():\n"
+            "    (Path(sys.argv[2]).parent / 'provider-applied').write_text('applied')\n"
+            "    print('provider response held', flush=True)\n"
+            "    if sys.stdin.readline() != 'release\\n': raise RuntimeError('not released')\n"
+            "    return 'provider success'\n"
+            "if s.run('mutation', action) != 'provider success': raise RuntimeError('bad result')\n"
+        )
+        child = self.child(source)
+
+        def cleanup_child():
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=10)
+            for stream in (child.stdin, child.stdout, child.stderr):
+                stream.close()
+
+        self.addCleanup(cleanup_child)
+        ready, _, _ = select.select([child.stdout], [], [], 10)
+        self.assertTrue(ready, 'Mutation did not reach the held response')
+        self.assertEqual(child.stdout.readline().strip(), 'provider response held')
+        self.assertEqual(marker.read_text(), 'applied')
+        operation_id, kind, state = self.sequencer.unresolved()
+        self.assertEqual((kind, state), ('mutation', 'active'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('callback', lambda: self.fail('callback must not run'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.reconcile(operation_id, 'applied')
+
+        child.stdin.write('release\n')
+        child.stdin.flush()
+        self.assertEqual(child.wait(timeout=10), 0)
+        self.assertEqual(self.sequencer.unresolved(), (operation_id, 'mutation', 'awaiting_reconciliation'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('callback', lambda: self.fail('callback must await reconciliation'))
+        self.sequencer.reconcile(operation_id, 'applied')
+        self.assertEqual(self.sequencer.run('callback', lambda: 'allowed'), 'allowed')
+
     def test_simulated_database_rollback_can_erase_unresolved_barrier(self):
         # Counterexample: local schema checks cannot detect restoration of a
         # previously valid database. This does not qualify the sequencer.
