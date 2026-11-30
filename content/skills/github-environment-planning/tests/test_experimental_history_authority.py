@@ -198,36 +198,30 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_mock_dispatch_history_and_local_rollback_block_next_action(self):
-        # Integrated local model only: the fake journal, client and verifier do
-        # not qualify a real authority, request fence or GitHub callback.
+        # Integrated local model only: the fake journal and verifier do not
+        # qualify a real authority, request fence or GitHub callback.
         parts = [*self.parts]
         requests = []
-        class Client:
-            def get(client, path):
-                requests.append(('GET', path))
-                return {'id': REPO, 'full_name': 'owner/repo'}
-            def post(client, path, body):
-                requests.append(('POST', path, body))
-                parts[0] = b'queue-after-callback'
         raw = checkpoint.Checkpoint(self.authority, lambda: tuple(parts), DOMAIN, repository_id=REPO)
         with tempfile.TemporaryDirectory() as directory:
             serialized = checkpoint_lock.SerializedCheckpoint(raw, str(Path(directory).resolve() / 'lock'))
-            dispatcher = binding.BoundDispatcher(
-                serialized, binding.Repository(REPO, 'owner', 'repo', 'release', 'ENABLE_RELEASE'), Client())
-            dispatcher.execute(TARGET)
+            repo = binding.Repository(REPO, 'owner', 'repo', 'release', 'ENABLE_RELEASE')
+            def fixture_effect():
+                requests.append(binding.describe(repo, TARGET))
+                parts[0] = b'queue-after-fixture'
+            serialized.run(TARGET, fixture_effect)
             intent = self.authority.read()
             digest = checkpoint.snapshot_digest(tuple(parts))
             serialized.recover_with_history(intent, 'applied', b'fixture evidence', Verifier(intent, digest))
             self.assertEqual(self.authority.records()[1].target, TARGET)
-            self.assertEqual(requests, [
-                ('GET', '/repos/owner/repo'),
-                ('POST', '/repos/owner/repo/actions/runs/42/deployment_protection_rule',
-                 {'environment_name': 'release', 'state': 'approved'})])
+            self.assertEqual(requests, [{'method': 'POST',
+                'path': '/repos/owner/repo/actions/runs/42/deployment_protection_rule',
+                'body': {'environment_name': 'release', 'state': 'approved'}}])
             parts[:] = self.parts
             calls_before = list(requests)
             next_target = checkpoint.Target('callback', REPO, 'release', 'approve', 43, 1, 9, 10)
-            with self.assertRaises(binding.BindingError):
-                dispatcher.execute(next_target)
+            with self.assertRaises(checkpoint.CheckpointError):
+                serialized.run(next_target, lambda: requests.append(binding.describe(repo, next_target)))
             self.assertEqual(requests, calls_before)
 
     def test_lost_append_reply_leaves_intent_and_action_unexecuted(self):

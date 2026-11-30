@@ -1,0 +1,485 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Experimental deny-only fixture. API disabled and Lambda concurrency zero; not a qualified control.",
+  "Parameters": {
+    "RuntimeRoleName": {
+      "Type": "String",
+      "Description": "Protected, dedicated service execution role name.",
+      "AllowedPattern": "[A-Za-z0-9+=,.@_-]{1,64}"
+    },
+    "FunctionName": {
+      "Type": "String",
+      "Description": "Dedicated fixture Lambda function name.",
+      "AllowedPattern": "[A-Za-z0-9_-]{1,64}"
+    },
+    "ArtifactBucket": {
+      "Type": "String",
+      "Description": "S3 bucket containing independently reviewed fixture zip.",
+      "AllowedPattern": "[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+    },
+    "ArtifactKey": {
+      "Type": "String",
+      "Description": "Exact fixture zip object key.",
+      "AllowedPattern": "[A-Za-z0-9._/-]{1,512}"
+    },
+    "ArtifactVersion": {
+      "Type": "String",
+      "Description": "Exact S3 object version for the reviewed zip.",
+      "AllowedPattern": ".{1,1024}"
+    },
+    "JournalTableArn": {
+      "Type": "String",
+      "Description": "ARN of the separately enrolled fixture table.",
+      "AllowedPattern": "arn:aws:dynamodb:[a-z0-9-]+:[0-9]{12}:table/[A-Za-z0-9_.-]{3,255}"
+    },
+    "JournalTableId": {
+      "Type": "String",
+      "Description": "Independently checked immutable DynamoDB TableId.",
+      "AllowedPattern": "[a-f0-9-]{36}"
+    },
+    "Incarnation": {
+      "Type": "String",
+      "Description": "Independently pinned journal incarnation.",
+      "AllowedPattern": "[a-f0-9]{64}"
+    },
+    "Domain": {
+      "Type": "String",
+      "Description": "Independently pinned controller domain.",
+      "AllowedPattern": "[a-f0-9]{64}"
+    },
+    "RepositoryId": {
+      "Type": "String",
+      "Description": "Synthetic fixture repository ID.",
+      "AllowedPattern": "[1-9][0-9]{0,18}"
+    },
+    "ActionRoleArn": {
+      "Type": "String",
+      "Description": "Separately reviewed exact action IAM role ARN.",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,128}"
+    },
+    "RecoveryRoleArn": {
+      "Type": "String",
+      "Description": "Separately reviewed exact recovery IAM role ARN.",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,128}"
+    },
+    "ReaderRoleIds": {
+      "Type": "String",
+      "Description": "Comma separated independently reviewed IAM role unique IDs.",
+      "AllowedPattern": "AROA[A-Z0-9]{12,32}(,AROA[A-Z0-9]{12,32})*"
+    },
+    "ReserverRoleIds": {
+      "Type": "String",
+      "Description": "Comma separated independently reviewed action role unique IDs.",
+      "AllowedPattern": "AROA[A-Z0-9]{12,32}(,AROA[A-Z0-9]{12,32})*"
+    },
+    "Environments": {
+      "Type": "String",
+      "Description": "Comma separated inert fixture environment names.",
+      "AllowedPattern": "[A-Za-z0-9_. -]{1,100}(,[A-Za-z0-9_. -]{1,100})*"
+    },
+    "Variables": {
+      "Type": "String",
+      "Description": "Comma separated inert fixture variable names.",
+      "AllowedPattern": "[A-Z][A-Z0-9_]{0,99}(,[A-Z][A-Z0-9_]{0,99})*"
+    }
+  },
+  "Resources": {
+    "RuntimeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Ref": "RuntimeRoleName"
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "FixtureJournalAccess",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:DescribeTable",
+                    "dynamodb:GetItem",
+                    "dynamodb:Query"
+                  ],
+                  "Resource": {
+                    "Ref": "JournalTableArn"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem",
+                    "dynamodb:UpdateItem"
+                  ],
+                  "Resource": {
+                    "Ref": "JournalTableArn"
+                  },
+                  "Condition": {
+                    "ForAnyValue:StringEquals": {
+                      "dynamodb:EnclosingOperation": [
+                        "TransactWriteItems"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${FunctionName}:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "LogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FunctionName}"
+        },
+        "RetentionInDays": 3
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-journal-fixture"
+        },
+        "EndpointConfiguration": {
+          "Types": [
+            "REGIONAL"
+          ]
+        },
+        "DisableExecuteApiEndpoint": true,
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyUnreviewedPrincipals",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "execute-api:Invoke",
+              "Resource": "execute-api:/*",
+              "Condition": {
+                "ArnNotEquals": {
+                  "aws:PrincipalArn": [
+                    {
+                      "Ref": "ActionRoleArn"
+                    },
+                    {
+                      "Ref": "RecoveryRoleArn"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "Sid": "AllowActionReads",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "ActionRoleArn"
+                }
+              },
+              "Action": "execute-api:Invoke",
+              "Resource": [
+                "execute-api:/*/GET/v1/head",
+                "execute-api:/*/GET/v1/history",
+                "execute-api:/*/POST/v1/intents"
+              ]
+            },
+            {
+              "Sid": "DenyNonActionReservation",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "execute-api:Invoke",
+              "Resource": "execute-api:/*/POST/v1/intents",
+              "Condition": {
+                "ArnNotEquals": {
+                  "aws:PrincipalArn": {
+                    "Ref": "ActionRoleArn"
+                  }
+                }
+              }
+            },
+            {
+              "Sid": "AllowRecoveryReadsOnly",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "RecoveryRoleArn"
+                }
+              },
+              "Action": "execute-api:Invoke",
+              "Resource": [
+                "execute-api:/*/GET/v1/head",
+                "execute-api:/*/GET/v1/history"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Function": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "FunctionName"
+        },
+        "Runtime": "python3.12",
+        "Handler": "experimental_aws_ingress.lambda_handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "RuntimeRole",
+            "Arn"
+          ]
+        },
+        "ReservedConcurrentExecutions": 0,
+        "Timeout": 20,
+        "MemorySize": 256,
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ArtifactKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "ArtifactVersion"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "ISSUE868_API_ID": {
+              "Ref": "Api"
+            },
+            "ISSUE868_ACCOUNT_ID": {
+              "Ref": "AWS::AccountId"
+            },
+            "ISSUE868_STAGE": "fixture",
+            "ISSUE868_READER_ROLE_IDS": {
+              "Ref": "ReaderRoleIds"
+            },
+            "ISSUE868_RESERVER_ROLE_IDS": {
+              "Ref": "ReserverRoleIds"
+            },
+            "ISSUE868_REGION": {
+              "Ref": "AWS::Region"
+            },
+            "ISSUE868_TABLE_ARN": {
+              "Ref": "JournalTableArn"
+            },
+            "ISSUE868_TABLE_ID": {
+              "Ref": "JournalTableId"
+            },
+            "ISSUE868_INCARNATION": {
+              "Ref": "Incarnation"
+            },
+            "ISSUE868_DOMAIN": {
+              "Ref": "Domain"
+            },
+            "ISSUE868_REPOSITORY_ID": {
+              "Ref": "RepositoryId"
+            },
+            "ISSUE868_ENVIRONMENTS": {
+              "Ref": "Environments"
+            },
+            "ISSUE868_VARIABLES": {
+              "Ref": "Variables"
+            }
+          }
+        }
+      }
+    },
+    "V1": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ParentId": {
+          "Fn::GetAtt": [
+            "Api",
+            "RootResourceId"
+          ]
+        },
+        "PathPart": "v1"
+      }
+    },
+    "Head": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ParentId": {
+          "Ref": "V1"
+        },
+        "PathPart": "head"
+      }
+    },
+    "HeadMethod": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ResourceId": {
+          "Ref": "Head"
+        },
+        "HttpMethod": "GET",
+        "AuthorizationType": "AWS_IAM",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations"
+          }
+        }
+      }
+    },
+    "History": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ParentId": {
+          "Ref": "V1"
+        },
+        "PathPart": "history"
+      }
+    },
+    "HistoryMethod": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ResourceId": {
+          "Ref": "History"
+        },
+        "HttpMethod": "GET",
+        "AuthorizationType": "AWS_IAM",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations"
+          }
+        }
+      }
+    },
+    "Intents": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ParentId": {
+          "Ref": "V1"
+        },
+        "PathPart": "intents"
+      }
+    },
+    "IntentsMethod": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ResourceId": {
+          "Ref": "Intents"
+        },
+        "HttpMethod": "POST",
+        "AuthorizationType": "AWS_IAM",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations"
+          }
+        }
+      }
+    },
+    "ApiInvokePermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Function",
+            "Arn"
+          ]
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        },
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/fixture/*/v1/*"
+        }
+      }
+    },
+    "Deployment": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "DependsOn": [
+        "HeadMethod",
+        "HistoryMethod",
+        "IntentsMethod",
+        "ApiInvokePermission"
+      ],
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "StageName": "fixture"
+      }
+    }
+  },
+  "Outputs": {
+    "ApiId": {
+      "Value": {
+        "Ref": "Api"
+      }
+    },
+    "FunctionArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Function",
+          "Arn"
+        ]
+      }
+    },
+    "ExecutionRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "RuntimeRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

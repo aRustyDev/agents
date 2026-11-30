@@ -48,12 +48,12 @@ restart invariant before integrating a recovery controller.
 The experimental intent records nonsecret target information for a callback,
 repository-variable change or preflight observation before invoking the action.
 Other authorization changes are unsupported. The generic checkpoint accepts an
-arbitrary callable; `experimental_request_binding.py` instead constructs a
-GitHub request from the same reserved target, under the stated trusted-transport
-and independent-fence assumptions. GitHub does not accept an attempt or
-deployment selector in that callback; a variable read followed by a write is
-not an atomic compare-and-swap. A preflight intent is repository-wide and does
-not identify the affected run, which must be investigated conservatively.
+arbitrary callable; `experimental_request_binding.py` only constructs inert
+request descriptions and its dispatcher hard-denies all live effects. The
+offline guarded model also hard-denies effects. GitHub does not accept an attempt
+or deployment selector in that callback; a variable read followed by a write
+is not an atomic compare-and-swap. A preflight intent is repository-wide and
+does not identify the affected run, which must be investigated conservatively.
 
 Settlement replaces the mutable current head and removes the target. The
 experimental journal authority retains prior records in its assumed append-only
@@ -122,6 +122,21 @@ server-generated intent ID also requires a client integration that consumes the
 returned record; the existing checkpoint CAS interface is not that integration.
 The supplied principal object is trustworthy only when a separately protected
 ingress constructs it from authenticated server-side context.
+
+The experimental API Gateway adapter checks pinned route and IAM identity
+fields only after a trusted ingress has authenticated them. A direct Lambda
+invoker can forge those fields; the default Lambda handler hard-denies until
+direct invocation and event sources are independently excluded. The SigV4
+client's API-ID-to-account binding also requires independent verification.
+The guarded dispatcher remains hard-denied for real effects; its offline model
+uses a four-store snapshot and an inert fixture transport. None of these
+components implements the required GitHub fences.
+
+`experimental_send_gate.py` models a race between a send-start claim and an
+unsent-recovery claim. It is not integrated into the shared journal. A real
+authority would need to enforce those one-way transitions in the same journal,
+and every sender would need to use a one-shot, target-bound transport. It cannot
+settle an already-started request or bind GitHub's callback to an attempt.
 
 `recovery_attestation.py` verifies a signed recovery assertion tied to the
 intent, repository, snapshot and outcome. It is a parser, not a recovery
