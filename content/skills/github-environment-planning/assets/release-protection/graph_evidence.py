@@ -53,9 +53,10 @@ def valid_job_names(config):
             and len(set(names)) == 2 and config.preflight_job_name in names)
 
 
-def verify_listing(config, listing, run_id, attempt, check_id, *, require_all):
+def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, require_all):
     """Check a complete current job list, without claiming future graph closure."""
-    _require(valid_job_names(config) and isinstance(listing, JobListing) and listing.complete is True
+    _require(isinstance(head_sha, str) and re.fullmatch(r'[0-9a-f]{40}', head_sha)
+             and valid_job_names(config) and isinstance(listing, JobListing) and listing.complete is True
              and type(listing.run_id) is int and listing.run_id == run_id
              and type(listing.attempt) is int and listing.attempt == attempt
              and isinstance(listing.jobs, tuple) and type(listing.total_count) is int
@@ -68,6 +69,7 @@ def verify_listing(config, listing, run_id, attempt, check_id, *, require_all):
         _require(isinstance(job, dict) and _positive(job.get('id'))
                  and type(job.get('run_id')) is int and job['run_id'] == run_id
                  and type(job.get('run_attempt')) is int and job['run_attempt'] == attempt
+                 and isinstance(job.get('head_sha'), str) and job['head_sha'] == head_sha
                  and isinstance(job.get('name'), str) and bool(job['name'])
                  and job['id'] not in ids and job['name'] not in names)
         ids.add(job['id'])
@@ -164,7 +166,7 @@ class GraphEvidence:
                      and claims['job_workflow_ref'] == cfg.workflow_ref
                      and claims['job_workflow_sha'] == workflow_sha))
         listing = self.list_jobs(run_id, attempt)
-        verify_listing(cfg, listing, run_id, attempt, check_id, require_all=False)
+        verify_listing(cfg, listing, run_id, attempt, check_id, sha, require_all=False)
         contents = self.read_workflow(cfg.workflow_path, workflow_sha)
         _require(isinstance(contents, bytes) and 0 < len(contents) <= 1024 * 1024
                  and hashlib.sha256(contents).hexdigest() in cfg.reviewed_sha256)

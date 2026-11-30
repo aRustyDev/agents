@@ -29,9 +29,9 @@ class GraphEvidenceTests(unittest.TestCase):
                        'event_name': 'push', 'sha': 'a' * 40, 'workflow_sha': 'b' * 40,
                        'check_run_id': '5', 'iat': 90, 'nbf': 90, 'exp': 110}
         self.jobs = ({'id': 5, 'run_id': 42, 'run_attempt': 1, 'name': 'preflight',
-                      'status': 'completed', 'conclusion': 'success'},
+                      'status': 'completed', 'conclusion': 'success', 'head_sha': 'a' * 40},
                      {'id': 6, 'run_id': 42, 'run_attempt': 1, 'name': 'release',
-                      'status': 'waiting', 'conclusion': None})
+                      'status': 'waiting', 'conclusion': None, 'head_sha': 'a' * 40})
         self.listing = module.JobListing(42, 1, 2, self.jobs, True)
         self.validated = []
         self.reads = []
@@ -100,7 +100,7 @@ class GraphEvidenceTests(unittest.TestCase):
     def test_snapshot_mismatch_and_later_attempt_are_rejected(self):
         for key, value in [('repository_id', 102), ('workflow_id', 8), ('workflow_path', 'other'),
                            ('attempt', 2), ('run_id', 43), ('ref', 'refs/tags/main'),
-                           ('sha', 'c' * 40), ('event', 'workflow_run')]:
+                           ('sha', 'c' * 40), ('sha', 'A' * 40), ('sha', 'short'), ('event', 'workflow_run')]:
             with self.subTest(key=key):
                 original = self.snapshot[key]
                 self.snapshot[key] = value

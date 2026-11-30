@@ -38,7 +38,7 @@ qualified for the operator's deployment before use.
   jobs endpoint, follows all pages to exhaustion, and returns `JobListing` with
   `complete=True` only if all pages were retrieved consistently and uniquely.
   It must fail closed on pagination or authentication failures. Each job carries
-  GitHub's `id`, `run_id`, `run_attempt` and `name`; the `id` must identify the
+  GitHub's `id`, `run_id`, `run_attempt`, `name` and `head_sha`; the `id` must identify the
   job's check run, not a caller-provided mapping. A bare assertion of
   completeness from untrusted input is not evidence. Use the graph reader's
   bounded pagination rather than the host client's unpaginated `get` method.
@@ -55,7 +55,9 @@ preflight in the complete attempt-specific list. At preflight submission, every
 observed job name must be in the configured set; the dependent job may not yet
 be listed. At each policy operation check, the host fetches the complete current
 job list again, requires exactly both expected names, and rechecks the signed
-preflight check-run ID. It requires the preflight job to be completed with a
+preflight check-run ID. Every listed job must report the exact authenticated
+run head SHA; a missing or inconsistent SHA denies. This is a cross-check, not
+proof of the environment target. It requires the preflight job to be completed with a
 success conclusion and the protected job to be waiting with an explicit null
 conclusion. Other or unavailable job states deny; initial preflight submission
 may occur while that preflight job is still running. The first successful policy match pins the protected

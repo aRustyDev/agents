@@ -113,6 +113,38 @@ class PreflightTests(unittest.TestCase):
         self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, True)
         self.assertTrue(self.evidence.matches(self.fixture.snapshot))
 
+    def test_job_sha_is_checked_at_ingress_and_every_authorization(self):
+        original = self.fixture.jobs
+        for index in (0, 1):
+            for sha in ('b' * 40, 'A' * 40, 'short', None):
+                jobs = list(original)
+                jobs[index] = {**jobs[index], 'head_sha': sha}
+                self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, tuple(jobs), True)
+                with self.subTest(phase='ingress', index=index, sha=sha):
+                    self.assertFalse(self.evidence.submit('authenticated-token'))
+            jobs = list(original)
+            jobs[index] = {k: v for k, v in jobs[index].items() if k != 'head_sha'}
+            self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, tuple(jobs), True)
+            with self.subTest(phase='ingress', index=index, sha='absent'):
+                self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, original, True)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        for index in (0, 1):
+            for sha in ('b' * 40, 'A' * 40, 'short', None):
+                jobs = list(original)
+                jobs[index] = {**jobs[index], 'head_sha': sha}
+                self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, tuple(jobs), True)
+                with self.subTest(phase='authorization', index=index, sha=sha):
+                    self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+            jobs = list(original)
+            jobs[index] = {k: v for k, v in jobs[index].items() if k != 'head_sha'}
+            self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, tuple(jobs), True)
+            with self.subTest(phase='authorization', index=index, sha='absent'):
+                self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, original, True)
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+
     def test_authorization_requires_completed_preflight_and_waiting_protected_job(self):
         # The uploader is still running at ingress; no completion is required yet.
         ingress = ({**self.fixture.jobs[0], 'status': 'in_progress', 'conclusion': None},)

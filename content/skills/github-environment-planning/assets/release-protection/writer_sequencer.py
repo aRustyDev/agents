@@ -132,8 +132,10 @@ class WriterSequencer:
     def run(self, kind, action):
         """Run one cooperating synchronous callback or mutation.
 
-        Any exception leaves the operation uncertain. A process crash leaves
-        it active. Neither state expires or is retried automatically.
+        An action exception leaves the operation uncertain. A process crash
+        during the action leaves it active. Lock-cleanup errors after completion
+        are a known limitation; see WRITER-SEQUENCER.md. Neither active nor
+        uncertain state expires or is retried automatically.
         """
         if kind not in ('callback', 'mutation') or not callable(action):
             raise SequencerError('Invalid cooperating operation')

@@ -127,7 +127,7 @@ class PreflightEvidence:
             reader = self.reader_factory()
             listing = reader.list_jobs(record.run_id, record.attempt)
             protected_id = graph_evidence.verify_listing(self.config, listing, record.run_id, record.attempt,
-                                                         record.check_run_id, require_all=True)
+                                                         record.check_run_id, record.sha, require_all=True)
             with self._lock:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):

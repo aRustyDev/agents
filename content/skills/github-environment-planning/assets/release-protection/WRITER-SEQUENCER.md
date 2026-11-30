@@ -41,10 +41,19 @@ authoritatively settled; an HTTP timeout, lost reply, callback ambiguity, or
 cleanup failure must raise rather than be suppressed. An operation is persisted
 as `active` before its action runs and held under the cross-process lock until
 the action and its settlement finish. A normal return records `complete`. An
-exception records `uncertain`; a crash leaves `active`. Both states block all
+exception from the action records `uncertain`; a crash during the action leaves
+`active`. Both states block all
 later cooperating actions across process restarts, with no automatic timeout or
 retry. Local serialization cannot bind a GitHub callback to an attempt or
 establish that a remote outcome is settled.
+
+There is a known cleanup limitation: completion is committed before the OS
+lock context exits. If lock release or file-descriptor cleanup then raises,
+the caller receives an error while the operation may already be recorded
+`complete` and the unresolved barrier cleared. A missing `unresolved()` record
+after an error therefore does not prove the action failed or was not applied.
+Do not automatically retry after any error. Until this cleanup boundary has a
+proven crash-safe design, this sequencer is not qualified for operational use.
 
 `unresolved()` returns `(operation_id, kind, state)` for investigation. A
 trusted operator must independently determine the final outcome and whether

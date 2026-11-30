@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets/release-protection'
@@ -96,6 +97,19 @@ class WriterSequencerTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.sequencer.run('callback', action)
         self.assertEqual(self.sequencer.unresolved()[1:], ('callback', 'uncertain'))
+
+    def test_simulated_lock_cleanup_error_can_follow_completed_operation(self):
+        original = writer_sequencer.fcntl.flock
+        def fail_unlock(fd, operation):
+            if operation == writer_sequencer.fcntl.LOCK_UN:
+                raise OSError('simulated unlock failure')
+            return original(fd, operation)
+        # Counterexample for current cleanup ordering, not a claim about a
+        # particular OS or evidence that an authorization fence is satisfied.
+        with mock.patch.object(writer_sequencer.fcntl, 'flock', side_effect=fail_unlock):
+            with self.assertRaises(OSError):
+                self.sequencer.run('callback', lambda: 'settled')
+        self.assertIsNone(self.sequencer.unresolved())
 
     def test_private_files_and_unsafe_inputs_are_rejected(self):
         with self.assertRaises(writer_sequencer.SequencerError):

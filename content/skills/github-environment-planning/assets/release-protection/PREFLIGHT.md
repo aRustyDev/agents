@@ -60,7 +60,8 @@ The endpoint validates the signed JWT and then independently checks exact job
 membership and reviewed immutable workflow bytes. It stores only bound identity
 fields and expiration in bounded process memory, never the JWT. Each policy
 match re-reads the complete current attempt job list and requires
-exactly the reviewed pair of job names and the original preflight check-run ID.
+exactly the reviewed pair of job names, the original preflight check-run ID,
+and the authenticated run head SHA on both job records.
 The preflight job must have completed successfully and the protected job must
 be waiting with an explicit null conclusion; other job states deny. The first
 successful policy check pins the protected job ID; later checks must
