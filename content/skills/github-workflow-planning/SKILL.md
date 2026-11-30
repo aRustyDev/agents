@@ -38,7 +38,8 @@ before selecting lanes, reconciling existing checks, or using the CI assets.
    approved selection must yield an empty diff.
 
 For build, security, preview, deployment, and stage integrations, read the
-[wrapper guide](assets/wrappers/README.md) and [stage guide](assets/stage/README.md).
+[wrapper guide](assets/wrappers/README.md), [stage guide](assets/stage/README.md),
+and [deployment dry-run discovery guide](assets/dry-run/README.md).
 Keep target credentials and environment-bound jobs disabled until the environment
 and release owners have provided and verified the controls those assets require.
 
