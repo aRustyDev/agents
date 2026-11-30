@@ -75,6 +75,8 @@ esac
         self.env = {**os.environ, "PATH": str(self.bin) + os.pathsep + os.environ["PATH"],
                     "RUNNER_TEMP": str(self.runner), "GITHUB_SHA": "d" * 40,
                     "GITHUB_REPOSITORY": "fixture/repo", "GITHUB_REPOSITORY_ID": "1",
+                    "GITHUB_RUN_ID": "30", "GITHUB_RUN_ATTEMPT": "2", "STAGE_CHECK_RUN_ID": "51",
+                    "STAGE_RUN_ID": "30", "STAGE_RUN_ATTEMPT": "2",
                     "REQUEST_ID": "request-1", "PREVIOUS": json.dumps(self.record),
                     "FIXTURE_ARCHIVE": str(self.archive), "OPERATIONS": str(self.log),
                     "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled)}
@@ -97,11 +99,33 @@ esac
         return self.log.read_text().splitlines()
 
     def test_successful_stage_sequence_records_only_after_serving_check(self):
+        workflow = WORKFLOW.read_text()
+        self.assertIn('STAGE_CHECK_RUN_ID: ${{ job.check_run_id }}', workflow)
+        self.assertIn('STAGE_RUN_ID: ${{ github.run_id }}', workflow)
+        self.assertIn('STAGE_RUN_ATTEMPT: ${{ github.run_attempt }}', workflow)
         self.prepare()
+        self.executable(self.adapters / "record-evidence", '#!/bin/sh\necho record-evidence >> "$OPERATIONS"\nprintf "%s %s %s\\n" "$STAGE_CHECK_RUN_ID" "$STAGE_RUN_ID" "$STAGE_RUN_ATTEMPT" > "$RUNNER_TEMP/identity"\n')
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate",
                                              "verify-serving", "authorize", "record-evidence"])
+        self.assertEqual((self.runner / "identity").read_text(), "51 30 2\n")
+
+    def test_invalid_stage_job_or_attempt_identity_prevents_deployment(self):
+        for key, value in (("STAGE_CHECK_RUN_ID", ""), ("STAGE_CHECK_RUN_ID", "0"),
+                           ("STAGE_CHECK_RUN_ID", "not-a-number"), ("STAGE_RUN_ID", "31"),
+                           ("STAGE_RUN_ATTEMPT", "1"), ("STAGE_RUN_ATTEMPT", "0")):
+            with self.subTest(key=key, value=value):
+                self.log.unlink(missing_ok=True)
+                self.prepare()
+                previous = self.env[key]
+                self.env[key] = value
+                try:
+                    result = self.run_step("Deploy and verify integration under the stage lock")
+                finally:
+                    self.env[key] = previous
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("deploy", self.operations())
 
     def test_superseded_candidate_before_write_cannot_deploy(self):
         self.prepare()

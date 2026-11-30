@@ -130,8 +130,16 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ steps.reader.outputs.token }}
+          STAGE_CHECK_RUN_ID: ${{ job.check_run_id }}
+          STAGE_RUN_ID: ${{ github.run_id }}
+          STAGE_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
+          if ! [[ "$STAGE_CHECK_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage check-run identity' >&2; exit 1; fi
+          if ! [[ "$STAGE_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage run identity' >&2; exit 1; fi
+          if ! [[ "$STAGE_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage run attempt' >&2; exit 1; fi
+          test "$STAGE_RUN_ID" = "$GITHUB_RUN_ID"
+          test "$STAGE_RUN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
           test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
           python3 .github/scripts/repo-init-stage.py authorize \
             --adapter .github/repo-init-stage/authorize \
