@@ -39,11 +39,14 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -n "$TEST_COMMAND"
           bash -c "$TEST_COMMAND"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Record successful cell
         shell: bash
         env:
           CELL: ${{ matrix.cell }}
         run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -c 'import json,os; print(json.dumps({"lane":"test","cell":os.environ["CELL"],"tested_sha":os.environ["GITHUB_SHA"],"run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"result":"success"}))' > cell.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

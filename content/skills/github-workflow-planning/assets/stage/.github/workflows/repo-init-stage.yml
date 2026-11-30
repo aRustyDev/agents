@@ -150,6 +150,8 @@ jobs:
           python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
             --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-before-write.json" \
             --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
+          python3 .github/scripts/repo-init-stage.py recheck-bundle \
+            --authorization "$RUNNER_TEMP/stage-before-write.json" --bundle "$RUNNER_TEMP/stage-bundle"
           .github/repo-init-stage/deploy "$RUNNER_TEMP/stage-authorization.json" "$RUNNER_TEMP/stage-bundle"
           .github/repo-init-stage/integrate "$RUNNER_TEMP/stage-authorization.json"
           .github/repo-init-stage/verify-serving "$RUNNER_TEMP/stage-authorization.json"
@@ -158,4 +160,6 @@ jobs:
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-authorization.json" \
             --output "$RUNNER_TEMP/stage-final.json"
+          python3 .github/scripts/repo-init-stage.py recheck-archive \
+            --authorization "$RUNNER_TEMP/stage-final.json" --archive "$RUNNER_TEMP/stage-artifact.zip"
           .github/repo-init-stage/record-evidence "$RUNNER_TEMP/stage-final.json" "$RUNNER_TEMP/stage-artifact.zip"

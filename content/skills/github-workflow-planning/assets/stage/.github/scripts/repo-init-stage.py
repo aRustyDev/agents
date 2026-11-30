@@ -59,14 +59,22 @@ def authorize(args):
     Path(args.output).write_text(json.dumps({"authorized": True, **current}, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def archive(args):
-    authorization = validate(load(args.authorization))
+def file_digest(path):
     digest = hashlib.sha256()
-    with open(args.archive, "rb") as stream:
+    with open(path, "rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    if digest.hexdigest() != authorization["archive_sha256"]:
+    return digest.hexdigest()
+
+
+def check_archive(authorization, path):
+    if file_digest(path) != authorization["archive_sha256"]:
         raise ValueError("Downloaded archive does not match the verified predicate")
+
+
+def archive(args):
+    authorization = validate(load(args.authorization))
+    check_archive(authorization, args.archive)
     with zipfile.ZipFile(args.archive) as archive_file:
         entries = [entry for entry in archive_file.infolist() if entry.filename == authorization["bundle_path"]]
         if len(entries) != 1 or entries[0].is_dir():
@@ -79,6 +87,17 @@ def archive(args):
         if digest.hexdigest() != authorization["bundle_sha256"]:
             Path(args.bundle_output).unlink(missing_ok=True)
             raise ValueError("Bundle bytes do not match the attestation subject")
+
+
+def recheck_bundle(args):
+    authorization = validate(load(args.authorization))
+    if file_digest(args.bundle) != authorization["bundle_sha256"]:
+        raise ValueError("Bundle bytes changed before deployment")
+
+
+def recheck_archive(args):
+    authorization = validate(load(args.authorization))
+    check_archive(authorization, args.archive)
 
 
 def main():
@@ -94,9 +113,16 @@ def main():
     download.add_argument("--authorization", required=True)
     download.add_argument("--archive", required=True)
     download.add_argument("--bundle-output", required=True)
+    bundle = sub.add_parser("recheck-bundle")
+    bundle.add_argument("--authorization", required=True)
+    bundle.add_argument("--bundle", required=True)
+    evidence = sub.add_parser("recheck-archive")
+    evidence.add_argument("--authorization", required=True)
+    evidence.add_argument("--archive", required=True)
     args = parser.parse_args()
     try:
-        {"authorize": authorize, "verify-archive": archive}[args.command](args)
+        {"authorize": authorize, "verify-archive": archive,
+         "recheck-bundle": recheck_bundle, "recheck-archive": recheck_archive}[args.command](args)
     except (ValueError, OSError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         print(f"Stage blocked: {error}", file=sys.stderr)
         return 1

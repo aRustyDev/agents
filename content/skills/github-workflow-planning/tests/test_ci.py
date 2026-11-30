@@ -127,6 +127,25 @@ class WorkflowGateTests(unittest.TestCase):
         decisions = {d["id"]: d for d in self.select(head)["decisions"]}
         self.assertEqual(decisions["test"]["decision"], "expected")
 
+    def test_changed_gitlinks_select_all_even_when_git_config_ignores_submodules(self):
+        self.lanes["lanes"][0]["paths"] = ["vendor/module/**"]
+        self.json("lanes.json", self.lanes)
+        self.git("config", "diff.ignoreSubmodules", "all")
+        previous = self.base
+        for action in ("add", "update", "delete"):
+            if action == "delete":
+                self.git("update-index", "--force-remove", "vendor/module")
+            else:
+                self.git("update-index", "--add", "--cacheinfo", f"160000,{previous},vendor/module")
+            self.git("commit", "-qm", action)
+            head = self.git("rev-parse", "HEAD").strip()
+            plan = self.select(head, base=previous)
+            with self.subTest(action=action):
+                self.assertEqual((plan["base"], plan["head"]), (previous, head))
+                self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "full diff unavailable"
+                                    for d in plan["decisions"]))
+            previous = head
+
     def test_deletion_and_shared_input_select_consumers(self):
         self.lanes["lanes"][1]["paths"].append("Cargo.lock")
         self.json("lanes.json", self.lanes)

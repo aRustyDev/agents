@@ -62,9 +62,10 @@ The stage job uses one repository-scoped `deploy-stage` concurrency group with
 and the reviewed artifact bridge independently checks the signed predicate in
 preflight, after queueing, and again immediately before the first target write.
 It downloads the exact artifact ID, verifies its archive and bundle digests, and
-reauthorizes again immediately before the first target write. The bridge is a
-handoff check, not an authorization decision; actual signer provenance and the
-owner controls remain activation prerequisites. Trusted deploy and integration
+reauthorizes again immediately before the first target write. It rechecks the
+downloaded bundle after authorization and artifact verification, before invoking
+deploy. The bridge is a handoff check, not an authorization decision; actual
+signer provenance and the owner controls remain activation prerequisites. Trusted deploy and integration
 adapters consume the verified authorization and archive from runner temp. They
 must not execute candidate-controlled local code with stage credentials. The
 integration adapter verifies the actual serving revision throughout its suite
@@ -73,7 +74,10 @@ proof. `verify-serving` independently checks the target's revision and asset
 digests after integration. Failure or cancellation yields no evidence.
 
 Before recording success, the job reauthorizes once more to reject a
-superseded candidate or revoked opt-in. The trusted `record-evidence` adapter
+superseded candidate or revoked opt-in, then checks the archive digest again
+before passing the archive to the evidence adapter. These local checks do not
+protect against a malicious trusted adapter, concurrent mutation after the check,
+or a target that serves different bytes. The trusted `record-evidence` adapter
 must create durable signed evidence binding the complete candidate or squash
 identity, trusted stage workflow and job, run and attempt, artifact ID,
 archive and attestation digests, target, verified serving revision, asset
