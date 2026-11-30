@@ -34,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Check owner-supplied prerequisites
         run: |
@@ -59,6 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           value=$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_DEV_ENABLED" --jq .value)
           test "$value" = true
           bash .github/scripts/repo-init/verify-dev.sh preflight
@@ -91,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
         id: reader
@@ -110,6 +113,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           value=$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_DEV_ENABLED" --jq .value)
           test "$value" = true
           rm -f "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"
@@ -125,5 +129,7 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
           TARGET: ${{ inputs.target }}
         run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           bash .github/scripts/repo-init/deploy-dev.sh \
             "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"

@@ -31,6 +31,11 @@ preview requires an isolated provisioned target. Production is controlled by a
 trusted default-branch controller and consumes a verified immutable stable
 release, not a direct tag-triggered environment entry.
 
+Both jobs explicitly check out the event's controller SHA. The preflight,
+post-wait verification, and deploy steps reject a different final checkout
+before running owner code. These checks do not establish that the event or
+controller revision is authorized; the owner-supplied verifier must do that.
+
 Copy `.github/scripts/repo-init-deploy.py` alongside the selected workflow.
 Each preflight runs outside any environment. It requires the environment
 owner's `.github/scripts/repo-init/verify-<role>.sh` and deploy owner's
@@ -82,6 +87,8 @@ Prod includes `release_id`, `stable_tag`, `published_immutable: true`, and
 `inventory_digest` in `sha256:<64 lowercase hex>` format. The identity and
 digest are outputs of authoritative verification by the owner-supplied
 verifier. JSON alone is not authorization or an attestation.
+Duplicate JSON keys are rejected to avoid ambiguous identities between the
+handoff guard and the deployment adapter.
 
 The deployment script receives the authorization path as its first argument and
 the verified payload path as its second argument. It consumes the verified
