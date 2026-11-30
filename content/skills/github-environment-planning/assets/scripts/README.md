@@ -46,3 +46,54 @@ script supplies artifact evidence only and never authorizes a deployment.
 Unsupported attestations, missing trust anchors, absent producer controls,
 inaccessible data, and any mismatch block the handoff. Mocked tests do not
 qualify a real signing or production deployment path.
+
+## Stage artifact handoff
+
+`verify-stage-artifact.py` is a fail-closed bridge between a separately
+authorized stage identity and the artifact verifier above. The stage workflow
+starter invokes it in preflight, after queueing and immediately before the first
+target write; the owner must install the scripts and reviewed policy. A trusted
+controller must independently authorize the current PR or squash revision,
+target, environment, and protections. The authorized record must be generated
+from those live checks; an untrusted workflow input or request is not authority.
+The bridge checks the verifier's record, bundle bytes, and attestation output
+against that record. It does not validate the deployment target, stage receipt,
+asset inventory, authorization-change control, or admission fence.
+
+Copy both verifier scripts to `.github/scripts/repo-init-env/`. The owner must
+place a reviewed JSON policy on the protected controller checkout with exactly
+these fields: `version` (integer `1`), `repository`, `repository_id`,
+`producer_workflow` (the `.github/workflows/...` path),
+`producer_workflow_id` (positive decimal string), `signer_workflow` (the
+repository-qualified workflow path), `signer_digest` (40 lowercase hex
+characters), `predicate_type`, and `bundle_path`. All values except `version`
+are strings. The workflow path and numeric workflow ID must be reviewed as a
+pair; neither a webhook, request, nor unsigned authorization record can choose
+these pins. The reviewed metadata App needs access to the producer run,
+artifact, and attestation. Its token is passed only through `GH_TOKEN`.
+
+After obtaining the owner authorization, invoke:
+
+```sh
+python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+  --policy .github/repo-init-stage/artifact-policy.json \
+  --authorization "$RUNNER_TEMP/stage-authorization.json" \
+  --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
+```
+
+The authorized `attestation_digest` is `sha256:` plus the SHA-256 of the exact
+bytes of `verified-attestation.json` emitted by this version of
+`verify-artifact.py`: the selected verified result serialized with Python
+`json.dumps(result, sort_keys=True)`, UTF-8 encoded, followed by one newline.
+The authorization owner must obtain this digest from a trusted verification of
+the same signed statement. This digest identifies a local verifier output; it
+is not itself a signature, and GitHub CLI output or serialization can change.
+Any differing result blocks the bridge. Pin and qualify the CLI and verifier
+versions before relying on this contract.
+
+Run the bridge in preflight and again after approval and queueing, before the
+first target write, with freshly verified live authorization each time. A caller
+must also compare the exact downloaded archive and deployed bundle to the
+authorized digests immediately before use, and recheck mutable eligibility. The
+current mock-based tests exercise this wiring and mismatch handling only; they
+do not establish real GitHub signer provenance or close any authorization race.

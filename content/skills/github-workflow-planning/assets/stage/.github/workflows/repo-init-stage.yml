@@ -30,6 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           test -f .github/scripts/repo-init-env/repo-opt-in.py
+          test -f .github/scripts/repo-init-env/verify-artifact.py
+          test -f .github/scripts/repo-init-env/verify-stage-artifact.py
+          test -f .github/repo-init-stage/artifact-policy.json
           for adapter in authorize deploy integrate verify-serving record-evidence; do
             test -x ".github/repo-init-stage/$adapter" || {
               echo "Missing stage owner adapter: $adapter" >&2
@@ -58,6 +61,9 @@ jobs:
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
             --output "$RUNNER_TEMP/stage-authorization.json"
+          python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+            --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-authorization.json" \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           echo "authorization=$(jq -c . "$RUNNER_TEMP/stage-authorization.json")" >> "$GITHUB_OUTPUT"
           echo 'authorized=true' >> "$GITHUB_OUTPUT"
       - name: Report blocked stage prerequisites
@@ -116,6 +122,9 @@ jobs:
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-previous.json" \
             --output "$RUNNER_TEMP/stage-authorization.json"
+          python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+            --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-authorization.json" \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
       - name: Download the verified artifact ID and verify its bytes
         shell: bash
         env:
@@ -138,6 +147,9 @@ jobs:
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
             --previous "$RUNNER_TEMP/stage-authorization.json" --output "$RUNNER_TEMP/stage-before-write.json"
+          python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+            --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-before-write.json" \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           .github/repo-init-stage/deploy "$RUNNER_TEMP/stage-authorization.json" "$RUNNER_TEMP/stage-bundle"
           .github/repo-init-stage/integrate "$RUNNER_TEMP/stage-authorization.json"
           .github/repo-init-stage/verify-serving "$RUNNER_TEMP/stage-authorization.json"

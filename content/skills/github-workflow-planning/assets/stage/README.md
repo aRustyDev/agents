@@ -11,6 +11,11 @@ environment, protection, signing key, identity, or deployment target exists.
 Copy the environment-planning skill's `assets/scripts/repo-opt-in.py` to
 `.github/scripts/repo-init-env/repo-opt-in.py`; see that skill's script guide
 for the reader App and other prerequisites.
+Also copy `verify-artifact.py` and `verify-stage-artifact.py` from that skill to
+the same script directory. The owner must supply a separately reviewed
+`.github/repo-init-stage/artifact-policy.json` with the repository, producer
+workflow ID and path, signer workflow and revision, predicate type and bundle
+path pins described in the script guide. Missing scripts or policy stop preflight.
 
 The `request_id` is an untrusted lookup key, never authority. The authorization
 adapter at `.github/repo-init-stage/authorize` receives a file containing that
@@ -42,6 +47,10 @@ set to true and these nonempty string fields: `repository_id`, `pull_request`,
 use `sha256:` followed by lowercase hex. The archive digest is bound by the
 verified signed predicate. The separate bundle digest is the attestation subject
 for the bundle within that archive. Neither may come from the request alone.
+The attestation digest pins the exact sorted-JSON verifier output specified by
+the environment-planning script guide; it is not an independent signature.
+The owner must qualify and pin the verifier and GitHub CLI, since changes to
+their output can cause otherwise equivalent results to fail closed.
 The inventory digest binds the canonical individual asset inventory; a squash
 verifier compares it to the release owner's reviewed stable inventory.
 Revalidation must reproduce the full
@@ -50,8 +59,12 @@ protections. JSON is an output of trusted verification, not an attestation.
 
 The stage job uses one repository-scoped `deploy-stage` concurrency group with
 `queue: max` and no cancellation. It reauthorizes after approval and queueing,
-downloads the exact artifact ID, verifies its archive and bundle digests, and reauthorizes
-again immediately before the first target write. Trusted deploy and integration
+and the reviewed artifact bridge independently checks the signed predicate in
+preflight, after queueing, and again immediately before the first target write.
+It downloads the exact artifact ID, verifies its archive and bundle digests, and
+reauthorizes again immediately before the first target write. The bridge is a
+handoff check, not an authorization decision; actual signer provenance and the
+owner controls remain activation prerequisites. Trusted deploy and integration
 adapters consume the verified authorization and archive from runner temp. They
 must not execute candidate-controlled local code with stage credentials. The
 integration adapter verifies the actual serving revision throughout its suite

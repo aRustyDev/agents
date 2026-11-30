@@ -16,7 +16,7 @@ import zipfile
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "stage"
 WORKFLOW = ASSETS / ".github" / "workflows" / "repo-init-stage.yml"
 GUARD = ASSETS / ".github" / "scripts" / "repo-init-stage.py"
-OPT_IN = Path(__file__).resolve().parents[2] / "github-environment-planning" / "assets" / "scripts" / "repo-opt-in.py"
+ENV_SCRIPTS = Path(__file__).resolve().parents[2] / "github-environment-planning" / "assets" / "scripts"
 
 
 def workflow_script(step_name):
@@ -45,7 +45,8 @@ class StageWorkflowExecutionTests(unittest.TestCase):
         shutil.copy(GUARD, self.scripts / "repo-init-stage.py")
         opt_in_dir = self.scripts / "repo-init-env"
         opt_in_dir.mkdir()
-        shutil.copy(OPT_IN, opt_in_dir / "repo-opt-in.py")
+        for name in ("repo-opt-in.py", "verify-artifact.py", "verify-stage-artifact.py"):
+            shutil.copy(ENV_SCRIPTS / name, opt_in_dir / name)
         # Run the real reader, replacing only its HTTPS transport in these subprocesses.
         # Unknown paths fail instead of falling through to a live network request.
         (self.root / "sitecustomize.py").write_text('''
@@ -87,20 +88,63 @@ urllib.request.build_opener = lambda *handlers: Opener()
             "mode": "candidate", "source_sha": "a" * 40, "artifact_id": "20",
             "archive_sha256": hashlib.sha256(self.archive.read_bytes()).hexdigest(),
             "producer_workflow": ".github/workflows/build.yml", "producer_run_id": "30",
-            "producer_attempt": "1", "target": "stage", "attestation_digest": "sha256:" + "b" * 64,
+            "producer_attempt": "1", "target": "stage",
             "bundle_path": "build-bundle.tar", "bundle_sha256": hashlib.sha256(b"test bundle").hexdigest(),
             "inventory_digest": "sha256:" + "c" * 64,
         }
+        self.policy = {"version": 1, "repository": "fixture/repo", "repository_id": "1",
+                       "producer_workflow": ".github/workflows/build.yml", "producer_workflow_id": "40",
+                       "signer_workflow": "fixture/repo/.github/workflows/build.yml", "signer_digest": "b" * 40,
+                       "predicate_type": "https://example.org/predicate/v1", "bundle_path": "build-bundle.tar"}
+        self.policy_path = self.adapters / "artifact-policy.json"
+        self.policy_path.write_text(json.dumps(self.policy))
+        predicate = {"repository": "fixture/repo", "repository_id": "1", "producer_workflow_id": "40",
+                     "producer_run_id": "30", "producer_attempt": "1", "source_sha": self.record["source_sha"],
+                     "artifact_id": "20", "archive_sha256": "sha256:" + self.record["archive_sha256"]}
+        certificate = {"runInvocationURI": "https://github.com/fixture/repo/actions/runs/30/attempts/1",
+                       "sourceRepositoryIdentifier": "1", "sourceRepositoryURI": "https://github.com/fixture/repo",
+                       "sourceRepositoryDigest": "d" * 40}
+        attestation = {"verificationResult": {"signature": {"certificate": certificate},
+                       "statement": {"predicateType": self.policy["predicate_type"], "predicate": predicate,
+                                     "subject": [{"digest": {"sha256": self.record["bundle_sha256"]}}]}}}
+        self.attestation = self.root / "attestation.json"
+        self.attestation.write_text(json.dumps([attestation]))
+        self.record["attestation_digest"] = "sha256:" + hashlib.sha256(
+            (json.dumps(attestation, sort_keys=True) + "\n").encode()).hexdigest()
+        (self.root / "repo.json").write_text(json.dumps({"id": 1, "full_name": "fixture/repo"}))
+        (self.root / "run.json").write_text(json.dumps({"id": 30, "run_attempt": 1, "workflow_id": 40,
+            "status": "completed", "conclusion": "success", "head_sha": "d" * 40}))
+        (self.root / "artifact.json").write_text(json.dumps({"id": 20, "expired": False,
+            "workflow_run": {"id": 30}, "digest": "sha256:" + self.record["archive_sha256"]}))
         self.current = self.root / "current.json"
         self.current.write_text(json.dumps(self.record))
         self.enabled = self.root / "enabled"
         self.enabled.write_text("true\n")
         self.executable(self.bin / "git", '#!/bin/sh\nprintf "%s\\n" "$GITHUB_SHA"\n')
-        self.executable(self.bin / "gh", '''#!/bin/sh
-case "$2" in
-  */actions/artifacts/20/zip) cat "$FIXTURE_ARCHIVE" ;;
-  *) exit 1 ;;
-esac
+        self.executable(self.bin / "gh", '''#!/usr/bin/env python3
+import json, os, pathlib, sys
+root = pathlib.Path(os.environ["FAKE_GITHUB"])
+args = sys.argv[1:]
+if args[0] == "attestation":
+    if (root / "deny-attestation").exists():
+        sys.exit(1)
+    expected = {"--signer-workflow": "fixture/repo/.github/workflows/build.yml",
+                "--signer-digest": "b" * 40, "--predicate-type": "https://example.org/predicate/v1"}
+    if any(option not in args or args[args.index(option) + 1] != value for option, value in expected.items()):
+        sys.exit(1)
+    with open(os.environ["OPERATIONS"], "a") as log:
+        log.write("verify-artifact\\n")
+    sys.stdout.buffer.write((root / "attestation.json").read_bytes())
+elif args[-1].endswith("/artifacts/20/zip"):
+    sys.stdout.buffer.write((root / "fixture.zip").read_bytes())
+elif args[-1] == "repos/fixture/repo":
+    sys.stdout.buffer.write((root / "repo.json").read_bytes())
+elif args[-1].endswith("/runs/30/attempts/1"):
+    sys.stdout.buffer.write((root / "run.json").read_bytes())
+elif args[-1].endswith("/artifacts/20"):
+    sys.stdout.buffer.write((root / "artifact.json").read_bytes())
+else:
+    sys.exit(1)
 ''')
         self.executable(self.adapters / "authorize", '#!/bin/sh\necho authorize >> "$OPERATIONS"\ncat "$CURRENT_RECORD"\n')
         for name in ("deploy", "integrate", "verify-serving", "record-evidence"):
@@ -111,7 +155,8 @@ esac
                     "GITHUB_REPOSITORY": "fixture/repo", "GITHUB_REPOSITORY_ID": "1",
                     "REQUEST_ID": "request-1", "PREVIOUS": json.dumps(self.record),
                     "FIXTURE_ARCHIVE": str(self.archive), "OPERATIONS": str(self.log),
-                    "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled),
+                    "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled), "FAKE_GITHUB": str(self.root),
+                    "GITHUB_OUTPUT": str(self.root / "github-output"),
                     "OPT_IN_CALLS": str(self.root / "opt-in-calls")}
 
     def executable(self, path, content):
@@ -131,11 +176,44 @@ esac
     def operations(self):
         return self.log.read_text().splitlines()
 
+    def test_preflight_verifies_artifact_before_authorizing_stage(self):
+        result = self.run_step("Check stage owner adapters")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_step("Resolve live stage eligibility")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact"])
+        self.assertIn("authorized=true", (self.root / "github-output").read_text())
+
+    def test_preflight_missing_policy_or_artifact_verifier_cannot_authorize_stage(self):
+        self.policy_path.unlink()
+        self.assertNotEqual(self.run_step("Check stage owner adapters").returncode, 0)
+        self.assertNotEqual(self.run_step("Resolve live stage eligibility").returncode, 0)
+        self.assertFalse((self.root / "github-output").exists())
+        self.policy_path.write_text(json.dumps(self.policy))
+        (self.scripts / "repo-init-env" / "verify-artifact.py").unlink()
+        self.assertNotEqual(self.run_step("Check stage owner adapters").returncode, 0)
+        self.assertNotEqual(self.run_step("Resolve live stage eligibility").returncode, 0)
+        self.assertFalse((self.root / "github-output").exists())
+
+    def test_failed_attestation_after_queue_blocks_before_artifact_download(self):
+        (self.root / "deny-attestation").touch()
+        result = self.run_step("Recheck eligibility after approval and queueing")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize"])
+        self.assertFalse((self.runner / "stage-artifact.zip").exists())
+
+    def test_failed_attestation_before_write_prevents_deploy(self):
+        self.prepare()
+        (self.root / "deny-attestation").touch()
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize"])
+
     def test_successful_stage_sequence_records_only_after_serving_check(self):
         self.prepare()
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate",
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize", "verify-artifact", "deploy", "integrate",
                                              "verify-serving", "authorize", "record-evidence"])
         self.assertEqual(len((self.root / "opt-in-calls").read_text().splitlines()), 6)
 
@@ -146,7 +224,7 @@ esac
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("changed while queued", result.stderr)
-        self.assertEqual(self.operations(), ["authorize", "authorize"])
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize"])
 
     def test_changed_artifact_stops_before_deploy(self):
         result = self.run_step("Recheck eligibility after approval and queueing")
@@ -155,28 +233,28 @@ esac
         result = self.run_step("Download the verified artifact ID and verify its bytes")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("does not match the verified predicate", result.stderr)
-        self.assertEqual(self.operations(), ["authorize"])
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact"])
 
     def test_failed_integration_cannot_record_evidence(self):
         self.prepare()
         self.executable(self.adapters / "integrate", '#!/bin/sh\necho integrate >> "$OPERATIONS"\nexit 1\n')
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate"])
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize", "verify-artifact", "deploy", "integrate"])
 
     def test_revoked_opt_in_prevents_deployment(self):
         self.prepare()
         self.enabled.write_text("false\n")
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.operations(), ["authorize"])
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact"])
 
     def test_failed_serving_check_cannot_record_evidence(self):
         self.prepare()
         self.executable(self.adapters / "verify-serving", '#!/bin/sh\necho verify-serving >> "$OPERATIONS"\nexit 1\n')
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate", "verify-serving"])
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize", "verify-artifact", "deploy", "integrate", "verify-serving"])
 
     def test_superseded_candidate_after_integration_cannot_record_evidence(self):
         self.prepare()
@@ -188,7 +266,7 @@ esac
         result = self.run_step("Deploy and verify integration under the stage lock")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("changed while queued", result.stderr)
-        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate", "verify-serving", "authorize"])
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize", "verify-artifact", "deploy", "integrate", "verify-serving", "authorize"])
 
 
 if __name__ == "__main__":
