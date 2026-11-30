@@ -85,8 +85,9 @@ class WorkflowGateTests(unittest.TestCase):
         head = self.commit()
         decisions = self.select(head)["decisions"]
         self.assertTrue(all(d["decision"] == "expected" for d in decisions))
-        decisions = self.select(head, base="0" * 40)["decisions"]
-        self.assertTrue(all(d["decision"] == "expected" for d in decisions))
+        unavailable = self.select(head, base="0" * 40)
+        self.assertEqual((unavailable["base"], unavailable["head"]), ("0" * 40, head))
+        self.assertTrue(all(d["decision"] == "expected" for d in unavailable["decisions"]))
 
     def test_shallow_history_cannot_exclude_a_lane(self):
         self.write("docs/intro.md", "updated docs\n")
@@ -100,6 +101,31 @@ class WorkflowGateTests(unittest.TestCase):
         self.assertEqual((plan["base"], plan["head"]), (self.base, head))
         self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "full diff unavailable"
                             for d in plan["decisions"]))
+
+    def test_multiple_merge_bases_cannot_exclude_a_lane(self):
+        tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        first = self.git("commit-tree", tree, "-p", self.base, "-m", "first").strip()
+        second = self.git("commit-tree", tree, "-p", self.base, "-m", "second").strip()
+        left = self.git("commit-tree", tree, "-p", first, "-p", second, "-m", "left").strip()
+        right = self.git("commit-tree", tree, "-p", second, "-p", first, "-m", "right").strip()
+        self.assertEqual(set(self.git("merge-base", "--all", left, right).split()), {first, second})
+        plan = self.select(right, base=left)
+        self.assertEqual((plan["base"], plan["head"]), (left, right))
+        self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "full diff unavailable"
+                            for d in plan["decisions"]))
+
+    def test_leading_recursive_glob_includes_repository_root(self):
+        self.lanes["lanes"][0]["paths"] = ["**/*.toml"]
+        self.json("lanes.json", self.lanes)
+        self.write("project.toml", "version = 1\n")
+        head = self.commit()
+        decisions = {d["id"]: d for d in self.select(head)["decisions"]}
+        self.assertEqual(decisions["test"]["decision"], "expected")
+        self.assertEqual(decisions["docs"]["decision"], "excluded")
+        self.write("nested/project.toml", "version = 2\n")
+        head = self.commit()
+        decisions = {d["id"]: d for d in self.select(head)["decisions"]}
+        self.assertEqual(decisions["test"]["decision"], "expected")
 
     def test_deletion_and_shared_input_select_consumers(self):
         self.lanes["lanes"][1]["paths"].append("Cargo.lock")
@@ -207,12 +233,37 @@ class WorkflowGateTests(unittest.TestCase):
             original.replace("needs: [selector, test]", "needs: [selector]"),
             original.replace("needs: selector\n    if:", "needs: []\n    if:"),
             original.replace("./.github/workflows/reusable-test.yml", "./.github/workflows/other.yml"),
+            original.replace("  merge_group:\n", ""),
         ):
             with self.subTest(workflow=changed):
                 self.assertNotEqual(changed, original)
                 workflow.write_text(changed)
                 result = self.run_cli(*args)
                 self.assertNotEqual(result.returncode, 0, result.stdout)
+
+    def test_wiring_accepts_list_and_single_event_trigger_forms(self):
+        original = (EXAMPLE / "workflows" / "ci.yml").read_text()
+        prefix = "on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
+        self.assertIn(prefix, original)
+        lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
+        workflow = self.write("ci.yml", original.replace(prefix, "on: [pull_request, push, workflow_dispatch, merge_group]"))
+        self.json("lanes.json", lane)
+        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        workflow.write_text(original.replace(prefix, "on: pull_request"))
+        lane["lanes"][0]["events"] = ["pull_request"]
+        self.json("lanes.json", lane)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+
+    def test_wiring_rejects_misspelled_or_duplicate_lane_events(self):
+        workflow = EXAMPLE / "workflows" / "ci.yml"
+        lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
+        args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow)
+        for events in (["pull_requset"], ["pull_request", "pull_request"]):
+            with self.subTest(events=events):
+                lane["lanes"][0]["events"] = events
+                self.json("lanes.json", lane)
+                self.assertNotEqual(self.run_cli(*args).returncode, 0)
 
     def test_gate_requires_same_attempt_and_successful_lane_verdicts(self):
         plan = self.select(self.base, "workflow_dispatch")

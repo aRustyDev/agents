@@ -11,7 +11,7 @@ To render the example in a scratch repository, copy `.github/ci-lanes.json`
 and `.github/workflows/` into the matching paths at the repository root. Copy
 `../repo-init-ci.py` to `.github/scripts/repo-init-ci.py`. Select the actual
 default branch in `ci.yml`, replace the illustrative command and paths, and
-remove `merge_group` unless the repository uses a merge queue. Adjust lane
+remove `merge_group` from both the caller and lane events unless the repository uses a merge queue. Adjust lane
 IDs, static caller jobs, gate `needs`, evidence keys, matrix entries, and the
 workflow index together. Keep local reusable workflow paths under
 `.github/workflows/`.

@@ -9,7 +9,10 @@ commands after reviewing the repository brief. Missing scripts fail closed.
 
 The callable `build.yml` and `security.yml` each require an explicit full
 checkout SHA and verify it before running `.github/scripts/repo-init/build.sh`
-or `security.sh`. Supply a read-only, project-specific check in each script.
+or `security.sh`, and again after it returns. A changed checkout fails before
+the build upload or a success verdict. These checks do not prove that the script
+used only those source bytes or did not switch revisions temporarily; trusted
+producer provenance remains required. Supply a read-only, project-specific check in each script.
 Build must write `build-bundle.tar` at the repository root. Build and security
 return the foundation gate's `build` and `security` lane verdicts respectively.
 Configure the caller declaration, selector, job names, and gate dependencies for
