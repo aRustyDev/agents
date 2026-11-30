@@ -17,6 +17,12 @@ authorization-change-control functions.
 The policy App and key must be distinct from the release App and its environment
 secret. App installation must be limited to the configured repository.
 
+The optional `GitHubClient.list_attempt_jobs` reader additionally requires
+`graph_github.py` and `graph_evidence.py` alongside the host modules. The host
+can be imported without these optional files; calling the reader when either
+is unavailable fails closed. The receipt verifier must still independently
+validate the returned jobs and signed evidence as described in OPERATIONS.md.
+
 `host_runner.py` is a runnable TLS WSGI and worker entrypoint for fixtures and
 controlled single-host installations. It requires an operator-installed Python
 module whose `build_controls(policy_config)` returns the qualified operation

@@ -19,7 +19,6 @@ from urllib import error, request
 from urllib.parse import urlsplit
 
 import policy
-import graph_github
 import writer_sequencer
 
 
@@ -109,6 +108,10 @@ class GitHubClient:
         Repository identity and limits must come from reviewed host configuration,
         not a webhook or receipt. This provides data, not receipt verification.
         """
+        try:
+            import graph_github
+        except ImportError as exc:
+            raise HostError("Attempt jobs reader dependencies unavailable") from exc
         try:
             reader = graph_github.GitHubGraphReader(
                 self.origin, owner, repo, repository_id, self.token, max_jobs=max_jobs)

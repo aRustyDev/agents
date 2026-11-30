@@ -1,5 +1,8 @@
 import json
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,6 +25,30 @@ class Response:
 
 
 class HostScopeStatusTests(unittest.TestCase):
+    def test_standalone_import_and_missing_optional_reader_dependencies(self):
+        source = Path(__file__).parents[1] / 'assets/release-protection'
+        program = '''
+import sys
+sys.path.insert(0, sys.argv[1])
+import app_host
+client = app_host.GitHubClient("https://api.github.com", "test-token")
+try:
+    client.list_attempt_jobs("acme", "project", 101, 42, 2, max_jobs=2)
+except app_host.HostError as exc:
+    assert str(exc) == "Attempt jobs reader dependencies unavailable"
+else:
+    raise AssertionError("missing reader dependency was accepted")
+'''
+        for include_reader in (False, True):
+            with self.subTest(include_reader=include_reader), tempfile.TemporaryDirectory() as directory:
+                for name in ('app_host.py', 'policy.py', 'writer_sequencer.py'):
+                    shutil.copy2(source / name, directory)
+                if include_reader:
+                    shutil.copy2(source / 'graph_github.py', directory)
+                result = subprocess.run([sys.executable, '-I', '-c', program, directory],
+                                        text=True, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     @staticmethod
     def json_response(value):
         return Response(200, json.dumps(value).encode())
