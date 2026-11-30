@@ -64,9 +64,16 @@ own cryptographic and authoritative checks, otherwise they must raise.
   the receipt. A successful workflow run alone is insufficient. Query GitHub's
   list-jobs-for-a-run-attempt endpoint and consume every page before matching
   the exact job ID, completion, and success. A direct job lookup alone does not
-  prove membership in that attempt. The current host client rejects query
-  strings and provides no pagination interface, so the owner must supply a
-  qualified client with safe pagination before implementing this method.
+  prove membership in that attempt. The host client exposes
+  `list_attempt_jobs(owner, repo, repository_id, run_id, attempt, max_jobs=...)`
+  using its scoped installation token and the bounded graph reader. Supply the
+  reviewed repository identity and a justified limit, never values selected by
+  the receipt. The reader rejects redirects, mismatched identities, duplicate
+  jobs, changing counts and incomplete pages. Each call fetches fresh pages;
+  pagination is not an atomic snapshot and a stable count does not rule out
+  concurrent replacements. The owner must independently evaluate freshness,
+  job membership, successful completion and the signed receipt. This reader
+  does not implement or qualify the receipt verifier.
 - `verify_publication(snapshot, release, github)` verifies the approved stable
   tag protections, immutability and all publication prerequisites, including
   the asset inventory that will be published.

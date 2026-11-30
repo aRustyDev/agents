@@ -19,6 +19,7 @@ from urllib import error, request
 from urllib.parse import urlsplit
 
 import policy
+import graph_github
 import writer_sequencer
 
 
@@ -101,6 +102,21 @@ class GitHubClient:
 
     def get(self, path):
         return self._request("GET", path)
+
+    def list_attempt_jobs(self, owner, repo, repository_id, run_id, attempt, *, max_jobs=None):
+        """Read every job in an exact attempt using the existing bounded graph reader.
+
+        Repository identity and limits must come from reviewed host configuration,
+        not a webhook or receipt. This provides data, not receipt verification.
+        """
+        try:
+            reader = graph_github.GitHubGraphReader(
+                self.origin, owner, repo, repository_id, self.token, max_jobs=max_jobs)
+            # Use the host's no-redirect transport and the same scoped token.
+            reader.opener = self.opener
+            return reader.list_jobs(run_id, attempt)
+        except graph_github.GraphGitHubError as exc:
+            raise HostError("Attempt jobs unavailable or inconsistent") from exc
 
     def post(self, path, body):
         return self._request("POST", path, body)
