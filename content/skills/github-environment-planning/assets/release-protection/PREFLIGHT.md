@@ -83,6 +83,9 @@ match re-reads the complete current attempt job list and requires
 exactly the reviewed pair of job names, the original preflight check-run URL
 and the separately pinned preflight job ID,
 and the authenticated run head SHA on both job records.
+When the protected job first appears, the record pins its API job ID and
+check-run ID together; later snapshots must preserve both. This rejects an
+inconsistent listing but does not bind a GitHub callback to that job or attempt.
 The preflight job must have completed successfully and the protected job must
 be waiting with an explicit null conclusion; other job states deny. The first
 successful policy check pins the protected job ID; later checks must

@@ -24,6 +24,7 @@ class _Record:
     preflight_job_id: int
     expires: int
     protected_job_id: Optional[int] = None
+    protected_check_run_id: Optional[int] = None
     expired: bool = False
 
 
@@ -107,7 +108,7 @@ class PreflightEvidence:
                 old = self._records.get(key)
                 # Replay is idempotent and never extends the original lifetime.
                 if old is not None:
-                    return replace(old, protected_job_id=None) == record
+                    return replace(old, protected_job_id=None, protected_check_run_id=None) == record
                 if len(self._records) >= self.capacity:
                     return False
                 self._records[key] = record
@@ -154,6 +155,8 @@ class PreflightEvidence:
             protected_id = graph_evidence.verify_listing(self.config, listing, record.run_id, record.attempt,
                                                          record.check_run_id, record.sha, require_all=True,
                                                          expected_preflight_job_id=record.preflight_job_id)
+            protected = next(job for job in listing.jobs if job['id'] == protected_id)
+            protected_check_id = int(protected['check_run_url'].rsplit('/', 1)[1])
             with self._lock:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):
@@ -161,13 +164,15 @@ class PreflightEvidence:
                 self._expire_locked(now)
                 current = self._records.get(key)
                 if (current is None or current.expired or now >= current.expires
-                        or replace(current, protected_job_id=None) != replace(record, protected_job_id=None)
-                        or type(protected_id) is not int or protected_id <= 0):
+                        or replace(current, protected_job_id=None, protected_check_run_id=None)
+                           != replace(record, protected_job_id=None, protected_check_run_id=None)
+                        or type(protected_id) is not int or protected_id <= 0 or protected_check_id <= 0):
                     return False
                 if current.protected_job_id is None:
-                    self._records[key] = replace(current, protected_job_id=protected_id)
+                    self._records[key] = replace(current, protected_job_id=protected_id,
+                                                 protected_check_run_id=protected_check_id)
                     return True
-                return current.protected_job_id == protected_id
+                return current.protected_job_id == protected_id and current.protected_check_run_id == protected_check_id
         except Exception:
             return False
 

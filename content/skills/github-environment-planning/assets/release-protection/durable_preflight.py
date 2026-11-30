@@ -67,6 +67,9 @@ def _decode(payload, config):
                 or record.attempt != 1 or type(record.expired) is not bool
                 or (record.protected_job_id is not None and
                     (type(record.protected_job_id) is not int or not 0 < record.protected_job_id <= _MAX_INTEGER))
+                or (record.protected_check_run_id is not None and
+                    (type(record.protected_check_run_id) is not int or not 0 < record.protected_check_run_id <= _MAX_INTEGER))
+                or ((record.protected_job_id is None) != (record.protected_check_run_id is None))
                 or not isinstance(record.sha, str) or not re.fullmatch(r'[0-9a-f]{40}', record.sha)
                 or record.repository_id != config.repository_id or record.workflow_id != config.run_workflow_id
                 or record.workflow_path != config.workflow_path or record.ref != config.default_ref

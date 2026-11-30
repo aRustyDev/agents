@@ -210,6 +210,14 @@ class PreflightTests(unittest.TestCase):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.assertFalse(self.evidence.matches(self.fixture.snapshot))
 
+    def test_protected_check_run_url_cannot_change_for_the_same_job_id(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        changed = (self.fixture.jobs[0], {**self.fixture.jobs[1],
+                   'check_run_url': 'https://api.github.com/repos/acme/project/check-runs/99'})
+        self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, changed, True)
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+
     def test_restart_loses_job_pin_if_same_evidence_is_resubmitted(self):
         # Counterexample for the in-memory evidence component alone: restart
         # loses the first pin. A separate durable queue reservation might block

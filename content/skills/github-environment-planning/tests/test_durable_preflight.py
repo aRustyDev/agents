@@ -47,6 +47,16 @@ class DurablePreflightTests(unittest.TestCase):
         self.assertFalse(restarted.matches(self.fixture.snapshot))
         self.assertNotIn(b'authenticated-token', Path(self.path).read_bytes())
 
+    def test_reopen_rejects_changed_check_run_for_same_protected_job(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        restarted = self.open()
+        changed = {**self.fixture.jobs[1],
+                   'check_run_url': 'https://api.github.com/repos/acme/project/check-runs/99'}
+        self.fixture.listing = dataclasses.replace(
+            self.fixture.listing, jobs=(self.fixture.jobs[0], changed))
+        self.assertFalse(restarted.matches(self.fixture.snapshot))
+
     def test_expiry_tombstone_and_clock_high_water_survive_restart(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.now = 110
@@ -86,6 +96,28 @@ class DurablePreflightTests(unittest.TestCase):
         reopened = self.open()
         self.assertFalse(reopened.matches(self.fixture.snapshot))
         self.assertFalse(reopened.submit('authenticated-token'))
+
+    def test_prior_record_without_protected_check_run_id_fails_closed(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        with sqlite3.connect(self.path) as db:
+            value = json.loads(db.execute('SELECT payload FROM preflight_records').fetchone()[0])
+            del value['protected_check_run_id']
+            db.execute('UPDATE preflight_records SET payload=?',
+                       (json.dumps(value, sort_keys=True, separators=(',', ':')),))
+        reopened = self.open()
+        self.assertFalse(reopened.matches(self.fixture.snapshot))
+        self.assertFalse(reopened.submit('authenticated-token'))
+
+    def test_record_with_only_one_protected_identity_fails_closed(self):
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.assertTrue(self.evidence.matches(self.fixture.snapshot))
+        with sqlite3.connect(self.path) as db:
+            value = json.loads(db.execute('SELECT payload FROM preflight_records').fetchone()[0])
+            value['protected_check_run_id'] = None
+            db.execute('UPDATE preflight_records SET payload=?',
+                       (json.dumps(value, sort_keys=True, separators=(',', ':')),))
+        self.assertFalse(self.open().matches(self.fixture.snapshot))
 
     def test_prior_configuration_without_api_origin_cannot_reopen(self):
         legacy = dataclasses.asdict(self.fixture.cfg)
