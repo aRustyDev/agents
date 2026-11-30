@@ -130,5 +130,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 .github/scripts/repo-init-deploy.py --role dev \
+            --authorization "$RUNNER_TEMP/repo-init-deploy-authorization.json" \
+            --bundle "$RUNNER_TEMP/repo-init-deploy-bundle"
           bash .github/scripts/repo-init/deploy-dev.sh \
             "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"
