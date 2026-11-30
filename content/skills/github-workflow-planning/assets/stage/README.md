@@ -88,6 +88,21 @@ before a job is cancelled or fails is not passing stage evidence. The stage
 lock must remain held through this step. Candidate and post-merge controllers
 must use the same concurrency group when adapting this workflow.
 
+The locked job supplies `STAGE_CHECK_RUN_ID` from GitHub's `job.check_run_id`
+context and `STAGE_RUN_ID` and `STAGE_RUN_ATTEMPT` from the GitHub run context
+to `record-evidence`. It rejects absent or invalid IDs and a disagreement with
+the runner's run and attempt before any target write. The recorder must bind
+all three values into the signed receipt, together with the repository and the
+reviewed stage workflow identity; it must not take those identities from the
+request. The check-run ID names the current check run. The release verifier
+must independently read the complete job list for the exact attempt, verify
+the matching job's check-run identity and successful completion, and reject
+missing or ambiguous results. A matching numeric value alone does not prove
+that a receipt was signed by that job or that it completed successfully.
+GitHub documents `job.check_run_id` for GitHub.com; the template fails closed
+if the context is unavailable, including unsupported GitHub Enterprise Server
+installations. See [GitHub's job context reference](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context).
+
 Preflight and the stage job each mint a repository-scoped metadata App token
 using `REPO_INIT_PREFLIGHT_APP_ID` and `REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY`.
 The App needs Variables read and the minimum repository read access needed for
