@@ -88,6 +88,19 @@ class WorkflowGateTests(unittest.TestCase):
         decisions = self.select(head, base="0" * 40)["decisions"]
         self.assertTrue(all(d["decision"] == "expected" for d in decisions))
 
+    def test_shallow_history_cannot_exclude_a_lane(self):
+        self.write("docs/intro.md", "updated docs\n")
+        head = self.commit()
+        # Git can still resolve the merge base and produce a diff when the
+        # repository is shallow, but ancestry coverage is not established.
+        self.write(".git/shallow", self.base + "\n")
+        self.assertEqual(self.git("rev-parse", "--is-shallow-repository").strip(), "true")
+        self.assertEqual(self.git("merge-base", self.base, head).strip(), self.base)
+        plan = self.select(head)
+        self.assertEqual((plan["base"], plan["head"]), (self.base, head))
+        self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "full diff unavailable"
+                            for d in plan["decisions"]))
+
     def test_deletion_and_shared_input_select_consumers(self):
         self.lanes["lanes"][1]["paths"].append("Cargo.lock")
         self.json("lanes.json", self.lanes)
@@ -192,7 +205,10 @@ class WorkflowGateTests(unittest.TestCase):
             self.json(f"records/{cell}.json", {"lane": "test", "cell": cell,
                       "tested_sha": self.base, "run_id": "100", "attempt": str(attempt), "result": "success"})
         record("linux", 2)
-        self.assertNotEqual(self.run_cli(*args).returncode, 0)
+        missing = self.run_cli(*args)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("windows", missing.stderr)
+        self.assertIn("Re-run all jobs", missing.stderr)
         record("windows", 1)
         self.assertNotEqual(self.run_cli(*args).returncode, 0)
         record("windows", 2)

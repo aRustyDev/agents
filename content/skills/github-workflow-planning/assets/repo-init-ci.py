@@ -50,12 +50,15 @@ def changed_paths(event_name, event):
     if event_name == "pull_request":
         pr = event["pull_request"]
         base, head = pr["base"]["sha"], pr["head"]["sha"]
-        compare_base = git("merge-base", base, head).decode().strip()
     elif event_name == "push":
         base, head = event["before"], event["after"]
-        compare_base = base
     else:
         return None, None, None
+    # A shallow history can yield a plausible merge base while hiding another
+    # common ancestor. Do not use it to exclude lanes, even when diff succeeds.
+    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+        return base, head, None
+    compare_base = git("merge-base", base, head).decode().strip() if event_name == "pull_request" else base
     # Disabling rename detection reports both old and new paths as delete/add.
     changed = git("diff", "--no-renames", "--name-only", "-z", compare_base, head, "--")
     return base, head, [os.fsdecode(value) for value in changed.split(b"\0") if value]
@@ -146,7 +149,11 @@ def matrix_verdict(args):
             fail("Invalid cell evidence")
         records.append(record.get("cell"))
     if len(records) != len(cells) or set(records) != set(cells):
-        fail("Missing, duplicate, or unexpected cell evidence. Re-run all jobs.")
+        missing = sorted(set(cells) - set(records))
+        unexpected = sorted(set(records) - set(cells), key=str)
+        duplicate = sorted({cell for cell in records if records.count(cell) > 1}, key=str)
+        fail(f"Invalid cell evidence for {args.lane}: missing={missing}, duplicate={duplicate}, "
+             f"unexpected={unexpected}. Re-run all jobs.")
     result = {"lane": args.lane, **identity(args), "result": "success"}
     Path(args.output).write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
 
