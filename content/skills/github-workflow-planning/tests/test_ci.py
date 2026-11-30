@@ -226,6 +226,24 @@ class WorkflowGateTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(index.read_text(), existing)
 
+    def test_example_index_retains_workflow_summaries_when_lane_changes(self):
+        example = (EXAMPLE / "workflows" / "README.md").read_text()
+        index = self.write("example-index.md", example)
+        lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
+        lane["lanes"][0]["check"] = "updated test check"
+        self.json("example-lanes.json", lane)
+        args = ("index", "--lanes", "example-lanes.json", "--output", index)
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = index.read_text()
+        summaries = example.split("<!-- BEGIN repo-init workflow index -->", 1)[0]
+        self.assertIn("[`ci.yml`](ci.yml)", summaries)
+        self.assertIn("[`reusable-test.yml`](reusable-test.yml)", summaries)
+        self.assertTrue(updated.startswith(summaries))
+        self.assertIn("updated test check", updated)
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        self.assertEqual(index.read_text(), updated)
+
     def test_index_preserves_crlf_outside_managed_block(self):
         begin = "<!-- BEGIN repo-init workflow index -->"
         end = "<!-- END repo-init workflow index -->"
@@ -273,6 +291,26 @@ class WorkflowGateTests(unittest.TestCase):
         lane["lanes"][0]["events"] = ["pull_request"]
         self.json("lanes.json", lane)
         self.assertEqual(self.run_cli(*args).returncode, 0)
+
+    def test_wiring_rejects_pr_path_filters_but_allows_branch_and_type_filters(self):
+        original = (EXAMPLE / "workflows" / "ci.yml").read_text()
+        lane = EXAMPLE / "ci-lanes.json"
+        pr = "  pull_request:\n"
+        self.assertIn(pr, original)
+        workflow = self.write("ci.yml", original)
+        args = ("check-wiring", "--lanes", lane, "--workflow", workflow)
+        for key in ("paths", "paths-ignore"):
+            with self.subTest(filter=key):
+                workflow.write_text(original.replace(pr, f"  pull_request:\n    {key}: ['src/**']\n", 1))
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("must not use workflow-level path filters", result.stderr)
+        for allowed in ("    branches: [main]\n", "    types: [opened, synchronize, reopened]\n",
+                        "    branches: [main]\n    types: [opened, synchronize, reopened]\n"):
+            with self.subTest(allowed=allowed):
+                workflow.write_text(original.replace(pr, "  pull_request:\n" + allowed, 1))
+                result = self.run_cli(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_wiring_rejects_misspelled_or_duplicate_lane_events(self):
         workflow = EXAMPLE / "workflows" / "ci.yml"
