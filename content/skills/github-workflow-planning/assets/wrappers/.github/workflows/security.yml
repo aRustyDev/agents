@@ -32,6 +32,7 @@ jobs:
           # Project owner supplies an applicable read-only security check.
           test -f .github/scripts/repo-init/security.sh
           bash .github/scripts/repo-init/security.sh
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - name: Record successful checks
         id: verdict
         env:
