@@ -87,8 +87,13 @@ class OptInWriterTests(unittest.TestCase):
 
     def test_exact_scoped_enable_and_disable_with_no_persisted_token(self):
         self.writer.set_enabled(True)
+        operation_id, kind, state = self.sequencer.unresolved()
+        self.assertEqual((kind, state), ('mutation', 'awaiting_reconciliation'))
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(False)
+        self.sequencer.reconcile(operation_id, 'applied')
         self.writer.set_enabled(False)
-        self.assertIsNone(self.sequencer.unresolved())
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'awaiting_reconciliation'))
         self.assertEqual([item for item in self.github.calls if item[0] == 'PATCH'], [
             ('PATCH', '/repos/acme/project/actions/variables/REPO_INIT_RELEASE_ENABLED', {'value': 'true'}),
             ('PATCH', '/repos/acme/project/actions/variables/REPO_INIT_RELEASE_ENABLED', {'value': 'false'}),
@@ -159,6 +164,11 @@ class OptInWriterTests(unittest.TestCase):
         release.set()
         thread.join(timeout=5)
         self.assertFalse(thread.is_alive())
+        operation_id, kind, state = self.sequencer.unresolved()
+        self.assertEqual((kind, state), ('callback', 'awaiting_reconciliation'))
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.sequencer.reconcile(operation_id, 'applied')
         self.writer.set_enabled(True)
         self.assertEqual(self.github.variable['value'], 'true')
 

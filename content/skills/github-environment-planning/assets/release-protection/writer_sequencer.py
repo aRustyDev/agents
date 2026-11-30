@@ -14,10 +14,10 @@ import uuid
 _TABLE = ("CREATE TABLE operations (id TEXT NOT NULL PRIMARY KEY "
           "CHECK(length(id)=32 AND id NOT GLOB '*[^0-9a-f]*'), "
           "kind TEXT NOT NULL CHECK(kind IN ('callback', 'mutation')), "
-          "state TEXT NOT NULL CHECK(state IN ('active', 'uncertain', 'complete', "
+          "state TEXT NOT NULL CHECK(state IN ('active', 'uncertain', 'awaiting_reconciliation', "
           "'reconciled_applied', 'reconciled_not_applied')))")
 _INDEX = ("CREATE UNIQUE INDEX one_unsettled_operation ON operations ((1)) "
-          "WHERE state IN ('active', 'uncertain')")
+          "WHERE state IN ('active', 'uncertain', 'awaiting_reconciliation')")
 
 
 class SequencerError(Exception):
@@ -80,7 +80,7 @@ class WriterSequencer:
         invalid = db.execute("SELECT 1 FROM operations WHERE id IS NULL OR typeof(id) <> 'text' "
                              "OR length(id) <> 32 OR id GLOB '*[^0-9a-f]*' "
                              "OR kind IS NULL OR kind NOT IN ('callback', 'mutation') "
-                             "OR state IS NULL OR state NOT IN ('active', 'uncertain', 'complete', "
+                             "OR state IS NULL OR state NOT IN ('active', 'uncertain', 'awaiting_reconciliation', "
                              "'reconciled_applied', 'reconciled_not_applied') LIMIT 1").fetchone()
         duplicates = db.execute("SELECT 1 FROM operations GROUP BY id HAVING count(*) > 1 LIMIT 1").fetchone()
         if invalid or duplicates:
@@ -133,9 +133,8 @@ class WriterSequencer:
         """Run one cooperating synchronous callback or mutation.
 
         An action exception leaves the operation uncertain. A process crash or
-        lock-cleanup error leaves it active. Neither state expires or is retried
-        automatically. SQLite finalization failures can have an ambiguous local
-        outcome; see WRITER-SEQUENCER.md.
+        lock-cleanup error leaves it active. A successful action remains blocked
+        awaiting explicit reconciliation. No state expires or retries itself.
         """
         if kind not in ('callback', 'mutation') or not callable(action):
             raise SequencerError('Invalid cooperating operation')
@@ -146,9 +145,9 @@ class WriterSequencer:
             except BaseException:
                 self._finish(operation_id, 'uncertain')
                 raise
-        # The persistent active row blocks other operations after the OS lock
-        # is released. Do not clear it if lock cleanup raises.
-        self._finish(operation_id, 'complete')
+        # Both pre- and post-commit states block other operations, including
+        # if the local database reports an ambiguous finalization failure.
+        self._finish(operation_id, 'awaiting_reconciliation')
         return result
 
     def unresolved(self):
@@ -156,7 +155,7 @@ class WriterSequencer:
         with closing(self._connect()) as db:
             self._validate(db)
             return db.execute("SELECT id, kind, state FROM operations "
-                              "WHERE state IN ('active', 'uncertain')").fetchone()
+                              "WHERE state IN ('active', 'uncertain', 'awaiting_reconciliation')").fetchone()
 
     def reconcile(self, operation_id, outcome):
         """Record an independently established outcome; never perform a retry."""
@@ -168,7 +167,7 @@ class WriterSequencer:
             db.execute('BEGIN IMMEDIATE')
             self._validate(db)
             changed = db.execute("UPDATE operations SET state=? WHERE id=? "
-                                 "AND state IN ('active', 'uncertain')",
+                                 "AND state IN ('active', 'uncertain', 'awaiting_reconciliation')",
                                  ('reconciled_' + outcome, operation_id)).rowcount
             if changed != 1:
                 raise SequencerError('Unsettled operation not found')

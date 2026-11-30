@@ -31,13 +31,16 @@ or retry. An API failure, ambiguous response or failed readback leaves the
 sequencer uncertain and requires independently established operator
 reconciliation. A concurrent direct writer can still change state after
 readback. Invalid local arguments are rejected before any reservation or API
-call.
+call. A successful update also leaves an `awaiting_reconciliation` record;
+the operator must independently establish the final outcome and explicitly
+reconcile it before another cooperating action can start.
 
 `OptInWriter.run_callback(action)` can order a cooperating synchronous callback
 against these mutations on the same sequencer. The action must establish a
 final outcome before returning and must raise on any uncertainty. This wrapper
 is **not** connected to `policy.approve` and does not prove that a callback
-targets a particular job or attempt. Read [WRITER-SEQUENCER.md](WRITER-SEQUENCER.md)
+targets a particular job or attempt. Its successful return also requires
+explicit operator reconciliation. Read [WRITER-SEQUENCER.md](WRITER-SEQUENCER.md)
 for single-host storage, process lifetime, recovery and reconciliation
 requirements. The underlying GitHub client uses HTTPS, rejects redirects and
 restricts paths; the writer does not log or persist tokens or payloads. Configure

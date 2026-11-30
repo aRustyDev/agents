@@ -48,7 +48,11 @@ class HostSequencerTests(unittest.TestCase):
         self.assertTrue(host.process_one())
         self.assertEqual(events, ['verification', 'verification', 'callback'])
         self.assertEqual(f.state(), [('completed',)])
-        self.assertIsNone(self.seq.unresolved())
+        operation_id, kind, state = self.seq.unresolved()
+        self.assertEqual((kind, state), ('callback', 'awaiting_reconciliation'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            competing.run('mutation', lambda: self.fail('reconciliation required'))
+        self.seq.reconcile(operation_id, 'applied')
         self.assertEqual(competing.run('mutation', lambda: 'settled'), 'settled')
 
     def test_busy_sequencer_fails_closed_without_mint_or_callback(self):

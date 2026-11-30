@@ -21,6 +21,14 @@ the remote operation did not start. Inspect and reconcile both durable stores;
 never clear uncertainty merely to restore throughput. A reconciled queue record
 remains a permanent tombstone for that run.
 
+**Every successful action also requires explicit operator reconciliation.** A
+normal callback or mutation returns to its caller but leaves the sequencer in
+`awaiting_reconciliation`, blocking every later cooperating action. The host
+may record the callback delivery as completed while the sequencer remains
+blocked. Until an operator independently confirms the outcome and reconciles
+the sequencer record, later deliveries can enter `needs_reconciliation`. This
+manual per-operation step is a deliberate throughput and availability tradeoff.
+
 On one trusted host, construct `WriterSequencer` with an absolute path to a
 private, persistent SQLite database on a local filesystem with reliable SQLite
 transactions and `flock`. Use one canonical database and lock path for every
@@ -32,8 +40,10 @@ process dies. These restrictions are requirements, not properties verified by
 the sequencer. The database stores random operation IDs, kinds, and states; it
 does not need GitHub tokens, key material, payloads, or external responses.
 The expected table and unique unsettled-operation index are checked before
-state transitions. An incompatible schema or malformed state is rejected rather
-than migrated automatically; preserve the database and investigate offline.
+state transitions. This state-machine version rejects older databases rather
+than migrating them automatically; preserve and independently reconcile the
+old database offline before any separately reviewed replacement. Incompatible
+schema or malformed state is also rejected rather than automatically repaired.
 
 Call `run('callback', action)` or `run('mutation', action)` for synchronous
 cooperating work. The action must return only when its remote outcome has been
@@ -41,20 +51,21 @@ authoritatively settled; an HTTP timeout, lost reply, callback ambiguity, or
 cleanup failure must raise rather than be suppressed. An operation is persisted
 as `active` before its action runs and held under the cross-process lock until
 the action and its settlement finish. The row remains `active` until the OS
-lock is released and its descriptor closes successfully; the durable row then
-continues to block other cooperating operations until `complete` is committed.
-An exception from the action records `uncertain`; a crash or lock-cleanup
-failure before finalization leaves `active`. Both states block all
+lock is released and its descriptor closes successfully; a normal action then
+records `awaiting_reconciliation`, which still blocks other operations. An
+exception from the action records `uncertain`; a crash or lock-cleanup
+failure before finalization leaves `active`. All three states block all
 later cooperating actions across process restarts, with no automatic timeout or
 retry. Local serialization cannot bind a GitHub callback to an attempt or
 establish that a remote outcome is settled.
 
-There is a remaining local-settlement limitation: a SQLite commit or connection
-close error during finalization may have an ambiguous local outcome. A missing
-`unresolved()` record after an error does not prove the action failed or was
-not applied. Do not automatically retry after any error. Until database-error
-and crash behavior are independently qualified, this sequencer is not
-qualified for operational use.
+If the post-action SQLite commit or connection close reports an error, the row
+may be `active` or `awaiting_reconciliation`; both preserve the barrier. A
+failure while committing an explicit reconciliation may itself have an ambiguous
+local outcome. The operator has already asserted a final outcome at that point
+and must inspect the database rather than replay the remote action. Until
+database-error and crash behavior are independently qualified, this sequencer
+is not qualified for operational use.
 
 `unresolved()` returns `(operation_id, kind, state)` for investigation. A
 trusted operator must independently determine the final outcome and whether
@@ -81,3 +92,8 @@ The local tests exercise ordering with cooperating test actions. They do not
 show that any GitHub writer is controlled. A read-only live fixture, even when
 used to validate identity or API access, does not qualify GitHub mutation
 exclusion, callback binding, or either independent fence.
+
+In a read-only disposable-repository exercise, a GitHub GET held the callback
+reservation while a competing in-memory mutation was rejected. The mutation
+remained blocked after the GET completed and until explicit reconciliation.
+No GitHub mutation or protection callback was sent.

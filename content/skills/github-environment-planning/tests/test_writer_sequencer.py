@@ -49,7 +49,14 @@ class WriterSequencerTests(unittest.TestCase):
         child.stdin.close()
         child.stdout.close()
         child.stderr.close()
-        self.assertIsNone(self.sequencer.unresolved())
+        operation_id, kind, state = self.sequencer.unresolved()
+        self.assertEqual((kind, state), ('callback', 'awaiting_reconciliation'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('mutation', lambda: self.fail('must not run'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.reconcile(operation_id, 'unknown')
+        self.assertEqual(self.sequencer.unresolved()[0], operation_id)
+        self.sequencer.reconcile(operation_id, 'applied')
         self.assertEqual(self.sequencer.run('mutation', lambda: 'done'), 'done')
 
     def test_crash_keeps_reservation_after_restart_until_operator_reconciles(self):
@@ -132,7 +139,7 @@ class WriterSequencerTests(unittest.TestCase):
         result = []
         original_finish = self.sequencer._finish
         def delayed_finish(operation_id, state):
-            if state == 'complete':
+            if state == 'awaiting_reconciliation':
                 at_finalization.set()
                 if not allow_finalization.wait(5):
                     raise RuntimeError('test did not release finalization')
@@ -154,20 +161,38 @@ class WriterSequencerTests(unittest.TestCase):
             thread.join(timeout=5)
             self.assertFalse(thread.is_alive())
         self.assertEqual(result, ['settled'])
-        self.assertIsNone(self.sequencer.unresolved())
+        self.assertEqual(self.sequencer.unresolved()[1:], ('callback', 'awaiting_reconciliation'))
 
-    def test_simulated_error_after_database_commit_may_leave_no_barrier(self):
+    def test_simulated_error_after_database_commit_preserves_barrier(self):
         original_finish = self.sequencer._finish
         def commit_then_error(operation_id, state):
             original_finish(operation_id, state)
-            if state == 'complete':
+            if state == 'awaiting_reconciliation':
                 raise sqlite3.OperationalError('simulated post-commit error')
         # This models an ambiguous local finalization outcome. The caller must
         # not infer from an error that the remote callback did not run.
         with mock.patch.object(self.sequencer, '_finish', side_effect=commit_then_error):
             with self.assertRaises(sqlite3.OperationalError):
                 self.sequencer.run('callback', lambda: 'settled')
-        self.assertIsNone(self.sequencer.unresolved())
+        restarted = writer_sequencer.WriterSequencer(self.path)
+        operation_id, kind, state = restarted.unresolved()
+        self.assertEqual((kind, state), ('callback', 'awaiting_reconciliation'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.run('mutation', lambda: self.fail('must not run'))
+        restarted.reconcile(operation_id, 'applied')
+
+    def test_simulated_error_before_database_commit_preserves_barrier(self):
+        def fail_before_commit(operation_id, state):
+            raise sqlite3.OperationalError('simulated pre-commit failure')
+        with mock.patch.object(self.sequencer, '_finish', side_effect=fail_before_commit):
+            with self.assertRaises(sqlite3.OperationalError):
+                self.sequencer.run('callback', lambda: 'settled')
+        restarted = writer_sequencer.WriterSequencer(self.path)
+        operation_id, kind, state = restarted.unresolved()
+        self.assertEqual((kind, state), ('callback', 'active'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            restarted.run('mutation', lambda: self.fail('must not run'))
+        restarted.reconcile(operation_id, 'applied')
 
     def test_private_files_and_unsafe_inputs_are_rejected(self):
         with self.assertRaises(writer_sequencer.SequencerError):
@@ -196,6 +221,22 @@ class WriterSequencerTests(unittest.TestCase):
         Path(path).chmod(0o600)
         with self.assertRaises(writer_sequencer.SequencerError):
             writer_sequencer.WriterSequencer(path)
+
+    def test_previous_schema_is_not_migrated_automatically(self):
+        path = str(Path(self.temp.name) / 'previous.sqlite')
+        previous_table = writer_sequencer._TABLE.replace(
+            "'active', 'uncertain', 'awaiting_reconciliation'", "'active', 'uncertain', 'complete'")
+        previous_index = writer_sequencer._INDEX.replace(
+            "'active', 'uncertain', 'awaiting_reconciliation'", "'active', 'uncertain'")
+        with sqlite3.connect(path) as db:
+            db.execute(previous_table)
+            db.execute(previous_index)
+            db.execute("INSERT INTO operations VALUES (?, 'callback', 'complete')", ('a' * 32,))
+        Path(path).chmod(0o600)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+        with sqlite3.connect(path) as db:
+            self.assertEqual(db.execute('SELECT id, state FROM operations').fetchall(), [('a' * 32, 'complete')])
 
     def test_nullable_legacy_rows_and_duplicate_ids_fail_closed(self):
         cases = [
