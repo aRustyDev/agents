@@ -18,10 +18,12 @@ are `--repo`, `--repository-id`, `--run`, `--attempt`, `--artifact`,
 must already exist and be private to this invocation. On success it contains
 `bundle`, `verified-attestation.json`, and `artifact-record.json`.
 For a `pull_request` producer, `--pull-request` must be the independently
-authorized positive decimal PR number. Push producers may omit it. Only `push`
-and `pull_request` producer events are supported; `workflow_run`,
-`workflow_dispatch`, and other events fail closed until their provenance
-semantics are independently qualified.
+authorized positive decimal PR number. For a `workflow_dispatch` producer,
+`--producer-ref` must be an independently reviewed full branch ref such as
+`refs/heads/main`; tags and unreviewed refs are unsupported. `push`,
+`pull_request`, and branch `workflow_dispatch` producers are supported;
+`workflow_run` and other events fail closed until their provenance semantics
+are independently qualified.
 The verifier requires GitHub CLI 2.102.0 or newer, which fixes the
 [signer-workflow prefix matching advisory](https://github.com/cli/cli/security/advisories/GHSA-wjmr-j3rp-mh2g).
 The version check does not authenticate the executable; the controller owner
@@ -42,7 +44,12 @@ separately from the archive digest.
 The verifier also requires the verified certificate's run invocation URL to
 name that exact run and attempt, and its source repository ID and URL to match.
 For `push`, its source repository digest must match the producer run's
-`head_sha`. For `pull_request`, it must match GitHub's current test merge
+`head_sha`. For `workflow_dispatch`, the digest must match the run's `head_sha`,
+the run's `head_branch` must match the reviewed branch ref, and the verified
+certificate must identify `workflow_dispatch` and that exact branch ref. A
+public synthetic non-default-branch dispatch fixture demonstrated those
+identities for one run; it does not qualify all producer workflows or branch
+administration. For `pull_request`, it must match GitHub's current test merge
 commit, independently read from the open, mergeable authorized PR and its
 merge ref. The run must have exactly one matching PR association, and its head
 and base snapshot must match the current PR and the merge commit's two parents.
@@ -95,7 +102,10 @@ these fields: `version` (integer `1`), `repository`, `repository_id`,
 `producer_workflow_id` (positive decimal string), `signer_workflow` (the
 repository-qualified workflow path), `signer_digest` (40 lowercase hex
 characters), `predicate_type`, and `bundle_path`. All values except `version`
-are strings. The workflow path and numeric workflow ID must be reviewed as a
+are strings. For a branch `workflow_dispatch` producer, the policy must also
+contain `producer_ref`, the independently reviewed full branch ref. It must not
+be taken from an untrusted request or from the run being verified. The workflow
+path and numeric workflow ID must be reviewed as a
 pair; neither a webhook, request, nor unsigned authorization record can choose
 these pins. The authorized producer workflow ID and path must both match the
 reviewed policy. The reviewed metadata App needs access to the producer run,

@@ -45,12 +45,28 @@ def require_safe_gh_version():
             "GitHub CLI 2.102.0 or newer is required for signer verification")
 
 
+def valid_branch_ref(ref):
+    if not isinstance(ref, str) or re.fullmatch(r"refs/heads/[A-Za-z0-9._/-]+", ref) is None:
+        return False
+    suffix = ref.removeprefix("refs/heads/")
+    return (not suffix.endswith(".") and ".." not in suffix and "//" not in suffix
+            and all(part and not part.startswith(".") and not part.endswith(".lock")
+                    for part in suffix.split("/")))
+
+
 def workflow_source(args, run):
     """Resolve the current GitHub workflow source; superseded PRs are unsupported."""
     event = run.get("event")
     pr_number = getattr(args, "pull_request", None)
     require(pr_number is None or (isinstance(pr_number, str)
             and re.fullmatch(r"[1-9][0-9]*", pr_number)), "Invalid authorized PR number")
+    producer_ref = getattr(args, "producer_ref", None)
+    if event == "workflow_dispatch":
+        require(valid_branch_ref(producer_ref), "An independently reviewed dispatch branch ref is required")
+        require(run.get("head_branch") == producer_ref.removeprefix("refs/heads/"),
+                "Dispatch run branch mismatch")
+        return run["head_sha"]
+    require(producer_ref is None, "Dispatch branch ref supplied for another producer event")
     if event == "push":
         return run["head_sha"]
     require(event == "pull_request", "Unsupported producer event")
@@ -173,6 +189,9 @@ def verify(args):
                     and certificate.get("sourceRepositoryIdentifier") == args.repository_id
                     and certificate.get("sourceRepositoryURI", "").casefold() == f"https://github.com/{args.repo}".casefold()
                     and certificate.get("sourceRepositoryDigest") == workflow_revision
+                    and (run.get("event") != "workflow_dispatch"
+                         or (certificate.get("buildTrigger") == "workflow_dispatch"
+                             and certificate.get("sourceRepositoryRef") == args.producer_ref))
                     and isinstance(subjects, list)
                     and any(isinstance(subject, dict) and isinstance(subject.get("digest"), dict)
                             and subject["digest"].get("sha256") == digest(bundle) for subject in subjects)
@@ -195,6 +214,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("repo", "repository-id", "run", "attempt", "artifact", "workflow-id", "source-sha", "signer-workflow", "signer-digest", "predicate-type", "bundle-path", "output-dir"):
         parser.add_argument("--" + option, required=True)
+    parser.add_argument("--producer-ref", help="Independently reviewed full branch ref for a workflow_dispatch producer")
     parser.add_argument("--pull-request", help="Independently authorized PR number for a pull_request producer")
     args = parser.parse_args()
     try:

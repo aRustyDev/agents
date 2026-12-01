@@ -149,6 +149,29 @@ else:
         with self.assertRaises(bridge.BridgeError):
             self.verify()
 
+    def test_dispatch_uses_reviewed_policy_ref_and_rejects_unreviewed_or_mismatched_ref(self):
+        self.write('run.json', {'id': 10, 'run_attempt': 2, 'workflow_id': 40, 'status': 'completed',
+                                'conclusion': 'success', 'event': 'workflow_dispatch',
+                                'head_sha': 'c' * 40, 'head_branch': 'trusted/build'})
+        certificate = self.attestation['verificationResult']['signature']['certificate']
+        certificate.update(buildTrigger='workflow_dispatch', sourceRepositoryRef='refs/heads/trusted/build')
+        self.write_attestation()
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()  # Authorization alone does not select the branch.
+        self.auth['producer_ref'] = 'refs/heads/trusted/build'
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()
+        self.policy['producer_ref'] = 'refs/heads/trusted/build'
+        with patch.object(bridge.subprocess, 'run', wraps=bridge.subprocess.run) as call:
+            self.verify()
+            command = call.call_args.args[0]
+            self.assertEqual(command[command.index('--producer-ref') + 1], self.policy['producer_ref'])
+        for ref in ('refs/tags/trusted/build', 'refs/heads/trusted/../other', 'refs/heads/other'):
+            with self.subTest(ref=ref):
+                self.policy['producer_ref'] = ref
+                with self.assertRaises(bridge.BridgeError):
+                    self.verify()
+
     def test_authorization_mismatches_block(self):
         for key, value in (("source_sha", "d" * 40), ("producer_attempt", "1"),
                            ("archive_sha256", "0" * 64), ("bundle_sha256", "0" * 64),

@@ -110,11 +110,43 @@ class ArtifactTests(unittest.TestCase):
                     self.verify()
 
     def test_rejects_unsupported_events(self):
-        for event in ('workflow_run', 'workflow_dispatch', None):
+        for event in ('workflow_run', None):
             with self.subTest(event=event):
                 self.run['event'] = event
                 with self.assertRaises(module.VerificationError):
                     self.verify()
+
+    def test_dispatch_requires_reviewed_branch_and_matching_certificate(self):
+        self.run.update(event='workflow_dispatch', head_branch='trusted/build')
+        self.args.producer_ref = 'refs/heads/trusted/build'
+        self.certificate.update(buildTrigger='workflow_dispatch', sourceRepositoryRef=self.args.producer_ref)
+        self.verify()
+        cases = [
+            ('missing reviewed ref', lambda: delattr(self.args, 'producer_ref')),
+            ('tag ref', lambda: setattr(self.args, 'producer_ref', 'refs/tags/trusted/build')),
+            ('malformed ref', lambda: setattr(self.args, 'producer_ref', 'refs/heads/trusted/../other')),
+            ('different branch', lambda: self.run.update(head_branch='other')),
+            ('certificate tag', lambda: self.certificate.update(sourceRepositoryRef='refs/tags/trusted/build')),
+            ('certificate branch', lambda: self.certificate.update(sourceRepositoryRef='refs/heads/other')),
+            ('certificate trigger', lambda: self.certificate.update(buildTrigger='push')),
+            ('certificate source', lambda: self.certificate.update(sourceRepositoryDigest='d' * 40)),
+            ('authorized source', lambda: setattr(self.args, 'source_sha', 'd' * 40)),
+        ]
+        for name, change in cases:
+            with self.subTest(name=name):
+                self.setUp()
+                self.run.update(event='workflow_dispatch', head_branch='trusted/build')
+                self.args.producer_ref = 'refs/heads/trusted/build'
+                self.certificate.update(buildTrigger='workflow_dispatch', sourceRepositoryRef=self.args.producer_ref)
+                change()
+                with self.assertRaises(module.VerificationError):
+                    self.verify()
+                self.assertFalse((Path(self.temp.name) / 'artifact-record.json').exists())
+
+    def test_dispatch_ref_cannot_be_silently_used_for_push(self):
+        self.args.producer_ref = 'refs/heads/trusted/build'
+        with self.assertRaises(module.VerificationError):
+            self.verify()
 
     def test_pr_changed_during_verification_is_rejected(self):
         self.prepare_pr()
