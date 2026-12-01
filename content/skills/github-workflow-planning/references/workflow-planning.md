@@ -39,10 +39,13 @@ rename information, or complete path coverage cannot be proven, select every
 applicable lane and record the reason. A changed Git submodule records only a
 gitlink in the parent repository, so its nested changed paths are unknown and
 the selector runs all applicable lanes. Manual and merge-queue runs select all
-applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
-changes: do not put `paths` or `paths-ignore` on the caller's `pull_request`
-or `push` trigger. Configure the PR activity types explicitly to include
-`opened`, `synchronize`, `reopened`, and `edited`, so a base-branch retarget
+applicable lanes. Recursive path components can match zero directories; when
+their combinations exceed the selector's bounded expansion, it runs all
+applicable lanes and records the fallback reason. Keep the entrypoint active
+for docs-only and out-of-scope changes: do not put `paths` or `paths-ignore`
+on the caller's `pull_request` or `push` trigger. Configure the PR activity
+types explicitly to include `opened`, `synchronize`, `reopened`, and `edited`,
+so a base-branch retarget
 recalculates selection and checks the new merge checkout. GitHub also emits
 `edited` for title and body changes, so those edits rerun the caller too. The
 default PR event types and the list-only trigger form omit `edited`; the
