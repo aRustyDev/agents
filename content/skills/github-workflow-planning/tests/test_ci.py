@@ -349,6 +349,17 @@ class WorkflowGateTests(unittest.TestCase):
         self.assertEqual(self.run_cli(*args).returncode, 0)
         self.assertEqual(index.read_text(), changed)
 
+    def test_index_labels_called_workflow_and_caller_job_separately(self):
+        self.write(".github/workflows/docs.yml", "jobs:\n  render_docs:\n    runs-on: ubuntu-latest\n")
+        self.lanes["lanes"][1]["job"] = "docs_caller"
+        self.json("lanes.json", self.lanes)
+        result = self.run_cli("index", "--lanes", "lanes.json", "--output", "index.md")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        index = (self.root / "index.md").read_text()
+        self.assertIn("| Reusable workflow / caller job |", index)
+        self.assertIn("| docs | .github/workflows/docs.yml / docs_caller |", index)
+        self.assertNotIn(".github/workflows/docs.yml / render_docs", index)
+
     def test_index_refuses_unmarked_or_ambiguous_documents_without_writing(self):
         begin = "<!-- BEGIN repo-init workflow index -->"
         end = "<!-- END repo-init workflow index -->"
