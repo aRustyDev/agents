@@ -134,9 +134,11 @@ type, decoded DSSE payload, decoded signature, and DER signing certificate, in
 that order. Each component is preceded by its unsigned eight-byte big-endian
 length. The current implementation accepts only Sigstore v0.3 bundles with
 one signature, a single leaf certificate, and an in-toto JSON payload matching
-the CLI's verified statement. Other forms fail closed. Dynamic CLI output such
-as timestamps and retrieval URLs is excluded; this digest identifies signed
-material and is not itself a signature or independent signer-job proof.
+the CLI's verified statement. Other forms fail closed. The identity excludes
+transparency-log proofs, timestamps, retrieval URLs and other verification
+material: `gh` must independently verify the complete bundle on each call.
+This digest identifies signed material, not an exact transparency bundle; it is
+not itself a signature or independent signer-job proof.
 
 This scheme replaces the earlier hash of all `verified-attestation.json` bytes;
 old authorizations must be reissued after trusted verification and are not
