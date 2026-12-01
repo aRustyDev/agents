@@ -15,7 +15,7 @@ import tempfile
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 WORK_ID = re.compile(r"W-[0-9]{3,}")
@@ -27,6 +27,8 @@ REPOSITORY = re.compile(
 MARKER_PREFIX = "<!-- cloudflare-native:"
 MANAGED_BEGIN = "<!-- cloudflare-native-managed:begin -->"
 MANAGED_END = "<!-- cloudflare-native-managed:end -->"
+LINKS_BEGIN = "<!-- cloudflare-native-phase-links:begin -->"
+LINKS_END = "<!-- cloudflare-native-phase-links:end -->"
 PHASE_PLAN = re.compile(
     r"phase/[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*/[fc]-[0-9]{3,}-[a-z0-9]+(?:-[a-z0-9]+)*\.md"
 )
@@ -90,6 +92,7 @@ class Manifest:
     drafts: dict[str, Draft]
     order: tuple[str, ...]
     schema_version: int
+    roadmap_branch: str | None
 
     def marker(self, work_id):
         return f"{MARKER_PREFIX}{self.slug}:{work_id} -->"
@@ -115,6 +118,11 @@ def read_manifest(path, *, check_paths=True):  # noqa: PLR0912, PLR0915
     repository = data.get("repository")
     if repository is not None:
         repository = canonical_repository(repository)
+    branch = data.get("roadmap_branch")
+    if branch is not None and (not metadata_name(branch) or not repository):
+        raise PublicationError(
+            "roadmap_branch needs a branch name and an explicit GitHub repository."
+        )
     if not isinstance(data.get("issues"), list):
         raise PublicationError("The manifest requires an issues array.")
 
@@ -217,7 +225,7 @@ def read_manifest(path, *, check_paths=True):  # noqa: PLR0912, PLR0915
         order = tuple(TopologicalSorter(graph).static_order())
     except CycleError as error:
         raise PublicationError(f"Issue dependency cycle: {' → '.join(error.args[1])}.") from error
-    return Manifest(data["slug"], repository, drafts, order, version)
+    return Manifest(data["slug"], repository, drafts, order, version, branch)
 
 
 def run_gh(*args, payload=None):
@@ -278,6 +286,28 @@ class GitHub:
             raise PublicationError("GitHub resolved the destination to a different repository.")
         if repository.get("archived") or not repository.get("has_issues"):
             raise PublicationError("The destination is archived or has issues disabled.")
+
+    def branch_commit(self, branch):
+        ref = f"refs/heads/{branch}"
+        try:
+            result = self.api(f"/git/ref/heads/{quote(branch, safe='/')}")
+        except PublicationError as error:
+            raise PublicationError(
+                f"Cannot verify the pushed roadmap branch {branch!r}. {error}"
+            ) from error
+        target = (
+            result.get("object") if isinstance(result, dict) and result.get("ref") == ref else None
+        )
+        commit = (
+            target.get("sha")
+            if isinstance(target, dict) and target.get("type") == "commit"
+            else None
+        )
+        if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise PublicationError(
+                f"GitHub did not return a commit for the pushed roadmap branch {branch!r}."
+            )
+        return commit
 
     def repository_fields(self):
         query = """query($owner: String!, $repo: String!, $endCursor: String) {
@@ -530,7 +560,7 @@ class Journal:
 
 
 def new_report(manifest):
-    return {
+    report = {
         "repository": manifest.repository,
         "issues": {
             work_id: {
@@ -560,6 +590,13 @@ def new_report(manifest):
         "removed_dependencies": [],
         "errors": [],
     }
+    if manifest.roadmap_branch:
+        report["roadmap"] = {"branch": manifest.roadmap_branch, "status": "pending"}
+        for work_id, draft in manifest.drafts.items():
+            report["issues"][work_id]["phase_plan_urls"] = phase_plan_urls(
+                manifest, draft, manifest.roadmap_branch
+            )
+    return report
 
 
 def record_issue(report, journal, work_id, issue, status):
@@ -576,16 +613,16 @@ def managed_block(body):
     return f"{MANAGED_BEGIN}\n{content}\n{MANAGED_END}"
 
 
-def managed_parts(body):
+def managed_parts(body, begin=MANAGED_BEGIN, end=MANAGED_END):
     lines = body.splitlines(keepends=True)
     markers = [
         (i, line.rstrip("\r\n"))
         for i, line in enumerate(lines)
-        if line.rstrip("\r\n") in {MANAGED_BEGIN, MANAGED_END}
+        if line.rstrip("\r\n") in {begin, end}
     ]
     if not markers:
         return None
-    if [marker for _, marker in markers] != [MANAGED_BEGIN, MANAGED_END]:
+    if [marker for _, marker in markers] != [begin, end]:
         raise PublicationError(
             "The issue has incomplete, duplicated, or out-of-order managed body markers."
         )
@@ -595,6 +632,139 @@ def managed_parts(body):
         "".join(lines[start + 1 : end]).rstrip("\r\n"),
         "".join(lines[end:]),
     )
+
+
+def roadmap_directory(manifest):
+    return f".agents/plans/{manifest.slug}"
+
+
+def phase_plan_urls(manifest, draft, branch):
+    base = f"https://{manifest.repository}/blob/{quote(branch, safe='/')}/{roadmap_directory(manifest)}"
+    return {phase: f"{base}/{phase}" for phase in draft.phase_plans}
+
+
+def phase_link_body(manifest, draft, branch):
+    links = phase_plan_urls(manifest, draft, branch)
+    body = draft.body.rstrip("\r\n")
+    parts = managed_parts(body, LINKS_BEGIN, LINKS_END)
+    if parts:
+        before, _, after = parts
+        prefix = before[: before.rfind(LINKS_BEGIN)]
+        suffix = after[len(LINKS_END) :]
+        if not links:
+            return (prefix.rstrip("\r\n") + suffix).strip("\r\n")
+    elif not links:
+        return body
+
+    listing = "## Phase plans\n\n" + "\n".join(
+        f"- [`{phase}`]({url})" for phase, url in links.items()
+    )
+    block = f"{LINKS_BEGIN}\n{listing}\n{LINKS_END}"
+    if parts:
+        return prefix + block + suffix
+
+    origin = f"https://{manifest.repository}"
+    legacy_rows = []
+    for phase, url in links.items():
+        local = re.escape(f"`{roadmap_directory(manifest)}/{phase}`")
+        direct = rf"\[[^\n]+\]\((?i:{re.escape(origin)}){re.escape(url[len(origin) :])}\)"
+        legacy_rows.append(rf"- (?:{local}|{direct})")
+    match = re.search(r"(?m)^## Plan links\n\n" + "\n".join(legacy_rows) + r"(?=\n\n|\Z)", body)
+    if match:
+        return body[: match.start()] + block + body[match.end() :]
+    return f"{body}\n\n{block}"
+
+
+def git_output(*args, cwd=None):
+    try:
+        return subprocess.run(
+            ["git", "--no-replace-objects", *args],
+            cwd=cwd,
+            capture_output=True,
+            timeout=30,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as error:
+        raise PublicationError(f"Git could not {args[0]} the roadmap. {error}") from error
+
+
+def check_roadmap_branch(branch):
+    try:
+        git_output("check-ref-format", f"refs/heads/{branch}")
+    except PublicationError as error:
+        raise PublicationError(f"Invalid roadmap branch {branch!r}.") from error
+
+
+def prepare_phase_links(path, manifest, branch):
+    if not manifest.repository:
+        raise PublicationError(
+            "Preparing GitHub phase links requires an explicit repository in the manifest."
+        )
+    check_roadmap_branch(branch)
+    data = read_json(path)
+    data["roadmap_branch"] = branch
+    for row in data["issues"]:
+        row["body"] = phase_link_body(manifest, manifest.drafts[row["id"]], branch)
+    return data
+
+
+def verify_linked_manifest(manifest):
+    if not manifest.roadmap_branch:
+        if any(
+            LINKS_BEGIN in draft.body or LINKS_END in draft.body
+            for draft in manifest.drafts.values()
+        ):
+            raise PublicationError(
+                "Generated phase links require roadmap_branch. Regenerate the manifest."
+            )
+        return
+    check_roadmap_branch(manifest.roadmap_branch)
+    for work_id, draft in manifest.drafts.items():
+        if draft.body.rstrip("\r\n") != phase_link_body(manifest, draft, manifest.roadmap_branch):
+            raise PublicationError(
+                f"{work_id} phase links differ from phase_plans. Regenerate and push the manifest."
+            )
+
+
+def verify_pushed_roadmap(github, path, commit):
+    manifest = github.manifest
+    branch = manifest.roadmap_branch
+    root = roadmap_directory(manifest)
+    manifest_path = f"{root}/docs/github-issues.json"
+    required = {
+        f"{root}/{phase}" for draft in manifest.drafts.values() for phase in draft.phase_plans
+    }
+    required.add(manifest_path)
+    try:
+        tree = git_output(
+            "ls-tree", "--full-tree", "-rz", commit, "--", root, cwd=path.absolute().parent
+        )
+    except PublicationError as error:
+        raise PublicationError(
+            f"Fetch {branch!r} into the roadmap checkout to inspect pushed commit {commit}."
+        ) from error
+    files = set()
+    for record in tree.split(b"\0"):
+        if record:
+            metadata, filename = record.split(b"\t", 1)
+            if metadata.startswith((b"100644 blob ", b"100755 blob ")):
+                files.add(os.fsdecode(filename))
+    missing = required - files
+    if missing:
+        raise PublicationError(
+            f"Pushed branch {branch!r} lacks roadmap files: {', '.join(sorted(missing))}."
+        )
+    raw = git_output("show", f"{commit}:{manifest_path}", cwd=path.absolute().parent)
+    try:
+        pushed = json.loads(raw)
+    except ValueError as error:
+        raise PublicationError(
+            f"The issue manifest on pushed branch {branch!r} is invalid JSON."
+        ) from error
+    if pushed != read_json(path):
+        raise PublicationError(
+            f"The local issue manifest differs from pushed branch {branch!r}. Push the prepared manifest first."
+        )
 
 
 def body_digest(body):
@@ -1044,8 +1214,13 @@ def reconcile_dependencies(github, journal, issues, report, previous, verified_i
         )
 
 
-def publish(github, journal, report, retry_missing, previous):  # noqa: PLR0912
+def publish(github, journal, report, retry_missing, previous, manifest_path):  # noqa: PLR0912, PLR0915
     github.preflight()
+    branch = github.manifest.roadmap_branch
+    if branch:
+        commit = github.branch_commit(branch)
+        verify_pushed_roadmap(github, manifest_path, commit)
+        report["roadmap"].update(commit=commit, status="pushed")
     definitions = resolve_metadata(github, report)
     if report["errors"]:
         return
@@ -1109,6 +1284,11 @@ def publish(github, journal, report, retry_missing, previous):  # noqa: PLR0912
         except PublicationError as error:
             report["errors"].append(f"{work_id} field verification: {error}")
     reconcile_dependencies(github, journal, found, report, previous, verified_issues)
+    if branch and not report["errors"]:
+        head = github.branch_commit(branch)
+        if head != commit:
+            verify_pushed_roadmap(github, manifest_path, head)
+        report["roadmap"].update(commit=head, status="verified")
 
 
 def main():
@@ -1117,8 +1297,14 @@ def main():
     parser.add_argument(
         "--repo", help="Explicit GitHub issue destination, using [HOST/]OWNER/REPO."
     )
-    parser.add_argument(
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument(
         "--apply", action="store_true", help="Publish to the matching explicit destination."
+    )
+    operation.add_argument(
+        "--prepare-phase-links",
+        metavar="BRANCH",
+        help="Print a manifest with direct links for the branch to push.",
     )
     parser.add_argument(
         "--retry-missing",
@@ -1145,6 +1331,11 @@ def main():
             args.manifest.name != "github-issues.json" or args.manifest.parent.name != "docs"
         ):
             raise PublicationError("--apply requires the plan's docs/github-issues.json.")
+        if args.prepare_phase_links is not None:
+            data = prepare_phase_links(args.manifest, manifest, args.prepare_phase_links)
+            print(json.dumps(data, indent=2, ensure_ascii=False))
+            return 0
+        verify_linked_manifest(manifest)
         previous = (
             read_manifest(args.previous_manifest, check_paths=False)
             if args.previous_manifest
@@ -1170,7 +1361,9 @@ def main():
                         "Another publisher is already running for this plan."
                     ) from error
                 journal = Journal(directory / ".github-issue-publication.json", manifest)
-                publish(GitHub(manifest), journal, report, args.retry_missing, previous)
+                publish(
+                    GitHub(manifest), journal, report, args.retry_missing, previous, args.manifest
+                )
         except (OSError, PublicationError) as error:
             report["errors"].append(str(error))
     print(json.dumps(report, indent=2))

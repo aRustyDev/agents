@@ -17,6 +17,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 state_path = Path(os.environ["CF_NATIVE_FAKE_GH_STATE"])
 state = json.loads(state_path.read_text())
@@ -93,6 +94,13 @@ if not path:
 elif path == "/labels?per_page=100":
     assert args[2:] == ["--paginate", "--slurp"]
     reply([[{"name": label} for label in ("enhancement", "documentation", "question")]])
+elif path.startswith("/git/ref/heads/"):
+    assert args[2:] == []
+    ref = unquote(path.removeprefix("/git/ref/"))
+    commit = state.get("refs", {}).get(ref)
+    if not commit:
+        sys.exit("gh: Git reference not found (HTTP 404)")
+    reply({"ref": f"refs/{ref}", "object": {"type": "commit", "sha": commit}})
 elif path == "/issues?state=all&per_page=100":
     assert args[2:] == ["--paginate", "--slurp"]
     reply([[issue] for issue in state["issues"]])
@@ -122,7 +130,7 @@ elif re.fullmatch(r"/issues/\d+", path):
         changed = json.load(sys.stdin)
         state["edit_requests"].append([number, changed])
         for field in ("title", "body"):
-            if field in changed:
+            if field in changed and not (field == "body" and state["failure"] == "ignore_body"):
                 issue[field] = changed[field]
         if "type" in changed:
             issue["type"] = {"name": changed["type"]}
@@ -615,10 +623,149 @@ class PublisherTest(unittest.TestCase):
 
     def history_phase(self):
         path = "phase/01-prototype/f-005-event-and-attempt-history.md"
-        plan = self.root / path
+        plan = self.manifest_path.parent.parent / path
         plan.parent.mkdir(parents=True, exist_ok=True)
         plan.write_text("# F-005 · Event history\n", encoding="utf-8")
         return path
+
+    def init_roadmap_checkout(self):
+        self.manifest_path = self.root / ".agents/plans/receipt-runner/docs/github-issues.json"
+        self.manifest_path.parent.mkdir(parents=True)
+        self.journal_path = self.manifest_path.parent.parent / ".github-issue-publication.json"
+        phase = self.history_phase()
+        body = f"Acceptance for event history.\n\n## Plan links\n\n- `.agents/plans/receipt-runner/{phase}`\n\n## Notes\n\nKeep this."
+        self.manifest(draft("W-010", body=body, phase_plans=[phase], milestone="Prototype"))
+        self.git("init", "--quiet", "--initial-branch=main")
+        return phase
+
+    def git(self, *args):
+        result = subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Roadmap Test",
+                "-c",
+                "user.email=roadmap@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+                *args,
+            ],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
+
+    def record_pushed_commit(self, branch="main"):
+        self.git("commit", "--quiet", "-m", "Record roadmap fixture")
+        commit = self.git("rev-parse", "HEAD")
+        self.state = self.remote()
+        self.state["refs"] = {f"heads/{branch}": commit}
+        self.save_remote()
+        return commit
+
+    def prepare_phase_links(self, branch="main"):
+        result = self.cli("--prepare-phase-links", branch)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.manifest_path.write_text(result.stdout, encoding="utf-8")
+        return json.loads(result.stdout)
+
+    def test_pushed_phase_links_update_existing_work_and_verify_readback(self):
+        phase = self.init_roadmap_checkout()
+        first = self.apply()
+        self.state = self.remote()
+        human_note = "\n\nMaintainer notes stay in the issue."
+        self.state["issues"][0]["body"] += human_note
+        self.save_remote()
+        branch = "roadmaps/prototype"
+        expected = f"https://github.com/example/receipt-runner/blob/{branch}/.agents/plans/receipt-runner/{phase}"
+        prepared = self.prepare_phase_links(branch)
+        body = prepared["issues"][0]["body"]
+        self.assertEqual(prepared, self.prepare_phase_links(branch))
+        self.assertEqual(prepared["roadmap_branch"], branch)
+        self.assertIn(f"[`{phase}`]({expected})", body)
+        self.assertNotIn(f"- `.agents/plans/receipt-runner/{phase}`", body)
+        self.assertIn("## Notes\n\nKeep this.", body)
+        self.git("add", ".agents")
+        commit = self.record_pushed_commit(branch)
+        before = self.remote()
+        self.assertEqual(json.loads(self.cli().stdout)["roadmap"]["status"], "pending")
+        self.assertEqual(self.remote(), before)
+        report = self.apply()
+        self.assertEqual(
+            report["roadmap"], {"branch": branch, "commit": commit, "status": "verified"}
+        )
+        entry = report["issues"]["W-010"]
+        self.assertEqual(entry["number"], first["issues"]["W-010"]["number"])
+        self.assertEqual(entry["phase_plan_urls"], {phase: expected})
+        self.assertEqual(entry["fields"]["body"], "verified")
+        after = self.remote()
+        self.assertEqual(after["issues"][0]["body"], issue_body("W-010", body) + human_note)
+        self.assertEqual(after["create_requests"], before["create_requests"])
+        self.assertEqual(
+            after["edit_requests"][len(before["edit_requests"]) :],
+            [[entry["number"], {"body": issue_body("W-010", body) + human_note}]],
+        )
+        self.assertEqual(self.apply()["roadmap"]["status"], "verified")
+        self.assertEqual(self.remote(), after)
+
+    def test_prepared_manifest_requires_the_pushed_manifest_and_files_before_writes(self):
+        phase = self.init_roadmap_checkout()
+        self.git("add", self.manifest_path.relative_to(self.root).as_posix())
+        self.record_pushed_commit()
+        self.prepare_phase_links()
+        before = self.remote()
+        report = self.apply(status=1)
+        self.assertIn(f".agents/plans/receipt-runner/{phase}", report["errors"][0])
+        self.assertEqual(self.remote(), before)
+        self.assertFalse(self.journal_path.exists())
+
+        phase_path = (self.manifest_path.parent.parent / phase).relative_to(self.root)
+        self.git("add", phase_path.as_posix())
+        self.record_pushed_commit()
+        before = self.remote()
+        report = self.apply(status=1)
+        self.assertIn("Push the prepared manifest first", report["errors"][0])
+        self.assertEqual(self.remote(), before)
+        self.assertFalse(self.journal_path.exists())
+
+    def test_unpushed_roadmap_branch_cannot_publish_issues(self):
+        self.init_roadmap_checkout()
+        self.prepare_phase_links("not-yet-pushed")
+        before = self.remote()
+        report = self.apply(status=1)
+        self.assertIn(
+            "Cannot verify the pushed roadmap branch 'not-yet-pushed'", report["errors"][0]
+        )
+        self.assertEqual(self.remote(), before)
+        self.assertFalse(self.journal_path.exists())
+
+    def test_preparation_adopts_an_existing_direct_link_without_repeating_it(self):
+        phase = self.init_roadmap_checkout()
+        url = f"https://github.com/Example/Receipt-Runner/blob/main/.agents/plans/receipt-runner/{phase}"
+        self.manifest(
+            draft("W-010", phase_plans=[phase], body=f"## Plan links\n\n- [Event history]({url})")
+        )
+        prepared = self.prepare_phase_links()
+        body = prepared["issues"][0]["body"]
+        self.assertEqual(body.lower().count(url.lower()), 1)
+        self.assertEqual(body.count("## Phase plans"), 1)
+
+    def test_ignored_link_update_does_not_verify_the_roadmap(self):
+        self.init_roadmap_checkout()
+        self.apply()
+        self.prepare_phase_links()
+        self.git("add", ".agents")
+        self.record_pushed_commit()
+        self.state["failure"] = "ignore_body"
+        self.save_remote()
+        report = self.apply(status=1)
+        self.assertEqual(report["roadmap"]["status"], "pushed")
+        self.assertEqual(report["issues"]["W-010"]["fields"]["body"], "pending")
+        self.assertIn("body: GitHub readback differs", report["errors"][0])
 
     def test_new_manifest_previews_phase_plan_and_second_sync_is_a_no_op(self):
         phase = self.history_phase()
