@@ -70,7 +70,7 @@ class StageWorkflowExecutionTests(unittest.TestCase):
         self.enabled.write_text("true\n")
         self.head = self.root / "controller-head"
         self.head.write_text("d" * 40 + "\n")
-        self.executable(self.bin / "git", '#!/bin/sh\ncat "$HEAD_FILE"\n')
+        self.executable(self.bin / "git", '#!/bin/sh\nif [ "$1" = rev-parse ]; then cat "$HEAD_FILE"; elif [ "$1" = diff ]; then exit 0; else exit 1; fi\n')
         self.executable(self.bin / "gh", '''#!/bin/sh
 case "$2" in
   */actions/variables/REPO_INIT_STAGE_ENABLED) cat "$ENABLED_FILE" ;;
@@ -107,6 +107,43 @@ esac
 
     def operations(self):
         return self.log.read_text().splitlines()
+
+    def use_real_git(self):
+        """Track the synthetic controller so actual index and worktree drift are visible."""
+        (self.bin / "git").unlink()
+        self.env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+                         "GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+                         "GIT_COMMITTER_NAME": "Fixture", "GIT_COMMITTER_EMAIL": "fixture@example.invalid"})
+        def git(*args):
+            return subprocess.run(["git", *args], cwd=self.root, env=self.env, text=True,
+                                  capture_output=True, check=True).stdout.strip()
+        git("init", "-q")
+        git("add", ".github")
+        git("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+        self.env["GITHUB_SHA"] = git("rev-parse", "HEAD")
+
+    def test_staged_controller_drift_in_authorization_stops_before_download(self):
+        self.executable(self.adapters / "authorize", '''#!/bin/sh
+echo authorize >> "$OPERATIONS"
+printf '\\n# drift\\n' >> .github/scripts/repo-init-stage.py
+git add .github/scripts/repo-init-stage.py
+cat "$CURRENT_RECORD"
+''')
+        self.use_real_git()
+        result = self.run_step("Recheck eligibility after approval and queueing")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize"])
+
+    def test_unstaged_controller_drift_in_integration_stops_before_receipt(self):
+        self.executable(self.adapters / "integrate", '''#!/bin/sh
+echo integrate >> "$OPERATIONS"
+printf '\\n# drift\\n' >> .github/scripts/repo-init-stage.py
+''')
+        self.use_real_git()
+        self.prepare()
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate"])
 
     def test_successful_stage_sequence_records_only_after_serving_check(self):
         workflow = WORKFLOW.read_text()
