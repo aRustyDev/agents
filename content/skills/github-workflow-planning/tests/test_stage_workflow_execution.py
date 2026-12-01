@@ -68,7 +68,9 @@ class StageWorkflowExecutionTests(unittest.TestCase):
         self.current.write_text(json.dumps(self.record))
         self.enabled = self.root / "enabled"
         self.enabled.write_text("true\n")
-        self.executable(self.bin / "git", '#!/bin/sh\nprintf "%s\\n" "$GITHUB_SHA"\n')
+        self.head = self.root / "controller-head"
+        self.head.write_text("d" * 40 + "\n")
+        self.executable(self.bin / "git", '#!/bin/sh\ncat "$HEAD_FILE"\n')
         self.executable(self.bin / "gh", '''#!/bin/sh
 case "$2" in
   */actions/variables/REPO_INIT_STAGE_ENABLED) cat "$ENABLED_FILE" ;;
@@ -86,7 +88,8 @@ esac
                     "STAGE_RUN_ID": "30", "STAGE_RUN_ATTEMPT": "2",
                     "REQUEST_ID": "request-1", "PREVIOUS": json.dumps(self.record),
                     "FIXTURE_ARCHIVE": str(self.archive), "OPERATIONS": str(self.log),
-                    "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled)}
+                    "CURRENT_RECORD": str(self.current), "ENABLED_FILE": str(self.enabled),
+                    "HEAD_FILE": str(self.head)}
 
     def executable(self, path, content):
         path.write_text(content)
@@ -151,6 +154,52 @@ esac
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Bundle bytes changed before deployment", result.stderr)
         self.assertEqual(self.operations(), ["authorize", "authorize"])
+
+    def test_post_queue_authorization_checkout_change_stops_before_download(self):
+        self.executable(self.adapters / "authorize", '#!/bin/sh\necho authorize >> "$OPERATIONS"\nprintf "%040d\\n" 0 > "$HEAD_FILE"\ncat "$CURRENT_RECORD"\n')
+        result = self.run_step("Recheck eligibility after approval and queueing")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize"])
+
+    def test_pre_write_authorization_checkout_change_cannot_deploy(self):
+        self.prepare()
+        self.executable(self.adapters / "authorize", '#!/bin/sh\necho authorize >> "$OPERATIONS"\nprintf "%040d\\n" 0 > "$HEAD_FILE"\ncat "$CURRENT_RECORD"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "authorize"])
+
+    def test_integration_checkout_change_cannot_run_later_adapters(self):
+        self.prepare()
+        self.executable(self.adapters / "integrate", '#!/bin/sh\necho integrate >> "$OPERATIONS"\nprintf "%040d\\n" 0 > "$HEAD_FILE"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate"])
+
+    def test_final_authorization_checkout_change_cannot_record_evidence(self):
+        self.prepare()
+        counter = self.root / "authorization-count"
+        counter.write_text("0\n")
+        self.env["AUTH_COUNT_FILE"] = str(counter)
+        self.executable(self.adapters / "authorize", '''#!/bin/sh
+echo authorize >> "$OPERATIONS"
+count=$(cat "$AUTH_COUNT_FILE")
+count=$((count + 1))
+printf '%s\\n' "$count" > "$AUTH_COUNT_FILE"
+if [ "$count" -eq 2 ]; then printf '%040d\\n' 0 > "$HEAD_FILE"; fi
+cat "$CURRENT_RECORD"
+''')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate",
+                                             "verify-serving", "authorize"])
+
+    def test_record_evidence_checkout_change_fails_job_after_recording(self):
+        self.prepare()
+        self.executable(self.adapters / "record-evidence", '#!/bin/sh\necho record-evidence >> "$OPERATIONS"\nprintf "%040d\\n" 0 > "$HEAD_FILE"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "authorize", "deploy", "integrate",
+                                             "verify-serving", "authorize", "record-evidence"])
 
     def test_changed_artifact_stops_before_deploy(self):
         result = self.run_step("Recheck eligibility after approval and queueing")
