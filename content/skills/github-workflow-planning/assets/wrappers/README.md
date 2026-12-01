@@ -15,8 +15,12 @@ used only those source bytes or did not switch revisions temporarily; trusted
 producer provenance remains required. Supply a read-only, project-specific check in each script.
 Build must write `build-bundle.tar` at the repository root. Build and security
 return the foundation gate's `build` and `security` lane verdicts respectively.
-Configure the caller declaration, selector, job names, and gate dependencies for
-those lane IDs. A build also returns the uploaded artifact ID and archive digest.
+Each starter runs one Linux job and reports the fixed cell `linux`; declare
+`["linux"]` for each selected lane. If adapting a job or cell identity, update
+the job, its reported cell, and the declaration together. Do not copy a caller's
+unverified expected cell list into a success verdict. Configure the caller
+declaration, selector, job names, and gate dependencies for those lane IDs. A
+build also returns the uploaded artifact ID and archive digest.
 An uploaded bundle by itself is not sufficient deployment provenance. The
 trusted producer owner must attest the exact bundle and include its repository,
 workflow, run ID and attempt, verified source SHA, artifact ID, and archive
