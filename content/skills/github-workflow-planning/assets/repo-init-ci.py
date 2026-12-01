@@ -149,14 +149,41 @@ def changed_paths(event_name, event):
         return base, head, None
 
 
+MAX_GLOB_VARIANTS = 256
+
+
+class PathPatternUncertain(Exception):
+    """A bounded recursive-glob expansion could not establish a match."""
+
+
 def matches(path, pattern):
-    if fnmatch.fnmatchcase(path, pattern):
-        return True
-    # A recursive glob includes files directly in its parent directory, including
-    # the repository root for patterns such as **/*.toml.
-    if pattern.startswith("**/") and matches(path, pattern[3:]):
-        return True
-    return "/**/" in pattern and matches(path, pattern.replace("/**/", "/", 1))
+    # Each recursive directory component can match zero directories. Explore
+    # each choice independently; removing only the first misses later empty
+    # components when an earlier one matches a nonempty directory.
+    pending, seen = [pattern], set()
+
+    def enqueue(candidate):
+        if candidate not in seen:
+            if len(seen) + len(pending) >= MAX_GLOB_VARIANTS:
+                raise PathPatternUncertain
+            pending.append(candidate)
+
+    while pending:
+        candidate = pending.pop()
+        if candidate in seen:
+            continue
+        if len(seen) >= MAX_GLOB_VARIANTS:
+            raise PathPatternUncertain
+        seen.add(candidate)
+        if fnmatch.fnmatchcase(path, candidate):
+            return True
+        if candidate.startswith("**/"):
+            enqueue(candidate[3:])
+        # Lookahead includes overlapping components such as /**/**/.
+        for match in re.finditer(r"(?=/\*\*/)", candidate):
+            offset = match.start()
+            enqueue(candidate[:offset] + "/" + candidate[offset + 4:])
+    return False
 
 
 def identity(args):
@@ -177,10 +204,17 @@ def select(args):
         paths = None
         reason = "full diff unavailable"
     decisions = []
-    for lane in lanes:
-        applicable = args.event_name in lane["events"]
-        selected = applicable and (paths is None or any(matches(path, pattern) for path in paths for pattern in lane["paths"]))
-        decisions.append({"id": lane["id"], "decision": "expected" if selected else "excluded", "reason": reason if selected or applicable else "event not applicable", "cells": lane["cells"] if selected else []})
+    try:
+        for lane in lanes:
+            applicable = args.event_name in lane["events"]
+            selected = applicable and (paths is None or any(matches(path, pattern) for path in paths for pattern in lane["paths"]))
+            decisions.append({"id": lane["id"], "decision": "expected" if selected else "excluded", "reason": reason if selected or applicable else "event not applicable", "cells": lane["cells"] if selected else []})
+    except PathPatternUncertain:
+        # No lane exclusions are justified when a path pattern could not be
+        # evaluated within the bound. Keep non-applicable events excluded.
+        decisions = [{"id": lane["id"], "decision": "expected" if args.event_name in lane["events"] else "excluded",
+                      "reason": "path pattern expansion limit" if args.event_name in lane["events"] else "event not applicable",
+                      "cells": lane["cells"] if args.event_name in lane["events"] else []} for lane in lanes]
     plan = {"version": 1, **identity(args), "base": base, "head": head, "decisions": decisions}
     Path(args.output).write_text(json.dumps(plan, separators=(",", ":")) + "\n", encoding="utf-8")
 

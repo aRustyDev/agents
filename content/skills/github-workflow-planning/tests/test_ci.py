@@ -213,6 +213,47 @@ class WorkflowGateTests(unittest.TestCase):
         decisions = {d["id"]: d for d in self.select(head)["decisions"]}
         self.assertEqual(decisions["test"]["decision"], "expected")
 
+    def test_multiple_recursive_globs_select_each_zero_directory_combination(self):
+        self.lanes["lanes"][0]["paths"] = ["src/**/tests/**/file.py"]
+        self.json("lanes.json", self.lanes)
+        previous = self.base
+        for path in ("src/pkg/tests/file.py", "src/tests/unit/file.py",
+                     "src/tests/file.py", "src/pkg/tests/unit/file.py"):
+            with self.subTest(path=path):
+                self.write(path, "fixture\n")
+                head = self.commit()
+                decisions = {d["id"]: d for d in self.select(head, "push", base=previous)["decisions"]}
+                self.assertEqual(decisions["test"]["decision"], "expected")
+                self.assertEqual(decisions["docs"]["decision"], "excluded")
+                previous = head
+        self.write("docs/other.md", "docs only\n")
+        head = self.commit()
+        decisions = {d["id"]: d for d in self.select(head, "push", base=previous)["decisions"]}
+        self.assertEqual(decisions["test"]["decision"], "excluded")
+        self.assertEqual(decisions["docs"]["decision"], "expected")
+
+    def test_recursive_glob_expansion_limit_selects_all_applicable_lanes(self):
+        self.lanes["lanes"][0]["paths"] = ["src" + "".join(f"/**/p{i}" for i in range(10)) + "/file.py"]
+        self.json("lanes.json", self.lanes)
+        self.write("unrelated.txt", "fixture\n")
+        head = self.commit()
+        decisions = self.select(head, "push")["decisions"]
+        self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "path pattern expansion limit"
+                            for d in decisions))
+
+    def test_adjacent_recursive_globs_include_zero_and_nested_directories(self):
+        self.lanes["lanes"][0]["paths"] = ["src/**/**/target.py"]
+        self.json("lanes.json", self.lanes)
+        previous = self.base
+        for path in ("src/target.py", "src/pkg/target.py", "src/pkg/tests/target.py"):
+            with self.subTest(path=path):
+                self.write(path, "fixture\n")
+                head = self.commit()
+                decisions = {d["id"]: d for d in self.select(head, "push", base=previous)["decisions"]}
+                self.assertEqual(decisions["test"]["decision"], "expected")
+                self.assertEqual(decisions["docs"]["decision"], "excluded")
+                previous = head
+
     def test_changed_gitlinks_select_all_even_when_git_config_ignores_submodules(self):
         self.lanes["lanes"][0]["paths"] = ["vendor/module/**"]
         self.json("lanes.json", self.lanes)
