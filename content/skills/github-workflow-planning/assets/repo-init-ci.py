@@ -45,7 +45,47 @@ def lanes_from(path):
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+    return subprocess.check_output(["git", "--no-replace-objects", *args], stderr=subprocess.DEVNULL)
+
+
+def valid_sha(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None and value != "0" * 40
+
+
+def verify_checkout_event(event_name, event, tested_sha):
+    if not valid_sha(tested_sha):
+        fail("Invalid tested checkout SHA")
+    try:
+        checked_out = git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    except (subprocess.CalledProcessError, OSError, UnicodeError):
+        fail("Cannot verify checked-out HEAD")
+    if checked_out != tested_sha:
+        fail("Checked-out HEAD does not match tested SHA")
+
+    if event_name == "pull_request":
+        message = ("PR checkout does not match the event base and head. Wait for GitHub's merge ref to refresh, "
+                   "then trigger a fresh PR event; rerunning this stale event may reuse its SHA.")
+        try:
+            base = event["pull_request"]["base"]["sha"]
+            head = event["pull_request"]["head"]["sha"]
+            if not valid_sha(base) or not valid_sha(head):
+                fail(message)
+            # Read the immutable commit object rather than resolving the mutable
+            # PR merge ref, which may advance after this run was scheduled.
+            raw = git("cat-file", "commit", tested_sha)
+            headers = raw.split(b"\n\n", 1)[0].splitlines()
+            parents = [line[7:].decode("ascii") for line in headers if line.startswith(b"parent ")]
+            if parents != [base, head]:
+                fail(message)
+        except (KeyError, TypeError, subprocess.CalledProcessError, OSError, UnicodeError):
+            fail(message)
+    elif event_name == "push":
+        if not isinstance(event, dict) or not valid_sha(event.get("after")) or event["after"] != tested_sha:
+            fail("Push event after SHA does not match the tested checkout")
+    elif event_name == "merge_group":
+        group = event.get("merge_group") if isinstance(event, dict) else None
+        if not isinstance(group, dict) or not valid_sha(group.get("head_sha")) or group["head_sha"] != tested_sha:
+            fail("Merge group head SHA does not match the tested checkout")
 
 
 def changed_paths(event_name, event):
@@ -115,8 +155,11 @@ def identity(args):
 
 
 def select(args):
+    # A failed revalidation must not leave an earlier plan available to the gate.
+    Path(args.output).unlink(missing_ok=True)
     lanes = lanes_from(args.lanes)
     event = read_json(args.event)
+    verify_checkout_event(args.event_name, event, args.tested_sha)
     try:
         base, head, paths = changed_paths(args.event_name, event)
         reason = "full diff unavailable" if paths is None else "complete diff"

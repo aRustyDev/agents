@@ -49,8 +49,18 @@ coverage through ordered exclusions, `branches-ignore`, or default branch
 names containing GitHub glob metacharacters; use an explicit literal
 default-branch inclusion or an unfiltered branch trigger. Record
 selection commits separately from the SHA actually checked
-out and tested; ordinary pull-request CI can test GitHub's synthetic merge
-commit. The caller must include `pull_request`, `push`, and
+out and tested. For a pull request, require the checked-out tested commit to
+have exactly the event's base and head commits as its ordered parents. GitHub
+can deliver an `edited` event for a retarget while `GITHUB_SHA` still names
+the previous synthetic merge; fail the selector and gate rather than reporting
+success for the wrong checkout. Wait for GitHub's PR merge ref to refresh and
+trigger a fresh PR event, such as another title edit. Rerunning the stale run
+may retain its original event SHA. This checks coherence with the event snapshot,
+not whether the PR or base changed after the event. Push and merge-group
+checkouts must match the event's after SHA and merge-group head SHA respectively;
+a branch-deletion push has no commit to test and fails closed. A manual run
+checks its checkout but has no equivalent event SHA binding. Ordinary
+pull-request CI can test GitHub's synthetic merge commit. The caller must include `pull_request`, `push`, and
 `workflow_dispatch`; include `merge_group` when a merge queue is selected.
 
 ## Gate and evidence
