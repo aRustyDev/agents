@@ -1,4 +1,6 @@
 import importlib.util
+import base64
+import copy
 import io
 import json
 from pathlib import Path
@@ -48,10 +50,17 @@ class ArtifactTests(unittest.TestCase):
         if arguments[0] == 'attestation':
             self.assertIn('--signer-workflow', arguments)
             self.assertIn('--signer-digest', arguments)
-            return json.dumps([{'verificationResult': {'signature': {'certificate': self.certificate},
-                                                      'statement': {'predicateType': self.args.predicate_type,
-                                                                    'predicate': self.predicate,
-                                                                    'subject': [{'digest': {'sha256': module.digest(b'verified bytes')}}]}}}]).encode()
+            statement = {'predicateType': self.args.predicate_type, 'predicate': self.predicate,
+                         'subject': [{'digest': {'sha256': module.digest(b'verified bytes')}}]}
+            encoded = lambda value: base64.b64encode(value).decode('ascii')
+            signed_bundle = {'mediaType': 'application/vnd.dev.sigstore.bundle.v0.3+json',
+                             'verificationMaterial': {'certificate': {'rawBytes': encoded(b'fixture cert')}},
+                             'dsseEnvelope': {'payloadType': 'application/vnd.in-toto+json',
+                                              'payload': encoded(json.dumps(statement).encode()),
+                                              'signatures': [{'sig': encoded(b'fixture signature')}]}}
+            return json.dumps([{'attestation': {'bundle': signed_bundle},
+                                'verificationResult': {'signature': {'certificate': self.certificate},
+                                                       'statement': statement}}]).encode()
         if arguments[-1].endswith('/zip'):
             return self.archive
         if arguments[-1] == 'repos/org/repo':
@@ -191,7 +200,7 @@ class ArtifactTests(unittest.TestCase):
                     with self.assertRaisesRegex(module.VerificationError, error):
                         module.verify(self.args)
                 self.assertEqual(calls, 2)
-                for output in ('bundle', 'verified-attestation.json', 'artifact-record.json'):
+                for output in ('bundle', 'verified-attestation.json', 'attestation-identity.json', 'artifact-record.json'):
                     self.assertFalse((Path(self.temp.name) / output).exists())
 
     def test_verifies_separate_archive_and_bundle_and_pinned_signer(self):
@@ -200,6 +209,50 @@ class ArtifactTests(unittest.TestCase):
         record = json.loads((Path(self.temp.name) / 'artifact-record.json').read_text())
         self.assertEqual(record['bundle_sha256'], module.digest(b'verified bytes'))
         self.assertNotEqual(record['archive_sha256'], 'sha256:' + record['bundle_sha256'])
+
+    def test_versioned_attestation_identity_has_stable_binary_framing(self):
+        entry = {'attestation': {'bundle': {
+            'mediaType': 'application/vnd.dev.sigstore.bundle.v0.3+json',
+            'verificationMaterial': {'certificate': {'rawBytes': 'Y2VydA=='}},
+            'dsseEnvelope': {'payloadType': 'application/vnd.in-toto+json',
+                             'payload': 'eyJvayI6dHJ1ZX0=', 'signatures': [{'sig': 'c2ln'}]}}},
+                 'verificationResult': {'statement': {'ok': True},
+                                        'verifiedTimestamps': [{'timestamp': '2026-11-30T20:00:00-05:00'}]}}
+        identity = module.attestation_identity(entry)
+        self.assertEqual(identity, {'scheme': 'dsse-cert-sha256-v1',
+                                    'digest': 'sha256:1859e676d7e4ff9c2fedda2adb96664368c001887af2063da6e9ec9a136cecad'})
+        entry['verificationResult']['verifiedTimestamps'][0]['timestamp'] = '2026-12-01T01:00:00Z'
+        entry['attestation']['bundle_url'] = 'https://example.invalid/changed-ephemeral-url'
+        self.assertEqual(module.attestation_identity(entry), identity)
+        for part, value in (('sig', 'bmV3'), ('rawBytes', 'bmV3')):
+            changed = copy.deepcopy(entry)
+            bundle = changed['attestation']['bundle']
+            target = bundle['dsseEnvelope']['signatures'][0] if part == 'sig' else bundle['verificationMaterial']['certificate']
+            target[part] = value
+            self.assertNotEqual(module.attestation_identity(changed), identity)
+
+    def test_attestation_identity_rejects_ambiguous_or_inconsistent_material(self):
+        entry = json.loads(self.response('attestation', 'verify', '--signer-workflow', '--signer-digest'))[0]
+        for kind in ('multiple signatures', 'wrong payload', 'bad base64', 'empty certificate',
+                     'unsupported bundle', 'duplicate payload key'):
+            with self.subTest(kind=kind):
+                changed = copy.deepcopy(entry)
+                bundle = changed['attestation']['bundle']
+                envelope = bundle['dsseEnvelope']
+                if kind == 'multiple signatures':
+                    envelope['signatures'].append({'sig': 'c2ln'})
+                elif kind == 'wrong payload':
+                    envelope['payload'] = base64.b64encode(b'{"unexpected":true}').decode()
+                elif kind == 'bad base64':
+                    envelope['signatures'][0]['sig'] = '%%%'
+                elif kind == 'empty certificate':
+                    bundle['verificationMaterial']['certificate']['rawBytes'] = ''
+                elif kind == 'unsupported bundle':
+                    bundle['mediaType'] = 'application/vnd.dev.sigstore.bundle.v0.2+json'
+                else:
+                    envelope['payload'] = base64.b64encode(b'{"ok":true,"ok":false}').decode()
+                with self.assertRaises(module.VerificationError):
+                    module.attestation_identity(changed)
 
     def test_rejects_vulnerable_or_unparseable_cli_before_api_requests(self):
         for version in (b'gh version 2.101.0 (2026-08-01)\n',
@@ -230,7 +283,7 @@ class ArtifactTests(unittest.TestCase):
         self.predicate['producer_attempt'] = '1'
         with self.assertRaises(module.VerificationError):
             self.verify()
-        for name in ('bundle', 'verified-attestation.json', 'artifact-record.json'):
+        for name in ('bundle', 'verified-attestation.json', 'attestation-identity.json', 'artifact-record.json'):
             self.assertFalse((Path(self.temp.name) / name).exists())
 
     def test_rejects_failed_or_wrong_workflow_attempt(self):

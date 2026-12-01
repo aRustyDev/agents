@@ -137,10 +137,12 @@ def verify(policy_path, authorization_path, repository, repository_id):
                     "archive_sha256": "sha256:" + auth["archive_sha256"], "bundle_sha256": auth["bundle_sha256"]}
         require(record == expected, "Verified artifact differs from authorization")
         require(sha256_file(result_dir / "bundle") == auth["bundle_sha256"], "Verified bundle differs from authorization")
-        attestation_path = result_dir / "verified-attestation.json"
-        # This pins the exact verifier output bytes, not an independent signature.
-        require(attestation_path.stat().st_size <= 8 * 1024 * 1024
-                and "sha256:" + sha256_file(attestation_path) == auth["attestation_digest"],
+        identity = read_object(result_dir / "attestation-identity.json", 1024)
+        # The verifier checks the signature and derives this versioned identity;
+        # this comparison is not an independent signature verification.
+        require(set(identity) == {"scheme", "digest"}
+                and identity.get("scheme") == "dsse-cert-sha256-v1"
+                and identity.get("digest") == auth["attestation_digest"],
                 "Verified attestation differs from authorization")
 
 

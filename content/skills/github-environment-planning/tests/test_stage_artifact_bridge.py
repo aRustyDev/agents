@@ -3,6 +3,7 @@
 The fake gh command does not authenticate signatures or qualify the signer.
 """
 import hashlib
+import base64
 import importlib.util
 import io
 import json
@@ -100,9 +101,19 @@ else:
         (self.root / name).write_text(json.dumps(value), encoding="utf-8")
 
     def write_attestation(self):
+        b64 = lambda value: base64.b64encode(value).decode('ascii')
+        statement = json.dumps(self.attestation['verificationResult']['statement']).encode()
+        signature, certificate = b'fixture signature', b'fixture certificate'
+        self.attestation['attestation'] = {'bundle': {
+            'mediaType': 'application/vnd.dev.sigstore.bundle.v0.3+json',
+            'verificationMaterial': {'certificate': {'rawBytes': b64(certificate)}},
+            'dsseEnvelope': {'payloadType': 'application/vnd.in-toto+json',
+                             'payload': b64(statement), 'signatures': [{'sig': b64(signature)}]}}}
         self.write("verified.json", [self.attestation])
-        output = (json.dumps(self.attestation, sort_keys=True) + "\n").encode()
-        self.auth["attestation_digest"] = "sha256:" + digest(output)
+        preimage = b'repo-init-attestation-dsse-cert-v1\0'
+        for part in (b'application/vnd.in-toto+json', statement, signature, certificate):
+            preimage += len(part).to_bytes(8, 'big') + part
+        self.auth["attestation_digest"] = "sha256:" + digest(preimage)
 
     def verify(self):
         self.write("policy.json", self.policy)
@@ -115,6 +126,23 @@ else:
         calls = [json.loads(line) for line in (self.root / "calls").read_text().splitlines()]
         self.assertTrue(any(call[0] == "attestation" for call in calls))
         self.assertTrue(any(call[-1].endswith("/attempts/2") for call in calls))
+
+    def test_timezone_and_ephemeral_output_metadata_do_not_change_verified_identity(self):
+        self.verify()
+        self.attestation['verificationResult']['verifiedTimestamps'] = [{'timestamp': '2026-12-01T01:00:00Z'}]
+        self.attestation['attestation']['bundle_url'] = 'https://example.invalid/new-url'
+        self.write('verified.json', [self.attestation])
+        self.verify()
+
+    def test_changed_signed_material_is_rejected_by_owner_digest(self):
+        self.verify()
+        envelope = self.attestation['attestation']['bundle']['dsseEnvelope']
+        envelope['signatures'][0]['sig'] = base64.b64encode(b'different signature').decode()
+        self.write('verified.json', [self.attestation])
+        # Fake gh returns this output without cryptography; the owner digest
+        # still prevents a different signed envelope from passing the bridge.
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()
 
     def test_authorized_pr_is_forwarded_and_validated_for_push(self):
         self.auth['pull_request'] = '5'

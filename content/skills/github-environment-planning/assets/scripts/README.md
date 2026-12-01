@@ -16,7 +16,8 @@ are `--repo`, `--repository-id`, `--run`, `--attempt`, `--artifact`,
 `--workflow-id`, `--source-sha`, `--signer-workflow`, `--signer-digest`,
 `--predicate-type`, `--bundle-path`, and `--output-dir`. The output directory
 must already exist and be private to this invocation. On success it contains
-`bundle`, `verified-attestation.json`, and `artifact-record.json`.
+`bundle`, `verified-attestation.json`, `attestation-identity.json`, and
+`artifact-record.json`.
 For a `pull_request` producer, `--pull-request` must be the independently
 authorized positive decimal PR number. For a `workflow_dispatch` producer,
 `--producer-ref` must be an independently reviewed full branch ref such as
@@ -123,15 +124,25 @@ python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
   --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
 ```
 
-The authorized `attestation_digest` is `sha256:` plus the SHA-256 of the exact
-bytes of `verified-attestation.json` emitted by this version of
-`verify-artifact.py`: the selected verified result serialized with Python
-`json.dumps(result, sort_keys=True)`, UTF-8 encoded, followed by one newline.
-The authorization owner must obtain this digest from a trusted verification of
-the same signed statement. This digest identifies a local verifier output; it
-is not itself a signature, and GitHub CLI output or serialization can change.
-Any differing result blocks the bridge. Pin and qualify the CLI and verifier
-versions before relying on this contract.
+The authorized `attestation_digest` must equal `digest` from a trusted
+verification's `attestation-identity.json`, whose `scheme` is
+`dsse-cert-sha256-v1`. This identity is derived only after `gh` verifies the
+selected attestation and the script checks its repository, workflow, attempt,
+subject, and signed predicate. The identity hashes the ASCII domain
+`repo-init-attestation-dsse-cert-v1` followed by a zero byte, then the payload
+type, decoded DSSE payload, decoded signature, and DER signing certificate, in
+that order. Each component is preceded by its unsigned eight-byte big-endian
+length. The current implementation accepts only Sigstore v0.3 bundles with
+one signature, a single leaf certificate, and an in-toto JSON payload matching
+the CLI's verified statement. Other forms fail closed. Dynamic CLI output such
+as timestamps and retrieval URLs is excluded; this digest identifies signed
+material and is not itself a signature or independent signer-job proof.
+
+This scheme replaces the earlier hash of all `verified-attestation.json` bytes;
+old authorizations must be reissued after trusted verification and are not
+accepted through a legacy fallback. The owner must adopt and independently
+qualify this versioned identity and the reviewed CLI and verifier builds before
+relying on it. The signed source field remains a producer assertion.
 
 Run the bridge in preflight and again after approval and queueing, before the
 first target write, with freshly verified live authorization each time. A caller

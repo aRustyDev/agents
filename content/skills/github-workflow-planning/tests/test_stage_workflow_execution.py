@@ -3,6 +3,7 @@
 These tests check workflow wiring, not GitHub protections or adapter authority.
 """
 import hashlib
+import base64
 import json
 import os
 from pathlib import Path
@@ -111,13 +112,23 @@ urllib.request.build_opener = lambda *handlers: Opener()
         certificate = {"runInvocationURI": "https://github.com/fixture/repo/actions/runs/30/attempts/1",
                        "sourceRepositoryIdentifier": "1", "sourceRepositoryURI": "https://github.com/fixture/repo",
                        "sourceRepositoryDigest": "d" * 40}
-        attestation = {"verificationResult": {"signature": {"certificate": certificate},
-                       "statement": {"predicateType": self.policy["predicate_type"], "predicate": predicate,
-                                     "subject": [{"digest": {"sha256": self.record["bundle_sha256"]}}]}}}
+        statement = {"predicateType": self.policy["predicate_type"], "predicate": predicate,
+                     "subject": [{"digest": {"sha256": self.record["bundle_sha256"]}}]}
+        payload, signature, cert_bytes = json.dumps(statement).encode(), b"fixture signature", b"fixture certificate"
+        b64 = lambda value: base64.b64encode(value).decode("ascii")
+        attestation = {"attestation": {"bundle": {
+            "mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+            "verificationMaterial": {"certificate": {"rawBytes": b64(cert_bytes)}},
+            "dsseEnvelope": {"payloadType": "application/vnd.in-toto+json", "payload": b64(payload),
+                             "signatures": [{"sig": b64(signature)}]}}},
+            "verificationResult": {"signature": {"certificate": certificate}, "statement": statement}}
         self.attestation = self.root / "attestation.json"
         self.attestation.write_text(json.dumps([attestation]))
-        self.record["attestation_digest"] = "sha256:" + hashlib.sha256(
-            (json.dumps(attestation, sort_keys=True) + "\n").encode()).hexdigest()
+        identity = hashlib.sha256(b"repo-init-attestation-dsse-cert-v1\0")
+        for part in (b"application/vnd.in-toto+json", payload, signature, cert_bytes):
+            identity.update(len(part).to_bytes(8, "big"))
+            identity.update(part)
+        self.record["attestation_digest"] = "sha256:" + identity.hexdigest()
         (self.root / "repo.json").write_text(json.dumps({"id": 1, "full_name": "fixture/repo"}))
         (self.root / "run.json").write_text(json.dumps({"id": 30, "run_attempt": 1, "workflow_id": 40,
             "status": "completed", "conclusion": "success", "event": "push", "head_sha": "d" * 40}))
