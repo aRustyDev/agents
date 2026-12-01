@@ -41,7 +41,21 @@ gitlink in the parent repository, so its nested changed paths are unknown and
 the selector runs all applicable lanes. Manual and merge-queue runs select all
 applicable lanes. Recursive path components can match zero directories; when
 their evaluation reaches the selector's bounded expansion, it runs all
-applicable lanes and records the fallback reason. Keep the entrypoint active
+applicable lanes and records the fallback reason.
+
+Lane paths follow a deliberately bounded subset of [GitHub's path filter
+syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#filter-pattern-cheat-sheet):
+`*` matches within one directory, `**` crosses directories, `?` makes the
+preceding literal or character class optional, and `+` repeats it one or more
+times. Simple ASCII alphanumeric classes and ranges are supported. Escape
+literal special characters with `\`. Unlike the previous Python `fnmatch`
+behavior, a single `*` does not cross `/`; use `**` for nested paths.
+Ordered negation, extended globs, malformed classes, ambiguous escapes, or
+quantifiers on wildcards or separators are not interpreted. If any applicable
+lane uses such a pattern, or evaluation exceeds a work limit, the selector
+selects every applicable lane and records why, even if another pattern matched.
+
+Keep the entrypoint active
 for docs-only and out-of-scope changes: do not put `paths` or `paths-ignore`
 on the caller's `pull_request` or `push` trigger. Configure the PR activity
 types explicitly to include `opened`, `synchronize`, `reopened`, and `edited`,

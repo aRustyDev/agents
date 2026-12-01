@@ -232,6 +232,89 @@ class WorkflowGateTests(unittest.TestCase):
         self.assertEqual(decisions["test"]["decision"], "excluded")
         self.assertEqual(decisions["docs"]["decision"], "expected")
 
+    def test_github_optional_and_repeated_characters_use_real_changed_paths(self):
+        self.lanes["lanes"][0]["paths"] = ["*.jsx?", "src/a[0-9]+.txt"]
+        self.json("lanes.json", self.lanes)
+        previous = self.base
+        for path in ("page.js", "page.jsx", "src/a1.txt", "src/a11.txt"):
+            with self.subTest(path=path):
+                self.write(path, "fixture\n")
+                head = self.commit()
+                decisions = {d["id"]: d for d in self.select(head, "push", base=previous)["decisions"]}
+                self.assertEqual(decisions["test"]["decision"], "expected")
+                self.assertEqual(decisions["docs"]["decision"], "excluded")
+                previous = head
+        self.write("src/a.txt", "not matched\n")
+        head = self.commit()
+        decisions = {d["id"]: d for d in self.select(head, "push", base=previous)["decisions"]}
+        self.assertEqual(decisions["test"]["decision"], "excluded")
+
+    def test_single_star_stays_in_directory_and_escapes_are_literal(self):
+        self.lanes["lanes"][0]["paths"] = ["src/*.py", r"src/literal\+\?.txt"]
+        self.json("lanes.json", self.lanes)
+        previous = self.base
+        for path, expected in (("src/direct.py", "expected"), ("src/nested/deep.py", "excluded"),
+                               ("src/literal+?.txt", "expected"), ("src/literalX.txt", "excluded")):
+            with self.subTest(path=path):
+                self.write(path, "fixture\n")
+                head = self.commit()
+                decisions = {d["id"]: d for d in self.select(head, "push", base=previous)["decisions"]}
+                self.assertEqual(decisions["test"]["decision"], expected)
+                previous = head
+
+    def test_unsupported_path_patterns_fallback_before_short_circuit_or_empty_diff(self):
+        self.lanes["lanes"].append({"id": "pr-only", "job": "pr-only", "workflow": ".github/workflows/pr-only.yml",
+                                    "check": "pr-only", "events": ["pull_request"], "paths": ["pr/**"],
+                                    "cells": ["linux"]})
+        previous = self.base
+        for index, pattern in enumerate(("!docs/**", "src/{a,b}.py", "src/[!a].py", "src/[z-a].py",
+                                         "src/file\\", "src/*?.txt", "src/x??.txt")):
+            with self.subTest(pattern=pattern):
+                self.lanes["lanes"][0]["paths"] = ["**", pattern]
+                self.json("lanes.json", self.lanes)
+                self.write(f"input-{index}.txt", "fixture\n")
+                head = self.commit()
+                for base in (head, previous):
+                    decisions = {d["id"]: d for d in self.select(head, "push", base=base)["decisions"]}
+                    for lane in ("test", "docs"):
+                        self.assertEqual(decisions[lane]["decision"], "expected")
+                        self.assertEqual(decisions[lane]["reason"], "unsupported path pattern")
+                    self.assertEqual(decisions["pr-only"]["decision"], "excluded")
+                    self.assertEqual(decisions["pr-only"]["reason"], "event not applicable")
+                previous = head
+
+    def test_oversized_pattern_selects_all_applicable_lanes(self):
+        self.lanes["lanes"][0]["paths"] = ["x" * 1025]
+        self.json("lanes.json", self.lanes)
+        self.write("unrelated.txt", "fixture\n")
+        head = self.commit()
+        decisions = self.select(head, "push")["decisions"]
+        self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "path pattern evaluation limit"
+                            for d in decisions))
+
+    def test_aggregate_matching_budget_falls_back_on_real_diff(self):
+        # Each path/pattern comparison is cheap; the shared total is bounded.
+        self.lanes["lanes"][0]["paths"] = [f"missing-{i}/**" for i in range(30)]
+        self.json("lanes.json", self.lanes)
+        self.write("unrelated.txt", "fixture\n")
+        head = self.commit()
+        self.json("event.json", {"before": self.base, "after": head})
+        validation_cost = sum(len(pattern) for lane in self.lanes["lanes"] for pattern in lane["paths"])
+        bootstrap = (
+            "import importlib.util,sys; "
+            "spec=importlib.util.spec_from_file_location('ci',sys.argv.pop(1)); "
+            "module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); "
+            f"module.MAX_SELECTION_WORK={validation_cost + 30}; sys.exit(module.main())"
+        )
+        result = subprocess.run(["python3", "-c", bootstrap, str(SCRIPT), "select",
+            "--lanes", "lanes.json", "--event", "event.json", "--event-name", "push",
+            "--tested-sha", head, "--run-id", "100", "--attempt", "1", "--output", "plan.json"],
+            cwd=self.root, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        decisions = json.loads((self.root / "plan.json").read_text())["decisions"]
+        self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "path pattern evaluation limit"
+                            for d in decisions))
+
     def test_recursive_glob_expansion_limit_selects_all_applicable_lanes(self):
         self.lanes["lanes"][0]["paths"] = ["src" + "".join(f"/**/p{i}" for i in range(10)) + "/file.py"]
         self.lanes["lanes"].append({"id": "pr-only", "job": "pr-only", "workflow": ".github/workflows/pr-only.yml",
