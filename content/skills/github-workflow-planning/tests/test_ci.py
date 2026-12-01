@@ -58,15 +58,36 @@ class WorkflowGateTests(unittest.TestCase):
         self.git("commit", "-qm", "change")
         return self.git("rev-parse", "HEAD").strip()
 
+    def merge_commit(self, tree_source, parents):
+        tree = self.git("rev-parse", tree_source + "^{tree}").strip()
+        commit = ("tree " + tree + "\n" + "".join("parent " + p + "\n" for p in parents)
+                  + "author Fixture <fixture@example.test> 1 +0000\n"
+                  + "committer Fixture <fixture@example.test> 1 +0000\n\nfixture merge\n")
+        return subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"],
+                              cwd=self.root, input=commit, text=True, capture_output=True,
+                              check=True).stdout.strip()
+
+    def run_select_in_checkout(self, tested, event_name, event, checkout_sha=None):
+        self.json("event.json", event)
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory) / "checkout"
+            self.git("worktree", "add", "-q", "--detach", str(checkout), checkout_sha or tested)
+            try:
+                return subprocess.run(["python3", str(SCRIPT), "select", "--lanes", str(self.root / "lanes.json"),
+                                       "--event", str(self.root / "event.json"), "--event-name", event_name,
+                                       "--tested-sha", tested, "--run-id", "100", "--attempt", "1",
+                                       "--output", str(self.root / "plan.json")],
+                                      cwd=checkout, text=True, capture_output=True)
+            finally:
+                self.git("worktree", "remove", "--force", str(checkout))
+
     def select(self, head, event_name="pull_request", base=None, action=None):
         event = {"pull_request": {"base": {"sha": base or self.base}, "head": {"sha": head}},
-                 "before": base or self.base, "after": head}
+                 "before": base or self.base, "after": head, "merge_group": {"head_sha": head}}
         if action is not None:
             event["action"] = action
-        self.json("event.json", event)
-        result = self.run_cli("select", "--lanes", "lanes.json", "--event", "event.json",
-                              "--event-name", event_name, "--tested-sha", head,
-                              "--run-id", "100", "--attempt", "1", "--output", "plan.json")
+        tested = self.merge_commit(head, [base or self.base, head]) if event_name == "pull_request" else head
+        result = self.run_select_in_checkout(tested, event_name, event)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         return json.loads((self.root / "plan.json").read_text())
 
@@ -87,8 +108,8 @@ class WorkflowGateTests(unittest.TestCase):
         head = self.commit()
         decisions = self.select(head)["decisions"]
         self.assertTrue(all(d["decision"] == "expected" for d in decisions))
-        unavailable = self.select(head, base="0" * 40)
-        self.assertEqual((unavailable["base"], unavailable["head"]), ("0" * 40, head))
+        unavailable = self.select(head, base="1" * 40)
+        self.assertEqual((unavailable["base"], unavailable["head"]), ("1" * 40, head))
         self.assertTrue(all(d["decision"] == "expected" for d in unavailable["decisions"]))
 
     def test_pr_retarget_recalculates_selection_from_new_base(self):
@@ -108,6 +129,51 @@ class WorkflowGateTests(unittest.TestCase):
         after_decisions = {d["id"]: d["decision"] for d in after["decisions"]}
         self.assertEqual(before_decisions, {"test": "expected", "docs": "expected"})
         self.assertEqual(after_decisions, {"test": "expected", "docs": "excluded"})
+
+    def test_pr_event_requires_matching_ordered_merge_parents(self):
+        self.write("src/main.txt", "feature\n")
+        head = self.commit()
+        unrelated_base = self.merge_commit(self.base, [self.base])
+        event = {"action": "edited", "pull_request": {"base": {"sha": self.base}, "head": {"sha": head}}}
+        valid = self.merge_commit(head, [self.base, head])
+        accepted = self.run_select_in_checkout(valid, "pull_request", event)
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        self.assertEqual(json.loads((self.root / "plan.json").read_text())["tested_sha"], valid)
+        for label, tested, payload in (
+            ("stale base", self.merge_commit(head, [unrelated_base, head]), event),
+            ("wrong head", self.merge_commit(head, [self.base, unrelated_base]), event),
+            ("reversed parents", self.merge_commit(head, [head, self.base]), event),
+            ("extra parent", self.merge_commit(head, [self.base, head, unrelated_base]), event),
+            ("nonmerge", head, event),
+            ("missing base", valid, {"pull_request": {"head": {"sha": head}}}),
+            ("malformed head", valid, {"pull_request": {"base": {"sha": self.base}, "head": {"sha": "HEAD"}}}),
+        ):
+            with self.subTest(label=label):
+                self.write("plan.json", '{"old":true}')
+                result = self.run_select_in_checkout(tested, "pull_request", payload)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn("fresh PR event", result.stderr)
+                self.assertFalse((self.root / "plan.json").exists())
+
+    def test_checked_out_sha_and_event_sha_must_match(self):
+        self.write("src/main.txt", "change\n")
+        head = self.commit()
+        for label, name, event in (
+            ("changed push", "push", {"before": self.base, "after": self.base}),
+            ("deleted push", "push", {"before": self.base, "after": "0" * 40}),
+            ("missing push", "push", {"before": self.base}),
+            ("changed merge group", "merge_group", {"merge_group": {"head_sha": self.base}}),
+            ("missing merge group", "merge_group", {}),
+        ):
+            with self.subTest(event=label):
+                self.write("plan.json", '{"old":true}')
+                result = self.run_select_in_checkout(head, name, event)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertFalse((self.root / "plan.json").exists())
+        self.write("plan.json", '{"old":true}')
+        result = self.run_select_in_checkout(head, "workflow_dispatch", {}, checkout_sha=self.base)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertFalse((self.root / "plan.json").exists())
 
     def test_shallow_history_cannot_exclude_a_lane(self):
         self.write("docs/intro.md", "updated docs\n")
@@ -183,14 +249,15 @@ class WorkflowGateTests(unittest.TestCase):
         self.write("docs/intro.md", "updated docs\n")
         head = self.commit()
         plan = self.select(head)
-        verdict = {"lane": "docs", "tested_sha": head, "run_id": "100",
+        tested = plan["tested_sha"]
+        verdict = {"lane": "docs", "tested_sha": tested, "run_id": "100",
                    "attempt": "1", "result": "success"}
         needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
                  "test": {"result": "skipped", "outputs": {}},
                  "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict)}}}
         self.json("needs.json", needs)
         args = ("gate", "--lanes", "lanes.json", "--plan", "plan.json", "--needs", "needs.json",
-                "--tested-sha", head, "--run-id", "100", "--attempt", "1")
+                "--tested-sha", tested, "--run-id", "100", "--attempt", "1")
         result = self.run_cli(*args)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         needs["test"]["result"] = "failure"
@@ -445,6 +512,7 @@ class WorkflowGateTests(unittest.TestCase):
         result = self.run_cli(*args)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         for label, change in (
+            ("failed selector", lambda n: n["selector"].update(result="failure")),
             ("failed job", lambda n: n["test"].update(result="failure")),
             ("missing job", lambda n: n.pop("test")),
             ("stale attempt", lambda n: n["test"]["outputs"].update(verdict=json.dumps({**verdict("test"), "attempt": "2"}))),
