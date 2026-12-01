@@ -278,7 +278,7 @@ def index(args):
     lanes = lanes_from(args.lanes)
     begin = "<!-- BEGIN repo-init workflow index -->"
     end = "<!-- END repo-init workflow index -->"
-    lines = [begin, "| Lane | Workflow and job | Check | Events | Paths | Cells | Command and cwd | Permissions | Inputs and artifacts | Concurrency | Prerequisites | Gate |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    lines = [begin, "| Lane | Reusable workflow / caller job | Check | Events | Paths | Cells | Command and cwd | Permissions | Inputs and artifacts | Concurrency | Prerequisites | Gate |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     def clean(value):
         return value.replace("|", "\\|").replace("\n", " ")
     for lane in lanes:

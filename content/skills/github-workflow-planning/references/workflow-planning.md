@@ -17,6 +17,11 @@ handoffs, concurrency, prerequisites, and whether the gate evaluates it.
 Identify each planned matrix cell with a stable lane-local ID.
 
 Use the same declaration to generate or review the index and wire the caller.
+The table pairs the reusable workflow path with the job ID in the caller;
+that ID is not necessarily a job inside the reusable workflow. Inventory the
+called workflow's actual job IDs and displayed check names separately when
+needed for review or required-check migration; do not infer them from the
+caller ID.
 The index generator owns only its marked table. Keep handwritten material and
 standalone workflow entries outside those markers. If an existing index lacks
 one unambiguous marker pair, block automatic regeneration and resolve its
