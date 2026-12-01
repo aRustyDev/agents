@@ -208,6 +208,92 @@ class BookTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("W-010 acceptance criteria need case 'List recent events'", result.stdout)
 
+    def test_setup_and_list_action_must_belong_to_the_same_acceptance_item(self):
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        setup = "Seed a zero-match event."
+        action = "List the application's events."
+        for body in (
+            ACCEPTANCE.replace(action, "Fetch a single event by ID."),
+            ACCEPTANCE.replace(setup, "Seed an event with a delivery attempt."),
+            ACCEPTANCE.replace(setup + " " + action, ""),
+            ACCEPTANCE.replace(action, "") + "\n- **Another case.** " + action,
+            ACCEPTANCE.replace(setup + " " + action, action + " " + setup),
+        ):
+            with self.subTest(body=body):
+                self.version_two_manifest(body)
+                result = self.build_and_check(CHAPTERS)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("W-010 acceptance criteria need case", result.stdout)
+
+    def test_hidden_or_example_markdown_cannot_supply_an_acceptance_item(self):
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        self.write("local-example.md", ACCEPTANCE)
+        for template in (
+            "<!--\n{}\n\n-->",
+            "````markdown\n{}\n\n````",
+            "### Acceptance criteria\n\n<!--\n{}\n\n-->",
+            "### Acceptance criteria\n\n<template>\n\n{}\n\n</template>",
+            "### Acceptance criteria\n\n<div hidden>\n\n{}\n\n</div>",
+            "{{{{#include " + str(self.plan / "local-example.md") + "}}}}",
+        ):
+            with self.subTest(template=template):
+                self.version_two_manifest(template.format(ACCEPTANCE))
+                result = self.build_and_check(CHAPTERS)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("W-010 acceptance criteria need case", result.stdout)
+
+    def test_acceptance_and_table_compare_the_visible_markdown(self):
+        def formatted(text):
+            return (
+                text.replace("recent events", "*recent* events")
+                .replace("Seed a zero-match", "Seed a `zero-match`")
+                .replace(
+                    "application's events", "application's [events](https://example.org/events/)"
+                )
+                .replace("zero-match event ID", "**zero-match event ID**")
+            )
+
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + formatted(PROMISE))
+        self.version_two_manifest(
+            formatted(ACCEPTANCE.replace("**List recent events.**", "List recent events.")).replace(
+                "Expected result.", "<!-- working note -->\n  Expected result."
+            )
+        )
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_annotated_allocations_in_legacy_v2_inventory_need_their_phase(self):
+        self.version_two_manifest()
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        hub = "milestone/02-mvp.md"
+        self.write(hub, "# 02 · MVP\n")
+        chapters = [*CHAPTERS, hub]
+        inventory = (
+            INVENTORY.replace("ID | Plans", "ID | Milestone phase plans")
+            .rstrip()
+            .removesuffix(" |")
+        )
+        for note in ("MVP (feasibility study only)", "02-mvp (boundary study only)"):
+            self.write("FEATURES.md", inventory + ", " + note + " |\n")
+            result = self.build_and_check(chapters)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("F-005 missing phase plan for 02-mvp", result.stdout)
+        parity = "milestone/03-parity.md"
+        self.write(parity, "# 03 · Compatibility and Ory adoption\n")
+        self.write("FEATURES.md", inventory + " (compare with MVP, then Production) |\n")
+        self.assertEqual(self.build_and_check([*chapters, parity]).returncode, 0)
+        self.write("FEATURES.md", inventory + ", Compatibility and Ory adoption (study) |\n")
+        self.assertIn(
+            "missing phase plan for 03-parity", self.build_and_check([*chapters, parity]).stdout
+        )
+
+        phase = PHASE.replace("01-prototype", "02-mvp")
+        self.write(phase, CHAPTERS[PHASE])
+        self.write(hub, f"# 02 · MVP\n\n[History](../{phase})\n")
+        self.write("FEATURES.md", inventory + f", [MVP]({phase}) (feasibility study only) |\n")
+        result = self.build_and_check([*chapters, parity, phase])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_active_and_deferred_inventory_allocations_are_checked_in_both_directions(self):
         self.version_two_manifest()
         self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)

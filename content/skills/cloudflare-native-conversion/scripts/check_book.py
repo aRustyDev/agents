@@ -2,13 +2,38 @@
 """Check the rendered roadmap, allocation links and compatibility coverage."""
 
 import argparse
+import os
 import re
+import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from publish_issues import Journal, PublicationError, read_manifest
+
+HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+VOID_ELEMENTS = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+}
+
+
+def visible_text(text):
+    return " ".join(text.split())
 
 
 @dataclass
@@ -18,8 +43,15 @@ class Cell:
 
 
 class Chapter(HTMLParser):
-    def __init__(self, path):
+    def __init__(self, path, *, issue=False):
         super().__init__()
+        self.issue = issue
+        self.title = ""
+        self.heading = None
+        self.acceptance_level = 0
+        self.items = []
+        self.criteria = set()
+        self.ignored = []
         self.anchors = set()
         self.links = []
         self.content_links = []
@@ -28,6 +60,24 @@ class Chapter(HTMLParser):
         self.table = self.row = self.cell = None
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
+
+    def ignore_subtree(self, tag, attrs):
+        # Keep hidden text out of both sides of the comparison. Quoted examples
+        # and code blocks in an issue cannot introduce an acceptance section.
+        if self.ignored:
+            if tag == self.ignored[-1]:
+                self.ignored.append(tag)
+            return True
+        hidden = "hidden" in attrs or attrs.get("aria-hidden") == "true"
+        if (
+            hidden
+            or tag in {"script", "style", "template"}
+            or (self.issue and tag in {"pre", "blockquote"})
+        ):
+            if tag not in VOID_ELEMENTS:
+                self.ignored.append(tag)
+            return True
+        return False
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
@@ -40,8 +90,9 @@ class Chapter(HTMLParser):
             self.links.append(href)
         if tag == "main":
             self.in_main = True
-        if not self.in_main:
+        if not self.in_main or self.ignore_subtree(tag, attrs):
             return
+        self.start_text(tag)
         if tag == "table":
             self.table = []
             self.tables.append(self.table)
@@ -56,11 +107,40 @@ class Chapter(HTMLParser):
             if self.cell is not None:
                 self.cell.links.append(href)
 
+    def start_text(self, tag):
+        if tag in HEADINGS:
+            self.heading = []
+            if int(tag[1]) <= self.acceptance_level:
+                self.acceptance_level = 0
+        elif tag == "li" and self.acceptance_level:
+            self.items.append([])
+        elif tag in {"p", "br"}:
+            self.handle_data("\n" if tag == "br" else " ")
+
     def handle_data(self, data):
+        if self.ignored or not self.in_main:
+            return
+        if self.heading is not None:
+            self.heading.append(data)
+        if self.items:
+            self.items[-1].append(data)
         if self.cell is not None:
             self.cell.text += data
 
     def handle_endtag(self, tag):
+        if self.ignored:
+            if self.ignored[-1] == tag:
+                self.ignored.pop()
+            return
+        if tag in HEADINGS and self.heading is not None:
+            heading = visible_text("".join(self.heading))
+            if tag == "h1" and not self.title:
+                self.title = heading
+            if self.issue and heading.casefold() == "acceptance criteria":
+                self.acceptance_level = int(tag[1])
+            self.heading = None
+        elif tag == "li" and self.items:
+            self.criteria.add(visible_text("".join(self.items.pop())))
         if tag in ("td", "th"):
             self.cell = None
         elif tag == "tr":
@@ -115,7 +195,32 @@ def linked_work_ids(book, page, links, published):
     return work_ids
 
 
-def check_inventory_row(item_id, plans, milestones, linked_phases, hubs):
+def milestone_aliases(plan, book, chapters):
+    aliases = {}
+    for source in plan.glob("milestone/*.md"):
+        slug = source.stem
+        chapter = chapters.get(book / "milestone" / (slug + ".html"))
+        title = chapter.title.casefold() if chapter else ""
+        title = re.sub(r"^\d+\s*[·:\u2013\u2014-]\s*", "", title).removesuffix(" milestone")
+        names = {slug, slug.partition("-")[2].replace("-", " "), title}
+        for name in names - {""}:
+            aliases.setdefault(name, set()).add(slug)
+    return aliases
+
+
+def legacy_allocations(text, aliases):
+    # An annotation may itself mention milestones or contain list separators.
+    while re.search(r"\([^()]*\)", text):
+        text = re.sub(r"\([^()]*\)", " ", text)
+    labels = re.split(r"[,;·\n]", text.casefold())
+    declared = set()
+    for label in labels:
+        name = re.split(r"\s+[\u2013\u2014-]\s+|[.:]", label, maxsplit=1)[0].strip()
+        declared.update(aliases.get(name, ()))
+    return declared
+
+
+def check_inventory_row(item_id, plans, milestones, linked_phases, aliases):
     own = {path.parent.name for path in linked_phases if path.stem.startswith(item_id + "-")}
     allocation = milestones or plans
     if allocation and allocation.text.strip().casefold() == "deferred":
@@ -134,12 +239,8 @@ def check_inventory_row(item_id, plans, milestones, linked_phases, hubs):
             else []
         )
     # Older books name milestones in the plans column, sometimes alongside study notes.
-    names = {part.strip().casefold() for part in re.split(r"[,·;]", plans.text)} if plans else set()
-    return [
-        f"missing phase plan for {hub}"
-        for hub in sorted(hubs - own)
-        if names.intersection({hub, hub.partition("-")[2].replace("-", " ")})
-    ]
+    declared = legacy_allocations(plans.text, aliases) if plans else set()
+    return [f"missing phase plan for {hub}" for hub in sorted(declared - own)]
 
 
 def inventory_links(plan, book, chapters, manifest, errors):
@@ -148,7 +249,7 @@ def inventory_links(plan, book, chapters, manifest, errors):
     phase_pages = {
         book / path.relative_to(plan).with_suffix(".html") for path in plan.glob("phase/*/*.md")
     }
-    hubs = {path.stem for path in plan.glob("milestone/*.md")}
+    aliases = milestone_aliases(plan, book, chapters)
     for inventory in ("FEATURES", "CAPABILITIES"):
         page = book / f"{inventory}.html"
         if page not in chapters:
@@ -179,7 +280,7 @@ def inventory_links(plan, book, chapters, manifest, errors):
                                 plans,
                                 columns.get("milestones"),
                                 targets & phase_pages,
-                                hubs,
+                                aliases,
                             )
                         )
     return inventory_targets
@@ -234,48 +335,71 @@ def check_allocations(plan, book, chapters, manifest, published):
     return errors
 
 
-def acceptance_entries(body):
-    """Read individual Markdown list items under an Acceptance criteria heading."""
-    active = False
-    parts = []
-    for line in body.splitlines():
-        heading = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)
-        item = re.match(r"^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.+)", line)
-        if heading or item or not line.strip():
-            if parts:
-                yield " ".join(parts)
-                parts = []
-            if heading:
-                active = heading[1].casefold() == "acceptance criteria"
-            elif active and item:
-                parts = [re.sub(r"^\*\*(.+?)\*\*", r"\1", item[1])]
-        elif parts:
-            parts.append(line.strip())
-    if parts:
-        yield " ".join(parts)
+def render_issue_criteria(manifest, work_ids):
+    """Render the referenced Markdown bodies together using the book's Markdown engine."""
+    with tempfile.TemporaryDirectory(prefix="roadmap-criteria-") as temporary:
+        root = Path(temporary)
+        src = root / "src"
+        src.mkdir()
+        (root / "book.toml").write_text(
+            "[build]\nuse-default-preprocessors = false\ncreate-missing = false\n",
+            encoding="utf-8",
+        )
+        summary = []
+        for work_id in sorted(work_ids):
+            (src / f"{work_id}.md").write_text(manifest.drafts[work_id].body, encoding="utf-8")
+            summary.append(f"- [{work_id}]({work_id}.md)")
+        (src / "SUMMARY.md").write_text("# Summary\n\n" + "\n".join(summary), encoding="utf-8")
+        # Issue Markdown is literal GitHub content. Run no configured preprocessors or includes.
+        result = subprocess.run(
+            ["mdbook", "build"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env={key: value for key, value in os.environ.items() if not key.startswith("MDBOOK_")},
+            check=False,
+        )
+        if result.returncode:
+            raise PublicationError(
+                f"mdBook failed to render issue acceptance criteria: {result.stderr.strip()}"
+            )
+        return {
+            work_id: Chapter(root / "book" / f"{work_id}.html", issue=True).criteria
+            for work_id in work_ids
+        }
 
 
-def check_case(cells, work_ids, manifest):
-    name = cells["acceptance case"].text.strip()
-    expected = cells["expected result"].text.strip()
+def check_case(cells, work_ids, criteria):
+    name = visible_text(cells["acceptance case"].text)
     if "case id" in cells:
         case_id = cells["case id"].text.strip()
         if not re.fullmatch(r"AC-\d{3,}", case_id):
             return ["needs a stable case ID such as AC-001"]
         name = f"{case_id} — {name}"
-    errors = []
-    for work_id in sorted(work_ids):
-        for entry in acceptance_entries(manifest.drafts[work_id].body):
-            # mdBook renders inline code spans as their visible text.
-            text = re.sub(r"`([^`]+)`", r"\1", entry)
-            label_and_steps, separator, result = text.rpartition(" Expected result. ")
-            if separator and label_and_steps.startswith(name + ".") and result == expected:
-                break
-        else:
-            errors.append(
-                f"{work_id} acceptance criteria need case {name!r} with expected result {expected!r}"
-            )
-    return errors
+    steps = [name, visible_text(cells["setup"].text), visible_text(cells["action"].text)]
+    sentences = [step if step.endswith((".", "!", "?")) else step + "." for step in steps]
+    entry = " ".join([*sentences, "Expected result.", visible_text(cells["expected result"].text)])
+    return [
+        f"{work_id} acceptance criteria need case {name!r} with the table's setup, action and expected result in one item."
+        for work_id in sorted(work_ids)
+        if entry not in criteria[work_id]
+    ]
+
+
+def check_issue_criteria(cases, manifest):
+    if not cases:
+        return []
+    work_ids = {work_id for _, _, tracked in cases for work_id in tracked}
+    try:
+        criteria = render_issue_criteria(manifest, work_ids)
+    except (OSError, subprocess.TimeoutExpired, PublicationError) as error:
+        return [f"Cannot check issue acceptance criteria: {error}"]
+    return [
+        f"docs/source-spec.md: compatibility row {number} {message}"
+        for number, cells, tracked in cases
+        for message in check_case(cells, tracked, criteria)
+    ]
 
 
 def check_promises(book, chapters, manifest, published):
@@ -285,6 +409,7 @@ def check_promises(book, chapters, manifest, published):
     columns = {"promise", "tracked issue", "acceptance case", "setup", "action", "expected result"}
     found = False
     errors = []
+    cases = []
     for table in chapters[page].tables:
         if not table:
             continue
@@ -310,14 +435,12 @@ def check_promises(book, chapters, manifest, published):
                     f"docs/source-spec.md: compatibility row {number} needs a tracked issue link to a manifest work ID."
                 )
             elif not missing:
-                errors.extend(
-                    f"docs/source-spec.md: compatibility row {number} {message}."
-                    for message in check_case(cells, tracked, manifest)
-                )
+                cases.append((number, cells, tracked))
     if not found:
         errors.append(
             "docs/source-spec.md: missing compatibility promise table with tracked issues and observable acceptance cases."
         )
+    errors.extend(check_issue_criteria(cases, manifest))
     return errors
 
 
