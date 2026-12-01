@@ -17,10 +17,12 @@ the same script directory. The owner must supply a separately reviewed
 workflow ID and path, signer workflow and revision, predicate type and bundle
 path pins described in the script guide. Missing scripts or policy stop preflight.
 The workflow checks the controller checkout before using its code and after
-each owner adapter returns. A lasting change to `HEAD` blocks the next adapter
-or a successful job, but these checks do not detect modified working-tree bytes
-or a temporary checkout change. A change detected after deployment cannot undo
-the target write; a change detected after recording cannot retract the receipt.
+each owner adapter returns. A lasting change to `HEAD`, or a staged or unstaged
+tracked-file difference reported by Git, blocks the next adapter or a successful
+job. These checks do not detect untracked or ignored files, transient changes,
+or changes concealed by Git index flags or configuration. A change detected
+after deployment cannot undo the target write; a change detected after recording
+cannot retract the receipt.
 The owner adapters and their code remain trusted.
 
 The `request_id` is an untrusted lookup key, never authority. The authorization

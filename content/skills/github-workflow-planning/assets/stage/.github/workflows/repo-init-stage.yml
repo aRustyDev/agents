@@ -55,6 +55,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
           printf '%s' "$REQUEST_ID" > "$RUNNER_TEMP/stage-request"
           python3 .github/scripts/repo-init-stage.py authorize \
@@ -62,10 +64,14 @@ jobs:
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
             --output "$RUNNER_TEMP/stage-authorization.json"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
             --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-authorization.json" \
             --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           echo "authorization=$(jq -c . "$RUNNER_TEMP/stage-authorization.json")" >> "$GITHUB_OUTPUT"
           echo 'authorized=true' >> "$GITHUB_OUTPUT"
       - name: Report blocked stage prerequisites
@@ -117,6 +123,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
           printf '%s' "$REQUEST_ID" > "$RUNNER_TEMP/stage-request"
           printf '%s' "$PREVIOUS" > "$RUNNER_TEMP/stage-previous.json"
@@ -125,10 +133,14 @@ jobs:
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-previous.json" \
             --output "$RUNNER_TEMP/stage-authorization.json"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
             --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-authorization.json" \
             --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
       - name: Download the verified artifact ID and verify its bytes
         shell: bash
         env:
@@ -136,6 +148,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           artifact_id=$(jq -er '.artifact_id' "$RUNNER_TEMP/stage-authorization.json")
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$RUNNER_TEMP/stage-artifact.zip"
           python3 .github/scripts/repo-init-stage.py verify-archive \
@@ -151,6 +165,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           if ! [[ "$STAGE_CHECK_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage check-run identity' >&2; exit 1; fi
           if ! [[ "$STAGE_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage run identity' >&2; exit 1; fi
           if ! [[ "$STAGE_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage run attempt' >&2; exit 1; fi
@@ -162,25 +178,39 @@ jobs:
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
             --previous "$RUNNER_TEMP/stage-authorization.json" --output "$RUNNER_TEMP/stage-before-write.json"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
             --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-before-write.json" \
             --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-stage.py recheck-bundle \
             --authorization "$RUNNER_TEMP/stage-before-write.json" --bundle "$RUNNER_TEMP/stage-bundle"
           .github/repo-init-stage/deploy "$RUNNER_TEMP/stage-authorization.json" "$RUNNER_TEMP/stage-bundle"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           .github/repo-init-stage/integrate "$RUNNER_TEMP/stage-authorization.json"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           .github/repo-init-stage/verify-serving "$RUNNER_TEMP/stage-authorization.json"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
           python3 .github/scripts/repo-init-stage.py authorize \
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-authorization.json" \
             --output "$RUNNER_TEMP/stage-final.json"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-stage.py recheck-archive \
             --authorization "$RUNNER_TEMP/stage-final.json" --archive "$RUNNER_TEMP/stage-artifact.zip"
           .github/repo-init-stage/record-evidence "$RUNNER_TEMP/stage-final.json" "$RUNNER_TEMP/stage-artifact.zip"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
