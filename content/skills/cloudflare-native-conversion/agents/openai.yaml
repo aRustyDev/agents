@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cloudflare Native Conversion"
+  short_description: "Assess and plan Workers-first application ports"
+  default_prompt: "Use $cloudflare-native-conversion to assess making Foo Cloudflare native. Trace its key flows and propose the first proof of concept."

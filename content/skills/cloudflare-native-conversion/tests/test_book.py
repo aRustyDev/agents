@@ -1,0 +1,184 @@
+"""Build a small roadmap and check links in the rendered mdBook."""
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "check_book.py"
+PHASE = "phase/01-prototype/f-005-event-and-attempt-history.md"
+INVENTORY = f'# Features\n\n| ID | Plans |\n| --- | --- |\n| <a id="f-005"></a>F-005 | [Prototype]({PHASE}#acceptance-evidence) |\n'
+PROMISE_HEADER = (
+    "| Promise | Tracked issue | Acceptance case | Setup | Action | Expected result |\n"
+    "| --- | --- | --- | --- | --- | --- |\n"
+)
+PROMISE = (
+    "| List zero-match events | [W-010](github-issues.md#w-010) | List recent events | Seed a zero-match event "
+    "| List the application's events | The zero-match event ID is present |\n"
+)
+CHAPTERS = {
+    "ROADMAP.md": "# Roadmap\n\n[Milestone](milestone/01-prototype.md#exit-gate)\n",
+    "PLAN.md": "# Engineering plan\n",
+    "FEATURES.md": INVENTORY,
+    "CAPABILITIES.md": "# Capabilities\n",
+    "docs/assessment.md": "# Assessment\n",
+    "docs/conversion-map.md": "# Conversion map\n",
+    "docs/source-spec.md": "# Source specification\n",
+    "docs/telemetry.md": "# Telemetry\n",
+    "docs/github-issues.md": '# Issues\n\n<a id="w-010"></a> W-010\n',
+    "milestone/01-prototype.md": f"# Prototype\n\n## Exit gate\n\n[History](../{PHASE})\n",
+    PHASE: (
+        "# Event and attempt history\n\n## Acceptance evidence\n\n"
+        "Compare the exact 100 latest own IDs, including the zero-match event.\n\n"
+        "[F-005](../../FEATURES.md#f-005) · [W-010](../../docs/github-issues.md#w-010)\n"
+    ),
+}
+
+
+@unittest.skipUnless(shutil.which("mdbook"), "mdBook is required for rendered integration tests")
+class BookTest(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.plan = Path(root.name) / "plan"
+        self.book = Path(root.name) / "book"
+        self.write("book.toml", '[book]\nsrc = "."\n[build]\ncreate-missing = false\n')
+        for name, content in CHAPTERS.items():
+            self.write(name, content)
+
+    def write(self, name, content):
+        path = self.plan / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def build_and_check(self, chapters):
+        rows = [f"- [Chapter {i}]({path})\n" for i, path in enumerate(chapters, 1)]
+        self.write("SUMMARY.md", "# Summary\n\n" + "".join(rows))
+        subprocess.run(
+            ["mdbook", "build", "--dest-dir", str(self.book), str(self.plan)],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=20,
+        )
+        return subprocess.run(
+            [sys.executable, str(CHECKER), str(self.plan), str(self.book)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=20,
+        )
+
+    def test_checks_links_and_anchors_in_the_complete_rendered_book(self):
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def version_two_manifest(self):
+        self.write(
+            "docs/github-issues.json",
+            json.dumps(
+                {
+                    "schema_version": 2,
+                    "slug": "chook0f",
+                    "repository": "example/cHook0f",
+                    "issues": [
+                        {
+                            "id": "W-010",
+                            "title": "Cover history",
+                            "body": "Check the history list",
+                            "blocked_by": [],
+                            "phase_plans": [PHASE],
+                            "type": "Task",
+                            "labels": ["enhancement"],
+                            "fields": {
+                                "Priority": "High",
+                                "Uncertainty": "Low",
+                                "Complexity": "Low",
+                            },
+                        }
+                    ],
+                }
+            ),
+        )
+
+    def test_wrong_inventory_row_and_missing_hub_link_fail_with_summary_intact(self):
+        self.write("FEATURES.md", INVENTORY.replace("[Prototype]", " |\n| F-006 | [Prototype]"))
+        self.write("milestone/01-prototype.md", "# Prototype\n\n## Exit gate\n")
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("F-005 row needs a direct link", result.stdout)
+        self.assertIn("milestone/01-prototype.md: missing direct link", result.stdout)
+
+    def test_phase_requires_its_assigned_issue_even_if_another_link_resolves(self):
+        self.version_two_manifest()
+        self.write("docs/source-spec.md", "# Source specification\n\n" + PROMISE_HEADER + PROMISE)
+        self.write(
+            "docs/github-issues.md",
+            CHAPTERS["docs/github-issues.md"] + '\n<a id="w-011"></a> W-011\n',
+        )
+        self.write(PHASE, CHAPTERS[PHASE].replace("w-010", "w-011"))
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("missing link to tracked work W-010", result.stdout)
+
+    def test_published_issue_url_can_identify_tracked_work(self):
+        self.version_two_manifest()
+        self.write(
+            ".github-issue-publication.json",
+            json.dumps(
+                {
+                    "repository": "github.com/example/chook0f",
+                    "slug": "chook0f",
+                    "issues": {"W-010": 19},
+                }
+            ),
+        )
+        issue = "https://github.com/Example/cHook0f/issues/19"
+        self.write(
+            "docs/source-spec.md",
+            "# Spec\n\n" + PROMISE_HEADER + PROMISE.replace("github-issues.md#w-010", issue),
+        )
+        self.write(PHASE, CHAPTERS[PHASE].replace("../../docs/github-issues.md#w-010", issue))
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.write(PHASE, CHAPTERS[PHASE].replace("../../docs/github-issues.md#w-010", issue + "0"))
+        self.assertIn("missing link to tracked work W-010", self.build_and_check(CHAPTERS).stdout)
+
+    def test_promise_requires_tracking_issue_and_named_observable_test(self):
+        self.version_two_manifest()
+        self.write("docs/source-spec.md", "# Source specification\n\n" + PROMISE_HEADER + PROMISE)
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for row, expected in (
+            (
+                PROMISE.replace("[W-010](github-issues.md#w-010)", f"[Phase](../{PHASE})"),
+                "tracked issue link",
+            ),
+            (PROMISE.replace("List recent events", ""), "lacks acceptance case"),
+            (PROMISE.replace("The zero-match event ID is present", ""), "lacks expected result"),
+        ):
+            with self.subTest(expected=expected):
+                self.write(
+                    "docs/source-spec.md", "# Source specification\n\n" + PROMISE_HEADER + row
+                )
+                result = self.build_and_check(CHAPTERS)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(expected, result.stdout)
+        self.write("docs/source-spec.md", "# Source specification\n")
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("missing compatibility promise table", result.stdout)
+
+    def test_reports_missing_required_chapter_and_broken_rendered_anchor(self):
+        self.write("ROADMAP.md", "# Roadmap\n\n[Milestone](milestone/01-prototype.md#missing)\n")
+        result = self.build_and_check(path for path in CHAPTERS if path != PHASE)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"Chapter {PHASE} is missing", result.stdout)
+        self.assertIn("#missing has a missing rendered anchor", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

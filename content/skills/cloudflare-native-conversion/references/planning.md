@@ -1,0 +1,38 @@
+# Planning artifacts
+
+## Keep the reference and stable IDs
+
+Write `.agents/plans/<foo>/` in the selected writable project. Inspect applicable `AGENTS.md` and existing plans before writing. Derive the default slug from the target application, falling back to the source. Use lowercase letters, digits and single hyphens. Keep an upstream-only checkout as evidence. Preserve existing edits and stable feature, capability and work IDs.
+
+Prepare `FEATURES.md` (`F-001` style), `CAPABILITIES.md` (`C-001` style), and `docs/assessment.md`, `docs/conversion-map.md`, `docs/source-spec.md` and `docs/telemetry.md`. Each inventory row records the evidence, reciprocal feature or capability IDs, complexity and t-shirt size, unknowns, prerequisites, blockers and links to milestone-specific plans. Show deferred items and their blockers. Use bounded study work for unresolved feasibility. A preparation-only run can propose allocations before creating phase plans.
+
+## Milestones and phase plans
+
+- `ROADMAP.md` presents the target, scope, compatibility boundaries and milestone progression. Default to **PoC → Prototype → MVP → Production**. `PLAN.md` records the target data flow, important decisions, critical path, test strategy and staged rollout. Link through to the milestone hubs.
+- Use `milestone/<NN>-<name>.md` for each milestone, starting with `00-poc.md`. Give each hub an objective, measurable exit gate, dependency-ordered issue sequence, and links to its phase plans. Make cross-milestone blockers visible and identify what can start independently.
+- For each feature or capability receiving work in that milestone, write `phase/<NN>-<name>/<stable-id>-<slug>.md`. Use lowercased IDs in paths, for example `phase/01-prototype/f-005-event-and-attempt-history.md`. State what the milestone delivers, the upstream evidence or prior phase it builds on, implementation steps, observable acceptance evidence, and supporting issues and blockers. Link back to the inventory and milestone and to the same item's other plans. Create a plan for a scoped feasibility study with a real deliverable, issue and exit criterion. Omit phase files for milestones with no work on that item.
+- `docs/github-issues.md` indexes work IDs, issue URLs, milestone, phase-plan links and blockers. Record verified issue metadata and any discrepancies there. Include already published plan-owned work when the user authorizes a sync. Preserve verified links to any separately managed work in the index and phase plans. See [GitHub publication](github.md).
+- `README.md` provides navigation. `AGENTS.md` tells implementers where to update the reference pin, inventory, acceptance evidence and issue links. Retain existing local instructions.
+
+## Verify coverage and rendered navigation
+
+For every in-scope compatibility promise, identify the pinned contract, the stable work ID of its tracking issue, and a named observable acceptance case with its setup, action and expected result. Link supporting phase plans as additional context. Step through the normal client entry points and required wire paths. Inspect cases separately when an issue covers several operations. Reusing one issue across linked inventory items gives traceability. Coverage still depends on the assertions. Compare with the [cHook0f history regression](examples.md#chook0f-event-list-regression).
+
+For version 2 roadmaps, put the compatibility table in `docs/source-spec.md`. Keep its headers as shown and add evidence columns or link pinned sources in the Promise cell. Link each tracked issue to its work-ID anchor in the issue index and include that case in the issue's acceptance criteria. When the plan makes no compatibility promises, explain the scope and leave the table with headers only. At handoff compare the table with the source workflows to catch missing promises and check that the expected results would detect a regression.
+
+```markdown
+| Promise | Tracked issue | Acceptance case | Setup | Action | Expected result |
+| --- | --- | --- | --- | --- | --- |
+| Event history includes events with no delivery attempts | [W-010](github-issues.md#w-010) | List a recent zero-match event | Seed 101 own events with distinct receipt times including a recent zero-match event, plus one newer foreign event | List the application's events | Response contains the latest 100 own IDs in descending receipt order, including the zero-match ID and excluding the foreign ID |
+```
+
+Resolve each cited upstream release tag to its commit. Check every cited repository path, file and line range at that commit with a pinned checkout or Git object, for example by peeling the release tag with `git rev-parse '<tag>^{commit}'`, reading `git show '<commit>:<path>'`, and inspecting the cited range with line numbers. Confirm that the actual lines support the claim. Use commit permalinks in saved files. Record inaccessible evidence as unverified and keep the affected promise open.
+
+Set `src = "."` under `[book]` in the plan-root `book.toml`. Set `create-missing = false` under `[build]`. Write a root `SUMMARY.md` that includes the roadmap, engineering plan, both inventories, all milestone and phase files, and the evidence chapters. Preserve useful legacy indexes as links to canonical chapters. Build to a temporary directory and check rendered chapter presence, local links and anchors. The bundled checker takes the plan root and built output paths.
+
+```bash
+mdbook build --dest-dir <temporary-output> <plan-directory>
+python3 <skill-directory>/scripts/check_book.py <plan-directory> <temporary-output>
+```
+
+Put the stable ID in the first cell of each inventory row and link its milestone-specific plans in that row. Each milestone hub links directly to its plans in the chapter content. Each phase plan links to every manifest work ID allocated to it. Use its issue-index anchor or the published GitHub issue URL recorded in the sync journal. For separately managed work, link to the indexed existing issue or its GitHub issue URL. The checker verifies these chapter links and the version 2 compatibility table. Check the issue graph and compatibility or recovery evidence independently of those links. Fix broken or misleading navigation before handoff. Report any validation that remains blocked.

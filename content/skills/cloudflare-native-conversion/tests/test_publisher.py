@@ -1,0 +1,822 @@
+"""Exercise publication through the CLI with a local fake GitHub CLI."""
+
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PUBLISHER = Path(__file__).resolve().parents[1] / "scripts" / "publish_issues.py"
+FAKE_GH = r"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+state_path = Path(os.environ["CF_NATIVE_FAKE_GH_STATE"])
+state = json.loads(state_path.read_text())
+args = sys.argv[1:]
+
+
+FIELD_IDS = {"Priority": 30, "Uncertainty": 31, "Complexity": 32}
+FIELD_OPTIONS = {
+    name: {"Low": field_id * 10 + 1, "Medium": field_id * 10 + 2, "High": field_id * 10 + 3}
+    for name, field_id in FIELD_IDS.items()
+}
+
+
+def save():
+    state_path.write_text(json.dumps(state))
+
+
+def reply(value):
+    print(json.dumps(value))
+
+
+if args[:2] == ["issue", "create"]:
+    assert args[2:4] == ["--repo", "example/receipt-runner"]
+    body = Path(args[5].split("=", 1)[1]).read_text()
+    work_id = re.search(r"cloudflare-native:receipt-runner:(W-\d+)", body)[1]
+    state["create_requests"].append(work_id)
+    save()
+    if state["failure"] == "reject_create":
+        sys.exit("The fake create did not reach GitHub.")
+    number = max([issue["number"] for issue in state["issues"]], default=0) + 1
+    url = f"https://github.com/example/receipt-runner/issues/{number}"
+    state["issues"].append({
+        "number": number, "id": 100 + number, "html_url": url,
+        "body": body, "title": args[4].split("=", 1)[1], "state": "open",
+    })
+    save()
+    if state["failure"] == "lose_response":
+        sys.exit("The fake create committed but its response was lost.")
+    print(url)
+    sys.exit(0)
+
+assert args[0] == "api" and "--hostname" not in args, args
+endpoint = args[1]
+if endpoint == "user":
+    reply({"login": "Example" if state["failure"] != "different_owner" else "another-user"})
+    sys.exit(0)
+if endpoint == "repos/example/receipt-runner/issue-types":
+    assert args[2:] == ["--header", "X-GitHub-Api-Version: 2026-03-10"]
+    reply([
+        {"name": "Feature", "is_enabled": True}, {"name": "Task", "is_enabled": True},
+        {"name": "Bug", "is_enabled": False},
+    ])
+    sys.exit(0)
+if endpoint in {"user/issue-fields?per_page=100", "orgs/example/issue-fields?per_page=100"}:
+    assert args[2:] == ["--paginate", "--slurp", "--header", "X-GitHub-Api-Version: 2026-03-10"]
+    reply([[
+        {
+            "name": name, "id": field_id, "data_type": "single_select",
+            "options": [{"id": option_id, "name": option} for option, option_id in FIELD_OPTIONS[name].items()],
+        }
+        for name, field_id in FIELD_IDS.items()
+    ]])
+    sys.exit(0)
+assert endpoint.startswith("repos/example/receipt-runner"), endpoint
+path = endpoint.removeprefix("repos/example/receipt-runner")
+if not path:
+    reply({
+        "full_name": "Example/Receipt-Runner", "archived": False, "has_issues": True,
+        "html_url": "https://github.com/Example/Receipt-Runner",
+        "owner": {"type": state["owner_kind"]},
+    })
+elif path == "/labels?per_page=100":
+    assert args[2:] == ["--paginate", "--slurp"]
+    reply([[{"name": label} for label in ("enhancement", "documentation", "question")]])
+elif path == "/issues?state=all&per_page=100":
+    assert args[2:] == ["--paginate", "--slurp"]
+    reply([[issue] for issue in state["issues"]])
+elif path == "/milestones?state=all&per_page=100":
+    assert args[2:] == ["--paginate", "--slurp"]
+    reply([[milestone] for milestone in state["milestones"]])
+elif path == "/milestones":
+    assert args[2:] == ["--method", "POST", "--input", "-"]
+    title = json.load(sys.stdin)["title"]
+    number = max([item["number"] for item in state["milestones"]], default=0) + 1
+    item = {
+        "number": number, "title": title, "state": "open",
+        "html_url": f"https://github.com/example/receipt-runner/milestone/{number}",
+    }
+    state["milestones"].append(item)
+    state["milestone_requests"].append(title)
+    save()
+    reply(item)
+elif re.fullmatch(r"/milestones/\d+", path):
+    number = int(path.rsplit("/", 1)[1])
+    reply(next(milestone for milestone in state["milestones"] if milestone["number"] == number))
+elif re.fullmatch(r"/issues/\d+", path):
+    number = int(path.split("/")[2])
+    issue = next(issue for issue in state["issues"] if issue["number"] == number)
+    if "--method" in args:
+        assert args[2:] == ["--method", "PATCH", "--input", "-"]
+        changed = json.load(sys.stdin)
+        state["edit_requests"].append([number, changed])
+        for field in ("title", "body"):
+            if field in changed:
+                issue[field] = changed[field]
+        if "type" in changed:
+            issue["type"] = {"name": changed["type"]}
+        if "milestone" in changed and state["failure"] != "ignore_assignment":
+            issue["milestone"] = next(
+                (item for item in state["milestones"] if item["number"] == changed["milestone"]), None,
+            )
+        save()
+    reply(issue)
+elif re.fullmatch(r"/issues/\d+/labels", path):
+    number = int(path.split("/")[2])
+    issue = next(issue for issue in state["issues"] if issue["number"] == number)
+    assert args[2:] == ["--method", "POST", "--input", "-"]
+    names = json.load(sys.stdin)["labels"]
+    state["label_requests"].append([number, names])
+    issue.setdefault("labels", []).extend({"name": name} for name in names)
+    save()
+    reply(issue["labels"])
+elif re.fullmatch(r"/issues/\d+/issue-field-values", path):
+    number = path.split("/")[2]
+    values = state["native_fields"].setdefault(number, {})
+    if "--method" in args:
+        assert args[2:] == ["--method", "POST", "--header", "X-GitHub-Api-Version: 2026-03-10", "--input", "-"]
+        requested = json.load(sys.stdin)["issue_field_values"]
+        state["field_requests"].append([int(number), requested])
+        for item in requested:
+            field_id, value = item["field_id"], item["value"]
+            name = next(name for name, known_id in FIELD_IDS.items() if known_id == field_id)
+            if state["failure"] != "ignore_field":
+                values[str(field_id)] = {
+                    "issue_field_id": field_id, "issue_field_name": name, "data_type": "single_select",
+                    "value": FIELD_OPTIONS[name][value], "single_select_option": {"name": value},
+                }
+        save()
+    else:
+        assert args[2:] == ["--header", "X-GitHub-Api-Version: 2026-03-10"]
+    reply(list(values.values()))
+else:
+    match = re.fullmatch(r"/issues/(\d+)/dependencies/blocked_by(?:\?per_page=100|/(\d+))?", path)
+    assert match, args
+    number = match[1]
+    blockers = state["blockers"].setdefault(number, [])
+    if "--paginate" in args:
+        reply([[{"id": blocker} for blocker in blockers]])
+    elif match[2]:
+        assert args[2:] == ["--method", "DELETE"]
+        blocker = int(match[2])
+        state["dependency_removals"].append([int(number), blocker])
+        save()
+        if state["failure"] == "reject_removal":
+            sys.exit("The fake repository denied native dependency removal.")
+        blockers.remove(blocker)
+        save()
+    else:
+        assert args[2:5] == ["--method", "POST", "--field"]
+        blocker = int(args[5].split("=", 1)[1])
+        state["dependency_requests"].append([int(number), blocker])
+        save()
+        if state["failure"] == "reject_dependency":
+            sys.exit("The fake repository denied native dependency writes.")
+        blockers.append(blocker)
+        save()
+        reply({"id": blocker})
+"""
+
+
+def draft(work_id, blockers=(), **fields):
+    return {
+        "id": work_id,
+        "title": f"Verify {work_id}",
+        "body": "Scope\n\nPreserve `POST /jobs` and literal $fixture text.\n",
+        "blocked_by": list(blockers),
+        **fields,
+    }
+
+
+def remote_issue(number, work_id, state="open"):
+    return {
+        "number": number,
+        "id": 100 + number,
+        "html_url": f"https://github.com/example/receipt-runner/issues/{number}",
+        "body": f"<!-- cloudflare-native:receipt-runner:{work_id} -->\n\nExisting body",
+        "title": "Existing title",
+        "state": state,
+    }
+
+
+def issue_body(work_id, body):
+    return (
+        f"<!-- cloudflare-native:receipt-runner:{work_id} -->\n\n"
+        "<!-- cloudflare-native-managed:begin -->\n"
+        + body.rstrip("\n")
+        + "\n<!-- cloudflare-native-managed:end -->"
+    )
+
+
+def remote_milestone(title, number=1):
+    return {
+        "title": title,
+        "number": number,
+        "state": "closed",
+        "html_url": f"https://github.com/example/receipt-runner/milestone/{number}",
+    }
+
+
+class PublisherTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="conversion publisher ")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.manifest_path = self.root / "docs" / "github-issues.json"
+        self.manifest_path.parent.mkdir()
+        self.journal_path = self.root / ".github-issue-publication.json"
+        self.state_path = self.root / "fake-gh.json"
+        self.state = {
+            "issues": [],
+            "blockers": {},
+            "create_requests": [],
+            "dependency_requests": [],
+            "failure": None,
+            "milestones": [],
+            "milestone_requests": [],
+            "edit_requests": [],
+            "dependency_removals": [],
+            "owner_kind": "User",
+            "field_requests": [],
+            "label_requests": [],
+            "native_fields": {},
+        }
+        self.save_remote()
+        fake_gh = self.root / "gh"
+        fake_gh.write_text(f"#!{sys.executable}\n{FAKE_GH}", encoding="utf-8")
+        fake_gh.chmod(0o700)
+        self.env = {
+            **os.environ,
+            "PATH": f"{self.root}{os.pathsep}{os.environ['PATH']}",
+            "CF_NATIVE_FAKE_GH_STATE": str(self.state_path),
+            "GH_HOST": "github.com",
+        }
+
+    def save_remote(self):
+        self.state_path.write_text(json.dumps(self.state), encoding="utf-8")
+
+    def remote(self):
+        return json.loads(self.state_path.read_text(encoding="utf-8"))
+
+    def manifest(self, *issues, repository="Example/Receipt-Runner", **header):
+        self.manifest_path.write_text(
+            json.dumps(
+                {"slug": "receipt-runner", "repository": repository, "issues": issues, **header}
+            ),
+            encoding="utf-8",
+        )
+
+    def cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(PUBLISHER), str(self.manifest_path), *args],
+            env=self.env,
+            text=True,
+            capture_output=True,
+            timeout=20,
+            check=False,
+        )
+
+    def apply(self, *args, status=0):
+        result = self.cli("--apply", "--repo", "github.com/Example/Receipt-Runner", *args)
+        self.assertEqual(result.returncode, status, result.stderr or result.stdout)
+        return json.loads(result.stdout)
+
+    def test_local_dry_run_has_no_state_or_remote_writes(self):
+        self.manifest(draft("W-002", ["W-001"]), draft("W-001"), repository=None)
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(list(report["issues"]), ["W-001", "W-002"])
+        self.assertEqual(
+            report["dependencies"], [{"issue": "W-002", "blocked_by": "W-001", "status": "pending"}]
+        )
+        self.assertEqual(self.remote(), self.state)
+        self.assertFalse(self.journal_path.exists())
+
+    def test_current_schema_requires_complete_metadata_before_any_write(self):
+        metadata = {
+            "type": "Task",
+            "labels": ["enhancement"],
+            "fields": {"Priority": "High", "Uncertainty": "Medium", "Complexity": "High"},
+        }
+        for key in ("type", "labels", *metadata["fields"]):
+            with self.subTest(key=key):
+                row = draft("W-001", **metadata)
+                row["fields"] = dict(metadata["fields"])
+                if key == "labels":
+                    row[key] = []
+                elif key == "type":
+                    del row[key]
+                else:
+                    del row["fields"][key]
+                self.manifest(row, schema_version=2)
+                for args in ((), ("--apply", "--repo", "Example/Receipt-Runner")):
+                    result = self.cli(*args)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(key, result.stderr)
+        self.assertEqual(self.remote(), self.state)
+        self.assertFalse(self.journal_path.exists())
+        self.manifest(draft("W-001", **metadata), schema_version=2)
+        self.assertEqual(self.apply()["issues"]["W-001"]["status"], "published")
+
+    def test_type_only_collaborator_uses_repository_definitions(self):
+        self.state["failure"] = "different_owner"
+        self.save_remote()
+        self.manifest(draft("W-001", type="Task"))
+        self.assertEqual(
+            self.apply()["issues"]["W-001"]["metadata_verification"]["type"]["status"], "verified"
+        )
+        self.manifest(draft("W-001", type="Task", fields={"Priority": "High"}))
+        self.assertIn("owner", self.apply(status=1)["errors"][0])
+
+    def test_removed_verified_blocker_is_preserved_across_retries(self):
+        self.manifest(draft("W-001"), draft("W-002", ["W-001"]))
+        self.apply()
+        self.state = self.remote()
+        self.state["blockers"]["2"] = []
+        self.save_remote()
+        # A journal written before verified_blockers existed must also protect the removal.
+        journal = json.loads(self.journal_path.read_text())
+        del journal["managed"]["W-002"]["verified_blockers"]
+        self.journal_path.write_text(json.dumps(journal))
+        for _ in range(2):
+            report = self.apply(status=1)
+            self.assertEqual(report["dependencies"][0]["status"], "preserved")
+            self.assertIn("W-002 blocked by W-001", report["errors"][0])
+            self.assertEqual(self.remote(), self.state)
+        self.manifest(draft("W-001"), draft("W-002"))
+        self.apply()
+        self.manifest(draft("W-001"), draft("W-002", ["W-001"]))
+        self.assertEqual(self.apply()["dependencies"][0]["status"], "verified")
+
+    def test_interrupted_blocker_intent_can_be_retried(self):
+        self.manifest(draft("W-001"), draft("W-002"))
+        self.apply()
+        journal = json.loads(self.journal_path.read_text())
+        journal["managed"]["W-002"].update(blockers={"W-001": 101}, verified_blockers={})
+        self.journal_path.write_text(json.dumps(journal))
+        self.manifest(draft("W-001"), draft("W-002", ["W-001"]))
+        self.assertEqual(self.apply()["dependencies"][0]["status"], "verified")
+
+    def test_issue_metadata_preview_publish_and_repeat(self):
+        metadata = {
+            "type": "Feature",
+            "labels": ["enhancement", "documentation"],
+            "fields": {"Priority": "High", "Uncertainty": "Medium", "Complexity": "Low"},
+        }
+        self.manifest(draft("W-001", **metadata))
+        preview = self.cli()
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(json.loads(preview.stdout)["issues"]["W-001"]["metadata"], metadata)
+        self.assertEqual(self.remote(), self.state)
+        self.assertFalse(self.journal_path.exists())
+
+        result = self.apply()["issues"]["W-001"]
+        self.assertEqual(result["number"], 1)
+        self.assertEqual(
+            set(result["metadata_verification"]),
+            {
+                "type",
+                "label:enhancement",
+                "label:documentation",
+                "Priority",
+                "Uncertainty",
+                "Complexity",
+            },
+        )
+        self.assertTrue(
+            all(item["status"] == "verified" for item in result["metadata_verification"].values())
+        )
+        remote = self.remote()
+        self.assertEqual(remote["label_requests"], [[1, ["enhancement", "documentation"]]])
+        self.assertEqual(len(remote["field_requests"]), 1)
+        self.assertEqual(self.apply()["issues"]["W-001"]["status"], "reused")
+        self.assertEqual(self.remote(), remote)
+
+    def test_issue_metadata_sync_preserves_human_changes(self):
+        self.state["owner_kind"] = "Organization"
+        self.save_remote()
+        self.manifest(
+            draft(
+                "W-001",
+                type="Feature",
+                labels=["enhancement"],
+                fields={"Priority": "Low", "Uncertainty": "Medium", "Complexity": "Medium"},
+            )
+        )
+        self.apply()
+
+        self.state = self.remote()
+        issue = self.state["issues"][0]
+        issue["type"] = {"name": "Bug"}
+        issue["labels"] = [{"name": "question"}]
+        fields = self.state["native_fields"]["1"]
+        fields["31"].update(value=313, single_select_option={"name": "High"})
+        del fields["32"]
+        fields["91"] = {"issue_field_id": 91, "value": 8}
+        self.save_remote()
+
+        self.manifest(
+            draft(
+                "W-001",
+                type="Task",
+                labels=["enhancement", "documentation"],
+                fields={"Priority": "High", "Uncertainty": "Low", "Complexity": "High"},
+            )
+        )
+        result = self.apply(status=1)["issues"]["W-001"]
+        statuses = {key: item["status"] for key, item in result["metadata_verification"].items()}
+        self.assertEqual(
+            statuses,
+            {
+                "type": "preserved",
+                "label:enhancement": "preserved",
+                "label:documentation": "verified",
+                "Priority": "verified",
+                "Uncertainty": "preserved",
+                "Complexity": "preserved",
+            },
+        )
+        remote = self.remote()
+        self.assertEqual(remote["issues"][0]["type"], {"name": "Bug"})
+        self.assertEqual(
+            remote["issues"][0]["labels"], [{"name": "question"}, {"name": "documentation"}]
+        )
+        self.assertEqual(remote["field_requests"][-1], [1, [{"field_id": 30, "value": "High"}]])
+        self.assertEqual(remote["native_fields"]["1"]["91"]["value"], 8)
+        self.assertEqual(remote["native_fields"]["1"]["31"]["value"], 313)
+        self.assertNotIn("32", remote["native_fields"]["1"])
+        self.apply(status=1)
+        self.assertEqual(self.remote(), remote)
+
+    def test_issue_metadata_invalid_definitions_fail_before_creating(self):
+        self.manifest(draft("W-001", type="Bug", labels=["missing"], fields={"Priority": "Urgent"}))
+        errors = self.apply(status=1)["errors"]
+        self.assertTrue(any("type 'Bug' is unavailable" in error for error in errors))
+        self.assertTrue(any("label 'missing' is missing" in error for error in errors))
+        self.assertTrue(any("option 'Urgent' is unavailable" in error for error in errors))
+        self.assertEqual(self.remote(), self.state)
+        self.assertFalse(self.journal_path.exists())
+
+    def test_issue_metadata_readback_detects_failed_writes(self):
+        self.state["failure"] = "ignore_field"
+        self.save_remote()
+        self.manifest(draft("W-001", fields={"Priority": "High"}))
+        report = self.apply(status=1)
+        self.assertIn("expected 'High', observed None", report["errors"][0])
+        self.assertEqual(
+            report["issues"]["W-001"]["metadata_verification"]["Priority"]["status"], "unverified"
+        )
+
+    def test_issue_metadata_manifest_validation(self):
+        for invalid, message in (
+            ({"type": None}, "issue type"),
+            ({"labels": ["question", "Question"]}, "repeats an issue label"),
+            ({"fields": {"Priority": ""}}, "exact option names"),
+            ({"fields": {"Effort": "Low"}}, "exact option names"),
+        ):
+            with self.subTest(invalid=invalid):
+                self.manifest(draft("W-001", **invalid))
+                self.assertIn(message, self.cli().stderr)
+        self.assertEqual(self.remote(), self.state)
+
+    def test_wrong_repository_and_invalid_graph_fail_before_writing(self):
+        self.manifest(draft("W-001"))
+        self.assertIn("must match", self.cli("--apply", "--repo", "other/repo").stderr)
+        self.manifest(draft("W-001", ["W-002"]), draft("W-002", ["W-001"]))
+        self.assertIn("cycle", self.cli().stderr)
+        self.manifest(draft("W-001", ["W-002"]))
+        self.assertIn("unknown blockers", self.cli().stderr)
+        self.assertEqual(self.remote(), self.state)
+
+    def test_publish_in_dependency_order_and_verify_without_duplication(self):
+        self.manifest(draft("W-002", ["W-001"]), draft("W-001"))
+        report = self.apply()
+        self.assertEqual(report["issues"]["W-001"]["status"], "published")
+        self.assertEqual(report["dependencies"][0]["status"], "verified")
+        remote = self.remote()
+        self.assertEqual(remote["create_requests"], ["W-001", "W-002"])
+        self.assertEqual(remote["dependency_requests"], [[2, 101]])
+        self.assertEqual(
+            remote["issues"][0]["body"],
+            issue_body("W-001", draft("W-001")["body"]),
+        )
+        self.assertEqual(self.apply()["issues"]["W-001"]["status"], "reused")
+        self.assertEqual(self.remote(), remote)
+
+    def test_reuse_closed_issue_from_paginated_inventory(self):
+        closed = remote_issue(2, "W-001", "closed")
+        wanted = draft("W-001")
+        closed.update(title=wanted["title"], body=issue_body("W-001", wanted["body"]))
+        self.state["issues"] = [remote_issue(1, "W-009"), closed]
+        self.save_remote()
+        self.manifest(draft("W-001"))
+        report = self.apply()
+        self.assertEqual(report["issues"]["W-001"]["number"], 2)
+        self.assertEqual(report["issues"]["W-001"]["status"], "reused")
+        self.assertEqual(self.remote(), self.state)
+
+    def history_phase(self):
+        path = "phase/01-prototype/f-005-event-and-attempt-history.md"
+        plan = self.root / path
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text("# F-005 · Event history\n", encoding="utf-8")
+        return path
+
+    def test_new_manifest_previews_phase_plan_and_second_sync_is_a_no_op(self):
+        phase = self.history_phase()
+        acceptance = (
+            "GET /api/v1/events/ returns the latest 100 own events, including a zero-match event. "
+            "A newer foreign event is absent. Check detail and attempt cursors separately."
+        )
+        self.manifest(draft("W-010", milestone="Prototype", phase_plans=[phase], body=acceptance))
+        preview = json.loads(self.cli().stdout)
+        self.assertEqual(preview["issues"]["W-010"]["phase_plans"], [phase])
+        self.assertEqual(preview["milestones"], {"Prototype": {"status": "pending"}})
+        self.assertEqual(self.remote(), self.state)
+        first = self.apply()
+        self.assertEqual(
+            first["issues"]["W-010"]["fields"],
+            {
+                "title": "verified",
+                "body": "verified",
+                "milestone": "verified",
+            },
+        )
+        self.assertEqual(first["milestones"]["Prototype"]["status"], "created")
+        state = self.remote()
+        self.assertEqual(state["issues"][0]["milestone"]["title"], "Prototype")
+        self.assertIn(acceptance, state["issues"][0]["body"])
+        second = self.apply()
+        self.assertEqual(second["milestones"]["Prototype"]["status"], "reused")
+        self.assertEqual(second["issues"]["W-010"]["number"], first["issues"]["W-010"]["number"])
+        self.assertEqual(self.remote(), state)
+
+    def test_milestone_reuses_closed_title_and_readback_detects_ignored_assignment(self):
+        self.state["milestones"] = [remote_milestone("Prototype")]
+        self.state["failure"] = "ignore_assignment"
+        self.save_remote()
+        self.manifest(draft("W-010", milestone="Prototype", phase_plans=[self.history_phase()]))
+        report = self.apply(status=1)
+        self.assertEqual(report["milestones"]["Prototype"]["status"], "reused")
+        self.assertEqual(report["issues"]["W-010"]["fields"]["milestone"], "pending")
+        self.assertIn("milestone: GitHub readback differs", report["errors"][0])
+        self.assertEqual(self.remote()["milestone_requests"], [])
+
+    def test_sync_keeps_human_title_notes_and_status_while_updating_managed_text(self):
+        self.manifest(draft("W-010", milestone="PoC", body="Original compatibility cases"))
+        self.apply()
+        self.state = self.remote()
+        edited = self.state["issues"][0]
+        human_note = "\n\n## Maintainer notes\n\nKeep the body cap here."
+        edited.update(title="Maintainer triage title", state="closed", labels=[{"name": "triage"}])
+        edited["body"] += human_note
+        self.save_remote()
+        self.manifest(
+            draft(
+                "W-010", milestone="Prototype", title="Update history cases", body="Add event list."
+            )
+        )
+        report = self.apply(status=1)
+        self.assertEqual(
+            report["issues"]["W-010"]["fields"],
+            {
+                "title": "preserved",
+                "body": "verified",
+                "milestone": "verified",
+            },
+        )
+        observed = self.remote()["issues"][0]
+        self.assertEqual(observed["title"], edited["title"])
+        self.assertEqual(observed["state"], "closed")
+        self.assertEqual(observed["labels"], edited["labels"])
+        self.assertEqual(observed["body"], issue_body("W-010", "Add event list.") + human_note)
+        self.assertEqual(observed["milestone"]["title"], "Prototype")
+
+    def test_sync_preserves_human_changes_inside_the_managed_section_and_assignment(self):
+        self.manifest(draft("W-010", milestone="Prototype", body="Original."))
+        self.apply()
+        self.state = self.remote()
+        edited = self.state["issues"][0]
+        self.state["milestones"].append(remote_milestone("Maintainer milestone", 20))
+        edited["body"] = issue_body("W-010", "Human correction.")
+        edited["milestone"] = self.state["milestones"][-1]
+        self.save_remote()
+        self.manifest(draft("W-010", milestone="Prototype", body="New plan."))
+        report = self.apply(status=1)
+        self.assertEqual(report["issues"]["W-010"]["fields"]["body"], "preserved")
+        self.assertEqual(report["issues"]["W-010"]["fields"]["milestone"], "preserved")
+        self.assertEqual(self.remote(), self.state)
+
+    def test_sync_preserves_a_human_renamed_milestone_without_creating_a_replacement(self):
+        self.manifest(draft("W-010", milestone="Prototype"))
+        self.apply()
+        self.state = self.remote()
+        self.state["milestones"][0]["title"] = "Maintainer rename"
+        self.state["issues"][0]["milestone"]["title"] = "Maintainer rename"
+        self.save_remote()
+        report = self.apply(status=1)
+        self.assertEqual(report["milestones"]["Prototype"]["status"], "preserved")
+        self.assertEqual(report["milestones"]["Prototype"]["observed_title"], "Maintainer rename")
+        self.assertEqual(self.remote(), self.state)
+
+    def test_older_manifest_leaves_assignment_and_explicit_null_clears_managed_assignment(self):
+        self.manifest(draft("W-010", milestone="Prototype"))
+        self.apply()
+        before = self.remote()
+        self.manifest(draft("W-010"))
+        self.apply()
+        self.assertEqual(self.remote(), before)
+        self.manifest(draft("W-010", milestone=None))
+        report = self.apply()
+        self.assertEqual(report["issues"]["W-010"]["fields"]["milestone"], "verified")
+        self.assertIsNone(self.remote()["issues"][0]["milestone"])
+
+    def test_changed_dependency_removes_only_the_old_managed_link(self):
+        predecessors = (draft("W-005"), draft("W-006"))
+        self.manifest(*predecessors, draft("W-010", ["W-005"]))
+        original = self.apply()
+        history_number = original["issues"]["W-010"]["number"]
+        self.state = self.remote()
+        self.state["blockers"][str(history_number)].append(999)
+        self.save_remote()
+        self.manifest(*predecessors, draft("W-010", ["W-006"]))
+        report = self.apply()
+        self.assertEqual(report["issues"]["W-010"]["number"], history_number)
+        self.assertEqual(
+            report["removed_dependencies"],
+            [
+                {"issue": "W-010", "blocked_by": "W-005", "status": "verified"},
+            ],
+        )
+        self.assertEqual(
+            report["dependencies"],
+            [{"issue": "W-010", "blocked_by": "W-006", "status": "verified"}],
+        )
+        self.assertEqual(report["issues"]["W-010"]["preserved_blockers"], [999])
+        self.assertEqual(sorted(self.remote()["blockers"][str(history_number)]), [102, 999])
+
+    def test_previous_verified_manifest_adopts_old_title_body_and_blocker(self):
+        drafts = (draft("W-005"), draft("W-010", ["W-005"], body="Old event history scope."))
+        self.manifest(*drafts)
+        previous = self.root / "previous.json"
+        previous.write_text(self.manifest_path.read_text())
+        for number, item in enumerate(drafts, 1):
+            issue = remote_issue(number, item["id"])
+            issue["title"] = item["title"]
+            issue["body"] = issue["body"].replace("Existing body", item["body"])
+            self.state["issues"].append(issue)
+        self.state["blockers"]["2"] = [101]
+        self.save_remote()
+        self.manifest(
+            drafts[0],
+            draft("W-010", title="Add list acceptance", body="Assert latest 100 own events."),
+        )
+        report = self.apply("--previous-manifest", str(previous))
+        issue = self.remote()["issues"][1]
+        self.assertEqual(issue["number"], 2)
+        self.assertEqual(issue["title"], "Add list acceptance")
+        self.assertEqual(issue["body"], issue_body("W-010", "Assert latest 100 own events."))
+        self.assertEqual(report["removed_dependencies"][0]["status"], "verified")
+
+    def test_edge_reversal_removes_the_old_managed_link_before_adding_the_new_one(self):
+        self.manifest(draft("W-005"), draft("W-010", ["W-005"]))
+        initial = self.apply()
+        self.manifest(draft("W-005", ["W-010"]), draft("W-010"))
+        report = self.apply()
+        self.assertEqual(report["removed_dependencies"][0]["status"], "verified")
+        self.assertEqual(report["dependencies"][0]["status"], "verified")
+        new = self.remote()
+        old_number = initial["issues"]["W-010"]["number"]
+        self.assertEqual(new["blockers"][str(old_number)], [])
+        self.assertEqual(new["blockers"]["1"], [100 + old_number])
+
+    def test_dependency_removal_failure_is_reported_and_retried(self):
+        self.manifest(draft("W-005"), draft("W-010", ["W-005"]))
+        self.apply()
+        self.state = self.remote()
+        self.state["failure"] = "reject_removal"
+        self.save_remote()
+        self.manifest(draft("W-005"), draft("W-010"))
+        report = self.apply(status=1)
+        self.assertIn("could not remove blocker W-005", report["errors"][0])
+        self.assertEqual(report["removed_dependencies"][0]["status"], "pending")
+        self.state = self.remote()
+        self.state["failure"] = None
+        self.save_remote()
+        self.assertEqual(self.apply()["removed_dependencies"][0]["status"], "verified")
+        self.assertEqual(self.remote()["blockers"]["2"], [])
+
+    def test_adoption_preserves_unknown_legacy_body_and_flags_unknown_title(self):
+        self.state["issues"] = [remote_issue(1, "W-010")]
+        self.save_remote()
+        self.manifest(draft("W-010", title="Plan title", body="New acceptance."))
+        report = self.apply(status=1)
+        self.assertTrue(report["issues"]["W-010"]["preserved_legacy_body"])
+        issue = self.remote()["issues"][0]
+        self.assertEqual(issue["title"], "Existing title")
+        self.assertIn("Existing body", issue["body"])
+        self.assertIn("New acceptance.", issue["body"])
+
+    def test_missing_phase_plan_fails_before_sync(self):
+        self.manifest(
+            draft(
+                "W-010",
+                milestone="Prototype",
+                phase_plans=[
+                    "phase/01-prototype/f-005-event-and-attempt-history.md",
+                ],
+            )
+        )
+        self.assertIn("phase plan is missing", self.cli().stderr)
+        self.assertEqual(self.remote(), self.state)
+
+    def test_duplicate_marker_stops_before_creating_other_issues(self):
+        self.state["issues"] = [remote_issue(3, "W-001"), remote_issue(5, "W-001")]
+        self.save_remote()
+        self.manifest(draft("W-002"), draft("W-001"))
+        self.assertIn("Multiple GitHub issues", self.apply(status=1)["errors"][0])
+        self.assertEqual(self.remote(), self.state)
+
+    def test_recover_lost_create_response_without_duplicating_issue(self):
+        self.state["failure"] = "lose_response"
+        self.save_remote()
+        self.manifest(draft("W-001"))
+        self.assertEqual(self.apply()["issues"]["W-001"]["status"], "published")
+        self.assertEqual(self.apply()["issues"]["W-001"]["status"], "reused")
+        self.assertEqual(self.remote()["create_requests"], ["W-001"])
+
+    def test_unresolved_create_requires_explicit_retry_when_still_absent(self):
+        self.state["failure"] = "reject_create"
+        self.save_remote()
+        self.manifest(draft("W-001"), draft("W-002"))
+        self.assertIn("unresolved", self.apply(status=1)["errors"][0])
+        self.assertEqual(json.loads(self.journal_path.read_text())["issues"], {"W-001": None})
+        self.state = self.remote()
+        self.state["failure"] = None
+        self.save_remote()
+        self.assertIn("unresolved previous creation", self.apply(status=1)["errors"][0])
+        self.assertEqual(self.remote()["create_requests"], ["W-001"])
+        self.apply("--retry-missing", "W-001")
+        self.assertEqual(self.remote()["create_requests"], ["W-001", "W-001", "W-002"])
+
+    def test_resume_after_process_stops_with_a_pending_journal(self):
+        self.journal_path.write_text(
+            json.dumps(
+                {
+                    "repository": "github.com/example/receipt-runner",
+                    "slug": "receipt-runner",
+                    "issues": {"W-001": None},
+                }
+            )
+        )
+        committed = remote_issue(2, "W-001")
+        wanted = draft("W-001")
+        committed.update(title=wanted["title"], body=issue_body("W-001", wanted["body"]))
+        self.state["issues"] = [committed]
+        self.save_remote()
+        self.manifest(draft("W-001"), draft("W-002"))
+        self.assertEqual(self.apply()["issues"]["W-001"]["number"], 2)
+        self.assertEqual(self.remote()["create_requests"], ["W-002"])
+
+    def test_dependency_write_failure_keeps_created_issues_and_resumes(self):
+        self.state["failure"] = "reject_dependency"
+        self.save_remote()
+        self.manifest(draft("W-001"), draft("W-002", ["W-001"]))
+        report = self.apply(status=1)
+        self.assertEqual(report["issues"]["W-002"]["status"], "published")
+        self.assertEqual(report["dependencies"][0]["status"], "pending")
+        self.assertIn("W-002 blocked by W-001", report["errors"][0])
+        self.state = self.remote()
+        self.state["failure"] = None
+        self.save_remote()
+        self.assertEqual(self.apply()["dependencies"][0]["status"], "verified")
+        self.assertEqual(self.remote()["create_requests"], ["W-001", "W-002"])
+
+    def test_a_recorded_issue_without_its_marker_is_not_recreated(self):
+        self.manifest(draft("W-001"))
+        self.apply()
+        self.state = self.remote()
+        self.state["issues"][0]["body"] = "Someone removed the marker."
+        self.save_remote()
+        self.assertIn("no longer matches", self.apply(status=1)["errors"][0])
+        self.assertEqual(self.remote(), self.state)
+
+    def test_second_publisher_cannot_acquire_same_plan_lock(self):
+        self.manifest(draft("W-001"))
+        with (self.root / ".github-issue-publish.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.assertIn("Another publisher", self.apply(status=1)["errors"][0])
+        self.assertEqual(self.remote(), self.state)
+
+
+if __name__ == "__main__":
+    unittest.main()
