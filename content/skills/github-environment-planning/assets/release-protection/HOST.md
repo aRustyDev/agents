@@ -100,6 +100,15 @@ prevent revocation. Such cases require investigation and remain blocked; never
 assume the token was revoked. HTTP 204 does not prove earlier in-flight requests
 drained or exclude third-party writers. This lifecycle is not a qualified
 admission or authorization-change fence.
+The optional preflight graph reader uses a separately configured App and
+installation with read-only accepted grants, rather than the policy App's
+deployment-write token. Its token is revoked before evidence is retained or a
+protected job is pinned. Older preflight host versions used the policy App
+token without settling it in that path: stop and independently investigate and
+drain previously issued tokens and requests before any upgrade. A lost issuance
+or revocation response remains uncertain, and separate reader identity alone
+does not prove exclusion of other Apps, installations, or private-key holders.
+See [preflight configuration and migration](PREFLIGHT.md).
 Store the private key and webhook
 secret in the deployment's secret manager and restrict access to the host
 identity. Rotate them according to the operator's incident process.

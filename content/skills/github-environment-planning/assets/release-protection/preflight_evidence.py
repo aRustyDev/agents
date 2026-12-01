@@ -83,10 +83,11 @@ class PreflightEvidence:
             snapshot = {'repository_id': cfg.repository_id, 'workflow_id': cfg.run_workflow_id,
                         'workflow_path': cfg.workflow_path, 'run_id': int(number), 'attempt': 1,
                         'sha': claims.get('sha'), 'ref': cfg.default_ref, 'event': cfg.event}
-            reader = self.reader_factory()
-            graph = graph_evidence.GraphEvidence(cfg, self.validator, reader.list_jobs,
-                                                 reader.read_workflow, self.clock)
-            preflight_job_id = graph.verify_preflight_job(token, snapshot)
+            # Do not retain evidence until the reader lease has settled.
+            with self.reader_factory() as reader:
+                graph = graph_evidence.GraphEvidence(cfg, self.validator, reader.list_jobs,
+                                                     reader.read_workflow, self.clock)
+                preflight_job_id = graph.verify_preflight_job(token, snapshot)
             if type(preflight_job_id) is not int or preflight_job_id <= 0:
                 return False
             expires = claims.get('exp')
@@ -150,8 +151,9 @@ class PreflightEvidence:
             # Jobs can be scheduled after the preflight list was read. Refresh
             # the complete attempt listing at each policy verification. This is
             # still a snapshot, not a fence against later GitHub changes.
-            reader = self.reader_factory()
-            listing = reader.list_jobs(record.run_id, record.attempt)
+            # A failed or ambiguous lease cleanup must not pin an identity.
+            with self.reader_factory() as reader:
+                listing = reader.list_jobs(record.run_id, record.attempt)
             protected_id = graph_evidence.verify_listing(self.config, listing, record.run_id, record.attempt,
                                                          record.check_run_id, record.sha, require_all=True,
                                                          expected_preflight_job_id=record.preflight_job_id)

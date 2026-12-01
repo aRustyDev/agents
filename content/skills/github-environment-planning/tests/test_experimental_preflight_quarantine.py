@@ -1,3 +1,4 @@
+import contextlib
 import dataclasses
 import os
 from pathlib import Path
@@ -74,7 +75,7 @@ class SharedQuarantineTests(unittest.TestCase):
 
     def open(self, bootstrap=False):
         return durable_preflight.DurablePreflightEvidence(
-            self.fixture.cfg, self.fixture.validate, lambda: self.fixture, self.path,
+            self.fixture.cfg, self.fixture.validate, lambda: contextlib.nullcontext(self.fixture), self.path,
             clock=lambda: self.now, capacity=2, bootstrap=bootstrap)
 
     def snapshot(self):

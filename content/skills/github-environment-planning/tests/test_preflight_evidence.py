@@ -1,3 +1,4 @@
+import contextlib
 import dataclasses
 import io
 import sys
@@ -22,7 +23,7 @@ class PreflightTests(unittest.TestCase):
         self.fixture.listing = dataclasses.replace(self.fixture.listing, jobs=tuple(self.fixture.listing.jobs))
         self.now = 100
         self.evidence = preflight_evidence.PreflightEvidence(
-            self.fixture.cfg, self.fixture.validate, lambda: self.fixture, clock=lambda: self.now, capacity=1)
+            self.fixture.cfg, self.fixture.validate, lambda: contextlib.nullcontext(self.fixture), clock=lambda: self.now, capacity=1)
         # Graph fixture methods already provide authenticated job and file reads.
         self.fixture.list_jobs = self.fixture.list_jobs
         self.fixture.read_workflow = self.fixture.read
@@ -52,6 +53,30 @@ class PreflightTests(unittest.TestCase):
                 self.assertFalse(self.evidence.matches({**self.fixture.snapshot, key: value}))
         self.assertFalse(any('authenticated-token' in repr(v) for v in self.evidence._records.values()))
 
+    def test_reader_cleanup_failure_never_retains_or_pins_evidence(self):
+        @contextlib.contextmanager
+        def uncertain_reader():
+            yield self.fixture
+            raise RuntimeError('ambiguous revocation')
+
+        self.evidence.reader_factory = uncertain_reader
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertEqual(self.evidence._records, {})
+        # This component has no durable/shared quarantine: a later request can
+        # succeed, so an independently enforced operator control is mandatory.
+        self.evidence.reader_factory = lambda: contextlib.nullcontext(self.fixture)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.evidence.reader_factory = uncertain_reader
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        record = next(iter(self.evidence._records.values()))
+        self.assertIsNone(record.protected_job_id)
+        self.assertIsNone(record.protected_check_run_id)
+
+    def test_unmanaged_reader_is_rejected(self):
+        self.evidence.reader_factory = lambda: self.fixture
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        self.assertEqual(self.evidence._records, {})
+
     def test_expiry_restart_and_replay_cannot_extend(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         self.fixture.claims['exp'] = 120
@@ -60,7 +85,7 @@ class PreflightTests(unittest.TestCase):
         self.assertFalse(self.evidence.matches(self.fixture.snapshot))
         self.now = 100
         restarted = preflight_evidence.PreflightEvidence(self.fixture.cfg, self.fixture.validate,
-                                                        lambda: self.fixture, clock=lambda: self.now)
+                                                        lambda: contextlib.nullcontext(self.fixture), clock=lambda: self.now)
         self.assertFalse(restarted.matches(self.fixture.snapshot))
 
     def test_expiry_is_rechecked_after_waiting_for_store_lock(self):
@@ -228,7 +253,7 @@ class PreflightTests(unittest.TestCase):
         self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, changed, True)
         self.assertFalse(self.evidence.matches(self.fixture.snapshot))
         restarted = preflight_evidence.PreflightEvidence(self.fixture.cfg, self.fixture.validate,
-                                                         lambda: self.fixture, clock=lambda: self.now)
+                                                         lambda: contextlib.nullcontext(self.fixture), clock=lambda: self.now)
         self.assertTrue(restarted.submit('authenticated-token'))
         self.assertTrue(restarted.matches(self.fixture.snapshot))
 
@@ -308,7 +333,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(next(iter(self.evidence._records.values())).protected_job_id, 6)
 
         unpinned = preflight_evidence.PreflightEvidence(self.fixture.cfg, self.fixture.validate,
-                                                       lambda: self.fixture, clock=lambda: self.now, capacity=1)
+                                                       lambda: contextlib.nullcontext(self.fixture), clock=lambda: self.now, capacity=1)
         self.now = 100
         self.fixture.claims.update(run_id='42', iat=90, nbf=90, exp=110)
         self.fixture.listing = preflight_evidence.graph_evidence.JobListing(42, 1, 2, self.fixture.jobs, True)
@@ -333,7 +358,7 @@ class PreflightTests(unittest.TestCase):
                     barrier.wait(timeout=5)
                     jobs = (self_fixture.jobs[0], {**self_fixture.jobs[1], 'id': protected_id})
                     return preflight_evidence.graph_evidence.JobListing(run, attempt, 2, jobs, True)
-            return Reader()
+            return contextlib.nullcontext(Reader())
         self_fixture = self.fixture
         self.evidence.reader_factory = factory
         results = []
@@ -372,6 +397,47 @@ class PreflightTests(unittest.TestCase):
 
 
 class RunnerIntegrationTests(unittest.TestCase):
+    def test_reader_configuration_requires_separate_app_installation_and_key(self):
+        import host_runner
+        import tempfile
+        fixture = test_graph_evidence.GraphEvidenceTests()
+        fixture.setUp()
+        settings = {
+            'policy': {'owner': 'acme', 'repo': 'project', 'repository_id': 101,
+                       'installation_id': 19, 'default_branch': 'main',
+                       'environment_name': 'release', 'environment_id': 23,
+                       'opt_in_name': 'REPO_INIT_RELEASE_ENABLED',
+                       'rules': [{'workflow_id': 7, 'path': '.github/workflows/release.yml',
+                                  'event': 'push', 'operation': 'bootstrap'}]},
+            'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20,
+            'permissions': {'deployments': 'write', 'actions': 'read',
+                            'actions_variables': 'read', 'contents': 'read'},
+            'preflight': {**dataclasses.asdict(fixture.cfg), 'reviewed_sha256': list(fixture.cfg.reviewed_sha256),
+                          'expected_job_names': list(fixture.cfg.expected_job_names)},
+        }
+        controls = lambda *_: (lambda *_: True, lambda *_: None, lambda *_: None)
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp).resolve()
+            policy_key = temp / 'policy.pem'
+            policy_key.write_text('test')
+            linked_key = temp / 'linked.pem'
+            import os
+            os.link(policy_key, linked_key)
+            valid = {'app_id': 24, 'installation_id': 21, 'private_key_path': str(temp / 'reader.pem')}
+            invalid = (None, {**valid, 'app_id': 22}, {**valid, 'app_id': 23},
+                       {**valid, 'installation_id': 19}, {**valid, 'installation_id': 20},
+                       {**valid, 'private_key_path': 'relative-key'},
+                       {**valid, 'private_key_path': str(policy_key)},
+                       {**valid, 'private_key_path': str(linked_key)})
+            for reader in invalid:
+                with self.subTest(reader=reader):
+                    if reader is None:
+                        settings['preflight'].pop('reader', None)
+                    else:
+                        settings['preflight']['reader'] = reader
+                    with self.assertRaises(host_runner.app_host.HostError):
+                        host_runner.build_host(settings, b'secret', str(policy_key), str(temp / 'db'), controls)
+
     def test_opt_in_requires_matching_evidence_before_operator_verifier(self):
         import tempfile
         import host_runner
@@ -397,22 +463,39 @@ class RunnerIntegrationTests(unittest.TestCase):
                 return True
             return operation, lambda *_: None, lambda *_: None
         with tempfile.TemporaryDirectory() as temp:
+            settings['preflight']['reader'] = {
+                'app_id': 24, 'installation_id': 21,
+                'private_key_path': str(Path(temp).resolve() / 'reader.pem'),
+            }
             host_runner.app_host.Store.initialize_fresh_offline(str(Path(temp) / 'db'), operator_attests_new_and_reviewed=True)
             host = host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db'), controls)
             self.assertIsInstance(host, preflight_evidence.PreflightIngress)
             self.assertFalse(host.webhook.operation_verifier(fixture.snapshot, None))
             self.assertEqual(calls, [])
             evidence = host.evidence
-            with mock.patch.object(host_runner.app_host, 'installation_client', return_value=SimpleNamespace(token='test-token')), \
+            client = SimpleNamespace(token='test-token', opener=object(), revoke_installation_token=mock.Mock())
+            with mock.patch.object(host_runner.app_host, 'installation_client', side_effect=AssertionError('policy token forbidden')), \
+                    mock.patch.object(host_runner.app_host, 'graph_installation_client', return_value=client) as client_factory, \
                     mock.patch.object(host_runner.graph_github, 'GitHubGraphReader') as graph_reader:
-                evidence.reader_factory()
+                with evidence.reader_factory():
+                    client.revoke_installation_token.assert_not_called()
                 self.assertEqual(graph_reader.call_args.kwargs['max_jobs'], 2)
+                self.assertEqual(client_factory.call_args.args[1], 24)
+                self.assertEqual(client_factory.call_args.kwargs['installation_id'], 21)
+                client.revoke_installation_token.assert_called_once_with()
+            client.revoke_installation_token.reset_mock()
+            with mock.patch.object(host_runner.app_host, 'graph_installation_client', return_value=client), \
+                    mock.patch.object(host_runner.graph_github, 'GitHubGraphReader', side_effect=ValueError('invalid reader')):
+                with self.assertRaises(ValueError):
+                    with evidence.reader_factory():
+                        self.fail('reader construction must fail')
+                client.revoke_installation_token.assert_called_once_with()
             evidence.validator = fixture.validate
             evidence.clock = lambda: 100
             fixture.listing = preflight_evidence.graph_evidence.JobListing(
                 42, 1, 2, fixture.jobs, True)
             fixture.read_workflow = fixture.read
-            evidence.reader_factory = lambda: fixture
+            evidence.reader_factory = lambda: contextlib.nullcontext(fixture)
             self.assertTrue(evidence.submit('authenticated-token'))
             self.assertFalse(host.webhook.operation_verifier({**fixture.snapshot, 'run_id': 43}, None))
             self.assertEqual(calls, [])

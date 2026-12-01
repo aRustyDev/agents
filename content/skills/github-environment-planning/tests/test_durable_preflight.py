@@ -1,3 +1,4 @@
+import contextlib
 import dataclasses
 import hashlib
 import json
@@ -34,8 +35,27 @@ class DurablePreflightTests(unittest.TestCase):
 
     def open(self, *, bootstrap=False, cfg=None, reader=None):
         return durable_preflight.DurablePreflightEvidence(
-            cfg or self.fixture.cfg, self.fixture.validate, reader or (lambda: self.fixture), self.path,
+            cfg or self.fixture.cfg, self.fixture.validate, (lambda: contextlib.nullcontext(reader() if reader else self.fixture)), self.path,
             clock=lambda: self.now, capacity=2, bootstrap=bootstrap)
+
+    def test_reader_cleanup_failure_does_not_persist_evidence_or_pin(self):
+        @contextlib.contextmanager
+        def uncertain_reader():
+            yield self.fixture
+            raise RuntimeError('ambiguous revocation')
+
+        self.evidence.reader_factory = uncertain_reader
+        self.assertFalse(self.evidence.submit('authenticated-token'))
+        with sqlite3.connect(self.path) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM preflight_records').fetchone()[0], 0)
+        self.evidence.reader_factory = lambda: contextlib.nullcontext(self.fixture)
+        self.assertTrue(self.evidence.submit('authenticated-token'))
+        self.evidence.reader_factory = uncertain_reader
+        self.assertFalse(self.evidence.matches(self.fixture.snapshot))
+        with sqlite3.connect(self.path) as db:
+            payload = json.loads(db.execute('SELECT payload FROM preflight_records').fetchone()[0])
+        self.assertIsNone(payload['protected_job_id'])
+        self.assertIsNone(payload['protected_check_run_id'])
 
     def test_reopen_persists_pin_rejects_replay_and_does_not_store_token(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
@@ -159,7 +179,7 @@ class DurablePreflightTests(unittest.TestCase):
     def test_separate_processes_cannot_pin_different_jobs(self):
         self.assertTrue(self.evidence.submit('authenticated-token'))
         script = '''
-import dataclasses, sys
+import contextlib, dataclasses, sys
 sys.path.insert(0, sys.argv[1]); sys.path.insert(0, sys.argv[2])
 import durable_preflight as d, preflight_evidence as p, test_graph_evidence as g
 f = g.GraphEvidenceTests(); f.setUp()
@@ -169,7 +189,7 @@ class Reader:
     def list_jobs(self, run, attempt):
         print('ready', flush=True); sys.stdin.readline()
         return dataclasses.replace(f.listing, jobs=(f.jobs[0], {**f.jobs[1], 'id': int(sys.argv[4])}))
-e = d.DurablePreflightEvidence(f.cfg, f.validate, lambda: Reader(), sys.argv[3], clock=lambda: 100, capacity=2)
+e = d.DurablePreflightEvidence(f.cfg, f.validate, lambda: contextlib.nullcontext(Reader()), sys.argv[3], clock=lambda: 100, capacity=2)
 print('match=' + str(e.matches(f.snapshot)), flush=True)
 '''
         processes = [subprocess.Popen([sys.executable, '-c', script, str(ASSETS), str(Path(__file__).parent),

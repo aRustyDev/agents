@@ -12,6 +12,7 @@ import re
 import ssl
 import sys
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
@@ -82,6 +83,25 @@ def build_host(settings, secret, private_key_path, database_path, controls):
             if not isinstance(settings['preflight'], dict):
                 raise ValueError('Invalid preflight settings')
             data = dict(settings['preflight'])
+            reader_settings = data.pop('reader')
+            if (not isinstance(reader_settings, dict)
+                    or set(reader_settings) != {'app_id', 'installation_id', 'private_key_path'}):
+                raise ValueError('Separate reader App settings are required')
+            reader_app_id = reader_settings['app_id']
+            reader_installation_id = reader_settings['installation_id']
+            reader_key = reader_settings['private_key_path']
+            if (type(reader_app_id) is not int or reader_app_id < 1
+                    or type(reader_installation_id) is not int or reader_installation_id < 1
+                    or reader_app_id in (app_id, release_id)
+                    or reader_installation_id in (config.installation_id, release_installation_id)
+                    or not isinstance(reader_key, str) or not os.path.isabs(reader_key)
+                    or reader_key != os.path.realpath(reader_key)):
+                raise ValueError('Reader App identity or key path is invalid')
+            policy_key = os.path.realpath(os.fspath(private_key_path))
+            if (reader_key == policy_key
+                    or (os.path.exists(reader_key) and os.path.exists(policy_key)
+                        and os.path.samefile(reader_key, policy_key))):
+                raise ValueError('Reader and policy key paths must be separate')
             if not isinstance(data.get('reviewed_sha256'), list):
                 raise ValueError('Missing reviewed graph digests')
             if not isinstance(data.get('expected_job_names'), list):
@@ -105,13 +125,20 @@ def build_host(settings, secret, private_key_path, database_path, controls):
                     or not isinstance(permissions, dict) or permissions.get('contents') != 'read'):
                 raise ValueError('Preflight identity or content permission mismatch')
             validator = oidc_validator.GitHubOIDCValidator(graph_config.audience)
+            @contextmanager
             def reader_factory():
-                client = factory()
-                return graph_github.GitHubGraphReader(config.api_origin, config.owner, config.repo,
-                                                       config.repository_id, client.token,
-                                                       max_jobs=len(graph_config.expected_job_names))
+                client = app_host.graph_installation_client(
+                    config, reader_app_id, reader_key, installation_id=reader_installation_id,
+                    policy_app_id=app_id, release_app_id=release_id,
+                    release_installation_id=release_installation_id)
+                with app_host.installation_token_lease(client):
+                    reader = graph_github.GitHubGraphReader(config.api_origin, config.owner, config.repo,
+                                                           config.repository_id, client.token,
+                                                           max_jobs=len(graph_config.expected_job_names))
+                    reader.opener = client.opener
+                    yield reader
             evidence = preflight_evidence.PreflightEvidence(graph_config, validator, reader_factory)
-        except (TypeError, ValueError, KeyError, oidc_validator.OIDCDenied) as exc:
+        except (TypeError, ValueError, KeyError, OSError, oidc_validator.OIDCDenied) as exc:
             raise app_host.HostError('Invalid preflight configuration') from exc
     try:
         operation, fence, authorization_fence = controls(config, evidence) if evidence is not None else controls(config)

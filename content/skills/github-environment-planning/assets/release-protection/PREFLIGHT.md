@@ -5,13 +5,58 @@ authorization fence**. The host continues to require both independently
 qualified fences and an independently qualified operation verifier. A live
 fixture and these local tests do not qualify any of them.
 
-To opt in, add a `preflight` object to the trusted host settings with the exact
+To opt in, add a `preflight` object to the trusted host settings with the
 fields of `graph_evidence.GraphConfig`: `repository_id`, `run_workflow_id`,
 `workflow_ref`, `workflow_path`, `default_ref`, `event`, `audience`,
 `preflight_job_name`, `expected_job_names` (an array of the two reviewed static
 display names), and `reviewed_sha256` (an array of independently reviewed
 lowercase SHA-256 workflow-byte digests). The names array is now required;
 previous opt-in settings without it fail closed at startup.
+The object must also include a separate reader App configuration:
+
+```json
+"reader": {
+  "app_id": 123,
+  "installation_id": 456,
+  "private_key_path": "/absolute/private/reader-app-key.pem"
+}
+```
+
+The numeric IDs and the canonical absolute key path must identify a reader App
+and installation distinct from both the policy and release Apps and their
+installations. The reader key path must also be distinct from the policy key,
+including hard links. Do not use the release App key, which stays in the GitHub
+environment secret. Configure the reader installation with exactly Actions:
+read, Contents: read, and mandatory Metadata: read; the host checks the App ID,
+installation ID, and accepted grants before issuing a repository-scoped token
+that requests only Actions and Contents read. Unknown or additional grants,
+including any write grant, fail closed. Operators must independently review
+the App's other installations, key custody, administrators, and later permission
+changes; a snapshot of one installation does not exclude other writers.
+
+Every graph read uses a managed reader lease. The host attempts revocation of
+the exact returned token and requires HTTP 204 before accepting preflight
+evidence or pinning a protected job. Failed or ambiguous reads or revocation
+deny that operation. A lost or malformed issuance response, process crash, or
+lost revocation response can leave a token's state unknown; do not infer that it
+was revoked. A trusted operator must prevent retry until independently reviewed,
+but this process does **not** enforce a durable or shared quarantine for reader
+issuance or revocation uncertainty: a later request can be attempted and process
+restart loses local evidence. Release activation remains blocked until an
+independent control preserves the required quarantine across requests and
+restarts. Even HTTP 204 does not prove that earlier requests have drained or
+that independently controlled writers are excluded. The reader App, its grants
+and credentials still require independent inventory and qualification; this is
+not an admission or authorization fence.
+
+**Upgrade:** Earlier host versions minted the policy App's deployment-write
+token for preflight reads without settling that token in the preflight path.
+Stop and independently drain old hosts and preflight ingress, investigate all
+possibly issued tokens and in-flight requests, and retain release quarantine
+until their outcomes are independently settled. Existing preflight settings
+without the separate reader configuration fail closed; do not re-enable them
+by reusing the policy or release App. The release App key stays in its GitHub
+environment secret.
 `api_origin` defaults to `https://api.github.com` and must exactly match the
 reviewed policy host origin; configure it explicitly for another supported
 origin. The check-run URLs returned by the reader must use that origin and the

@@ -199,7 +199,35 @@ def installation_client(config, app_id, private_key_path, permissions, *, policy
             or type(installation.get("app_id")) is not int
             or installation["app_id"] != policy_app_id):
         raise HostError("Policy App or installation identity does not match")
-    response = app.post(f"/app/installations/{config.installation_id}/access_tokens",
+    return _scoped_installation_client(config, app, config.installation_id, permissions)
+
+
+def graph_installation_client(config, app_id, private_key_path, *, installation_id,
+                              policy_app_id, release_app_id, release_installation_id):
+    """Issue a graph token from a distinct installation with only read grants."""
+    identities = (app_id, installation_id, policy_app_id, config.installation_id,
+                  release_app_id, release_installation_id)
+    if any(type(value) is not int or value < 1 for value in identities):
+        raise HostError("Missing configured reader identity")
+    if (app_id in (policy_app_id, release_app_id)
+            or installation_id in (config.installation_id, release_installation_id)):
+        raise HostError("Reader App and installation must be independent")
+    app = GitHubClient(config.api_origin, app_jwt(str(app_id), private_key_path))
+    app_info = app.get("/app")
+    installation = app.get(f"/app/installations/{installation_id}")
+    grants = {"actions": "read", "contents": "read", "metadata": "read"}
+    if (not isinstance(app_info, dict) or type(app_info.get("id")) is not int
+            or app_info["id"] != app_id or not isinstance(installation, dict)
+            or type(installation.get("id")) is not int or installation["id"] != installation_id
+            or type(installation.get("app_id")) is not int or installation["app_id"] != app_id
+            or installation.get("permissions") != grants):
+        raise HostError("Reader App identity or read-only installation grants unavailable")
+    return _scoped_installation_client(config, app, installation_id,
+                                       {"actions": "read", "contents": "read"})
+
+
+def _scoped_installation_client(config, app, installation_id, permissions):
+    response = app.post(f"/app/installations/{installation_id}/access_tokens",
                         {"repository_ids": [config.repository_id], "permissions": permissions})
     if not isinstance(response, dict):
         raise HostError("Installation token unavailable")

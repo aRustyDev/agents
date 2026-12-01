@@ -1,3 +1,4 @@
+import contextlib
 import os
 import dataclasses
 import hashlib
@@ -55,7 +56,7 @@ class SnapshotTests(unittest.TestCase):
         self.fixture.read_workflow = self.fixture.read
         self.now = 100
         self.preflight = durable_preflight.DurablePreflightEvidence(
-            self.fixture.cfg, self.fixture.validate, lambda: self.fixture, self.paths[3],
+            self.fixture.cfg, self.fixture.validate, lambda: contextlib.nullcontext(self.fixture), self.paths[3],
             clock=lambda: self.now, bootstrap=True)
 
     def read(self):
