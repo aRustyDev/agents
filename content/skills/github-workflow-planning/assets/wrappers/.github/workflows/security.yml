@@ -1,0 +1,41 @@
+name: Security checks
+on:
+  workflow_call:
+    inputs:
+      checkout_sha:
+        required: true
+        type: string
+    outputs:
+      verdict:
+        value: ${{ jobs.security.outputs.verdict }}
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.checkout_sha }}
+          persist-credentials: false
+      - name: Verify source and run security checks
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.checkout_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          # Project owner supplies an applicable read-only security check.
+          test -f .github/scripts/repo-init/security.sh
+          bash .github/scripts/repo-init/security.sh
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Record successful checks
+        id: verdict
+        env:
+          EXPECTED_SHA: ${{ inputs.checkout_sha }}
+        run: |
+          python3 -c 'import json,os; print("verdict=" + json.dumps({"lane":"security","cells":["linux"],"tested_sha":os.environ["EXPECTED_SHA"],"run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"result":"success"}, separators=(",", ":")))' >> "$GITHUB_OUTPUT"

@@ -1,0 +1,54 @@
+name: Build
+on:
+  workflow_call:
+    inputs:
+      checkout_sha:
+        required: true
+        type: string
+    outputs:
+      verdict:
+        value: ${{ jobs.build.outputs.verdict }}
+      artifact_id:
+        value: ${{ jobs.build.outputs.artifact_id }}
+      artifact_digest:
+        value: ${{ jobs.build.outputs.artifact_digest }}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.checkout_sha }}
+          persist-credentials: false
+      - name: Verify source and build
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.checkout_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          # Project owner supplies this script and the output contract.
+          test -f .github/scripts/repo-init/build.sh
+          bash .github/scripts/repo-init/build.sh
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Upload build bundle
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build-bundle.tar
+          if-no-files-found: error
+      - name: Record successful build
+        id: verdict
+        env:
+          EXPECTED_SHA: ${{ inputs.checkout_sha }}
+        run: |
+          python3 -c 'import json,os; print("verdict=" + json.dumps({"lane":"build","cells":["linux"],"tested_sha":os.environ["EXPECTED_SHA"],"run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"result":"success"}, separators=(",", ":")))' >> "$GITHUB_OUTPUT"
