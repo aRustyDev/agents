@@ -86,6 +86,8 @@ if endpoint == "graphql":
 assert endpoint.startswith("repos/example/receipt-runner"), endpoint
 path = endpoint.removeprefix("repos/example/receipt-runner")
 if not path:
+    if "TEST_CHECKOUT_MANIFEST" in os.environ:
+        Path(os.environ["TEST_CHECKOUT_MANIFEST"]).write_bytes(Path(os.environ["TEST_PUSHED_MANIFEST"]).read_bytes())
     reply({
         "full_name": "Example/Receipt-Runner", "archived": False, "has_issues": True,
         "html_url": "https://github.com/Example/Receipt-Runner",
@@ -139,6 +141,10 @@ elif re.fullmatch(r"/issues/\d+", path):
                 (item for item in state["milestones"] if item["number"] == changed["milestone"]), None,
             )
         save()
+    if args[2:] == ["--header", "Accept: application/vnd.github.full+json"]:
+        urls = re.findall(r"^- \[`[^`]+`\]\((https://[^)]+)\)$", issue["body"], re.M)
+        html = state.get("rendered_body", "".join(f'<a href="{url}"><code>phase</code></a>' for url in urls))
+        issue = {**issue, "body_html": html}
     reply(issue)
 elif re.fullmatch(r"/issues/\d+/labels", path):
     number = int(path.split("/")[2])
@@ -753,6 +759,72 @@ class PublisherTest(unittest.TestCase):
         body = prepared["issues"][0]["body"]
         self.assertEqual(body.lower().count(url.lower()), 1)
         self.assertEqual(body.count("## Phase plans"), 1)
+
+    def test_concurrent_checkout_cannot_publish_a_different_manifest_snapshot(self):
+        self.init_roadmap_checkout()
+        pushed = self.prepare_phase_links()
+        self.git("add", ".agents")
+        self.record_pushed_commit()
+        saved = self.root / "pushed.json"
+        saved.write_bytes(self.manifest_path.read_bytes())
+        pushed["issues"][0]["title"] = "Only in the earlier local checkout"
+        self.manifest_path.write_text(json.dumps(pushed))
+        self.env.update(
+            TEST_CHECKOUT_MANIFEST=str(self.manifest_path), TEST_PUSHED_MANIFEST=str(saved)
+        )
+        before = self.remote()
+        report = self.apply(status=1)
+        self.assertIn("Push the prepared manifest first", report["errors"][0])
+        self.assertEqual(self.remote(), before)
+        self.assertFalse(self.journal_path.exists())
+
+    def test_preparation_keeps_other_links_and_text_on_a_legacy_phase_bullet(self):
+        phase = self.init_roadmap_checkout()
+        url = f"https://github.com/example/receipt-runner/blob/main/.agents/plans/receipt-runner/{phase}"
+        bullet = f"- [Design rationale](https://example.org/design) and [phase plan]({url})"
+        self.manifest(draft("W-010", phase_plans=[phase], body=f"## Plan links\n\n{bullet}"))
+        prepared = self.prepare_phase_links()
+        self.assertIn(bullet, prepared["issues"][0]["body"])
+        self.assertEqual(self.prepare_phase_links(), prepared)
+
+    def test_fenced_example_is_preserved_and_rendered_phase_links_are_required(self):
+        phase = self.init_roadmap_checkout()
+        example = f"````markdown\n## Plan links\n\n- `.agents/plans/receipt-runner/{phase}`\n\n````"
+        self.manifest(draft("W-010", phase_plans=[phase], body="Example:\n\n" + example))
+        prepared = self.prepare_phase_links()
+        body = prepared["issues"][0]["body"]
+        self.assertIn(example, body)
+        self.assertIn("## Phase plans", body.replace(example, ""))
+        self.assertEqual(self.prepare_phase_links(), prepared)
+        self.git("add", ".agents")
+        self.record_pushed_commit()
+        url = f"https://github.com/example/receipt-runner/blob/main/.agents/plans/receipt-runner/{phase}"
+        self.state["rendered_body"] = (
+            f'<pre><code>{url}</code></pre><!-- <a href="{url}">plan</a> -->'
+        )
+        self.save_remote()
+        report = self.apply(status=1)
+        self.assertIn(url, " ".join(report["errors"]))
+        self.assertNotEqual(report["roadmap"]["status"], "verified")
+        self.state = self.remote()
+        self.state["rendered_body"] = f'<a href="{url}"><code>{phase}</code></a>'
+        self.save_remote()
+        self.assertEqual(self.apply()["roadmap"]["status"], "verified")
+
+    def test_empty_prepared_manifest_requires_a_verified_pushed_branch(self):
+        self.init_roadmap_checkout()
+        self.manifest()
+        self.prepare_phase_links()
+        report = self.apply(status=1)
+        self.assertIn("Cannot verify the pushed roadmap branch", report["errors"][0])
+        self.git("add", ".agents")
+        commit = self.record_pushed_commit()
+        before = self.remote()
+        self.assertEqual(
+            self.apply()["roadmap"], {"branch": "main", "commit": commit, "status": "verified"}
+        )
+        self.assertEqual(self.remote(), before)
+        self.assertFalse(self.journal_path.exists())
 
     def test_ignored_link_update_does_not_verify_the_roadmap(self):
         self.init_roadmap_checkout()

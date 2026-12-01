@@ -14,6 +14,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -93,6 +94,7 @@ class Manifest:
     order: tuple[str, ...]
     schema_version: int
     roadmap_branch: str | None
+    snapshot: dict
 
     def marker(self, work_id):
         return f"{MARKER_PREFIX}{self.slug}:{work_id} -->"
@@ -225,7 +227,7 @@ def read_manifest(path, *, check_paths=True):  # noqa: PLR0912, PLR0915
         order = tuple(TopologicalSorter(graph).static_order())
     except CycleError as error:
         raise PublicationError(f"Issue dependency cycle: {' → '.join(error.args[1])}.") from error
-    return Manifest(data["slug"], repository, drafts, order, version, branch)
+    return Manifest(data["slug"], repository, drafts, order, version, branch, data)
 
 
 def run_gh(*args, payload=None):
@@ -395,7 +397,10 @@ class GitHub:
         return found
 
     def get_issue(self, work_id, number):
-        issue = self.api(f"/issues/{number}")
+        headers = ()
+        if self.manifest.roadmap_branch and self.manifest.drafts[work_id].phase_plans:
+            headers = ("--header", "Accept: application/vnd.github.full+json")
+        issue = self.api(f"/issues/{number}", *headers)
         marker = self.manifest.marker(work_id)
         if "pull_request" in issue or marker not in (issue.get("body") or "").splitlines():
             raise PublicationError(
@@ -643,14 +648,112 @@ def phase_plan_urls(manifest, draft, branch):
     return {phase: f"{base}/{phase}" for phase in draft.phase_plans}
 
 
+class RenderedLinks(HTMLParser):
+    """Collect links with visible content from GitHub's rendered issue body."""
+
+    def __init__(self):
+        super().__init__()
+        self.urls = set()
+        self.href = None
+        self.ignored = []
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if self.ignored:
+            if tag == self.ignored[-1]:
+                self.ignored.append(tag)
+        elif (
+            tag in {"pre", "script", "style", "template"}
+            or "hidden" in attrs
+            or attrs.get("aria-hidden") == "true"
+        ):
+            if tag not in {
+                "area",
+                "base",
+                "br",
+                "col",
+                "embed",
+                "hr",
+                "img",
+                "input",
+                "link",
+                "meta",
+                "param",
+                "source",
+                "track",
+                "wbr",
+            }:
+                self.ignored.append(tag)
+        elif tag == "a":
+            self.href = attrs.get("href")
+        elif tag == "img" and self.href and attrs.get("src"):
+            self.urls.add(self.href)
+
+    def handle_data(self, data):
+        if self.href and not self.ignored and data.strip():
+            self.urls.add(self.href)
+
+    def handle_endtag(self, tag):
+        if self.ignored:
+            if tag == self.ignored[-1]:
+                self.ignored.pop()
+        elif tag == "a":
+            self.href = None
+
+
+def check_rendered_links(work_id, entry, issue):
+    expected = entry.get("phase_plan_urls", {})
+    if not expected:
+        return []
+    links = RenderedLinks()
+    links.feed(issue.get("body_html") or "")
+    links.close()
+    return [
+        f"{work_id}: GitHub's rendered body lacks a clickable link to {url}."
+        for url in expected.values()
+        if url not in links.urls
+    ]
+
+
+def phase_link_source(body):
+    """Mask example text but retain offsets for edits to the original Markdown."""
+    opener = re.compile(
+        r"^ {0,3}(?:(?P<ticks>`{3,})(?!`)[^`\n\r]*|(?P<tildes>~{3,})[^\n\r]*)\r?$"
+        r"|(?<!`)(?P<inline>`+)(?!`)[^\n\r]*?(?<!`)(?P=inline)(?!`)"
+        r"|(?P<comment><!--)|<(?P<tag>pre|code|textarea|script|style|template)\b[^>]*>",
+        re.MULTILINE | re.IGNORECASE,
+    )
+    parts = []
+    pos = 0
+    while match := opener.search(body, pos):
+        parts.append(body[pos : match.start()])
+        if match["inline"] or (
+            match["comment"] and body.startswith((LINKS_BEGIN, LINKS_END), match.start())
+        ):
+            parts.append(match[0])
+            pos = match.end()
+            continue
+        if fence := match["ticks"] or match["tildes"]:
+            close = rf"^ {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*\r?$"
+        elif match["comment"]:
+            close = "-->"
+        else:
+            close = rf"</{match['tag']}\s*>"
+        end = re.compile(close, re.MULTILINE | re.IGNORECASE).search(body, match.end())
+        pos = end.end() if end else len(body)
+        parts.append(re.sub(r"[^\r\n]", " ", body[match.start() : pos]))
+    return "".join(parts) + body[pos:]
+
+
 def phase_link_body(manifest, draft, branch):
     links = phase_plan_urls(manifest, draft, branch)
     body = draft.body.rstrip("\r\n")
-    parts = managed_parts(body, LINKS_BEGIN, LINKS_END)
+    source = phase_link_source(body)
+    parts = managed_parts(source, LINKS_BEGIN, LINKS_END)
     if parts:
         before, _, after = parts
-        prefix = before[: before.rfind(LINKS_BEGIN)]
-        suffix = after[len(LINKS_END) :]
+        prefix = body[: before.rfind(LINKS_BEGIN)]
+        suffix = body[len(body) - len(after) + len(LINKS_END) :]
         if not links:
             return (prefix.rstrip("\r\n") + suffix).strip("\r\n")
     elif not links:
@@ -667,12 +770,15 @@ def phase_link_body(manifest, draft, branch):
     legacy_rows = []
     for phase, url in links.items():
         local = re.escape(f"`{roadmap_directory(manifest)}/{phase}`")
-        direct = rf"\[[^\n]+\]\((?i:{re.escape(origin)}){re.escape(url[len(origin) :])}\)"
+        direct = rf"\[[^\[\]\r\n]+\]\((?i:{re.escape(origin)}){re.escape(url[len(origin) :])}\)"
         legacy_rows.append(rf"- (?:{local}|{direct})")
-    match = re.search(r"(?m)^## Plan links\n\n" + "\n".join(legacy_rows) + r"(?=\n\n|\Z)", body)
-    if match:
+    match = re.search(
+        r"(?m)^## Plan links\r?\n\r?\n" + r"\r?\n".join(legacy_rows) + r"(?=\r?\n\r?\n|\Z)", source
+    )
+    if match and source[match.start() : match.end()] == body[match.start() : match.end()]:
         return body[: match.start()] + block + body[match.end() :]
-    return f"{body}\n\n{block}"
+    # Put new links before prose, even when the body ends in an unclosed example.
+    return f"{block}\n\n{body}"
 
 
 def git_output(*args, cwd=None):
@@ -695,28 +801,31 @@ def check_roadmap_branch(branch):
         raise PublicationError(f"Invalid roadmap branch {branch!r}.") from error
 
 
-def prepare_phase_links(path, manifest, branch):
+def prepare_phase_links(manifest, branch):
     if not manifest.repository:
         raise PublicationError(
             "Preparing GitHub phase links requires an explicit repository in the manifest."
         )
     check_roadmap_branch(branch)
-    data = read_json(path)
-    data["roadmap_branch"] = branch
-    for row in data["issues"]:
-        row["body"] = phase_link_body(manifest, manifest.drafts[row["id"]], branch)
-    return data
+    return {
+        **manifest.snapshot,
+        "roadmap_branch": branch,
+        "issues": [
+            {**row, "body": phase_link_body(manifest, manifest.drafts[row["id"]], branch)}
+            for row in manifest.snapshot["issues"]
+        ],
+    }
 
 
 def verify_linked_manifest(manifest):
     if not manifest.roadmap_branch:
-        if any(
-            LINKS_BEGIN in draft.body or LINKS_END in draft.body
-            for draft in manifest.drafts.values()
-        ):
-            raise PublicationError(
-                "Generated phase links require roadmap_branch. Regenerate the manifest."
-            )
+        for draft in manifest.drafts.values():
+            if LINKS_BEGIN in draft.body or LINKS_END in draft.body:
+                source = phase_link_source(draft.body)
+                if LINKS_BEGIN in source or LINKS_END in source:
+                    raise PublicationError(
+                        "Generated phase links require roadmap_branch. Regenerate the manifest."
+                    )
         return
     check_roadmap_branch(manifest.roadmap_branch)
     for work_id, draft in manifest.drafts.items():
@@ -761,7 +870,7 @@ def verify_pushed_roadmap(github, path, commit):
         raise PublicationError(
             f"The issue manifest on pushed branch {branch!r} is invalid JSON."
         ) from error
-    if pushed != read_json(path):
+    if json.dumps(pushed, sort_keys=True) != json.dumps(manifest.snapshot, sort_keys=True):
         raise PublicationError(
             f"The local issue manifest differs from pushed branch {branch!r}. Push the prepared manifest first."
         )
@@ -1220,6 +1329,9 @@ def publish(github, journal, report, retry_missing, previous, manifest_path):  #
     if branch:
         commit = github.branch_commit(branch)
         verify_pushed_roadmap(github, manifest_path, commit)
+        if not github.manifest.drafts:
+            report["roadmap"].update(commit=commit, status="verified")
+            return
         report["roadmap"].update(commit=commit, status="pushed")
     definitions = resolve_metadata(github, report)
     if report["errors"]:
@@ -1279,6 +1391,7 @@ def publish(github, journal, report, retry_missing, previous, manifest_path):  #
             issue = github.get_issue(work_id, found[work_id]["number"])
             old = previous.drafts.get(work_id) if previous else None
             issue = sync_issue(github, journal, report, work_id, issue, old, milestones)
+            report["errors"].extend(check_rendered_links(work_id, report["issues"][work_id], issue))
             verified_issues.add(work_id)
             sync_metadata(github, journal, report, work_id, issue, definitions)
         except PublicationError as error:
@@ -1332,7 +1445,7 @@ def main():
         ):
             raise PublicationError("--apply requires the plan's docs/github-issues.json.")
         if args.prepare_phase_links is not None:
-            data = prepare_phase_links(args.manifest, manifest, args.prepare_phase_links)
+            data = prepare_phase_links(manifest, args.prepare_phase_links)
             print(json.dumps(data, indent=2, ensure_ascii=False))
             return 0
         verify_linked_manifest(manifest)
@@ -1350,7 +1463,7 @@ def main():
         parser.error(str(error))
 
     report = new_report(manifest)
-    if args.apply and manifest.drafts:
+    if args.apply and (manifest.drafts or manifest.roadmap_branch):
         directory = args.manifest.absolute().parent.parent
         try:
             with (directory / ".github-issue-publish.lock").open("a") as lock:
