@@ -1,12 +1,14 @@
 """Build a small roadmap and check links in the rendered mdBook."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "check_book.py"
 PHASE = "phase/01-prototype/f-005-event-and-attempt-history.md"
@@ -293,6 +295,65 @@ class BookTest(unittest.TestCase):
         self.write("FEATURES.md", inventory + f", [MVP]({phase}) (feasibility study only) |\n")
         result = self.build_and_check([*chapters, parity, phase])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_inline_literal_whitespace_is_significant_in_the_action_and_result(self):
+        action = "Send `GET  /events`"
+        assertion = 'Response body equals `{"name":"A  B"}`'
+        original_action = "List the application's events"
+        original_result = "The zero-match event ID is present"
+        promise = PROMISE.replace(original_action, action).replace(original_result, assertion)
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + promise)
+        correct = ACCEPTANCE.replace(original_action, action).replace(original_result, assertion)
+        for body, expected in (
+            (correct.replace("Seed a", "Seed\n  a"), 0),
+            (correct.replace("A  B", "A B"), 1),
+            (correct.replace("GET  /events", "GET /events"), 1),
+        ):
+            with self.subTest(body=body):
+                self.version_two_manifest(body)
+                result = self.build_and_check(CHAPTERS)
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                if expected:
+                    self.assertIn("W-010 acceptance criteria need case", result.stdout)
+
+    def test_issue_criteria_use_the_roadmaps_smart_punctuation_setting(self):
+        self.write("plan.css", "main { color: black; }\n")
+        self.write(
+            "book.toml",
+            '[book]\nsrc = "."\n[output.html]\nsmart-punctuation = false\nadditional-css = ["plan.css"]\n',
+        )
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        self.version_two_manifest()
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.version_two_manifest(ACCEPTANCE.replace("application's", "application\u2019s"))
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("W-010 acceptance criteria need case", result.stdout)
+
+        with patch.dict(os.environ, {"MDBOOK_OUTPUT__HTML__SMART_PUNCTUATION": "true"}):
+            result = self.build_and_check(CHAPTERS)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_legacy_phase_link_disambiguates_duplicate_milestone_titles(self):
+        self.version_two_manifest()
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        hub = "milestone/02-client-prototype.md"
+        self.write(hub, "# Prototype\n")
+        chapters = [*CHAPTERS, hub]
+        result = self.build_and_check(chapters)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for allocation, error in (
+            ("02-client-prototype (study)", "missing phase plan for 02-client-prototype"),
+            ("Prototype (study)", "ambiguous milestone"),
+        ):
+            with self.subTest(allocation=allocation):
+                self.write(
+                    "FEATURES.md", INVENTORY.rstrip().removesuffix(" |") + f", {allocation} |\n"
+                )
+                result = self.build_and_check(chapters)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(error, result.stdout)
 
     def test_active_and_deferred_inventory_allocations_are_checked_in_both_directions(self):
         self.version_two_manifest()

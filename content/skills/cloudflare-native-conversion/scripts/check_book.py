@@ -2,12 +2,14 @@
 """Check the rendered roadmap, allocation links and compatibility coverage."""
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from importlib import import_module
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -37,9 +39,33 @@ def visible_text(text):
 
 
 @dataclass
-class Cell:
+class RenderedText:
     text: str = ""
+    literals: list = field(default_factory=list)
+
+    def append(self, data, in_code):
+        start = len(self.text)
+        self.text += data
+        if in_code:
+            self.literals.append((start, len(self.text)))
+
+    def wording(self):
+        # Normalize prose between code spans, including across inline formatting.
+        parts = []
+        previous = 0
+        for start, end in self.literals:
+            parts.extend((re.sub(r"\s+", " ", self.text[previous:start]), self.text[start:end]))
+            previous = end
+        parts.append(re.sub(r"\s+", " ", self.text[previous:]))
+        parts[0] = parts[0].lstrip()
+        parts[-1] = parts[-1].rstrip()
+        return "".join(parts)
+
+
+@dataclass
+class Cell(RenderedText):
     links: list = field(default_factory=list)
+    link_spans: list = field(default_factory=list)
 
 
 class Chapter(HTMLParser):
@@ -57,6 +83,8 @@ class Chapter(HTMLParser):
         self.content_links = []
         self.tables = []
         self.in_main = False
+        self.code_depth = 0
+        self.cell_link = None
         self.table = self.row = self.cell = None
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
@@ -92,6 +120,8 @@ class Chapter(HTMLParser):
             self.in_main = True
         if not self.in_main or self.ignore_subtree(tag, attrs):
             return
+        if tag == "code":
+            self.code_depth += 1
         self.start_text(tag)
         if tag == "table":
             self.table = []
@@ -106,6 +136,7 @@ class Chapter(HTMLParser):
             self.content_links.append(href)
             if self.cell is not None:
                 self.cell.links.append(href)
+                self.cell_link = (len(self.cell.text), href)
 
     def start_text(self, tag):
         if tag in HEADINGS:
@@ -113,7 +144,7 @@ class Chapter(HTMLParser):
             if int(tag[1]) <= self.acceptance_level:
                 self.acceptance_level = 0
         elif tag == "li" and self.acceptance_level:
-            self.items.append([])
+            self.items.append(RenderedText())
         elif tag in {"p", "br"}:
             self.handle_data("\n" if tag == "br" else " ")
 
@@ -123,15 +154,21 @@ class Chapter(HTMLParser):
         if self.heading is not None:
             self.heading.append(data)
         if self.items:
-            self.items[-1].append(data)
+            self.items[-1].append(data, self.code_depth)
         if self.cell is not None:
-            self.cell.text += data
+            self.cell.append(data, self.code_depth)
 
     def handle_endtag(self, tag):
         if self.ignored:
             if self.ignored[-1] == tag:
                 self.ignored.pop()
             return
+        if tag == "code" and self.code_depth:
+            self.code_depth -= 1
+        if tag == "a" and self.cell is not None and self.cell_link is not None:
+            start, href = self.cell_link
+            self.cell.link_spans.append((start, len(self.cell.text), href))
+            self.cell_link = None
         if tag in HEADINGS and self.heading is not None:
             heading = visible_text("".join(self.heading))
             if tag == "h1" and not self.title:
@@ -140,9 +177,10 @@ class Chapter(HTMLParser):
                 self.acceptance_level = int(tag[1])
             self.heading = None
         elif tag == "li" and self.items:
-            self.criteria.add(visible_text("".join(self.items.pop())))
+            self.criteria.add(self.items.pop().wording())
         if tag in ("td", "th"):
             self.cell = None
+            self.cell_link = None
         elif tag == "tr":
             self.row = None
         elif tag == "table":
@@ -208,23 +246,40 @@ def milestone_aliases(plan, book, chapters):
     return aliases
 
 
-def legacy_allocations(text, aliases):
-    # An annotation may itself mention milestones or contain list separators.
+def legacy_allocation_errors(plans, aliases, phase_links, own):
+    # Mask notes without moving the offsets of the remaining visible link labels.
+    text = plans.text
     while re.search(r"\([^()]*\)", text):
-        text = re.sub(r"\([^()]*\)", " ", text)
-    labels = re.split(r"[,;·\n]", text.casefold())
+        text = re.sub(r"\([^()]*\)", lambda match: " " * len(match[0]), text)
     declared = set()
-    for label in labels:
-        name = re.split(r"\s+[\u2013\u2014-]\s+|[.:]", label, maxsplit=1)[0].strip()
-        declared.update(aliases.get(name, ()))
-    return declared
+    errors = []
+    for match in re.finditer(r"[^,;·\n]+", text):
+        label = re.split(r"\s+[\u2013\u2014-]\s+|[.:]", match[0], maxsplit=1)[0]
+        name = label.strip().casefold()
+        candidates = aliases.get(name, set())
+        if name in candidates:
+            candidates = {name}  # An explicit directory slug is already unique.
+        if len(candidates) > 1:
+            start = match.start() + len(label) - len(label.lstrip())
+            end = match.start() + len(label.rstrip())
+            candidates = {
+                phase_links[href].parent.name
+                for left, right, href in plans.link_spans
+                if left <= start and end <= right and href in phase_links
+            } & candidates
+            if len(candidates) != 1:
+                errors.append(f"ambiguous milestone {name!r}, use its numbered slug or phase link")
+                continue
+        declared.update(candidates)
+    return errors + [f"missing phase plan for {hub}" for hub in sorted(declared - own)]
 
 
-def check_inventory_row(item_id, plans, milestones, linked_phases, aliases):
+def check_inventory_row(item_id, plans, milestones, phase_links, aliases):
+    linked_phases = phase_links.values()
     own = {path.parent.name for path in linked_phases if path.stem.startswith(item_id + "-")}
     allocation = milestones or plans
     if allocation and allocation.text.strip().casefold() == "deferred":
-        return ["deferred item has a phase plan"] if linked_phases else []
+        return ["deferred item has a phase plan"] if phase_links else []
     if not own:
         return [
             "active item needs a direct link to its own phase plan, or an explicit Deferred allocation"
@@ -239,8 +294,7 @@ def check_inventory_row(item_id, plans, milestones, linked_phases, aliases):
             else []
         )
     # Older books name milestones in the plans column, sometimes alongside study notes.
-    declared = legacy_allocations(plans.text, aliases) if plans else set()
-    return [f"missing phase plan for {hub}" for hub in sorted(declared - own)]
+    return legacy_allocation_errors(plans, aliases, phase_links, own) if plans else []
 
 
 def inventory_links(plan, book, chapters, manifest, errors):
@@ -270,8 +324,8 @@ def inventory_links(plan, book, chapters, manifest, errors):
                         if plans and verify_rows
                         else [href for cell in row for href in cell.links]
                     )
-                    targets = {target for _, target, _ in local_links(book, page, links)}
-                    inventory_targets.setdefault(key, set()).update(targets)
+                    targets = {href: target for href, target, _ in local_links(book, page, links)}
+                    inventory_targets.setdefault(key, set()).update(targets.values())
                     if verify_rows:
                         errors.extend(
                             f"{inventory}.md: {key[1].upper()} {message}."
@@ -279,7 +333,11 @@ def inventory_links(plan, book, chapters, manifest, errors):
                                 key[1],
                                 plans,
                                 columns.get("milestones"),
-                                targets & phase_pages,
+                                {
+                                    href: path
+                                    for href, path in targets.items()
+                                    if path in phase_pages
+                                },
                                 aliases,
                             )
                         )
@@ -335,14 +393,50 @@ def check_allocations(plan, book, chapters, manifest, published):
     return errors
 
 
-def render_issue_criteria(manifest, work_ids):
+def smart_punctuation(plan):
+    """Read only the rendering option shared with the isolated issue book."""
+    path = ("output", "html", "smart-punctuation")
+    value = None
+    config = plan / "book.toml"
+    if config.exists():
+        for module in ("tomllib", "tomli", "pip._vendor.tomli"):
+            try:
+                toml = import_module(module)
+                break
+            except ModuleNotFoundError:
+                continue
+        else:
+            raise PublicationError("Reading book.toml on Python 3.9/3.10 requires tomli.")
+        settings = toml.loads(config.read_text(encoding="utf-8"))
+        value = settings.get("output", {}).get("html", {}).get("smart-punctuation")
+    # mdBook accepts JSON overrides at a leaf or any enclosing table. Extract
+    # just this boolean, including when the enclosing table resets it to default.
+    for key, raw in os.environ.items():
+        if not key.startswith("MDBOOK_"):
+            continue
+        parts = tuple(key[7:].lower().replace("__", ".").replace("_", "-").split("."))
+        if parts != path[: len(parts)]:
+            continue
+        value = json.loads(raw)
+        for name in path[len(parts) :]:
+            value = value.get(name) if isinstance(value, dict) else None
+    if value is not None and not isinstance(value, bool):
+        raise PublicationError("output.html.smart-punctuation must be a boolean.")
+    return value
+
+
+def render_issue_criteria(plan, manifest, work_ids):
     """Render the referenced Markdown bodies together using the book's Markdown engine."""
     with tempfile.TemporaryDirectory(prefix="roadmap-criteria-") as temporary:
         root = Path(temporary)
         src = root / "src"
         src.mkdir()
+        smart = smart_punctuation(plan)
+        config = "[build]\nuse-default-preprocessors = false\ncreate-missing = false\n"
+        if smart is not None:
+            config += f"[output.html]\nsmart-punctuation = {json.dumps(smart)}\n"
         (root / "book.toml").write_text(
-            "[build]\nuse-default-preprocessors = false\ncreate-missing = false\n",
+            config,
             encoding="utf-8",
         )
         summary = []
@@ -371,15 +465,15 @@ def render_issue_criteria(manifest, work_ids):
 
 
 def check_case(cells, work_ids, criteria):
-    name = visible_text(cells["acceptance case"].text)
+    name = cells["acceptance case"].wording()
     if "case id" in cells:
         case_id = cells["case id"].text.strip()
         if not re.fullmatch(r"AC-\d{3,}", case_id):
             return ["needs a stable case ID such as AC-001"]
         name = f"{case_id} — {name}"
-    steps = [name, visible_text(cells["setup"].text), visible_text(cells["action"].text)]
+    steps = [name, cells["setup"].wording(), cells["action"].wording()]
     sentences = [step if step.endswith((".", "!", "?")) else step + "." for step in steps]
-    entry = " ".join([*sentences, "Expected result.", visible_text(cells["expected result"].text)])
+    entry = " ".join([*sentences, "Expected result.", cells["expected result"].wording()])
     return [
         f"{work_id} acceptance criteria need case {name!r} with the table's setup, action and expected result in one item."
         for work_id in sorted(work_ids)
@@ -387,13 +481,13 @@ def check_case(cells, work_ids, criteria):
     ]
 
 
-def check_issue_criteria(cases, manifest):
+def check_issue_criteria(plan, cases, manifest):
     if not cases:
         return []
     work_ids = {work_id for _, _, tracked in cases for work_id in tracked}
     try:
-        criteria = render_issue_criteria(manifest, work_ids)
-    except (OSError, subprocess.TimeoutExpired, PublicationError) as error:
+        criteria = render_issue_criteria(plan, manifest, work_ids)
+    except (OSError, ValueError, subprocess.TimeoutExpired, PublicationError) as error:
         return [f"Cannot check issue acceptance criteria: {error}"]
     return [
         f"docs/source-spec.md: compatibility row {number} {message}"
@@ -402,7 +496,7 @@ def check_issue_criteria(cases, manifest):
     ]
 
 
-def check_promises(book, chapters, manifest, published):
+def check_promises(plan, book, chapters, manifest, published):
     page = book / "docs/source-spec.html"
     if page not in chapters or not manifest or manifest.schema_version < 2:
         return []
@@ -440,7 +534,7 @@ def check_promises(book, chapters, manifest, published):
         errors.append(
             "docs/source-spec.md: missing compatibility promise table with tracked issues and observable acceptance cases."
         )
-    errors.extend(check_issue_criteria(cases, manifest))
+    errors.extend(check_issue_criteria(plan, cases, manifest))
     return errors
 
 
@@ -477,7 +571,7 @@ def check(plan, book):
         errors.append(str(error))
         manifest = None
     errors.extend(check_allocations(plan, book, chapters, manifest, published))
-    errors.extend(check_promises(book, chapters, manifest, published))
+    errors.extend(check_promises(plan, book, chapters, manifest, published))
     if not errors:
         print(f"Verified {len(chapters)} HTML pages and {checked_links} local links and anchors.")
     return sorted(set(errors))
