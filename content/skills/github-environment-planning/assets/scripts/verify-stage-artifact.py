@@ -78,6 +78,10 @@ def verify(policy_path, authorization_path, repository, repository_id):
     for key in ("producer_run_id", "producer_attempt", "artifact_id"):
         require(isinstance(auth.get(key), str) and re.fullmatch(r"[1-9][0-9]*", auth[key]) is not None,
                 "Invalid authorized numeric identity")
+    if "pull_request" in auth:
+        require(isinstance(auth["pull_request"], str)
+                and re.fullmatch(r"[1-9][0-9]*", auth["pull_request"]) is not None,
+                "Invalid authorized PR number")
     for key in ("source_sha",):
         require(isinstance(auth.get(key), str) and re.fullmatch(r"[0-9a-f]{40}", auth[key]) is not None,
                 "Invalid authorized source")
@@ -108,6 +112,8 @@ def verify(policy_path, authorization_path, repository, repository_id):
                    "--source-sha", auth["source_sha"], "--signer-workflow", policy["signer_workflow"],
                    "--signer-digest", policy["signer_digest"], "--predicate-type", policy["predicate_type"],
                    "--bundle-path", bundle_path, "--output-dir", directory]
+        if "pull_request" in auth:
+            command.extend(["--pull-request", auth["pull_request"]])
         try:
             subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         except (OSError, subprocess.CalledProcessError) as exc:

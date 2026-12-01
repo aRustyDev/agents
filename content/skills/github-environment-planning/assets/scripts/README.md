@@ -17,6 +17,11 @@ are `--repo`, `--repository-id`, `--run`, `--attempt`, `--artifact`,
 `--predicate-type`, `--bundle-path`, and `--output-dir`. The output directory
 must already exist and be private to this invocation. On success it contains
 `bundle`, `verified-attestation.json`, and `artifact-record.json`.
+For a `pull_request` producer, `--pull-request` must be the independently
+authorized positive decimal PR number. Push producers may omit it. Only `push`
+and `pull_request` producer events are supported; `workflow_run`,
+`workflow_dispatch`, and other events fail closed until their provenance
+semantics are independently qualified.
 The verifier requires GitHub CLI 2.102.0 or newer, which fixes the
 [signer-workflow prefix matching advisory](https://github.com/cli/cli/security/advisories/GHSA-wjmr-j3rp-mh2g).
 The version check does not authenticate the executable; the controller owner
@@ -35,10 +40,23 @@ verified subject is the bundle inside that archive; its SHA-256 is recorded
 separately from the archive digest.
 
 The verifier also requires the verified certificate's run invocation URL to
-name that exact run and attempt, its source repository ID and URL to match,
-and its source repository digest to match the producer run's `head_sha`. The
-producer workflow revision and the explicitly checked-out candidate SHA are
-separate identities. Failed verification clears any previous output files.
+name that exact run and attempt, and its source repository ID and URL to match.
+For `push`, its source repository digest must match the producer run's
+`head_sha`. For `pull_request`, it must match GitHub's current test merge
+commit, independently read from the open, mergeable authorized PR and its
+merge ref. The run must have exactly one matching PR association, and its head
+and base snapshot must match the current PR and the merge commit's two parents.
+The verifier repeats the attempt and PR reads before publishing results.
+Superseded, closed, ambiguous or unavailable PRs are unsupported and fail
+closed. The producer workflow revision and the explicitly checked-out candidate
+SHA are separate identities. Failed verification clears previous output files.
+
+These repeated reads do not make GitHub state atomic or prove that it cannot
+change immediately after verification. The caller must use independently
+qualified authorization-change controls and revalidate before target writes.
+The verification binds the current GitHub merge identity; it is not a
+historical proof of a prior PR state and does not establish which checkout the
+producer actually used.
 
 The verifier requires one matching entry among those returned by the GitHub
 CLI. The CLI fetches at most 30 attestations by default, so this does not prove
@@ -82,6 +100,9 @@ pair; neither a webhook, request, nor unsigned authorization record can choose
 these pins. The authorized producer workflow ID and path must both match the
 reviewed policy. The reviewed metadata App needs access to the producer run,
 artifact, and attestation. Its token is passed only through `GH_TOKEN`.
+An authorization for a PR producer must include `pull_request` as an
+independently authorized positive decimal string; the bridge passes this to
+the artifact verifier. Do not derive it from the producer's untrusted input.
 
 After obtaining the owner authorization, invoke:
 

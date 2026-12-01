@@ -120,7 +120,7 @@ urllib.request.build_opener = lambda *handlers: Opener()
             (json.dumps(attestation, sort_keys=True) + "\n").encode()).hexdigest()
         (self.root / "repo.json").write_text(json.dumps({"id": 1, "full_name": "fixture/repo"}))
         (self.root / "run.json").write_text(json.dumps({"id": 30, "run_attempt": 1, "workflow_id": 40,
-            "status": "completed", "conclusion": "success", "head_sha": "d" * 40}))
+            "status": "completed", "conclusion": "success", "event": "push", "head_sha": "d" * 40}))
         (self.root / "artifact.json").write_text(json.dumps({"id": 20, "expired": False,
             "workflow_run": {"id": 30}, "digest": "sha256:" + self.record["archive_sha256"]}))
         self.current = self.root / "current.json"

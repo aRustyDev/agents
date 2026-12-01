@@ -28,7 +28,7 @@ class ArtifactTests(unittest.TestCase):
             archive.writestr('bundle.tar', b'verified bytes')
         self.archive = stream.getvalue()
         self.archive_digest = 'sha256:' + module.digest(self.archive)
-        self.run = {'id': 10, 'run_attempt': 2, 'workflow_id': 40, 'status': 'completed', 'conclusion': 'success', 'head_sha': 'c' * 40}
+        self.run = {'id': 10, 'run_attempt': 2, 'workflow_id': 40, 'status': 'completed', 'conclusion': 'success', 'event': 'push', 'head_sha': 'c' * 40}
         self.artifact = {'id': 30, 'workflow_run': {'id': 10}, 'expired': False, 'digest': self.archive_digest}
         self.predicate = {'repository': 'org/repo', 'repository_id': '99', 'producer_workflow_id': '40', 'producer_run_id': '10',
                           'producer_attempt': '2', 'source_sha': 'a' * 40, 'artifact_id': '30',
@@ -36,6 +36,11 @@ class ArtifactTests(unittest.TestCase):
         self.certificate = {'runInvocationURI': 'https://github.com/org/repo/actions/runs/10/attempts/2',
                             'sourceRepositoryIdentifier': '99', 'sourceRepositoryURI': 'https://github.com/org/repo',
                             'sourceRepositoryDigest': 'c' * 40}
+        self.pr = {'id': 50, 'number': 5, 'state': 'open', 'mergeable': True, 'merge_commit_sha': 'd' * 40,
+                   'head': {'ref': 'feature', 'sha': 'c' * 40, 'repo': {'id': 99}},
+                   'base': {'ref': 'main', 'sha': 'e' * 40, 'repo': {'id': 99}}}
+        self.ref = {'ref': 'refs/pull/5/merge', 'object': {'type': 'commit', 'sha': 'd' * 40}}
+        self.commit = {'sha': 'd' * 40, 'parents': [{'sha': 'e' * 40}, {'sha': 'c' * 40}]}
 
     def response(self, *arguments):
         if arguments == ('--version',):
@@ -51,6 +56,12 @@ class ArtifactTests(unittest.TestCase):
             return self.archive
         if arguments[-1] == 'repos/org/repo':
             return json.dumps({'id': 99, 'full_name': 'org/repo'}).encode()
+        if arguments[-1] == 'repos/org/repo/pulls/5':
+            return json.dumps(self.pr).encode()
+        if arguments[-1] == 'repos/org/repo/git/ref/pull/5/merge':
+            return json.dumps(self.ref).encode()
+        if arguments[-1] == 'repos/org/repo/git/commits/' + 'd' * 40:
+            return json.dumps(self.commit).encode()
         if '/attempts/' in arguments[-1]:
             return json.dumps(self.run).encode()
         return json.dumps(self.artifact).encode()
@@ -58,6 +69,67 @@ class ArtifactTests(unittest.TestCase):
     def verify(self):
         with patch.object(module, 'gh', side_effect=self.response):
             module.verify(self.args)
+
+    def prepare_pr(self):
+        self.args.pull_request = '5'
+        self.run['event'] = 'pull_request'
+        self.run['pull_requests'] = [{key: self.pr[key] for key in ('id', 'number', 'head', 'base')}]
+        # Snapshot independently, so PR mutation does not mutate the run association.
+        self.run['pull_requests'] = json.loads(json.dumps(self.run['pull_requests']))
+        self.certificate['sourceRepositoryDigest'] = 'd' * 40
+
+    def test_pr_merge_is_bound_separately_from_signed_source(self):
+        self.prepare_pr()
+        self.verify()
+        self.args.source_sha = 'c' * 40
+        with self.assertRaises(module.VerificationError):
+            self.verify()
+        self.assertFalse((Path(self.temp.name) / 'bundle').exists())
+
+    def test_pr_requires_matching_current_snapshot_and_merge(self):
+        cases = [
+            ('missing authorization', lambda: delattr(self.args, 'pull_request')),
+            ('wrong authorization', lambda: setattr(self.args, 'pull_request', '6')),
+            ('missing association', lambda: self.run.update(pull_requests=[])),
+            ('ambiguous association', lambda: self.run['pull_requests'].append(self.run['pull_requests'][0])),
+            ('closed', lambda: self.pr.update(state='closed')),
+            ('unknown mergeability', lambda: self.pr.update(mergeable=None)),
+            ('changed head', lambda: self.pr['head'].update(sha='f' * 40)),
+            ('changed base', lambda: self.pr['base'].update(sha='f' * 40)),
+            ('changed repo', lambda: self.pr['base']['repo'].update(id=100)),
+            ('changed ref', lambda: self.ref['object'].update(sha='f' * 40)),
+            ('changed parents', lambda: self.commit['parents'].reverse()),
+            ('wrong certificate', lambda: self.certificate.update(sourceRepositoryDigest='c' * 40)),
+        ]
+        for name, change in cases:
+            with self.subTest(name=name):
+                self.setUp()
+                self.prepare_pr()
+                change()
+                with self.assertRaises(module.VerificationError):
+                    self.verify()
+
+    def test_rejects_unsupported_events(self):
+        for event in ('workflow_run', 'workflow_dispatch', None):
+            with self.subTest(event=event):
+                self.run['event'] = event
+                with self.assertRaises(module.VerificationError):
+                    self.verify()
+
+    def test_pr_changed_during_verification_is_rejected(self):
+        self.prepare_pr()
+        calls = 0
+        def changing(*arguments):
+            nonlocal calls
+            if arguments[-1] == 'repos/org/repo/pulls/5':
+                calls += 1
+                if calls == 2:
+                    self.pr['head']['sha'] = 'f' * 40
+            return self.response(*arguments)
+        with patch.object(module, 'gh', side_effect=changing):
+            with self.assertRaises(module.VerificationError):
+                module.verify(self.args)
+        self.assertFalse((Path(self.temp.name) / 'bundle').exists())
 
     def test_verifies_separate_archive_and_bundle_and_pinned_signer(self):
         self.verify()

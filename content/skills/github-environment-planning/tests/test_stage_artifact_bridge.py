@@ -50,6 +50,12 @@ elif args[-1].endswith("/zip"):
     sys.stdout.buffer.write((root / "artifact.zip").read_bytes())
 elif args[-1] == "repos/org/repo":
     sys.stdout.buffer.write((root / "repo.json").read_bytes())
+elif args[-1] == "repos/org/repo/pulls/5":
+    sys.stdout.buffer.write((root / "pr.json").read_bytes())
+elif args[-1] == "repos/org/repo/git/ref/pull/5/merge":
+    sys.stdout.buffer.write((root / "ref.json").read_bytes())
+elif args[-1] == "repos/org/repo/git/commits/" + "d" * 40:
+    sys.stdout.buffer.write((root / "commit.json").read_bytes())
 elif "/attempts/" in args[-1]:
     sys.stdout.buffer.write((root / "run.json").read_bytes())
 elif args[-1].endswith("/artifacts/30"):
@@ -82,7 +88,7 @@ else:
                           "subject": [{"digest": {"sha256": self.auth["bundle_sha256"]}}]}}}
         self.write("repo.json", {"id": 99, "full_name": "org/repo"})
         self.write("run.json", {"id": 10, "run_attempt": 2, "workflow_id": 40, "status": "completed",
-                                "conclusion": "success", "head_sha": "c" * 40})
+                                "conclusion": "success", "event": "push", "head_sha": "c" * 40})
         self.write("artifact.json", {"id": 30, "workflow_run": {"id": 10}, "expired": False,
                                      "digest": "sha256:" + archive_hash})
         self.write("expected-pins.json", {"--signer-workflow": self.policy["signer_workflow"],
@@ -109,6 +115,39 @@ else:
         calls = [json.loads(line) for line in (self.root / "calls").read_text().splitlines()]
         self.assertTrue(any(call[0] == "attestation" for call in calls))
         self.assertTrue(any(call[-1].endswith("/attempts/2") for call in calls))
+
+    def test_authorized_pr_is_forwarded_and_validated_for_push(self):
+        self.auth['pull_request'] = '5'
+        with patch.object(bridge.subprocess, 'run', wraps=bridge.subprocess.run) as call:
+            self.verify()
+            command = call.call_args.args[0]
+            self.assertEqual(command[command.index('--pull-request') + 1], '5')
+        self.auth['pull_request'] = '5/../../6'
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()
+
+    def test_pr_producer_accepts_matching_source_and_rejects_different_source(self):
+        pr = {'id': 50, 'number': 5, 'state': 'open', 'mergeable': True, 'merge_commit_sha': 'd' * 40,
+              'head': {'ref': 'feature', 'sha': 'c' * 40, 'repo': {'id': 99}},
+              'base': {'ref': 'main', 'sha': 'e' * 40, 'repo': {'id': 99}}}
+        run = {'id': 10, 'run_attempt': 2, 'workflow_id': 40, 'status': 'completed', 'conclusion': 'success',
+               'event': 'pull_request', 'head_sha': 'c' * 40,
+               'pull_requests': [{key: pr[key] for key in ('id', 'number', 'head', 'base')}]}
+        self.write('run.json', run)
+        self.write('pr.json', pr)
+        self.write('ref.json', {'ref': 'refs/pull/5/merge', 'object': {'type': 'commit', 'sha': 'd' * 40}})
+        self.write('commit.json', {'sha': 'd' * 40, 'parents': [{'sha': 'e' * 40}, {'sha': 'c' * 40}]})
+        self.attestation['verificationResult']['signature']['certificate']['sourceRepositoryDigest'] = 'd' * 40
+        self.write_attestation()
+        self.auth['pull_request'] = '5'
+        self.verify()
+        self.auth['source_sha'] = 'c' * 40
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()
+        self.auth['source_sha'] = 'a' * 40
+        del self.auth['pull_request']
+        with self.assertRaises(bridge.BridgeError):
+            self.verify()
 
     def test_authorization_mismatches_block(self):
         for key, value in (("source_sha", "d" * 40), ("producer_attempt", "1"),
