@@ -109,8 +109,16 @@ be taken from an untrusted request or from the run being verified. The workflow
 path and numeric workflow ID must be reviewed as a
 pair; neither a webhook, request, nor unsigned authorization record can choose
 these pins. The authorized producer workflow ID and path must both match the
-reviewed policy. The reviewed metadata App needs access to the producer run,
-artifact, and attestation. Its token is passed only through `GH_TOKEN`.
+reviewed policy. The stage workflow uses the dedicated metadata App token only
+for repository opt-in reads. Its separately scoped job token needs read access
+to Actions runs and artifacts, repository contents, pull requests for PR
+producers, and attestations for private repositories. The template requests
+those job permissions; the actual installation, token scope, and private
+attestation path must be independently qualified. GitHub requires Enterprise
+Cloud for attestations in private repositories. The authorization adapter must
+independently obtain and verify current opt-in through a qualified source or
+credential; the separately executed reader does not supply that authority or
+make the overall check atomic.
 An authorization for a PR producer must include `pull_request` as an
 independently authorized positive decimal string; the bridge passes this to
 the artifact verifier. Do not derive it from the producer's untrusted input.

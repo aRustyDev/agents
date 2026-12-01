@@ -47,7 +47,8 @@ class DeploymentControllerTests(unittest.TestCase):
         return bundle
 
     def test_wrong_controller_checkout_stops_before_owner_or_api_calls(self):
-        steps = ("Verify activation, target, policy and artifact",
+        steps = ("Check repository opt-in", "Verify activation, target, policy and artifact",
+                 "Recheck repository opt-in after approval and queue",
                  "Recheck eligibility after approval and queue", "Deploy verified artifact")
         for role in ("preview", "dev", "prod"):
             workflow = WORKFLOWS / f"deploy-{role}.yml"
@@ -132,10 +133,11 @@ class DeploymentControllerTests(unittest.TestCase):
                         (opt_in / "repo-opt-in.py").write_text(
                             'import os, sys\nfrom pathlib import Path\n'
                             'assert sys.argv[1:] == ["--role", os.environ["EXPECTED_ROLE"]]\n'
+                            'assert os.environ["GH_TOKEN"] == "reader-token"\n'
                             'Path(os.environ["OPT_IN_CALLS"]).write_text(sys.argv[2])\n'
                             'sys.exit(0 if os.environ["OPT_IN_ENABLED"] == "true" else 1)\n')
                         (owner / f"verify-{role}.sh").write_text(
-                            'echo verified >> "$CALLS"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
+                            'set -e\ntest "$GH_TOKEN" = job-token\necho verified >> "$CALLS"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
                         (scripts / "repo-init-deploy.py").write_text(
                             'import os\nfrom pathlib import Path\n'
                             'Path(os.environ["CALLS"]).open("a").write("guard\\n")\n')
@@ -150,8 +152,17 @@ class DeploymentControllerTests(unittest.TestCase):
                                "CALLS": str(calls), "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output),
                                "EXPECTED_ROLE": role, "OPT_IN_CALLS": str(opt_in_calls),
                                "OPT_IN_ENABLED": "true" if enabled else "false"}
-                        result = subprocess.run(["bash", "-c", script_for(WORKFLOWS / f"deploy-{role}.yml", step)],
-                                                cwd=root, env=env, text=True, capture_output=True)
+                        workflow = WORKFLOWS / f"deploy-{role}.yml"
+                        reader_step = ("Check repository opt-in" if step.startswith("Verify") else
+                                       "Recheck repository opt-in after approval and queue")
+                        reader = subprocess.run(["bash", "-c", script_for(workflow, reader_step)],
+                                                cwd=root, env={**env, "GH_TOKEN": "reader-token"},
+                                                text=True, capture_output=True)
+                        self.assertEqual(reader.returncode == 0, enabled, reader.stderr)
+                        # GitHub only executes the next step when the preceding step succeeds.
+                        result = (subprocess.run(["bash", "-c", script_for(workflow, step)],
+                                                 cwd=root, env={**env, "GH_TOKEN": "job-token"},
+                                                 text=True, capture_output=True) if enabled else reader)
                         self.assertEqual(result.returncode == 0, enabled and not drift, result.stderr)
                         self.assertEqual(opt_in_calls.read_text(), role)
                         if enabled:
@@ -163,6 +174,25 @@ class DeploymentControllerTests(unittest.TestCase):
                             self.assertEqual(output.exists(), enabled and not drift)
                             if enabled and not drift:
                                 self.assertIn("ready=true", output.read_text())
+
+    def test_opt_in_token_is_exclusive_to_reader_steps(self):
+        for role in ("preview", "dev", "prod"):
+            with self.subTest(role=role):
+                workflow = (WORKFLOWS / f"deploy-{role}.yml").read_text()
+                steps = workflow.split("      - name: ")
+                for name in ("Check repository opt-in",
+                             "Recheck repository opt-in after approval and queue"):
+                    section = next(part for part in steps if part.startswith(name + "\n"))
+                    self.assertIn("GH_TOKEN: ${{ steps.reader.outputs.token }}", section)
+                    self.assertIn(f"repo-opt-in.py --role {role}", section)
+                    self.assertNotIn(".github/scripts/repo-init/verify-", section)
+                for name in ("Verify activation, target, policy and artifact",
+                             "Recheck eligibility after approval and queue"):
+                    section = next(part for part in steps if part.startswith(name + "\n"))
+                    self.assertIn("GH_TOKEN: ${{ github.token }}", section)
+                    self.assertNotIn("steps.reader.outputs.token", section)
+                    self.assertNotIn("repo-opt-in.py", section)
+                self.assertEqual(workflow.count("GH_TOKEN: ${{ steps.reader.outputs.token }}"), 2)
 
     def test_deployer_checkout_change_fails_job_after_target_write(self):
         for role in ("preview", "dev", "prod"):

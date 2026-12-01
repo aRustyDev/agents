@@ -10,7 +10,15 @@ enter the stage environment. Do not treat this example as evidence that an
 environment, protection, signing key, identity, or deployment target exists.
 Copy the environment-planning skill's `assets/scripts/repo-opt-in.py` to
 `.github/scripts/repo-init-env/repo-opt-in.py`; see that skill's script guide
-for the reader App and other prerequisites.
+for the reader App and other prerequisites. The pinned token action issues a
+token with the App installation's permissions and does not expose a Variables
+permission input. Independently verify that the dedicated App installation is
+restricted to this repository, Variables read, and mandatory metadata read;
+otherwise the reader token may carry additional permissions. Separate opt-in
+steps supply that token only to the reader. This limits step environments; it
+is not isolation from malicious code on the same runner. Artifact verification,
+download, and owner adapters use the separately scoped job token. Private artifact
+and attestation access with these permissions still requires live qualification.
 Also copy `verify-artifact.py` and `verify-stage-artifact.py` from that skill to
 the same script directory. The owner must supply a separately reviewed
 `.github/repo-init-stage/artifact-policy.json` with the repository, producer
@@ -42,9 +50,13 @@ stage. Missing, ambiguous, stale, revoked, unreadable, or mismatched facts must
 return nonzero and no authorization. In particular, do not merely trust data
 in the request, an unsigned JSON document, a name, or a latest-run lookup.
 These checks belong to #868 and #872 and require their qualified independent
-metadata and protection controls. The adapter must also require that the
-protected deploy, integrate, verify-serving and record-evidence adapters exist
-and have been reviewed and bound to the stage-only identity.
+metadata and protection controls. The adapter receives the job token, which
+is not the metadata App token and need not be able to read repository variables.
+The owner must provide the authorizer a separately qualified current-state
+source or credential; the workflow reader's separate opt-in steps neither
+supply that source nor make authorization atomic. The adapter must also require
+that the protected deploy, integrate, verify-serving and record-evidence
+adapters exist and have been reviewed and bound to the stage-only identity.
 
 On success the adapter writes only a JSON object to stdout. Its provisional
 identity contract must be adopted and independently verified by the #872 owner

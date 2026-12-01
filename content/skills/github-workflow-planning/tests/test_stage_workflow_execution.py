@@ -61,7 +61,7 @@ class Response(io.BytesIO):
 
 class Opener:
     def open(self, request, timeout):
-        if request.get_header("Authorization") != "Bearer fixture-token" or timeout != 10:
+        if request.get_header("Authorization") != "Bearer reader-token" or timeout != 10:
             raise OSError("unexpected fixture request")
         url = request.full_url
         with open(os.environ["OPT_IN_CALLS"], "a", encoding="utf-8") as calls:
@@ -145,6 +145,8 @@ urllib.request.build_opener = lambda *handlers: Opener()
 import json, os, pathlib, sys
 root = pathlib.Path(os.environ["FAKE_GITHUB"])
 args = sys.argv[1:]
+if os.environ.get("GH_TOKEN") != "job-token":
+    sys.exit(97)
 if args == ["--version"]:
     print("gh version 2.102.0 (2026-09-30)")
 elif args[0] == "attestation":
@@ -168,11 +170,13 @@ elif args[-1].endswith("/artifacts/20"):
 else:
     sys.exit(1)
 ''')
-        self.executable(self.adapters / "authorize", '#!/bin/sh\necho authorize >> "$OPERATIONS"\ncat "$CURRENT_RECORD"\n')
+        self.executable(self.adapters / "authorize", '#!/bin/sh\ntest "$GH_TOKEN" = job-token || exit 97\necho authorize >> "$OPERATIONS"\ncat "$CURRENT_RECORD"\n')
         for name in ("deploy", "integrate", "verify-serving", "record-evidence"):
-            self.executable(self.adapters / name, f'#!/bin/sh\necho {name} >> "$OPERATIONS"\n')
+            self.executable(self.adapters / name, f'#!/bin/sh\ntest "$GH_TOKEN" = job-token || exit 97\necho {name} >> "$OPERATIONS"\n')
+        self.reader_token = "reader-token"
+        self.job_token = "job-token"
         self.env = {**os.environ, "PATH": str(self.bin) + os.pathsep + os.environ["PATH"],
-                    "PYTHONPATH": str(self.root), "GH_TOKEN": "fixture-token", "GITHUB_API_URL": "https://api.github.com",
+                    "PYTHONPATH": str(self.root), "GITHUB_API_URL": "https://api.github.com",
                     "RUNNER_TEMP": str(self.runner), "GITHUB_SHA": "d" * 40,
                     "GITHUB_REPOSITORY": "fixture/repo", "GITHUB_REPOSITORY_ID": "1",
                     "GITHUB_RUN_ID": "30", "GITHUB_RUN_ATTEMPT": "2", "STAGE_CHECK_RUN_ID": "51",
@@ -188,8 +192,21 @@ else:
         path.chmod(0o755)
 
     def run_step(self, name):
-        return subprocess.run(["bash", "-c", workflow_script(name)], cwd=self.root, env=self.env,
-                              text=True, capture_output=True)
+        # Execute split workflow steps in the same order and with distinct token scopes.
+        groups = {
+            "Resolve live stage eligibility": ["Validate controller before preflight", "Read stage opt-in before preflight", name],
+            "Recheck eligibility after approval and queueing": ["Validate controller after queueing", "Read stage opt-in after queueing", name],
+            "Deploy and verify integration under the stage lock": ["Validate controller before target write", "Read stage opt-in before target write", name,
+                "Validate controller before evidence", "Read stage opt-in before evidence", "Recheck authorization and record evidence under the stage lock"],
+        }
+        for step in groups.get(name, [name]):
+            env = dict(self.env)
+            env["GH_TOKEN"] = self.reader_token if step.startswith("Read stage opt-in ") else self.job_token
+            result = subprocess.run(["bash", "-c", workflow_script(step)], cwd=self.root, env=env,
+                                    text=True, capture_output=True)
+            if result.returncode:
+                return result
+        return result
 
     def prepare(self):
         for name in ("Recheck eligibility after approval and queueing",
@@ -213,6 +230,51 @@ else:
         git("add", ".github")
         git("-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
         self.env["GITHUB_SHA"] = git("rev-parse", "HEAD")
+
+    def test_reader_token_is_isolated_from_verification_and_owner_adapters(self):
+        workflow = WORKFLOW.read_text()
+        blocks = [block for block in workflow.split("      - name: ")[1:]]
+        reader_steps = [block for block in blocks if "steps.reader.outputs.token" in block]
+        self.assertEqual(len(reader_steps), 4)
+        ordered = ["Read stage opt-in before preflight", "Resolve live stage eligibility",
+                   "Read stage opt-in after queueing", "Recheck eligibility after approval and queueing",
+                   "Download the verified artifact ID and verify its bytes", "Read stage opt-in before target write",
+                   "Deploy and verify integration under the stage lock", "Read stage opt-in before evidence",
+                   "Recheck authorization and record evidence under the stage lock"]
+        offsets = [workflow.index("      - name: " + name + "\n") for name in ordered]
+        self.assertEqual(offsets, sorted(offsets))
+        for block in reader_steps:
+            self.assertTrue(block.startswith("Read stage opt-in "))
+            self.assertEqual(block.count("steps.reader.outputs.token"), 1)
+            self.assertEqual(block.count("python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage"), 1)
+            self.assertNotIn(".github/repo-init-stage/", block)
+        for name in ("Resolve live stage eligibility", "Recheck eligibility after approval and queueing",
+                     "Download the verified artifact ID and verify its bytes", "Deploy and verify integration under the stage lock",
+                     "Recheck authorization and record evidence under the stage lock"):
+            block = next(block for block in blocks if block.splitlines()[0] == name)
+            self.assertIn("GH_TOKEN: ${{ github.token }}", block)
+            self.assertNotIn("steps.reader.outputs.token", block)
+        self.prepare()
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_missing_or_wrong_separate_credentials_fail_closed(self):
+        self.reader_token = "wrong-reader"
+        result = self.run_step("Recheck eligibility after approval and queueing")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.log.exists())
+        self.reader_token = "reader-token"
+        self.job_token = "wrong-job-token"
+        result = self.run_step("Recheck eligibility after approval and queueing")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.log.exists())
+
+    def test_opt_in_revoked_after_integration_cannot_record_evidence(self):
+        self.prepare()
+        self.executable(self.adapters / "integrate", '#!/bin/sh\necho integrate >> "$OPERATIONS"\nprintf "false\\n" > "$ENABLED_FILE"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize", "verify-artifact", "deploy", "integrate", "verify-serving"])
 
     def test_staged_controller_drift_in_authorization_stops_before_download(self):
         self.executable(self.adapters / "authorize", '''#!/bin/sh

@@ -50,9 +50,19 @@ owner's `.github/scripts/repo-init/verify-<role>.sh` and deploy owner's
 `REPO_INIT_<ROLE>_ENABLED` directly from the repository API. The value must be
 exactly `true`. The app ID is `REPO_INIT_PREFLIGHT_APP_ID`; the app private key
 is `REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY`. The App installation must be scoped
-to this repository and have Variables read plus the minimum additional read
-access required to inspect environment settings and attestations. Never grant
-it content, deployment, or release write access.
+to this repository and limited to Variables read and the mandatory Metadata
+read permission. The pinned App-token action
+cannot explicitly select the Variables permission, so the owner must review
+and restrict the App installation itself; otherwise its token may inherit other
+installation permissions. The workflow passes the token in the environment of
+the opt-in reader step, not the owner verifier step. This limits routine
+exposure but does not isolate credentials from malicious code in the same job
+or on the same runner. Owner verifiers receive the Actions job token with
+contents, actions, attestations,
+and pull-requests read permissions. If a verifier needs facts unavailable to
+that token, the owner must provide a separately reviewed least-privilege reader;
+missing access must block deployment. Never grant the metadata App content,
+deployment, or release write access.
 
 Copy the environment-planning skill's `assets/scripts/repo-opt-in.py` to
 `.github/scripts/repo-init-env/repo-opt-in.py` before enabling a wrapper.
