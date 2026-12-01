@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Select CI lanes and verify same-attempt workflow evidence."""
 import argparse
-import fnmatch
 import json
 import os
 from pathlib import Path
@@ -150,22 +149,138 @@ def changed_paths(event_name, event):
 
 
 MAX_GLOB_VARIANTS = 256
+MAX_GLOB_PATTERN_LENGTH = 1024
+MAX_GLOB_WORK = 250_000
+MAX_SELECTION_WORK = 2_000_000
 
 
 class PathPatternUncertain(Exception):
-    """A bounded recursive-glob expansion could not establish a match."""
+    """A pattern cannot be evaluated safely enough to exclude a lane."""
 
 
-def matches(path, pattern):
+def spend_selection_budget(budget, amount):
+    budget[0] -= amount
+    if budget[0] < 0:
+        raise PathPatternUncertain("path pattern evaluation limit")
+
+
+def pattern_tokens(pattern, selection_budget):
+    """Parse the documented, deliberately restricted GitHub path-glob syntax."""
+    if len(pattern) > MAX_GLOB_PATTERN_LENGTH:
+        raise PathPatternUncertain("path pattern evaluation limit")
+    spend_selection_budget(selection_budget, len(pattern))
+    if pattern.startswith("!"):
+        raise PathPatternUncertain("unsupported path pattern")
+    tokens = []
+    offset = 0
+    while offset < len(pattern):
+        char = pattern[offset]
+        if char == "\\":
+            offset += 1
+            if offset == len(pattern) or pattern[offset] not in "\\*?+[]!{}()@|":
+                raise PathPatternUncertain("unsupported path pattern")
+            tokens.append(("literal", pattern[offset], "one"))
+        elif char == "*":
+            if pattern[offset:offset + 3] == "***":
+                raise PathPatternUncertain("unsupported path pattern")
+            if pattern[offset:offset + 2] == "**":
+                tokens.append(("globstar", None, "one"))
+                offset += 1
+            else:
+                tokens.append(("star", None, "one"))
+        elif char in "?+":
+            if not tokens or tokens[-1][0] not in ("literal", "class") or tokens[-1][2] != "one" or tokens[-1][1] == "/":
+                raise PathPatternUncertain("unsupported path pattern")
+            kind, value, _ = tokens[-1]
+            tokens[-1] = (kind, value, "optional" if char == "?" else "plus")
+        elif char == "[":
+            end = pattern.find("]", offset + 1)
+            if end < 0:
+                raise PathPatternUncertain("unsupported path pattern")
+            body = pattern[offset + 1:end]
+            if not body or not re.fullmatch(r"[A-Za-z0-9-]+", body):
+                raise PathPatternUncertain("unsupported path pattern")
+            allowed = set()
+            index = 0
+            while index < len(body):
+                first = body[index]
+                if first == "-":
+                    raise PathPatternUncertain("unsupported path pattern")
+                if index + 1 < len(body) and body[index + 1] == "-":
+                    if index + 2 >= len(body):
+                        raise PathPatternUncertain("unsupported path pattern")
+                    last = body[index + 2]
+                    if not any(first in group and last in group and first <= last for group in
+                               ("0123456789", "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")):
+                        raise PathPatternUncertain("unsupported path pattern")
+                    allowed.update(chr(value) for value in range(ord(first), ord(last) + 1))
+                    index += 3
+                else:
+                    allowed.add(first)
+                    index += 1
+            tokens.append(("class", frozenset(allowed), "one"))
+            offset = end
+        elif char in "]{}()|":
+            raise PathPatternUncertain("unsupported path pattern")
+        else:
+            tokens.append(("literal", char, "one"))
+        offset += 1
+    return tokens
+
+
+def match_tokens(path, tokens, budget, selection_budget):
+    """Evaluate a glob without backtracking; stop conservatively at the work bound."""
+    def spend():
+        budget[0] -= 1
+        spend_selection_budget(selection_budget, 1)
+        if budget[0] < 0:
+            raise PathPatternUncertain("path pattern evaluation limit")
+
+    def closure(states):
+        pending = list(states)
+        while pending:
+            index = pending.pop()
+            spend()
+            if index < len(tokens):
+                kind, _, repeat = tokens[index]
+                if (kind in ("star", "globstar") or repeat == "optional") and index + 1 not in states:
+                    states.add(index + 1)
+                    pending.append(index + 1)
+        return states
+
+    states = closure({0})
+    for char in path:
+        following = set()
+        for index in states:
+            spend()
+            if index == len(tokens):
+                continue
+            kind, value, repeat = tokens[index]
+            if kind == "globstar" or (kind == "star" and char != "/"):
+                following.add(index)
+            elif (kind == "literal" and char == value) or (kind == "class" and char in value):
+                following.add(index + 1)
+                if repeat == "plus":
+                    following.add(index)
+        if not following:
+            return False
+        states = closure(following)
+    return len(tokens) in states
+
+
+def matches(path, pattern, selection_budget=None):
     # Each recursive directory component can match zero directories. Explore
     # each choice independently; removing only the first misses later empty
     # components when an earlier one matches a nonempty directory.
     pending, seen = [pattern], set()
+    budget = [MAX_GLOB_WORK]
+    if selection_budget is None:
+        selection_budget = [MAX_SELECTION_WORK]
 
     def enqueue(candidate):
         if candidate not in seen:
             if len(seen) + len(pending) >= MAX_GLOB_VARIANTS:
-                raise PathPatternUncertain
+                raise PathPatternUncertain("path pattern expansion limit")
             pending.append(candidate)
 
     while pending:
@@ -173,15 +288,17 @@ def matches(path, pattern):
         if candidate in seen:
             continue
         if len(seen) >= MAX_GLOB_VARIANTS:
-            raise PathPatternUncertain
+            raise PathPatternUncertain("path pattern expansion limit")
         seen.add(candidate)
-        if fnmatch.fnmatchcase(path, candidate):
+        if match_tokens(path, pattern_tokens(candidate, selection_budget), budget, selection_budget):
             return True
         if candidate.startswith("**/"):
             enqueue(candidate[3:])
         # Lookahead includes overlapping components such as /**/**/.
+        spend_selection_budget(selection_budget, len(candidate))
         for match in re.finditer(r"(?=/\*\*/)", candidate):
             offset = match.start()
+            spend_selection_budget(selection_budget, len(candidate))
             enqueue(candidate[:offset] + "/" + candidate[offset + 4:])
     return False
 
@@ -205,15 +322,22 @@ def select(args):
         reason = "full diff unavailable"
     decisions = []
     try:
+        # Validate every applicable pattern before matching; an earlier match
+        # must not hide a later negation or other unsupported construct.
+        selection_budget = [MAX_SELECTION_WORK]
+        for lane in lanes:
+            if args.event_name in lane["events"]:
+                for pattern in lane["paths"]:
+                    pattern_tokens(pattern, selection_budget)
         for lane in lanes:
             applicable = args.event_name in lane["events"]
-            selected = applicable and (paths is None or any(matches(path, pattern) for path in paths for pattern in lane["paths"]))
+            selected = applicable and (paths is None or any(matches(path, pattern, selection_budget) for path in paths for pattern in lane["paths"]))
             decisions.append({"id": lane["id"], "decision": "expected" if selected else "excluded", "reason": reason if selected or applicable else "event not applicable", "cells": lane["cells"] if selected else []})
-    except PathPatternUncertain:
+    except PathPatternUncertain as error:
         # No lane exclusions are justified when a path pattern could not be
         # evaluated within the bound. Keep non-applicable events excluded.
         decisions = [{"id": lane["id"], "decision": "expected" if args.event_name in lane["events"] else "excluded",
-                      "reason": "path pattern expansion limit" if args.event_name in lane["events"] else "event not applicable",
+                      "reason": str(error) if args.event_name in lane["events"] else "event not applicable",
                       "cells": lane["cells"] if args.event_name in lane["events"] else []} for lane in lanes]
     plan = {"version": 1, **identity(args), "base": base, "head": head, "decisions": decisions}
     Path(args.output).write_text(json.dumps(plan, separators=(",", ":")) + "\n", encoding="utf-8")
