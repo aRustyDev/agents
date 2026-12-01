@@ -93,9 +93,11 @@ own cryptographic and authoritative checks, otherwise they must raise.
   tag protections, immutability and all publication prerequisites, including
   the asset inventory that will be published.
 
-No provider implementing these trusted methods, App host, or admission fence is
-included here. The owner must implement and qualify them before activation;
-wrapping unverified request JSON in these methods is not an implementation.
+No provider implementing these trusted methods or admission fence is included
+here. The included [App host library](HOST.md) still requires independent
+provisioning and qualification. The owner must implement and qualify the
+missing controls before activation; wrapping unverified request JSON in these
+methods is not an implementation.
 The host must also use the policy core's independently enforced admission
 fence through callback completion, and the key-bearing worker must recheck the
 live opt-in and eligibility before using credentials. The policy rejects null
