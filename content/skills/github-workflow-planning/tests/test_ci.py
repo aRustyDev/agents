@@ -234,12 +234,18 @@ class WorkflowGateTests(unittest.TestCase):
 
     def test_recursive_glob_expansion_limit_selects_all_applicable_lanes(self):
         self.lanes["lanes"][0]["paths"] = ["src" + "".join(f"/**/p{i}" for i in range(10)) + "/file.py"]
+        self.lanes["lanes"].append({"id": "pr-only", "job": "pr-only", "workflow": ".github/workflows/pr-only.yml",
+                                    "check": "pr-only", "events": ["pull_request"], "paths": ["pr/**"],
+                                    "cells": ["linux"]})
         self.json("lanes.json", self.lanes)
         self.write("unrelated.txt", "fixture\n")
         head = self.commit()
-        decisions = self.select(head, "push")["decisions"]
-        self.assertTrue(all(d["decision"] == "expected" and d["reason"] == "path pattern expansion limit"
-                            for d in decisions))
+        decisions = {d["id"]: d for d in self.select(head, "push")["decisions"]}
+        for lane in ("test", "docs"):
+            self.assertEqual(decisions[lane]["decision"], "expected")
+            self.assertEqual(decisions[lane]["reason"], "path pattern expansion limit")
+        self.assertEqual(decisions["pr-only"]["decision"], "excluded")
+        self.assertEqual(decisions["pr-only"]["reason"], "event not applicable")
 
     def test_adjacent_recursive_globs_include_zero_and_nested_directories(self):
         self.lanes["lanes"][0]["paths"] = ["src/**/**/target.py"]

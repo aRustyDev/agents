@@ -40,7 +40,7 @@ applicable lane and record the reason. A changed Git submodule records only a
 gitlink in the parent repository, so its nested changed paths are unknown and
 the selector runs all applicable lanes. Manual and merge-queue runs select all
 applicable lanes. Recursive path components can match zero directories; when
-their combinations exceed the selector's bounded expansion, it runs all
+their evaluation reaches the selector's bounded expansion, it runs all
 applicable lanes and records the fallback reason. Keep the entrypoint active
 for docs-only and out-of-scope changes: do not put `paths` or `paths-ignore`
 on the caller's `pull_request` or `push` trigger. Configure the PR activity
