@@ -117,18 +117,23 @@ class DeploymentControllerTests(unittest.TestCase):
         for role in ("preview", "dev", "prod"):
             for step in ("Verify activation, target, policy and artifact",
                          "Recheck eligibility after approval and queue"):
-                for drift in (False, True):
-                    with self.subTest(role=role, step=step, drift=drift), tempfile.TemporaryDirectory() as directory:
+                for drift, enabled in ((False, True), (True, True), (False, False)):
+                    with self.subTest(role=role, step=step, drift=drift, enabled=enabled), tempfile.TemporaryDirectory() as directory:
                         root = Path(directory)
                         bindir = root / "bin"
                         bindir.mkdir()
                         (bindir / "git").write_text('#!/bin/sh\ncat "$HEAD_FILE"\n')
                         (bindir / "git").chmod(0o755)
-                        (bindir / "gh").write_text('#!/bin/sh\nprintf "true\\n"\n')
-                        (bindir / "gh").chmod(0o755)
                         scripts = root / ".github" / "scripts"
                         owner = scripts / "repo-init"
                         owner.mkdir(parents=True)
+                        opt_in = scripts / "repo-init-env"
+                        opt_in.mkdir()
+                        (opt_in / "repo-opt-in.py").write_text(
+                            'import os, sys\nfrom pathlib import Path\n'
+                            'assert sys.argv[1:] == ["--role", os.environ["EXPECTED_ROLE"]]\n'
+                            'Path(os.environ["OPT_IN_CALLS"]).write_text(sys.argv[2])\n'
+                            'sys.exit(0 if os.environ["OPT_IN_ENABLED"] == "true" else 1)\n')
                         (owner / f"verify-{role}.sh").write_text(
                             'echo verified >> "$CALLS"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
                         (scripts / "repo-init-deploy.py").write_text(
@@ -137,19 +142,26 @@ class DeploymentControllerTests(unittest.TestCase):
                         head = root / "head"
                         head.write_text("a" * 40 + "\n")
                         calls = root / "calls"
+                        opt_in_calls = root / "opt-in-calls"
                         output = root / "github-output"
                         env = {**os.environ, "PATH": str(bindir) + os.pathsep + os.environ["PATH"],
                                "GITHUB_SHA": "a" * 40, "GITHUB_REPOSITORY": "fixture/repo",
                                "HEAD_FILE": str(head), "NEXT_SHA": ("b" if drift else "a") * 40,
-                               "CALLS": str(calls), "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output)}
+                               "CALLS": str(calls), "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output),
+                               "EXPECTED_ROLE": role, "OPT_IN_CALLS": str(opt_in_calls),
+                               "OPT_IN_ENABLED": "true" if enabled else "false"}
                         result = subprocess.run(["bash", "-c", script_for(WORKFLOWS / f"deploy-{role}.yml", step)],
                                                 cwd=root, env=env, text=True, capture_output=True)
-                        self.assertEqual(result.returncode == 0, not drift, result.stderr)
-                        self.assertEqual(calls.read_text().splitlines(),
-                                         ["verified"] if drift or step.startswith("Verify") else ["verified", "guard"])
+                        self.assertEqual(result.returncode == 0, enabled and not drift, result.stderr)
+                        self.assertEqual(opt_in_calls.read_text(), role)
+                        if enabled:
+                            self.assertEqual(calls.read_text().splitlines(),
+                                             ["verified"] if drift or step.startswith("Verify") else ["verified", "guard"])
+                        else:
+                            self.assertFalse(calls.exists())
                         if step.startswith("Verify"):
-                            self.assertEqual(output.exists(), not drift)
-                            if not drift:
+                            self.assertEqual(output.exists(), enabled and not drift)
+                            if enabled and not drift:
                                 self.assertIn("ready=true", output.read_text())
 
     def test_deployer_checkout_change_fails_job_after_target_write(self):
