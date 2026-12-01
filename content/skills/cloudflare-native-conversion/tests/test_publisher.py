@@ -1,6 +1,7 @@
 """Exercise publication through the CLI with a local fake GitHub CLI."""
 
 import fcntl
+import hashlib
 import json
 import os
 import subprocess
@@ -59,9 +60,6 @@ if args[:2] == ["issue", "create"]:
 
 assert args[0] == "api" and "--hostname" not in args, args
 endpoint = args[1]
-if endpoint == "user":
-    reply({"login": "Example" if state["failure"] != "different_owner" else "another-user"})
-    sys.exit(0)
 if endpoint == "repos/example/receipt-runner/issue-types":
     assert args[2:] == ["--header", "X-GitHub-Api-Version: 2026-03-10"]
     reply([
@@ -69,15 +67,20 @@ if endpoint == "repos/example/receipt-runner/issue-types":
         {"name": "Bug", "is_enabled": False},
     ])
     sys.exit(0)
-if endpoint in {"user/issue-fields?per_page=100", "orgs/example/issue-fields?per_page=100"}:
-    assert args[2:] == ["--paginate", "--slurp", "--header", "X-GitHub-Api-Version: 2026-03-10"]
-    reply([[
-        {
-            "name": name, "id": field_id, "data_type": "single_select",
-            "options": [{"id": option_id, "name": option} for option, option_id in FIELD_OPTIONS[name].items()],
-        }
-        for name, field_id in FIELD_IDS.items()
-    ]])
+if endpoint == "graphql":
+    assert args[2:6] == ["--method", "POST", "--paginate", "--slurp"]
+    assert args[-4:] == ["-f", "owner=example", "-f", "repo=receipt-runner"]
+    query = args[7]
+    assert "repository(owner: $owner, name: $repo)" in query
+    assert "after: $endCursor" in query and "fullDatabaseId" in query
+    if state["failure"] == "deny_field_discovery":
+        sys.exit("Resource not accessible to this collaborator")
+    rows = [
+        {"name": name, "fullDatabaseId": str(field_id),
+         "options": [{"fullDatabaseId": str(option_id), "name": option} for option, option_id in FIELD_OPTIONS[name].items()]}
+        for name, field_id in FIELD_IDS.items() if name != state["failure"]
+    ]
+    reply([{"data": {"repository": {"issueFields": {"nodes": page}}}} for page in ([{}, rows[0]], rows[1:])])
     sys.exit(0)
 assert endpoint.startswith("repos/example/receipt-runner"), endpoint
 path = endpoint.removeprefix("repos/example/receipt-runner")
@@ -327,15 +330,101 @@ class PublisherTest(unittest.TestCase):
         self.manifest(draft("W-001", **metadata), schema_version=2)
         self.assertEqual(self.apply()["issues"]["W-001"]["status"], "published")
 
-    def test_type_only_collaborator_uses_repository_definitions(self):
-        self.state["failure"] = "different_owner"
+    def test_personal_repository_collaborator_can_sync_v2_fields_without_owner_login(self):
+        self.manifest(
+            draft(
+                "W-001",
+                type="Task",
+                labels=["enhancement"],
+                fields={
+                    "Priority": "High",
+                    "Complexity": "Medium",
+                    "Uncertainty": "Low",
+                },
+            ),
+            schema_version=2,
+        )
+        verified = self.apply()["issues"]["W-001"]["metadata_verification"]
+        self.assertTrue(all(item["status"] == "verified" for item in verified.values()))
+        remote = self.remote()
+        self.apply()
+        self.assertEqual(self.remote(), remote)
+
+    def test_field_discovery_reports_inaccessible_or_hidden_fields_before_publishing(self):
+        self.manifest(draft("W-001", fields={"Priority": "High"}))
+        for failure, expected in (
+            ("deny_field_discovery", "Resource not accessible"),
+            ("Priority", "'Priority' is unavailable"),
+        ):
+            self.state["failure"] = failure
+            self.save_remote()
+            self.assertIn(expected, self.apply(status=1)["errors"][0])
+            self.assertEqual(self.remote()["create_requests"], [])
+        self.state["failure"] = "deny_field_discovery"
         self.save_remote()
         self.manifest(draft("W-001", type="Task"))
         self.assertEqual(
             self.apply()["issues"]["W-001"]["metadata_verification"]["type"]["status"], "verified"
         )
-        self.manifest(draft("W-001", type="Task", fields={"Priority": "High"}))
-        self.assertIn("owner", self.apply(status=1)["errors"][0])
+
+    def test_preview_shows_a_body_only_revision_without_touching_remote_or_journal(self):
+        reports = []
+        for body in ("Original acceptance", "Revised acceptance\n\n- Assert `GET /events/`."):
+            self.manifest(draft("W-001", body=body))
+            result = self.cli()
+            self.assertEqual(result.returncode, 0)
+            reports.append(json.loads(result.stdout)["issues"]["W-001"])
+            self.assertEqual(reports[-1]["body"], body)
+        self.assertEqual(reports[0]["title"], reports[1]["title"])
+        self.assertEqual(self.remote(), self.state)
+        self.assertFalse(self.journal_path.exists())
+
+    def test_restoring_a_removed_managed_blocker_preserves_plan_ownership(self):
+        self.manifest(draft("W-001"), draft("W-002", ["W-001"]))
+        self.apply()
+        self.state = self.remote()
+        self.state["blockers"]["2"] = [999]
+        self.save_remote()
+        self.assertEqual(self.apply(status=1)["dependencies"][0]["status"], "preserved")
+        self.state = self.remote()
+        self.state["blockers"]["2"].append(101)
+        self.save_remote()
+        self.assertEqual(self.apply()["dependencies"][0]["status"], "verified")
+        self.manifest(draft("W-001"), draft("W-002"))
+        self.assertEqual(self.apply()["removed_dependencies"][0]["status"], "verified")
+        remote = self.remote()
+        self.assertEqual(remote["blockers"]["2"], [999])
+        self.apply()
+        self.assertEqual(self.remote(), remote)
+
+    def test_crlf_notes_are_preserved_and_old_body_hashes_can_be_upgraded(self):
+        original = "First line\nSecond line"
+        self.manifest(draft("W-001", body=original))
+        self.apply()
+        self.state = self.remote()
+        issue = self.state["issues"][0]
+        prefix = "Human introduction.\r\n"
+        suffix = "\r\n\r\nHuman note.\r\n"
+        issue["body"] = prefix + issue["body"].replace("\n", "\r\n") + suffix
+        self.save_remote()
+        self.apply()
+        self.assertEqual(self.remote(), self.state)
+        # A prior publisher stored the digest before normalizing line endings.
+        journal = json.loads(self.journal_path.read_text())
+        journal["managed"]["W-001"]["body"] = hashlib.sha256(
+            original.replace("\n", "\r\n").encode()
+        ).hexdigest()
+        self.journal_path.write_text(json.dumps(journal))
+        revised = "New first line\nSecond line"
+        self.manifest(draft("W-001", body=revised))
+        self.assertEqual(self.apply()["issues"]["W-001"]["fields"]["body"], "verified")
+        remote = self.remote()
+        self.assertEqual(
+            remote["issues"][0]["body"],
+            prefix + issue_body("W-001", revised).replace("\n", "\r\n") + suffix,
+        )
+        self.apply()
+        self.assertEqual(self.remote(), remote)
 
     def test_removed_verified_blocker_is_preserved_across_retries(self):
         self.manifest(draft("W-001"), draft("W-002", ["W-001"]))

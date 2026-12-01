@@ -19,6 +19,11 @@ PROMISE = (
     "| List zero-match events | [W-010](github-issues.md#w-010) | List recent events | Seed a zero-match event "
     "| List the application's events | The zero-match event ID is present |\n"
 )
+ACCEPTANCE = (
+    "### Acceptance criteria\n\n"
+    "- **List recent events.** Seed a zero-match event. List the application's events. "
+    "Expected result. The zero-match event ID is present"
+)
 CHAPTERS = {
     "ROADMAP.md": "# Roadmap\n\n[Milestone](milestone/01-prototype.md#exit-gate)\n",
     "PLAN.md": "# Engineering plan\n",
@@ -76,7 +81,7 @@ class BookTest(unittest.TestCase):
         result = self.build_and_check(CHAPTERS)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def version_two_manifest(self):
+    def version_two_manifest(self, body=ACCEPTANCE):
         self.write(
             "docs/github-issues.json",
             json.dumps(
@@ -88,7 +93,7 @@ class BookTest(unittest.TestCase):
                         {
                             "id": "W-010",
                             "title": "Cover history",
-                            "body": "Check the history list",
+                            "body": body,
                             "blocked_by": [],
                             "phase_plans": [PHASE],
                             "type": "Task",
@@ -171,6 +176,84 @@ class BookTest(unittest.TestCase):
         result = self.build_and_check(CHAPTERS)
         self.assertEqual(result.returncode, 1)
         self.assertIn("missing compatibility promise table", result.stdout)
+
+    def test_case_id_name_and_result_must_share_an_acceptance_item_in_the_tracked_issue(self):
+        header = PROMISE_HEADER.replace("| Promise |", "| Case ID | Promise |").replace(
+            "| --- |", "| --- | --- |", 1
+        )
+        row = PROMISE.replace("| List zero-match", "| AC-010 | List zero-match")
+        self.write("docs/source-spec.md", "# Spec\n\n" + header + row)
+        valid = ACCEPTANCE.replace("List recent events.", "AC-010 — List recent events.")
+        for body in (
+            valid.replace("AC-010", "AC-011"),
+            valid.replace("List recent events", "Read event detail"),
+            valid.replace("The zero-match event ID is present", "The payload is present"),
+            valid.replace("Expected result.", "\n- **Read event detail.** Expected result."),
+            valid.replace("### Acceptance criteria", "### Scope"),
+        ):
+            with self.subTest(body=body):
+                self.version_two_manifest(body)
+                result = self.build_and_check(CHAPTERS)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("W-010 acceptance criteria need case 'AC-010", result.stdout)
+        self.version_two_manifest(valid)
+        self.assertEqual(self.build_and_check(CHAPTERS).returncode, 0)
+
+    def test_legacy_v2_case_name_still_requires_the_list_assertion_in_its_issue(self):
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        self.version_two_manifest(
+            "### Acceptance criteria\n\n- **Read event detail.** Expected result. The payload is present"
+        )
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("W-010 acceptance criteria need case 'List recent events'", result.stdout)
+
+    def test_active_and_deferred_inventory_allocations_are_checked_in_both_directions(self):
+        self.version_two_manifest()
+        self.write("docs/source-spec.md", "# Spec\n\n" + PROMISE_HEADER + PROMISE)
+        inventory = (
+            "# Capabilities\n\n| ID | Milestones | Plans |\n| --- | --- | --- |\n"
+            "| C-006 | 01-prototype | Prototype implementation |\n"
+        )
+        self.write("CAPABILITIES.md", inventory)
+        result = self.build_and_check(CHAPTERS)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("C-006 active item needs a direct link", result.stdout)
+        self.write(
+            "CAPABILITIES.md",
+            inventory.replace("01-prototype | Prototype implementation", "Deferred | Deferred"),
+        )
+        self.write(
+            "FEATURES.md",
+            INVENTORY.replace("ID | Plans", "ID | Milestones | Plans")
+            .replace("| --- | --- |", "| --- | --- | --- |")
+            .replace("F-005 |", "F-005 | 01-prototype, 02-mvp |"),
+        )
+        self.assertIn("02-mvp", self.build_and_check(CHAPTERS).stdout)
+        self.write("FEATURES.md", INVENTORY)
+        self.assertEqual(self.build_and_check(CHAPTERS).returncode, 0)
+
+    def test_unversioned_and_v1_books_retain_legacy_inventory_and_issue_body_support(self):
+        self.write("FEATURES.md", INVENTORY + "| F-006 | Future work |\n")
+        for header in ({}, {"schema_version": 1}):
+            self.write(
+                "docs/github-issues.json",
+                json.dumps(
+                    {
+                        **header,
+                        "slug": "old",
+                        "issues": [
+                            {
+                                "id": "W-010",
+                                "title": "History",
+                                "body": "Legacy scope",
+                                "blocked_by": [],
+                            }
+                        ],
+                    }
+                ),
+            )
+            self.assertEqual(self.build_and_check(CHAPTERS).returncode, 0)
 
     def test_reports_missing_required_chapter_and_broken_rendered_anchor(self):
         self.write("ROADMAP.md", "# Roadmap\n\n[Milestone](milestone/01-prototype.md#missing)\n")

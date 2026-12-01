@@ -278,17 +278,45 @@ class GitHub:
             raise PublicationError("GitHub resolved the destination to a different repository.")
         if repository.get("archived") or not repository.get("has_issues"):
             raise PublicationError("The destination is archived or has issues disabled.")
-        return repository
 
-    def owner_field_path(self, repository):
-        owner_type = (repository.get("owner") or {}).get("type")
-        if owner_type == "Organization":
-            return f"orgs/{self.owner}"
-        if owner_type == "User" and self.request("user").get("login", "").lower() == self.owner:
-            return "user"
-        raise PublicationError(
-            "Owner issue-field definitions require organization access or the repository owner's login."
-        )
+    def repository_fields(self):
+        query = """query($owner: String!, $repo: String!, $endCursor: String) {
+          repository(owner: $owner, name: $repo) {
+            issueFields(first: 100, after: $endCursor) {
+              nodes { ... on IssueFieldSingleSelect {
+                name fullDatabaseId options { name fullDatabaseId }
+              } }
+              pageInfo { hasNextPage endCursor }
+            }
+          }
+        }"""
+        try:
+            pages = self.request(
+                "graphql",
+                "--method",
+                "POST",
+                "--paginate",
+                "--slurp",
+                "-f",
+                f"query={query}",
+                "-f",
+                f"owner={self.owner}",
+                "-f",
+                f"repo={self.name}",
+            )
+            return {
+                item["name"]: (
+                    int(item["fullDatabaseId"]),
+                    {option["name"]: int(option["fullDatabaseId"]) for option in item["options"]},
+                )
+                for page in pages
+                for item in page["data"]["repository"]["issueFields"]["nodes"]
+                if item and item.get("name") in ISSUE_FIELDS
+            }
+        except (PublicationError, TypeError, KeyError, ValueError) as error:
+            raise PublicationError(
+                f"Cannot read issue field definitions for {self.owner}/{self.name}: {error}"
+            ) from error
 
     def get_native_fields(self, number):
         rows = self.api(f"/issues/{number}/issue-field-values", *ISSUE_API_VERSION)
@@ -508,6 +536,7 @@ def new_report(manifest):
             work_id: {
                 "status": "pending",
                 "title": manifest.drafts[work_id].title,
+                "body": canonical_body(manifest.drafts[work_id].body),
                 "phase_plans": list(manifest.drafts[work_id].phase_plans),
                 **(
                     {"metadata": manifest.drafts[work_id].metadata}
@@ -538,8 +567,12 @@ def record_issue(report, journal, work_id, issue, status):
     report["issues"][work_id].update(status=status, number=issue["number"], url=issue["html_url"])
 
 
+def canonical_body(body):
+    return body.replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
+
+
 def managed_block(body):
-    content = body.rstrip("\r\n")
+    content = canonical_body(body)
     return f"{MANAGED_BEGIN}\n{content}\n{MANAGED_END}"
 
 
@@ -569,27 +602,35 @@ def body_digest(body):
 
 
 def planned_body(remote, draft, marker, verified_digest, previous):
-    desired = draft.body.rstrip("\r\n")
+    desired = canonical_body(draft.body)
     parts = managed_parts(remote)
     if parts:
         before, current, after = parts
-        if current == desired:
+        normalized = canonical_body(current)
+        if normalized == desired:
             return remote, False
         baseline = verified_digest or (
-            body_digest(previous.body.rstrip("\r\n")) if previous else None
+            body_digest(canonical_body(previous.body)) if previous else None
         )
-        if body_digest(current) != baseline:
+        # Pre-normalization journals hashed the original line endings.
+        equivalent = (
+            current,
+            normalized,
+            normalized.replace("\n", "\r\n"),
+            normalized.replace("\n", "\r"),
+        )
+        if not any(body_digest(text) == baseline for text in equivalent):
             raise PublicationError(
                 "Managed body differs from the last verified text. Preserved the edit."
             )
         separator = "\r\n" if before.endswith("\r\n") else "\n"
-        return f"{before}{desired}{separator}{after}", False
+        return before + desired.replace("\n", separator) + separator + after, False
     if verified_digest is not None:
         raise PublicationError("The managed body markers were removed. Preserved the edit.")
     known_legacy = {desired}
     if previous:
-        known_legacy.add(previous.body.rstrip("\r\n"))
-    if any(remote.rstrip("\r\n") == f"{marker}\n\n{base}" for base in known_legacy):
+        known_legacy.add(canonical_body(previous.body))
+    if any(canonical_body(remote) == f"{marker}\n\n{base}" for base in known_legacy):
         return f"{marker}\n\n{managed_block(desired)}", False
     return remote + "\n\n" + managed_block(desired), True
 
@@ -674,7 +715,7 @@ def sync_issue(github, journal, report, work_id, issue, previous, milestones):  
     if "body" not in conflicts:
         try:
             parts = managed_parts(issue.get("body") or "")
-            actual["body"] = bool(parts and parts[1] == draft.body.rstrip("\r\n"))
+            actual["body"] = bool(parts and canonical_body(parts[1]) == canonical_body(draft.body))
             if "body" in updated:
                 expected = managed_parts(updated["body"])
                 actual["body"] = actual["body"] and (parts[0], parts[2]) == (
@@ -692,7 +733,7 @@ def sync_issue(github, journal, report, work_id, issue, previous, milestones):  
             fields[field] = "verified"
             verified[field] = {
                 "title": draft.title,
-                "body": body_digest(draft.body.rstrip("\r\n")),
+                "body": body_digest(canonical_body(draft.body)),
                 "milestone": expected_assignment[0],
             }[field]
             if field == "milestone":
@@ -706,7 +747,7 @@ def sync_issue(github, journal, report, work_id, issue, previous, milestones):  
     return issue
 
 
-def resolve_metadata(github, report, repository):
+def resolve_metadata(github, report):
     drafts = github.manifest.drafts
     types = set()
     labels = set()
@@ -715,19 +756,7 @@ def resolve_metadata(github, report, repository):
         rows = github.api("/issue-types", *ISSUE_API_VERSION)
         types = {item["name"] for item in rows if item["is_enabled"]}
     if any(draft.issue_fields for draft in drafts.values()):
-        owner_path = github.owner_field_path(repository)
-        pages = github.request(
-            f"{owner_path}/issue-fields?per_page=100",
-            "--paginate",
-            "--slurp",
-            *ISSUE_API_VERSION,
-        )
-        fields = {
-            item["name"]: (item["id"], {option["name"]: option["id"] for option in item["options"]})
-            for page in pages
-            for item in page
-            if item["name"] in ISSUE_FIELDS and item["data_type"] == "single_select"
-        }
+        fields = github.repository_fields()
     if any(draft.labels for draft in drafts.values()):
         pages = github.api("/labels?per_page=100", "--paginate", "--slurp")
         labels = {item["name"] for page in pages for item in page}
@@ -1006,14 +1035,18 @@ def reconcile_dependencies(github, journal, issues, report, previous, verified_i
             )
         journal.record_managed(
             work_id,
-            blockers={key: value for key, value in owned.items() if value in present},
+            blockers={
+                key: value
+                for key, value in owned.items()
+                if value in present or (key in edges and verified.get(key) == value)
+            },
             verified_blockers={key: value for key, value in verified.items() if key in edges},
         )
 
 
 def publish(github, journal, report, retry_missing, previous):  # noqa: PLR0912
-    repository = github.preflight()
-    definitions = resolve_metadata(github, report, repository)
+    github.preflight()
+    definitions = resolve_metadata(github, report)
     if report["errors"]:
         return
     work_ids = github.manifest.drafts.keys() | (previous.drafts.keys() if previous else set())

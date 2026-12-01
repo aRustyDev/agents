@@ -115,21 +115,79 @@ def linked_work_ids(book, page, links, published):
     return work_ids
 
 
-def check_allocations(plan, book, chapters, manifest, published):  # noqa: PLR0912
-    errors = []
+def check_inventory_row(item_id, plans, milestones, linked_phases, hubs):
+    own = {path.parent.name for path in linked_phases if path.stem.startswith(item_id + "-")}
+    allocation = milestones or plans
+    if allocation and allocation.text.strip().casefold() == "deferred":
+        return ["deferred item has a phase plan"] if linked_phases else []
+    if not own:
+        return [
+            "active item needs a direct link to its own phase plan, or an explicit Deferred allocation"
+        ]
+    if plans and any(not path.stem.startswith(item_id + "-") for path in linked_phases):
+        return ["plans column links to a different inventory item's phase"]
+    if milestones:
+        declared = {part.strip() for part in milestones.text.split(",")}
+        return (
+            [f"declared milestones {sorted(declared)} differ from linked phases {sorted(own)}"]
+            if declared != own
+            else []
+        )
+    # Older books name milestones in the plans column, sometimes alongside study notes.
+    names = {part.strip().casefold() for part in re.split(r"[,·;]", plans.text)} if plans else set()
+    return [
+        f"missing phase plan for {hub}"
+        for hub in sorted(hubs - own)
+        if names.intersection({hub, hub.partition("-")[2].replace("-", " ")})
+    ]
+
+
+def inventory_links(plan, book, chapters, manifest, errors):
     inventory_targets = {}
+    verify_rows = manifest and manifest.schema_version >= 2
+    phase_pages = {
+        book / path.relative_to(plan).with_suffix(".html") for path in plan.glob("phase/*/*.md")
+    }
+    hubs = {path.stem for path in plan.glob("milestone/*.md")}
     for inventory in ("FEATURES", "CAPABILITIES"):
         page = book / f"{inventory}.html"
         if page not in chapters:
             continue
         for table in chapters[page].tables:
-            for row in table:
+            if not table:
+                continue
+            headings = [cell.text.strip().lower() for cell in table[0]]
+            for row in table[1:]:
                 if row and re.fullmatch(r"[FC]-\d{3,}", row[0].text.strip(), re.I):
                     key = (inventory, row[0].text.strip().lower())
-                    links = (href for cell in row for href in cell.links)
-                    inventory_targets.setdefault(key, set()).update(
-                        target for _, target, _ in local_links(book, page, links)
+                    columns = dict(zip(headings, row))  # noqa: B905
+                    plans = next(
+                        (cell for name, cell in columns.items() if name.endswith("plans")), None
                     )
+                    links = (
+                        plans.links
+                        if plans and verify_rows
+                        else [href for cell in row for href in cell.links]
+                    )
+                    targets = {target for _, target, _ in local_links(book, page, links)}
+                    inventory_targets.setdefault(key, set()).update(targets)
+                    if verify_rows:
+                        errors.extend(
+                            f"{inventory}.md: {key[1].upper()} {message}."
+                            for message in check_inventory_row(
+                                key[1],
+                                plans,
+                                columns.get("milestones"),
+                                targets & phase_pages,
+                                hubs,
+                            )
+                        )
+    return inventory_targets
+
+
+def check_allocations(plan, book, chapters, manifest, published):
+    errors = []
+    inventory_targets = inventory_links(plan, book, chapters, manifest, errors)
 
     assigned = {}
     if manifest:
@@ -176,6 +234,50 @@ def check_allocations(plan, book, chapters, manifest, published):  # noqa: PLR09
     return errors
 
 
+def acceptance_entries(body):
+    """Read individual Markdown list items under an Acceptance criteria heading."""
+    active = False
+    parts = []
+    for line in body.splitlines():
+        heading = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)
+        item = re.match(r"^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.+)", line)
+        if heading or item or not line.strip():
+            if parts:
+                yield " ".join(parts)
+                parts = []
+            if heading:
+                active = heading[1].casefold() == "acceptance criteria"
+            elif active and item:
+                parts = [re.sub(r"^\*\*(.+?)\*\*", r"\1", item[1])]
+        elif parts:
+            parts.append(line.strip())
+    if parts:
+        yield " ".join(parts)
+
+
+def check_case(cells, work_ids, manifest):
+    name = cells["acceptance case"].text.strip()
+    expected = cells["expected result"].text.strip()
+    if "case id" in cells:
+        case_id = cells["case id"].text.strip()
+        if not re.fullmatch(r"AC-\d{3,}", case_id):
+            return ["needs a stable case ID such as AC-001"]
+        name = f"{case_id} — {name}"
+    errors = []
+    for work_id in sorted(work_ids):
+        for entry in acceptance_entries(manifest.drafts[work_id].body):
+            # mdBook renders inline code spans as their visible text.
+            text = re.sub(r"`([^`]+)`", r"\1", entry)
+            label_and_steps, separator, result = text.rpartition(" Expected result. ")
+            if separator and label_and_steps.startswith(name + ".") and result == expected:
+                break
+        else:
+            errors.append(
+                f"{work_id} acceptance criteria need case {name!r} with expected result {expected!r}"
+            )
+    return errors
+
+
 def check_promises(book, chapters, manifest, published):
     page = book / "docs/source-spec.html"
     if page not in chapters or not manifest or manifest.schema_version < 2:
@@ -193,19 +295,24 @@ def check_promises(book, chapters, manifest, published):
         for number, row in enumerate(table[1:], 1):
             # A short row leaves missing cells for the validation below.
             cells = dict(zip(headings, row))  # noqa: B905
+            required = columns | ({"case id"} if "case id" in headings else set())
             missing = sorted(
-                name for name in columns if name not in cells or not cells[name].text.strip()
+                name for name in required if name not in cells or not cells[name].text.strip()
             )
             if missing:
                 errors.append(
                     f"docs/source-spec.md: compatibility row {number} lacks {', '.join(missing)}."
                 )
             issue = cells.get("tracked issue")
-            if not issue or not linked_work_ids(book, page, issue.links, published).intersection(
-                manifest.drafts
-            ):
+            tracked = linked_work_ids(book, page, issue.links, published) if issue else set()
+            if not tracked or tracked - manifest.drafts.keys():
                 errors.append(
                     f"docs/source-spec.md: compatibility row {number} needs a tracked issue link to a manifest work ID."
+                )
+            elif not missing:
+                errors.extend(
+                    f"docs/source-spec.md: compatibility row {number} {message}."
+                    for message in check_case(cells, tracked, manifest)
                 )
     if not found:
         errors.append(

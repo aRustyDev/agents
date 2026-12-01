@@ -18,12 +18,12 @@ Prepare `FEATURES.md` (`F-001` style), `CAPABILITIES.md` (`C-001` style), and `d
 
 For every in-scope compatibility promise, identify the pinned contract, the stable work ID of its tracking issue, and a named observable acceptance case with its setup, action and expected result. Link supporting phase plans as additional context. Step through the normal client entry points and required wire paths. Inspect cases separately when an issue covers several operations. Reusing one issue across linked inventory items gives traceability. Coverage still depends on the assertions. Compare with the [cHook0f history regression](examples.md#chook0f-event-list-regression).
 
-For version 2 roadmaps, put the compatibility table in `docs/source-spec.md`. Keep its headers as shown and add evidence columns or link pinned sources in the Promise cell. Link each tracked issue to its work-ID anchor in the issue index and include that case in the issue's acceptance criteria. When the plan makes no compatibility promises, explain the scope and leave the table with headers only. At handoff compare the table with the source workflows to catch missing promises and check that the expected results would detect a regression.
+For version 2 roadmaps, put the compatibility table in `docs/source-spec.md`. Keep its headers as shown and add evidence columns or link pinned sources in the Promise cell. Use a stable case ID such as `AC-010`. Link each tracking issue to its work-ID anchor in the issue index. Under an `Acceptance criteria` Markdown heading in each linked manifest body, write one bullet per case. Start the bullet with the ID, an em dash and the case name followed by a period. Include setup and action, then end with `Expected result.` and the complete expected result from the table. Use the same visible text for the name and assertion, including punctuation. Existing v2 tables without a Case ID column use the case name as the identifier. Unversioned and v1 manifests retain their earlier book checks. When the plan makes no compatibility promises, explain the scope and leave the table with headers only. At handoff compare the table with the source workflows to catch missing promises and check that the expected results would detect a regression.
 
 ```markdown
-| Promise | Tracked issue | Acceptance case | Setup | Action | Expected result |
-| --- | --- | --- | --- | --- | --- |
-| Event history includes events with no delivery attempts | [W-010](github-issues.md#w-010) | List a recent zero-match event | Seed 101 own events with distinct receipt times including a recent zero-match event, plus one newer foreign event | List the application's events | Response contains the latest 100 own IDs in descending receipt order, including the zero-match ID and excluding the foreign ID |
+| Case ID | Promise | Tracked issue | Acceptance case | Setup | Action | Expected result |
+| --- | --- | --- | --- | --- | --- | --- |
+| AC-010 | Event history includes events with no delivery attempts | [W-010](github-issues.md#w-010) | List a recent zero-match event | Seed 101 own events with distinct receipt times including a recent zero-match event, plus one newer foreign event | List the application's events | Response contains the latest 100 own IDs in descending receipt order, including the zero-match ID and excluding the foreign ID |
 ```
 
 Resolve each cited upstream release tag to its commit. Check every cited repository path, file and line range at that commit with a pinned checkout or Git object, for example by peeling the release tag with `git rev-parse '<tag>^{commit}'`, reading `git show '<commit>:<path>'`, and inspecting the cited range with line numbers. Confirm that the actual lines support the claim. Use commit permalinks in saved files. Record inaccessible evidence as unverified and keep the affected promise open.
@@ -35,4 +35,13 @@ mdbook build --dest-dir <temporary-output> <plan-directory>
 python3 <skill-directory>/scripts/check_book.py <plan-directory> <temporary-output>
 ```
 
-Put the stable ID in the first cell of each inventory row and link its milestone-specific plans in that row. Each milestone hub links directly to its plans in the chapter content. Each phase plan links to every manifest work ID allocated to it. Use its issue-index anchor or the published GitHub issue URL recorded in the sync journal. For separately managed work, link to the indexed existing issue or its GitHub issue URL. The checker verifies these chapter links and the version 2 compatibility table. Check the issue graph and compatibility or recovery evidence independently of those links. Fix broken or misleading navigation before handoff. Report any validation that remains blocked.
+Put the stable feature or capability ID in the first cell of each inventory row. In new inventories, declare the comma-separated milestone directory names in a `Milestones` column and link each corresponding phase file in a `Plans` column. List a scoped study in its milestone. Mark a wholly deferred row `Deferred` and record its blocker in the prerequisites column. Existing v2 inventories can retain their `Milestone plans` or `Milestone phase plans` column. Each active row needs its own phase link.
+
+```markdown
+| ID | Milestones | Plans |
+| --- | --- | --- |
+| F-005 | 01-prototype | [Prototype](phase/01-prototype/f-005-event-and-attempt-history.md) |
+| F-010 | Deferred | Deferred |
+```
+
+Each milestone hub links directly to its plans in the chapter content. Each phase plan links to every manifest work ID allocated to it. Use its issue-index anchor or the published GitHub issue URL recorded in the sync journal. For separately managed work, link to the indexed existing issue or its GitHub issue URL. The checker verifies these chapter links and the version 2 compatibility table. Check the issue graph and compatibility or recovery evidence independently of those links. Fix broken or misleading navigation before handoff. Report any validation that remains blocked.
