@@ -115,9 +115,19 @@ server. A trusted ingress may terminate TLS if it sets `wsgi.url_scheme` to
 `https` and prevents clients from reaching the backend directly. The library
 does not trust an `X-Forwarded-Proto` header. It verifies the signature and
 request before persisting a bounded payload, then returns 202 once queued.
-Delivery IDs and signed-body digests are deduplicated durably. Event headers are
-not signed by GitHub, so routing remains constrained by both the verified body
-and the policy's expected event and action.
+Delivery IDs and signed-body digests are deduplicated durably. The
+`X-GitHub-Delivery` and event headers are not signed by GitHub; routing remains
+constrained by the verified body and the policy's expected event and action.
+Collision checks cannot authenticate a delivery ID or bind a callback to an
+attempt.
+The host acknowledges a duplicate only when its delivery ID, stored body,
+signature, event, and parsed target all match. A different delivery ID with an
+already recorded body is a conflict too: the new ID has not been recorded. For
+any ID or digest conflict, the host returns 503 without changing the existing
+record. An operator must investigate the rejected delivery. The conflict does
+not create a quarantine record or stop a delivery already queued for processing.
+An otherwise identical replay re-signed after a webhook-secret rotation also
+returns 503; operators must investigate it rather than assume equivalence.
 An authenticated GitHub `ping` receives a successful response without being
 queued or triggering a policy callback. Invalid signatures are rejected.
 

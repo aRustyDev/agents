@@ -381,16 +381,25 @@ class Store:
         target = json.dumps([repository_id, run_id], separators=(",", ":"))
         if len(target) > 128:
             raise HostError("Invalid callback target")
-        try:
-            with closing(self._connect()) as db, db:
-                db.execute("BEGIN IMMEDIATE")
-                self._require_adoption(db)
-                db.execute("INSERT INTO deliveries (delivery, digest, body, signature, event, status, target) "
-                           "VALUES (?, ?, ?, ?, ?, 'queued', ?)",
-                           (delivery, hashlib.sha256(raw).hexdigest(), raw, signature, event, target))
-                return True
-        except sqlite3.IntegrityError:
-            return False
+        digest = hashlib.sha256(raw).hexdigest()
+        with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self._require_adoption(db)
+            # Both keys are unique. A collision is a duplicate only when the
+            # delivery ID, authenticated content and parsed target agree.
+            # The transaction prevents a concurrent insert between this
+            # comparison and insertion.
+            existing = db.execute(
+                "SELECT delivery, digest, body, signature, event, target FROM deliveries "
+                "WHERE delivery=? OR digest=?", (delivery, digest)).fetchall()
+            if existing:
+                if len(existing) == 1 and existing[0] == (delivery, digest, raw, signature, event, target):
+                    return False
+                raise HostError("Conflicting delivery identity; offline review required")
+            db.execute("INSERT INTO deliveries (delivery, digest, body, signature, event, status, target) "
+                       "VALUES (?, ?, ?, ?, ?, 'queued', ?)",
+                       (delivery, digest, raw, signature, event, target))
+            return True
 
     @staticmethod
     def _validate_delivery_records(db):

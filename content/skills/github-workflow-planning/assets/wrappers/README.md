@@ -36,12 +36,14 @@ trusted default-branch controller and consumes a verified immutable stable
 release, not a direct tag-triggered environment entry.
 
 Both jobs explicitly check out the event's controller SHA. The preflight,
-post-wait verification, and deploy steps check `HEAD` before owner code and
-after it returns. A lasting checkout change stops subsequent steps or fails
-the job, but cannot undo a target write already made. These checks do not
-detect modified working-tree bytes or temporary checkout changes, or establish
-that the event or controller revision is authorized; the owner-supplied
-verifier must do that. Owner scripts remain trusted.
+post-wait verification, and deploy steps check `HEAD` and ask Git to reject
+tracked working-tree and index differences before owner code and after it
+returns. A lasting checkout or tracked-file change stops subsequent steps or
+fails the job, but cannot undo a target write already made. These cooperative
+checks do not detect untracked or ignored files, transient changes, or changes
+concealed by Git state or configuration, and do not establish that the event or
+controller revision is authorized; the owner-supplied verifier must do that.
+Owner scripts remain trusted.
 
 Copy `.github/scripts/repo-init-deploy.py` alongside the selected workflow.
 Each preflight runs outside any environment. It requires the environment

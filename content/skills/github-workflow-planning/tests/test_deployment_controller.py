@@ -222,5 +222,97 @@ class DeploymentControllerTests(unittest.TestCase):
                     self.assertTrue(marker.exists())
 
 
+class TrackedControllerDriftTests(unittest.TestCase):
+    """Run actual workflow steps against a real checkout, index and worktree."""
+
+    def exercise(self, role, step, *, before=None, during=None):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "repo"
+            repo.mkdir()
+            bindir = root / "bin"
+            bindir.mkdir()
+            owner = repo / ".github" / "scripts" / "repo-init"
+            owner.mkdir(parents=True)
+            optin = owner.parent / "repo-init-env" / "repo-opt-in.py"
+            optin.parent.mkdir()
+            tracked = repo / "controller.txt"
+            tracked.write_text("reviewed controller\n")
+            gh = bindir / "gh"
+            gh.write_text('#!/bin/sh\necho github >> "$CALLS"\nprintf "true\\n"\n')
+            gh.chmod(0o755)
+            mutation = ''
+            if during:
+                mutation = 'printf "changed\\n" > controller.txt\n'
+                if during == "staged":
+                    mutation += 'git add -- controller.txt\n'
+            optin_step = step in ("Check repository opt-in", "Recheck repository opt-in after approval and queue")
+            optin_mutation = ''
+            if during and optin_step:
+                optin_mutation = 'Path("controller.txt").write_text("changed\\n")\n'
+                if during == "staged":
+                    optin_mutation += 'subprocess.run(["git", "add", "--", "controller.txt"], check=True)\n'
+            optin.write_text('import os, subprocess\nfrom pathlib import Path\n'
+                             'Path(os.environ["CALLS"]).open("a").write("opt-in\\n")\n' + optin_mutation)
+            for action in ("verify", "deploy"):
+                script = owner / f"{action}-{role}.sh"
+                relevant = not optin_step and (action == "verify") == (step != "Deploy verified artifact")
+                script.write_text(f'echo {action} >> "$CALLS"\n' + (mutation if relevant else ''))
+            (owner.parent / "repo-init-deploy.py").write_text(
+                'import os\nfrom pathlib import Path\n'
+                'Path(os.environ["CALLS"]).open("a").write("guard\\n")\n')
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+            subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], cwd=repo, check=True)
+            sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+            if before:
+                tracked.write_text("changed\n")
+                if before == "staged":
+                    subprocess.run(["git", "add", "--", "controller.txt"], cwd=repo, check=True)
+            calls = root / "calls"
+            output = root / "github-output"
+            env = {**os.environ, "PATH": str(bindir) + os.pathsep + os.environ["PATH"],
+                   "GITHUB_SHA": sha, "GITHUB_REPOSITORY": "fixture/repo", "CALLS": str(calls),
+                   "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output)}
+            result = subprocess.run(["bash", "-c", script_for(WORKFLOWS / f"deploy-{role}.yml", step)],
+                                    cwd=repo, env=env, text=True, capture_output=True)
+            return result, calls.read_text().splitlines() if calls.exists() else [], output.read_text() if output.exists() else ""
+
+    def test_existing_tracked_and_index_drift_blocks_each_step_before_calls(self):
+        steps = ("Check repository opt-in", "Recheck repository opt-in after approval and queue",
+                 "Verify activation, target, policy and artifact",
+                 "Recheck eligibility after approval and queue", "Deploy verified artifact")
+        for role in ("preview", "dev", "prod"):
+            for step in steps:
+                for drift in ("unstaged", "staged"):
+                    with self.subTest(role=role, step=step, drift=drift):
+                        result, calls, output = self.exercise(role, step, before=drift)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(calls, [])
+                        self.assertEqual(output, "")
+
+    def test_owner_drift_fails_before_success_or_following_guard(self):
+        steps = ("Check repository opt-in", "Recheck repository opt-in after approval and queue",
+                 "Verify activation, target, policy and artifact",
+                 "Recheck eligibility after approval and queue", "Deploy verified artifact")
+        for role in ("preview", "dev", "prod"):
+            for step in steps:
+                for drift in (None, "unstaged", "staged"):
+                    with self.subTest(role=role, step=step, drift=drift):
+                        result, calls, output = self.exercise(role, step, during=drift)
+                        self.assertEqual(result.returncode == 0, drift is None, result.stderr)
+                        if "opt-in" in step:
+                            self.assertEqual(calls, ["opt-in"])
+                        elif step.startswith("Verify"):
+                            self.assertEqual(calls, ["verify"])
+                            self.assertEqual("ready=true" in output, drift is None)
+                        elif step.startswith("Recheck"):
+                            self.assertEqual(calls, ["verify"] + (["guard"] if drift is None else []))
+                        else:
+                            # The deployer has already run; its write cannot be undone.
+                            self.assertEqual(calls, ["guard", "deploy"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -97,12 +97,46 @@ class AppHostTests(unittest.TestCase):
     def test_durable_replay_detection_and_missing_controls_block_approval(self):
         host = self.host()
         self.assertEqual(self.send(host), '202 Accepted')
-        self.assertEqual(self.send(host, HTTP_X_GITHUB_DELIVERY='ffffffff-ffff-ffff-ffff-ffffffffffff'), '202 Accepted')
+        self.assertEqual(self.send(host), '202 Accepted')
+        self.assertEqual(self.send(host, HTTP_X_GITHUB_DELIVERY='ffffffff-ffff-ffff-ffff-ffffffffffff'), '503 Service Unavailable')
         self.assertEqual(len(self.state()), 1)
         self.assertTrue(host.process_one())
         self.assertEqual(self.state(), [('needs_reconciliation',)])
         self.assertEqual(self.github.posts, [])
         self.assertFalse(host.process_one())
+
+    def test_authenticated_delivery_id_conflict_is_not_acknowledged_as_duplicate(self):
+        host = self.host()
+        self.assertEqual(self.send(host), '202 Accepted')
+        other = dict(self.payload, deployment_callback_url=(
+            'https://api.github.com/repos/acme/project/actions/runs/43/deployment_protection_rule'))
+        raw = json.dumps(other).encode()
+        signature = 'sha256=' + hmac.new(self.secret, raw, hashlib.sha256).hexdigest()
+        self.assertEqual(self.send(host, HTTP_X_HUB_SIGNATURE_256=signature,
+                                   CONTENT_LENGTH=str(len(raw)), **{'wsgi.input': io.BytesIO(raw)}),
+                         '503 Service Unavailable')
+        self.assertEqual(len(self.state()), 1)
+        self.assertEqual(self.store.claim()[:2], ('12345678-1234-1234-1234-123456789abc', self.body))
+
+    def test_replay_resigned_after_secret_rotation_requires_investigation(self):
+        host = self.host()
+        self.assertEqual(self.send(host), '202 Accepted')
+        host.secret = b'rotated-webhook-secret'
+        signature = 'sha256=' + hmac.new(host.secret, self.body, hashlib.sha256).hexdigest()
+        self.assertEqual(self.send(host, HTTP_X_HUB_SIGNATURE_256=signature), '503 Service Unavailable')
+        self.assertEqual(len(self.state()), 1)
+
+    def test_unexpected_insert_integrity_error_is_not_acknowledged_as_duplicate(self):
+        class FailingInsert(sqlite3.Connection):
+            def execute(self, sql, *args, **kwargs):
+                if sql.startswith('INSERT INTO deliveries'):
+                    raise sqlite3.IntegrityError('synthetic unexpected constraint failure')
+                return super().execute(sql, *args, **kwargs)
+
+        with mock.patch.object(self.store, '_connect',
+                               side_effect=lambda: sqlite3.connect(self.db, factory=FailingInsert)):
+            self.assertEqual(self.send(self.host()), '503 Service Unavailable')
+        self.assertEqual(self.state(), [])
 
     def test_fixture_qualified_policy_runs_once_and_awaits_reconciliation(self):
         host = self.host(lambda snapshot, github: True,

@@ -63,7 +63,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/repo-opt-in.py --role prod
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
       - name: Verify activation, target, policy and artifact
         id: verify
         env:
@@ -78,8 +83,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           bash .github/scripts/repo-init/verify-prod.sh preflight
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Report blocked prod prerequisites
         if: failure()
@@ -128,7 +137,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-env/repo-opt-in.py --role prod
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
       - name: Recheck eligibility after approval and queue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -142,9 +156,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           rm -f "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"
           bash .github/scripts/repo-init/verify-prod.sh recheck
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-deploy.py --role prod \
             --authorization "$RUNNER_TEMP/repo-init-deploy-authorization.json" \
             --bundle "$RUNNER_TEMP/repo-init-deploy-bundle"
@@ -159,9 +177,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-deploy.py --role prod \
             --authorization "$RUNNER_TEMP/repo-init-deploy-authorization.json" \
             --bundle "$RUNNER_TEMP/repo-init-deploy-bundle"
           bash .github/scripts/repo-init/deploy-prod.sh \
             "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
