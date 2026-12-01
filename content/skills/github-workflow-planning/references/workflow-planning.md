@@ -36,8 +36,14 @@ gitlink in the parent repository, so its nested changed paths are unknown and
 the selector runs all applicable lanes. Manual and merge-queue runs select all
 applicable lanes. Keep the entrypoint active for docs-only and out-of-scope
 changes: do not put `paths` or `paths-ignore` on the caller's `pull_request`
-or `push` trigger. When specifying PR activity types, include `opened`,
-`synchronize`, and `reopened`. The wiring check takes the repository's
+or `push` trigger. Configure the PR activity types explicitly to include
+`opened`, `synchronize`, `reopened`, and `edited`, so a base-branch retarget
+recalculates selection and checks the new merge checkout. GitHub also emits
+`edited` for title and body changes, so those edits rerun the caller too. The
+default PR event types and the list-only trigger form omit `edited`; the
+wiring check blocks those caller forms. Preserve unrelated incumbent
+workflows and route any trigger changes to their owner for review. The wiring
+check takes the repository's
 reviewed default branch, rejects tag-only pushes and cannot prove branch
 coverage through ordered exclusions, `branches-ignore`, or default branch
 names containing GitHub glob metacharacters; use an explicit literal

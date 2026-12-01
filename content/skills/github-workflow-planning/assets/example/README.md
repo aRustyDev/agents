@@ -16,6 +16,11 @@ IDs, static caller jobs, gate `needs`, evidence keys, matrix entries, and the
 workflow index together. Keep local reusable workflow paths under
 `.github/workflows/`.
 
+The caller includes `pull_request` activity type `edited` to rerun selection
+after a base-branch retarget. Title or body edits also cause a CI run. An
+existing caller using only GitHub's default PR activity types needs an
+owner-reviewed trigger change; do not rewrite unrelated incumbent workflows.
+
 After editing the declaration, regenerate the index with
 `python3 .github/scripts/repo-init-ci.py index --lanes .github/ci-lanes.json --output .github/workflows/README.md`.
 The selector checks static caller and gate dependencies with `check-wiring`,

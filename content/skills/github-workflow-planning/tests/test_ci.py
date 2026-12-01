@@ -58,9 +58,11 @@ class WorkflowGateTests(unittest.TestCase):
         self.git("commit", "-qm", "change")
         return self.git("rev-parse", "HEAD").strip()
 
-    def select(self, head, event_name="pull_request", base=None):
+    def select(self, head, event_name="pull_request", base=None, action=None):
         event = {"pull_request": {"base": {"sha": base or self.base}, "head": {"sha": head}},
                  "before": base or self.base, "after": head}
+        if action is not None:
+            event["action"] = action
         self.json("event.json", event)
         result = self.run_cli("select", "--lanes", "lanes.json", "--event", "event.json",
                               "--event-name", event_name, "--tested-sha", head,
@@ -88,6 +90,24 @@ class WorkflowGateTests(unittest.TestCase):
         unavailable = self.select(head, base="0" * 40)
         self.assertEqual((unavailable["base"], unavailable["head"]), ("0" * 40, head))
         self.assertTrue(all(d["decision"] == "expected" for d in unavailable["decisions"]))
+
+    def test_pr_retarget_recalculates_selection_from_new_base(self):
+        self.write("docs/intro.md", "feature docs\n")
+        shared = self.commit()
+        self.write("src/main.txt", "feature source\n")
+        head = self.commit()
+        self.git("checkout", "-qb", "alternate-base", shared)
+        self.write("base-only.txt", "target branch\n")
+        alternate = self.commit()
+
+        before = self.select(head, base=self.base)
+        after = self.select(head, base=alternate, action="edited")
+        self.assertEqual((before["base"], before["head"]), (self.base, head))
+        self.assertEqual((after["base"], after["head"]), (alternate, head))
+        before_decisions = {d["id"]: d["decision"] for d in before["decisions"]}
+        after_decisions = {d["id"]: d["decision"] for d in after["decisions"]}
+        self.assertEqual(before_decisions, {"test": "expected", "docs": "expected"})
+        self.assertEqual(after_decisions, {"test": "expected", "docs": "excluded"})
 
     def test_shallow_history_cannot_exclude_a_lane(self):
         self.write("docs/intro.md", "updated docs\n")
@@ -278,21 +298,23 @@ class WorkflowGateTests(unittest.TestCase):
                 result = self.run_cli(*args)
                 self.assertNotEqual(result.returncode, 0, result.stdout)
 
-    def test_wiring_accepts_list_and_mapping_trigger_forms(self):
+    def test_wiring_requires_explicit_pr_types_in_mapping_trigger(self):
         original = (EXAMPLE / "workflows" / "ci.yml").read_text()
-        prefix = "on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
+        prefix = "on:\n  pull_request:\n    types: [opened, synchronize, reopened, edited]\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
         self.assertIn(prefix, original)
         lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
         workflow = self.write("ci.yml", original.replace(prefix, "on: [pull_request, push, workflow_dispatch, merge_group]"))
         self.json("lanes.json", lane)
         args = ("check-wiring", "--lanes", "lanes.json", "--workflow", workflow, "--default-branch", "main")
-        self.assertEqual(self.run_cli(*args).returncode, 0)
+        result = self.run_cli(*args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must include opened, synchronize, reopened, and edited", result.stderr)
         workflow.write_text(original)
         self.assertEqual(self.run_cli(*args).returncode, 0)
 
     def test_wiring_requires_pr_push_and_manual_even_when_lanes_omit_them(self):
         original = (EXAMPLE / "workflows" / "ci.yml").read_text()
-        prefix = "on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
+        prefix = "on:\n  pull_request:\n    types: [opened, synchronize, reopened, edited]\n  push:\n    branches: [main]\n  workflow_dispatch:\n  merge_group:"
         self.assertIn(prefix, original)
         lane = json.loads((EXAMPLE / "ci-lanes.json").read_text())
         workflow = self.write("ci.yml", original)
@@ -317,24 +339,25 @@ class WorkflowGateTests(unittest.TestCase):
                 self.assertIn("Caller is missing required workflow events", result.stderr)
         lane["lanes"][0]["events"] = ["pull_request", "push", "workflow_dispatch"]
         self.json("lanes.json", lane)
-        workflow.write_text(original.replace(prefix, "on: [pull_request, push, workflow_dispatch]"))
+        workflow.write_text(original.replace("  merge_group:\n", ""))
         self.assertEqual(self.run_cli(*args).returncode, 0)
 
     def test_wiring_rejects_pr_path_filters_but_allows_branch_and_type_filters(self):
         original = (EXAMPLE / "workflows" / "ci.yml").read_text()
         lane = EXAMPLE / "ci-lanes.json"
-        pr = "  pull_request:\n"
+        pr = "  pull_request:\n    types: [opened, synchronize, reopened, edited]\n"
         self.assertIn(pr, original)
         workflow = self.write("ci.yml", original)
         args = ("check-wiring", "--lanes", lane, "--workflow", workflow, "--default-branch", "main")
         for key in ("paths", "paths-ignore"):
             with self.subTest(filter=key):
-                workflow.write_text(original.replace(pr, f"  pull_request:\n    {key}: ['src/**']\n", 1))
+                workflow.write_text(original.replace(pr, f"  pull_request:\n    {key}: ['src/**']\n    types: [opened, synchronize, reopened, edited]\n", 1))
                 result = self.run_cli(*args)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("must not use workflow-level path filters", result.stderr)
-        for allowed in ("    branches: [main]\n", "    types: [opened, synchronize, reopened]\n",
-                        "    branches: [main]\n    types: [opened, synchronize, reopened]\n"):
+        for allowed in ("    types: [opened, synchronize, reopened, edited]\n",
+                        "    branches: [main]\n    types: [opened, synchronize, reopened, edited]\n",
+                        "    types: [edited, opened, synchronize, reopened, labeled]\n"):
             with self.subTest(allowed=allowed):
                 workflow.write_text(original.replace(pr, "  pull_request:\n" + allowed, 1))
                 result = self.run_cli(*args)
@@ -345,12 +368,19 @@ class WorkflowGateTests(unittest.TestCase):
         workflow = self.write("ci.yml", original)
         args = ("check-wiring", "--lanes", EXAMPLE / "ci-lanes.json", "--workflow", workflow,
                 "--default-branch", "main")
-        for types in ("[opened]", "[opened, synchronize]", "[]", "opened"):
+        original_pr = "  pull_request:\n    types: [opened, synchronize, reopened, edited]\n"
+        for types in ("[opened]", "[opened, synchronize]", "[opened, synchronize, reopened]", "[]", "opened"):
             with self.subTest(types=types):
-                workflow.write_text(original.replace("  pull_request:\n", f"  pull_request:\n    types: {types}\n", 1))
+                workflow.write_text(original.replace(original_pr, f"  pull_request:\n    types: {types}\n", 1))
                 result = self.run_cli(*args)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("must include opened, synchronize, and reopened", result.stderr)
+                self.assertIn("must include opened, synchronize, reopened, and edited", result.stderr)
+        for pr in ("  pull_request:\n", "  pull_request:\n    branches: [main]\n"):
+            with self.subTest(default_types=pr):
+                workflow.write_text(original.replace(original_pr, pr, 1))
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("must include opened, synchronize, reopened, and edited", result.stderr)
         for key in ("paths", "paths-ignore"):
             with self.subTest(push_filter=key):
                 workflow.write_text(original.replace("  push:\n", f"  push:\n    {key}: ['src/**']\n", 1))
