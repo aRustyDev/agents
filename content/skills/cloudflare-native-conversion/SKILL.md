@@ -1,6 +1,6 @@
 ---
 name: cloudflare-native-conversion
-description: Assess or plan the conversion of an existing application, service, or tool to a Workers-first Cloudflare architecture. Use for requests like “make Foo Cloudflare native,” “research how achievable this port would be,” or “turn the Cloudflare assessment into a source specification, phased roadmap, and GitHub issues.”
+description: Assess or plan the conversion of an existing application, service, or tool to a Workers-first Cloudflare architecture. Use for feasibility research, source specifications, phased roadmaps, GitHub issues, or pushing a conversion roadmap and updating its issue links.
 ---
 
 # Cloudflare-native conversion
@@ -12,6 +12,7 @@ Start from the source application's observable behavior and the user's intended 
 - **Assess** when the request expresses interest, asks for research or feasibility, or gives no delivery instruction. Return the scoped verdict, source architecture and representative flows, candidate mappings and tradeoffs, highest-risk unknowns, telemetry findings, and one proposed PoC with pass/fail criteria. Keep the assessment in chat unless asked to save it. Run probes only when requested or already authorized and state the environment and actual results.
 - **Prepare** when asked to prepare the conversion roadmap, inventories, or source specification. Save `FEATURES.md`, `CAPABILITIES.md`, and the assessment, conversion map, source spec, and telemetry notes under `docs/`. Use existing findings after checking the source pin and assumptions. Preparation ends with the baseline and proposed phase allocations.
 - **Plan** when explicitly asked to deliver the complete roadmap or an implementation plan. Complete or refresh preparation, then write milestone hubs, feature and capability phase plans, the complete documentation book, and issue drafts. A roadmap request that explicitly names the writable GitHub **issue destination** also authorizes publishing or syncing the plan-owned issues and their milestone, type, labels, and native field values there unless the user asks for local drafts only. A named upstream source, checkout remote, or inferred fork alone does not establish an issue destination.
+- **Push** when explicitly asked to push a conversion roadmap. Use the authorized repository and branch. Prepare the phase-plan URLs, commit and push the roadmap, then sync the plan-owned issues and verify that each issue links to its phase plans on the pushed branch. Use the [push-first publication workflow](references/github.md#push-the-roadmap-before-syncing-phase-links).
 
 Follow explicit scope and output instructions over these defaults. Distinguish the upstream baseline from the implementation destination, and resolve a choice only when it materially changes the verdict or deliverable. For multiple sources, pin and assess each separately before recommending which behavior to carry forward. Use accessible primary documentation or observable contracts for unavailable source and identify what could not be verified.
 
