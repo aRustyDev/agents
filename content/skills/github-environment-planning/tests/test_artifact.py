@@ -131,6 +131,37 @@ class ArtifactTests(unittest.TestCase):
                 module.verify(self.args)
         self.assertFalse((Path(self.temp.name) / 'bundle').exists())
 
+    def test_attempt_and_merge_changes_during_verification_clear_evidence(self):
+        cases = [
+            ('attempt', 'repos/org/repo/actions/runs/10/attempts/2',
+             lambda: self.run.update(conclusion='failure'), 'Producer attempt or PR changed'),
+            ('merge ref', 'repos/org/repo/git/ref/pull/5/merge',
+             lambda: self.ref['object'].update(sha='f' * 40), 'Current PR merge ref mismatch'),
+            ('merge parents', 'repos/org/repo/git/commits/' + 'd' * 40,
+             lambda: self.commit['parents'].reverse(), 'Current PR merge parents mismatch'),
+        ]
+        for name, endpoint, change, error in cases:
+            with self.subTest(name=name):
+                self.setUp()
+                self.prepare_pr()
+                self.verify()  # Seed previous output to verify that failure clears it.
+                calls = 0
+
+                def changing(*arguments):
+                    nonlocal calls
+                    if arguments[-1] == endpoint:
+                        calls += 1
+                        if calls == 2:
+                            change()
+                    return self.response(*arguments)
+
+                with patch.object(module, 'gh', side_effect=changing):
+                    with self.assertRaisesRegex(module.VerificationError, error):
+                        module.verify(self.args)
+                self.assertEqual(calls, 2)
+                for output in ('bundle', 'verified-attestation.json', 'artifact-record.json'):
+                    self.assertFalse((Path(self.temp.name) / output).exists())
+
     def test_verifies_separate_archive_and_bundle_and_pinned_signer(self):
         self.verify()
         self.assertEqual((Path(self.temp.name) / 'bundle').read_bytes(), b'verified bytes')
