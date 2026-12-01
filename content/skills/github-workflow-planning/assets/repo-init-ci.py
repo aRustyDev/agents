@@ -14,13 +14,22 @@ def fail(message):
     raise ValueError(message)
 
 
-def read_json(path):
+def read_json(path, *, object_pairs_hook=None):
     with open(path, encoding="utf-8") as source:
-        return json.load(source)
+        return json.load(source, object_pairs_hook=object_pairs_hook)
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            fail(f"Duplicate JSON key in lane declaration: {key}")
+        result[key] = value
+    return result
 
 
 def lanes_from(path):
-    declaration = read_json(path)
+    declaration = read_json(path, object_pairs_hook=unique_object)
     lanes = declaration.get("lanes")
     if declaration.get("version") != 1 or not isinstance(lanes, list) or not lanes:
         fail("Invalid lane declaration")
