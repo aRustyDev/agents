@@ -273,6 +273,54 @@ class WorkflowGateTests(unittest.TestCase):
                               "--run-id", "100", "--attempt", "1", "--output", "plan.json")
         self.assertNotEqual(result.returncode, 0)
 
+    def test_duplicate_declaration_keys_fail_selection_and_clear_old_plan(self):
+        self.json("event.json", {})
+        args = ("select", "--lanes", "lanes.json", "--event", "event.json",
+                "--event-name", "workflow_dispatch", "--tested-sha", self.base,
+                "--run-id", "100", "--attempt", "1", "--output", "plan.json")
+        declaration = json.dumps(self.lanes)
+        variants = (
+            declaration.replace('"version": 1', '"version": 2, "version": 1', 1),
+            declaration.replace('"cells": ["linux", "windows"]',
+                                '"cells": ["linux", "windows"], "cells": ["linux"]', 1),
+            declaration.replace('"cells": ["linux", "windows"]',
+                                '"cells": ["linux", "windows"], "ce\\u006cls": ["linux"]', 1),
+        )
+        for malformed in variants:
+            with self.subTest(declaration=malformed):
+                self.write("lanes.json", malformed)
+                self.write("plan.json", "old evidence")
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Duplicate JSON key in lane declaration", result.stderr)
+                self.assertFalse((self.root / "plan.json").exists())
+
+    def test_gate_rejects_duplicate_cells_even_if_last_value_matches_plan(self):
+        self.lanes["lanes"][0]["cells"] = ["linux"]
+        self.json("lanes.json", self.lanes)
+        plan = self.select(self.base, "workflow_dispatch")
+        verdict = lambda lane: {"lane": lane, "tested_sha": self.base, "run_id": "100",
+                                "attempt": "1", "result": "success"}
+        needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
+                 "test": {"result": "success", "outputs": {"verdict": json.dumps(verdict("test"))}},
+                 "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict("docs"))}}}
+        self.json("needs.json", needs)
+        args = ("gate", "--lanes", "lanes.json", "--plan", "plan.json", "--needs", "needs.json",
+                "--tested-sha", self.base, "--run-id", "100", "--attempt", "1")
+        self.assertEqual(self.run_cli(*args).returncode, 0)
+        declaration = json.dumps(self.lanes)
+        variants = (
+            (declaration.replace('"version": 1', '"version": 2, "version": 1', 1), "version"),
+            (declaration.replace('"cells": ["linux"]',
+                '"cells": ["linux", "windows"], "cells": ["linux"]', 1), "cells"),
+        )
+        for malformed, key in variants:
+            with self.subTest(key=key):
+                self.write("lanes.json", malformed)
+                result = self.run_cli(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Duplicate JSON key in lane declaration: {key}", result.stderr)
+
     def test_empty_path_declaration_fails(self):
         self.lanes["lanes"][0]["paths"] = []
         self.json("lanes.json", self.lanes)
