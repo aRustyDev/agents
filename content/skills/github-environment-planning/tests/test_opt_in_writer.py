@@ -30,6 +30,8 @@ class FakeGitHub:
         self.readback = None
         self.repo_after = None
         self.repo_reads = 0
+        self.revoke_failure = None
+        self.revoke_hook = None
 
     def client(self, origin, token):
         if token == 'fake-app-jwt':
@@ -66,6 +68,12 @@ class FakeGitHub:
             self.outer.variable['value'] = body['value']
             if self.outer.patch_failure_after_apply:
                 raise self.outer.patch_failure_after_apply
+        def revoke_installation_token(self):
+            self.outer.calls.append(('REVOKE',))
+            if self.outer.revoke_hook:
+                self.outer.revoke_hook()
+            if self.outer.revoke_failure:
+                raise self.outer.revoke_failure
 
 
 class OptInWriterTests(unittest.TestCase):
@@ -73,7 +81,8 @@ class OptInWriterTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.db = str(Path(self.temp.name) / 'sequencer.sqlite')
-        self.sequencer = writer_sequencer.WriterSequencer(self.db)
+        self.sequencer = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+            self.db, operator_attests_new_and_reviewed=True)
         self.cfg = opt_in_writer.WriterConfig('acme', 'project', 101, 'REPO_INIT_RELEASE_ENABLED',
                                               22, 23, 24, 25, 26, 27)
         self.github = FakeGitHub()
@@ -100,7 +109,68 @@ class OptInWriterTests(unittest.TestCase):
         ])
         self.assertIn(('POST', '/app/installations/23/access_tokens',
                        {'repository_ids': [101], 'permissions': {'actions_variables': 'write'}}), self.github.calls)
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 2)
         self.assertNotIn(b'unique-test-secret-token', Path(self.db).read_bytes())
+
+    def test_revocation_is_inside_reservation_and_failure_blocks_replay(self):
+        self.github.revoke_hook = lambda: self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'active'))
+        self.github.revoke_failure = OSError('lost revocation response unique-test-secret-token')
+        with self.assertRaises(opt_in_writer.OptInWriterError) as error:
+            self.writer.set_enabled(True)
+        self.assertNotIn('unique-test-secret-token', str(error.exception))
+        self.assertEqual(self.github.variable['value'], 'true')
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
+        self.assertEqual(len([c for c in self.github.calls if c[0] == 'PATCH']), 1)
+
+    def test_missing_revocation_capability_prevents_variable_write(self):
+        with mock.patch.object(FakeGitHub.Repo, 'revoke_installation_token', None):
+            with self.assertRaises(opt_in_writer.OptInWriterError):
+                self.writer.set_enabled(True)
+        self.assertFalse(any(c[0] == 'PATCH' for c in self.github.calls))
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+
+    def test_scope_failure_revokes_token_even_when_revocation_fails(self):
+        self.github.token['repositories'] = [{'id': 999}]
+        self.github.revoke_failure = OSError('provider-token-must-not-escape')
+        with self.assertRaisesRegex(opt_in_writer.OptInWriterError, 'Writer token scope unavailable'):
+            self.writer._installation_client()
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
+        self.assertFalse(any(c[0] == 'PATCH' for c in self.github.calls))
+
+    def test_scope_rejection_after_issuance_leaves_durable_uncertainty(self):
+        self.github.token['repositories'] = [{'id': 999}]
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        self.assertFalse(any(c[0] == 'PATCH' for c in self.github.calls))
+
+    def test_malformed_issuance_token_is_uncertain(self):
+        self.github.token['token'] = None
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        self.assertFalse(any(c[0] in ('PATCH', 'REVOKE') for c in self.github.calls))
+
+    def test_lost_issuance_response_leaves_uncertain_without_replay(self):
+        with mock.patch.object(FakeGitHub.App, 'post', side_effect=OSError('lost issuance response')):
+            with self.assertRaises(opt_in_writer.OptInWriterError):
+                self.writer.set_enabled(True)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        self.assertFalse(any(c[0] in ('PATCH', 'REVOKE') for c in self.github.calls))
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+
+    def test_prior_action_error_still_attempts_revocation(self):
+        self.github.patch_failure = OSError('lost patch response')
+        self.github.revoke_failure = OSError('lost revocation response')
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
 
     def test_invalid_configuration_or_value_never_attempts_api(self):
         for field, value in (('writer_app_id', 24), ('writer_installation_id', 27),
@@ -136,7 +206,8 @@ class OptInWriterTests(unittest.TestCase):
                 mutate(github)
                 with tempfile.TemporaryDirectory() as directory:
                     db = str(Path(directory) / 'seq.sqlite')
-                    seq = writer_sequencer.WriterSequencer(db)
+                    seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                        db, operator_attests_new_and_reviewed=True)
                     writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq)
                     with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
                         with self.assertRaises(opt_in_writer.OptInWriterError) as error:

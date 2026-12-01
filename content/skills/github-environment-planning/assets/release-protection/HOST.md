@@ -80,6 +80,26 @@ required by qualified policy. Other write scopes are rejected. The token
 response must confirm the expected repository and exactly the requested
 permissions, allowing only GitHub's implicit `metadata: read` as an extra
 scope. The token and private key are never logged or persisted by the host.
+After the callback attempt, the host revokes that exact returned installation
+token with GitHub's `DELETE /installation/token` and requires HTTP 204. This
+occurs while the delivery is claimed and, when configured, while the cooperating
+sequencer is reserved. A usable returned token is also revoked when its returned
+scope fails validation. Failed or ambiguous revocation prevents completion and
+requires reconciliation; an earlier policy failure remains the primary error.
+When `policy.approve` enters its admission and authorization fence contexts,
+they exit before the outer token lease attempts revocation. A failed
+or ambiguous revocation can therefore be discovered only after those external
+fences have exited, even though the delivery and cooperating sequencer remain
+blocked locally. This ordering does not establish token-invalidation ordering
+inside either independent fence. A qualified solution must have the appropriate
+independent fence own token settlement and any required in-flight request drain,
+and preserve its control through uncertain outcomes and recovery.
+If issuance fails or its response is lost or malformed, the host may not have a
+usable token to revoke even though GitHub may have issued one. A crash can also
+prevent revocation. Such cases require investigation and remain blocked; never
+assume the token was revoked. HTTP 204 does not prove earlier in-flight requests
+drained or exclude third-party writers. This lifecycle is not a qualified
+admission or authorization-change fence.
 Store the private key and webhook
 secret in the deployment's secret manager and restrict access to the host
 identity. Rotate them according to the operator's incident process.
@@ -106,26 +126,43 @@ then sleeps briefly before polling again. Run the worker continuously; WSGI
 request threads do not process queued deliveries. A worker claims each delivery
 before any API write and does not automatically retry interrupted, denied, or
 ambiguous callbacks. A callback response other than GitHub's documented HTTP
-204 is treated as uncertain, even if it is another 2xx response. A `processing`
-or `needs_reconciliation` record requires an
+204 is treated as uncertain, even if it is another 2xx response. A `processing`,
+`needs_reconciliation`, or `awaiting_reconciliation` record requires an
 operator to inspect GitHub's actual pending decision and reconcile it before any
 redelivery or replacement. GitHub callback success followed by a lost response
 must never be treated as permission to approve another attempt.
 
-The queue reserves `(repository_id, run_id)` when a delivery is claimed and
-keeps other deliveries for that run queued while the reservation is `processing`
-or `needs_reconciliation`. This deliberately covers every environment for the
-run. Claim and reservation occur in one SQLite transaction, and a crash leaves
-the reservation in place; unrelated runs can continue. A `completed` callback
-leaves a permanent run tombstone, blocking every later delivery for that run.
-For a `needs_reconciliation` record, a trusted operator may call
-`Store.reconcile(delivery_id)` after independently investigating the callback's
-actual outcome. The resulting `reconciled` status also permanently blocks the
-same run: a new workflow run is required for a later approval. Reconciliation
-records investigation, not proof that GitHub approved the intended attempt or
-that a delayed request cannot still arrive. An interrupted `processing` record
-may still belong to an active worker and cannot be reconciled by that method:
-stop all workers and investigate before any offline state repair.
+The queue reserves `(repository_id, run_id)` when a delivery is claimed. Any
+`processing`, `needs_reconciliation`, `awaiting_reconciliation`, or legacy
+`completed` record blocks all new claims in this store, including other runs,
+because the policy token is repository-scoped. Claim and reservation occur in
+one SQLite transaction, and a crash leaves the barrier in place. Even after a
+successful callback and token revocation, the host records
+`awaiting_reconciliation`: neither HTTP 204 proves that an earlier request has
+drained. A trusted operator may call `Store.reconcile(delivery_id)` for an
+`awaiting_reconciliation`, `needs_reconciliation`, or legacy `completed` record
+only after independently establishing its outcome and any required request or
+token drain. The `reconciled` record remains a permanent run tombstone, allowing
+other runs while blocking later deliveries for that same run.
+
+Before upgrading, stop and independently drain all old workers and inspect
+legacy `completed` records: no automatic migration assumes their tokens or
+requests were settled. Unknown token issuance, token lifetime, a lost response,
+or an in-flight request can make reconciliation unsafe; leave the barrier in
+place if the necessary evidence is unavailable. An interrupted `processing`
+record may still belong to an active worker and cannot be reconciled by that
+method: stop all workers and investigate before any offline state repair. This
+local gate does not exclude direct writers, bind callbacks to attempts, or prove
+that remote requests have drained; independent controls remain mandatory.
+
+Before a claim or online reconciliation, the store rejects unknown or null
+delivery statuses and malformed non-null targets. Targets must be canonical
+JSON arrays of two positive integer IDs with no extra whitespace, at most 128
+characters. Legacy null targets retain their global quarantine and require
+offline review. A malformed record stops the worker and requires offline
+investigation; it is not repaired automatically. This validation cannot detect
+an attacker or restore process replacing a target with a different valid
+encoding, and does not protect the database against rollback or valid rewrites.
 
 The queue has no independent anti-rollback anchor. Restoring an older valid
 database snapshot can erase a delivery, its uncertain reservation, or its
@@ -136,24 +173,48 @@ or affected run cannot be established, keep the host blocked.
 See [anti-rollback and recovery](ANTI-ROLLBACK.md) for the required independent
 boundary and the experimental, unwired checkpoint protocol.
 
-On upgrade, records created by the older queue have no stored run identity.
-Unknown-target queued, processing, ambiguous, completed, and reconciled records
-block all claims, including unrelated runs, until trusted offline migration.
-Stop all workers, preserve the original database, and independently inspect and
-map each record to its exact repository and run before repair. Never discard a
-completed or reconciled tombstone just to restore throughput. If its target or
-callback outcome cannot be established, keep the host blocked. Do not infer an
-attempt from a pending-environments response or clear an unknown callback solely
-because its HTTP response was lost. The reservation is host-side defense in
-depth, not a GitHub admission fence or authorization-change control.
+Normal `Store(path)` startup never creates or adopts a database. For a truly
+new installation, after independently reviewing that no earlier queue or
+recovery files exist, an operator must explicitly call
+`Store.initialize_fresh_offline(path, operator_attests_new_and_reviewed=True)`
+before starting the runner. A missing, empty, partial, or unmarked database is
+not silently initialized on restart; preserve it for offline investigation.
+
+Every pre-upgrade database requires offline review before explicit adoption,
+including an empty database or valid-target `reconciled` records. Stop all old
+workers, preserve the database and independently establish all callback and
+token outcomes, token lifetimes, and required remote request drains. After that
+review, a trusted operator may call
+`Store.adopt_legacy_offline(path, operator_attests_stopped_and_drained=True)`.
+This assertion records operator intent; neither the method nor the marker proves
+drain, excludes old workers or other writers, or establishes independent
+authority. Adoption checks the supported legacy schema, attempts to hold the
+local callback lock and commits the marker atomically without settling or
+discarding records. A busy lock blocks adoption but an available lock is not
+proof that all old workers or remote requests are drained. The schema and
+marker are checked again in each queue-state transaction; no startup path
+silently adopts a legacy store.
+
+Older rows with no stored run identity remain unknown-target records after
+adoption and block all claims until independently reviewed offline repair. Never
+discard a completed or reconciled tombstone just to restore throughput. If a
+target, callback outcome or required drain cannot be established, keep the
+host blocked. Do not infer an attempt from a pending-environments response or
+clear an unknown callback solely because its HTTP response was lost. The local
+reservation is not a GitHub admission fence or authorization-change control.
 
 `Store` uses SQLite transactions as a durable queue and an exclusive,
 database-wide callback lock in a separate database file, so a slow callback
 does not block webhook ingestion. Both files must be on a private persistent
 local filesystem and accessible only to one host machine. The parent directory
 must be owned by the host user and not group- or world-writable, and its
-ancestors must be protected against replacement. The files are created
-with mode 0600; group- or world-accessible files are rejected. Multiple worker
+ancestors must be protected against replacement. Explicit initialization creates
+files with mode 0600; group- or world-accessible files are rejected. Store pins
+the database and callback-lock device/inode at construction and rechecks them on
+open, with no symlink-following fallback. SQLite subsequently reopens by path,
+so this does not close the pathname race or detect a valid older store restored
+before startup. A trusted private directory and independent anti-rollback
+authority remain necessary. Multiple worker
 processes on that host coordinate through SQLite, but the optional preflight
 evidence and its pins are process-local: when preflight is enabled, ingress and
 worker must share one process and evidence instance. A local SQLite lock is not a

@@ -82,12 +82,14 @@ class OptInWriter:
                          {'repository_ids': [cfg.repository_id], 'permissions': {'actions_variables': 'write'}})
         if not isinstance(token, dict):
             raise OptInWriterError('Scoped writer token unavailable')
-        repositories = token.get('repositories')
-        if (not isinstance(repositories, list) or len(repositories) != 1 or not isinstance(repositories[0], dict)
-                or type(repositories[0].get('id')) is not int or repositories[0]['id'] != cfg.repository_id
-                or token.get('permissions') != {'metadata': 'read', 'actions_variables': 'write'}):
-            raise OptInWriterError('Writer token scope unavailable')
-        return app_host.GitHubClient(cfg.api_origin, token.get('token'))
+        client = app_host.GitHubClient(cfg.api_origin, token.get('token'))
+        with app_host.installation_token_lease(client, revoke_on_success=False):
+            repositories = token.get('repositories')
+            if (not isinstance(repositories, list) or len(repositories) != 1 or not isinstance(repositories[0], dict)
+                    or type(repositories[0].get('id')) is not int or repositories[0]['id'] != cfg.repository_id
+                    or token.get('permissions') != {'metadata': 'read', 'actions_variables': 'write'}):
+                raise OptInWriterError('Writer token scope unavailable')
+        return client
 
     def _repository(self, client, prefix):
         cfg = self.config
@@ -107,16 +109,17 @@ class OptInWriter:
         path = f'{prefix}/actions/variables/{cfg.variable_name}'
         def action():
             client = self._installation_client()
-            self._repository(client, prefix)
-            previous = client.get(path)
-            if (not isinstance(previous, dict) or previous.get('name') != cfg.variable_name
-                    or previous.get('value') not in ('true', 'false')):
-                raise OptInWriterError('Existing opt-in variable unavailable')
-            client.patch_variable(path, {'value': value})
-            self._repository(client, prefix)
-            current = client.get(path)
-            if not isinstance(current, dict) or current.get('name') != cfg.variable_name or current.get('value') != value:
-                raise OptInWriterError('Opt-in update could not be confirmed')
+            with app_host.installation_token_lease(client):
+                self._repository(client, prefix)
+                previous = client.get(path)
+                if (not isinstance(previous, dict) or previous.get('name') != cfg.variable_name
+                        or previous.get('value') not in ('true', 'false')):
+                    raise OptInWriterError('Existing opt-in variable unavailable')
+                client.patch_variable(path, {'value': value})
+                self._repository(client, prefix)
+                current = client.get(path)
+                if not isinstance(current, dict) or current.get('name') != cfg.variable_name or current.get('value') != value:
+                    raise OptInWriterError('Opt-in update could not be confirmed')
         try:
             self.sequencer.run('mutation', action)
         except Exception:

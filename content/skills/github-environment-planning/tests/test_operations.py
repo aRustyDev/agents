@@ -194,6 +194,28 @@ class OperationTests(unittest.TestCase):
         self.api.list_attempt_jobs = lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError('unavailable'))
         self.assertFalse(self.verifier(self.snapshot, self.api))
 
+    def test_stage_rejects_ambiguous_or_invalid_sibling_check_run(self):
+        self.stable()
+        job = self.api.jobs[31][0]
+        sibling = {**job, 'id': 312,
+                   'check_run_url': 'https://api.github.com/repos/org/repo/check-runs/90312'}
+        self.api.jobs[31].append(sibling)
+        self.assertTrue(self.verifier(self.snapshot, self.api))
+        self.api.jobs[31].append({**sibling, 'id': 313})
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.api.jobs[31].pop()
+        for value in (job['check_run_url'], None, 'https://other.invalid/repos/org/repo/check-runs/90312',
+                      'https://api.github.com/repos/other/repo/check-runs/90312',
+                      'https://api.github.com/repos/org/repo/check-runs/0',
+                      'https://api.github.com/repos/org/repo/check-runs/090312',
+                      'https://api.github.com/repos/org/repo/check-runs/90312?x=1',
+                      'https://api.github.com/repos/org/repo/check-runs/' + '1' * 21):
+            with self.subTest(check_run_url=value):
+                sibling['check_run_url'] = value
+                self.assertFalse(self.verifier(self.snapshot, self.api))
+        del sibling['check_run_url']
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
     def test_stage_job_listing_identity_and_check_url_use_exact_configured_origin(self):
         self.stable()
         original = self.api.list_attempt_jobs

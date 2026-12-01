@@ -397,6 +397,7 @@ class RunnerIntegrationTests(unittest.TestCase):
                 return True
             return operation, lambda *_: None, lambda *_: None
         with tempfile.TemporaryDirectory() as temp:
+            host_runner.app_host.Store.initialize_fresh_offline(str(Path(temp) / 'db'), operator_attests_new_and_reviewed=True)
             host = host_runner.build_host(settings, b'secret', 'key', str(Path(temp) / 'db'), controls)
             self.assertIsInstance(host, preflight_evidence.PreflightIngress)
             self.assertFalse(host.webhook.operation_verifier(fixture.snapshot, None))

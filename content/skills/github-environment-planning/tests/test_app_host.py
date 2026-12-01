@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import select
 import sqlite3
 import subprocess
 import sys
@@ -29,7 +30,7 @@ class AppHostTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.db = str(Path(self.temp.name) / 'deliveries.sqlite')
-        self.store = app_host.Store(self.db)
+        self.store = app_host.Store.initialize_fresh_offline(self.db, operator_attests_new_and_reviewed=True)
         self.secret = b'test-webhook-secret'
         self.config = policy.Config('acme', 'project', 101, 19, 'main', 'release', 23,
                                     'REPO_INIT_RELEASE_ENABLED', (policy.WorkflowRule(7, '.github/workflows/proposal.yml', 'push', 'bootstrap'),))
@@ -103,16 +104,16 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(self.github.posts, [])
         self.assertFalse(host.process_one())
 
-    def test_fixture_qualified_policy_runs_once_and_records_completion(self):
+    def test_fixture_qualified_policy_runs_once_and_awaits_reconciliation(self):
         host = self.host(lambda snapshot, github: True,
                          lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
         self.assertEqual(self.send(host), '202 Accepted')
         self.assertTrue(host.process_one())
-        self.assertEqual(self.state(), [('completed',)])
+        self.assertEqual(self.state(), [('awaiting_reconciliation',)])
         self.assertEqual(len(self.github.posts), 1)
         self.assertFalse(host.process_one())
 
-    def test_completed_callback_blocks_distinct_later_delivery_after_restart(self):
+    def test_successful_callback_blocks_distinct_later_delivery_after_restart(self):
         host = self.host(lambda snapshot, github: True,
                          lambda snapshot, github: contextlib.nullcontext(FakeAdmission(snapshot)))
         self.assertEqual(self.send(host), '202 Accepted')
@@ -127,7 +128,7 @@ class AppHostTests(unittest.TestCase):
         host.store = app_host.Store(self.db)
         self.assertFalse(host.process_one())
         self.assertEqual(len(self.github.posts), 1)
-        self.assertEqual(self.state(), [('completed',), ('queued',)])
+        self.assertEqual(self.state(), [('awaiting_reconciliation',), ('queued',)])
 
     def test_unexpected_success_status_quarantines_callback(self):
         from test_host_scope_status import Response
@@ -178,16 +179,74 @@ class AppHostTests(unittest.TestCase):
         restarted.reconcile(first_delivery)
         self.assertIsNone(restarted.claim())
 
-    def test_crash_reservation_blocks_same_run_but_not_another_run(self):
+    def test_crash_reservation_blocks_all_runs_across_restart(self):
         for delivery, body, run in [('one', b'one', 42), ('two', b'two', 42), ('three', b'three', 43)]:
             self.assertTrue(self.store.enqueue(delivery, body, 'signature', 'event', 101, run))
         self.assertEqual(self.store.claim()[0], 'one')
         restarted = app_host.Store(self.db)
-        self.assertEqual(restarted.claim()[0], 'three')
         self.assertIsNone(restarted.claim())
         with self.assertRaises(app_host.HostError):
             restarted.reconcile('one')  # A processing worker may still be active.
         self.assertIsNone(restarted.claim())
+
+    def test_process_killed_during_fake_revocation_blocks_other_run_after_restart(self):
+        # This only exercises local durable state, not GitHub revocation or drain.
+        self.assertTrue(self.store.enqueue('first', b'first', 'signature', 'event', 101, 42))
+        self.assertTrue(self.store.enqueue('other', b'other', 'signature', 'event', 101, 43))
+        script = r'''
+import signal, sys
+sys.path.insert(0, sys.argv[1])
+import app_host
+store = app_host.Store(sys.argv[2])
+assert store.claim()[0] == 'first'
+class FakeIssuedToken:
+    def revoke_installation_token(self):
+        print('fake-revocation-started', flush=True)
+        signal.pause()
+with app_host.installation_token_lease(FakeIssuedToken()):
+    pass
+'''
+        proc = subprocess.Popen([sys.executable, '-c', script, str(PATH), self.db],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            ready, _, _ = select.select([proc.stdout], [], [], 5)
+            self.assertTrue(ready, 'fake revocation did not start')
+            self.assertEqual(proc.stdout.readline().strip(), 'fake-revocation-started')
+        finally:
+            proc.kill()
+            proc.communicate(timeout=5)
+        restarted = app_host.Store(self.db)
+        self.assertIsNone(restarted.claim())
+        self.assertEqual(self.state(), [('processing',), ('queued',)])
+        with self.assertRaises(app_host.HostError):
+            restarted.reconcile('first')  # Processing requires offline investigation.
+        self.assertIsNone(restarted.claim())
+
+    def test_uncertain_outcome_blocks_other_runs_until_reconciliation(self):
+        for delivery, body, run in [('one', b'one', 42), ('two', b'two', 42), ('three', b'three', 43)]:
+            self.assertTrue(self.store.enqueue(delivery, body, 'signature', 'event', 101, run))
+        self.assertEqual(self.store.claim()[0], 'one')
+        self.store.finish('one', 'needs_reconciliation')
+        restarted = app_host.Store(self.db)
+        self.assertIsNone(restarted.claim())
+        restarted.reconcile('one')  # Only after independent outcome investigation.
+        self.assertEqual(restarted.claim()[0], 'three')
+        restarted.finish('three', 'awaiting_reconciliation')
+        restarted.reconcile('three')
+        self.assertIsNone(restarted.claim())  # The original run remains tombstoned.
+
+    def test_success_blocks_unrelated_run_until_reconciled(self):
+        for delivery, body, run in [('one', b'one', 42), ('two', b'two', 42), ('three', b'three', 43)]:
+            self.assertTrue(self.store.enqueue(delivery, body, 'signature', 'event', 101, run))
+        self.assertEqual(self.store.claim()[0], 'one')
+        self.store.finish('one', 'awaiting_reconciliation')
+        restarted = app_host.Store(self.db)
+        self.assertIsNone(restarted.claim())
+        restarted.reconcile('one')
+        self.assertEqual(self.store.claim()[0], 'three')
+        self.store.finish('three', 'awaiting_reconciliation')
+        self.store.reconcile('three')
+        self.assertIsNone(self.store.claim())
 
     def test_simulated_queue_rollback_can_erase_run_quarantine(self):
         # Counterexample: an older valid database cannot prove it contains all
@@ -221,6 +280,24 @@ class AppHostTests(unittest.TestCase):
         self.assertEqual(sum(result is not None for result in results), 1)
         self.assertEqual(sum(result is None for result in results), 1)
 
+    def test_concurrent_workers_cannot_claim_different_runs(self):
+        for delivery, run in (('one', 42), ('two', 43)):
+            self.assertTrue(self.store.enqueue(delivery, delivery.encode(), 'signature', 'event', 101, run))
+        barrier = threading.Barrier(3)
+        results = []
+        def claim():
+            barrier.wait()
+            results.append(app_host.Store(self.db).claim())
+        threads = [threading.Thread(target=claim) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        barrier.wait()
+        for thread in threads:
+            thread.join(timeout=5)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(sum(result is not None for result in results), 1)
+        self.assertEqual(sum(result is None for result in results), 1)
+
     def test_unmapped_legacy_pending_delivery_blocks_all_claims(self):
         old_path = str(Path(self.temp.name) / 'legacy.sqlite')
         with sqlite3.connect(old_path) as db:
@@ -228,7 +305,9 @@ class AppHostTests(unittest.TestCase):
                        "body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL)")
             db.execute("INSERT INTO deliveries VALUES ('old', 'digest', X'00', 'sig', 'event', 'processing')")
         Path(old_path).chmod(0o600)
-        old_store = app_host.Store(old_path)
+        with self.assertRaises(app_host.HostError):
+            app_host.Store(old_path)
+        old_store = app_host.Store.adopt_legacy_offline(old_path, operator_attests_stopped_and_drained=True)
         self.assertTrue(old_store.enqueue('new', b'new', 'signature', 'event', 101, 42))
         self.assertIsNone(old_store.claim())
         with self.assertRaises(app_host.HostError):
@@ -308,6 +387,7 @@ class AppHostTests(unittest.TestCase):
         class FakeClient:
             def __init__(self, origin, token):
                 self.token = token
+                self.revoked = False
                 clients.append(self)
             def get(self, path):
                 if path == '/app':
@@ -317,10 +397,13 @@ class AppHostTests(unittest.TestCase):
                 self.path = path
                 self.body = body
                 return response
+            def revoke_installation_token(self):
+                self.revoked = True
         with mock.patch.object(app_host, 'GitHubClient', FakeClient), mock.patch.object(app_host, 'app_jwt', return_value='app-jwt'):
             identity = {'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20}
             result = app_host.installation_client(self.config, '22', 'key', permissions, **identity)
             self.assertEqual(result.token, 'temporary-token')
+            self.assertFalse(result.revoked)
             self.assertEqual(clients[0].body['repository_ids'], [101])
             self.assertEqual(clients[0].body['permissions']['actions_variables'], 'read')
             self.assertNotIn('variables', clients[0].body['permissions'])
@@ -331,6 +414,7 @@ class AppHostTests(unittest.TestCase):
             response['repositories'] = [{'id': 102}]
             with self.assertRaises(app_host.HostError):
                 app_host.installation_client(self.config, '22', 'key', permissions, **identity)
+            self.assertTrue(clients[-1].revoked)
             with self.assertRaises(app_host.HostError):
                 app_host.installation_client(self.config, '22', 'key', {**permissions, 'contents': 'write'}, **identity)
             response['repositories'] = [{'id': 101}]
@@ -355,6 +439,7 @@ class AppHostTests(unittest.TestCase):
             'permissions': {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read'},
         }
         runner_db = str(Path(self.temp.name) / 'runner.sqlite')
+        app_host.Store.initialize_fresh_offline(runner_db, operator_attests_new_and_reviewed=True)
         with self.assertRaises(app_host.HostError):
             host_runner.build_host(settings, self.secret, 'key', runner_db, None)
         with self.assertRaises(app_host.HostError):

@@ -21,7 +21,114 @@ class WriterSequencerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.path = str(Path(self.temp.name) / 'sequencer.sqlite')
-        self.sequencer = writer_sequencer.WriterSequencer(self.path)
+        self.sequencer = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+            self.path, operator_attests_new_and_reviewed=True)
+
+    def test_missing_unmarked_and_interrupted_initialization_fail_closed(self):
+        path = str(Path(self.temp.name) / 'new.sqlite')
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer.initialize_fresh_offline(path, operator_attests_new_and_reviewed=False)
+        # A crash after exclusive creation leaves unmarked files, never a new history.
+        Path(path).touch(mode=0o600)
+        Path(path + '.lock').touch(mode=0o600)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer.initialize_fresh_offline(path, operator_attests_new_and_reviewed=True)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer.adopt_legacy_offline(path, operator_attests_stopped_and_drained=True)
+
+    def test_explicit_legacy_adoption_preserves_all_records_and_barriers(self):
+        path = str(Path(self.temp.name) / 'legacy.sqlite')
+        with contextlib.closing(sqlite3.connect(path)) as db, db:
+            db.execute(writer_sequencer._TABLE)
+            db.execute(writer_sequencer._INDEX)
+            db.executemany('INSERT INTO operations VALUES (?, ?, ?)', [
+                ('a' * 32, 'callback', 'reconciled_applied'),
+                ('b' * 32, 'mutation', 'uncertain')])
+        Path(path).chmod(0o600)
+        Path(path + '.lock').touch(mode=0o600)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer.adopt_legacy_offline(path, operator_attests_stopped_and_drained=False)
+        seq = writer_sequencer.WriterSequencer.adopt_legacy_offline(path, operator_attests_stopped_and_drained=True)
+        self.assertEqual(seq.unresolved(), ('b' * 32, 'mutation', 'uncertain'))
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute('SELECT id, kind, state FROM operations ORDER BY id').fetchall(), [
+                ('a' * 32, 'callback', 'reconciled_applied'), ('b' * 32, 'mutation', 'uncertain')])
+        with self.assertRaises(writer_sequencer.SequencerError):
+            seq.run('callback', lambda: self.fail('unresolved legacy barrier'))
+
+    def test_enrollment_is_checked_after_open_and_before_every_transition(self):
+        self.sequencer.run('mutation', lambda: None)
+        operation_id = self.sequencer.unresolved()[0]
+        with contextlib.closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('DELETE FROM sequencer_enrollment')
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.unresolved()
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.reconcile(operation_id, 'applied')
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('callback', lambda: self.fail('unmarked action'))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(self.path)
+        with contextlib.closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(db.execute('SELECT state FROM operations').fetchone(), ('awaiting_reconciliation',))
+
+    def test_legacy_adoption_transaction_rolls_back_on_validation_failure(self):
+        path = str(Path(self.temp.name) / 'legacy-interrupted.sqlite')
+        with contextlib.closing(sqlite3.connect(path)) as db, db:
+            db.execute(writer_sequencer._TABLE)
+            db.execute(writer_sequencer._INDEX)
+            db.execute("INSERT INTO operations VALUES (?, 'callback', 'uncertain')", ('d' * 32,))
+        Path(path).chmod(0o600)
+        Path(path + '.lock').touch(mode=0o600)
+        validate = writer_sequencer.WriterSequencer._validate
+        def fail_after_marker(db, *, legacy=False):
+            if not legacy:
+                raise writer_sequencer.SequencerError('simulated interrupted adoption')
+            return validate(db, legacy=True)
+        with mock.patch.object(writer_sequencer.WriterSequencer, '_validate', side_effect=fail_after_marker):
+            with self.assertRaises(writer_sequencer.SequencerError):
+                writer_sequencer.WriterSequencer.adopt_legacy_offline(path, operator_attests_stopped_and_drained=True)
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_master WHERE name='sequencer_enrollment'").fetchone())
+            self.assertEqual(db.execute('SELECT state FROM operations').fetchone(), ('uncertain',))
+        with self.assertRaises(writer_sequencer.SequencerError):
+            writer_sequencer.WriterSequencer(path)
+
+    def test_locked_sequencer_cannot_be_adopted_as_legacy(self):
+        with self.sequencer._exclusive():
+            with self.assertRaises(writer_sequencer.SequencerError):
+                writer_sequencer.WriterSequencer.adopt_legacy_offline(
+                    self.path, operator_attests_stopped_and_drained=True)
+
+    def test_database_substitution_after_open_cannot_mutate_another_store(self):
+        other_path = str(Path(self.temp.name) / 'other.sqlite')
+        other = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+            other_path, operator_attests_new_and_reviewed=True)
+        original = Path(self.path)
+        saved = Path(self.temp.name) / 'saved.sqlite'
+        original.rename(saved)
+        original.symlink_to(other_path)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('mutation', lambda: self.fail('substituted database'))
+        self.assertIsNone(other.unresolved())
+        original.unlink()
+        # A different regular marked file is also not the opened database.
+        Path(other_path).rename(original)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('mutation', lambda: self.fail('replaced database'))
+
+    def test_lock_substitution_after_open_is_rejected(self):
+        lock = Path(self.path + '.lock')
+        lock.rename(Path(self.temp.name) / 'saved.lock')
+        lock.touch(mode=0o600)
+        with self.assertRaises(writer_sequencer.SequencerError):
+            self.sequencer.run('mutation', lambda: self.fail('replaced lock'))
 
     def child(self, source):
         return subprocess.Popen([sys.executable, '-c', source, str(ASSETS), self.path],

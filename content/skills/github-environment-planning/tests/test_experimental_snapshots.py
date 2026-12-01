@@ -6,6 +6,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from itertools import combinations
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets/release-protection'
@@ -41,8 +42,9 @@ class SnapshotTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.paths = [str(Path(self.tmp.name) / name) for name in ('queue', 'sequencer', 'challenge', 'preflight')]
-        self.queue = app_host.Store(self.paths[0])
-        self.sequencer = writer_sequencer.WriterSequencer(self.paths[1])
+        self.queue = app_host.Store.initialize_fresh_offline(self.paths[0], operator_attests_new_and_reviewed=True)
+        self.sequencer = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+            self.paths[1], operator_attests_new_and_reviewed=True)
         self.challenges = owner_attestation.ChallengeStore(self.paths[2], clock=lambda: 1000)
         self.fixture = test_graph_evidence.GraphEvidenceTests()
         self.fixture.setUp()
@@ -109,6 +111,17 @@ class SnapshotTests(unittest.TestCase):
         # Old snapshots use a different domain even for an empty queue.
         old_empty = hashlib.sha256(b'issue-868/logical-store/v1\0queue\0').digest()
         self.assertNotEqual(old_empty, self.read()[0])
+
+    def test_enrollment_markers_are_included_in_snapshot_digests(self):
+        before = self.read()
+        with closing(sqlite3.connect(self.paths[0])) as db, db:
+            db.execute("UPDATE queue_adoption SET origin='reviewed_legacy'")
+        queue_changed = self.read()
+        self.assertNotEqual(before[0], queue_changed[0])
+        self.assertEqual(before[1], queue_changed[1])
+        with closing(sqlite3.connect(self.paths[1])) as db, db:
+            db.execute("UPDATE sequencer_enrollment SET origin='reviewed_legacy'")
+        self.assertNotEqual(queue_changed[1], self.read()[1])
 
     def test_preflight_schema_and_config_are_checked(self):
         with sqlite3.connect(self.paths[3]) as db:

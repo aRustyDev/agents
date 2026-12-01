@@ -79,6 +79,9 @@ own cryptographic and authoritative checks, otherwise they must raise.
   concurrent replacements. The operation verifier uses that reader directly,
   matching `job_id` and the separately supplied `check_run_id` through the
   job's exact check-run URL, run, attempt, head SHA and successful completion.
+  It requires a canonical, unique check-run URL under the configured repository
+  for every listed job; a missing, foreign, malformed or duplicated URL blocks
+  the receipt. This consistency check does not prove job identity or signing.
   It still requires this evidence method to verify the signed receipt, its
   timing and the signer-to-job binding independently. The GitHub attestation
   certificate observed in the synthetic fixture binds workflow and attempt

@@ -18,6 +18,7 @@ from pathlib import Path
 import sqlite3
 import stat
 
+import app_host
 import owner_attestation
 import writer_sequencer
 import durable_preflight
@@ -30,7 +31,7 @@ class SnapshotError(Exception):
 _QUEUE_TABLE = ('CREATE TABLE deliveries (delivery TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, '
                 'body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL, target TEXT)')
 _QUEUE_INDEX = 'CREATE INDEX deliveries_target_status ON deliveries(target, status)'
-_QUEUE_STATES = ('queued', 'processing', 'needs_reconciliation', 'completed', 'reconciled')
+_QUEUE_STATES = ('queued', 'processing', 'needs_reconciliation', 'awaiting_reconciliation', 'completed', 'reconciled')
 
 
 def _open_store(path):
@@ -54,9 +55,9 @@ def _open_store(path):
 
 
 def _digest(label, rows):
-    # Version 2 requires a preflight ledger. Existing v1 checkpoints cannot
-    # silently become valid against the expanded security boundary.
-    digest = hashlib.sha256(b'issue-868/logical-store/v2\0' + label + b'\0')
+    # Version 3 includes queue and sequencer enrollment metadata; old
+    # checkpoints cannot silently become valid under the new schema.
+    digest = hashlib.sha256(b'issue-868/logical-store/v3\0' + label + b'\0')
     for row in rows:
         data = json.dumps(row, ensure_ascii=True, separators=(',', ':'), allow_nan=False).encode('ascii')
         digest.update(len(data).to_bytes(8, 'big'))
@@ -66,10 +67,14 @@ def _digest(label, rows):
 
 def _queue_digest(db):
     objects = db.execute("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").fetchall()
-    if set(objects) != {('table', 'deliveries', _QUEUE_TABLE), ('index', 'deliveries_target_status', _QUEUE_INDEX)}:
+    if set(objects) != {('table', 'deliveries', _QUEUE_TABLE), ('index', 'deliveries_target_status', _QUEUE_INDEX),
+                        ('table', 'queue_adoption', app_host._ADOPTION_SCHEMA)}:
         raise SnapshotError('Queue schema is incompatible')
+    app_host.Store._require_adoption(db)
+    app_host.Store._validate_delivery_records(db)
 
     def rows():
+        yield ('queue-adoption', *db.execute('SELECT singleton, version, origin FROM queue_adoption').fetchone())
         # rowid affects claim ordering and must be covered. Body and signature
         # are hashed so neither raw webhook data nor signatures leave this API.
         for rowid, delivery, digest, body, signature, event, status, target in db.execute(
@@ -109,6 +114,8 @@ def _other_digest(sequencer, challenges, preflight, evidence):
         if (repo, run, attempt) != (record.repository_id, record.run_id, record.attempt):
             raise SnapshotError('Preflight record identity mismatch')
     def rows():
+        yield ('sequencer-enrollment', *sequencer.execute(
+            'SELECT singleton, version, origin FROM sequencer_enrollment').fetchone())
         yield ('operations',)
         for row in sequencer.execute('SELECT id, kind, state FROM operations ORDER BY id'):
             yield row
@@ -145,6 +152,6 @@ def snapshot(queue_path, sequencer_path, challenge_path, evidence):
             if (info.st_dev, info.st_ino) != evidence._identity:
                 raise SnapshotError('Enrolled preflight ledger was replaced')
             return _queue_digest(queue), _other_digest(sequencer, challenges, preflight, evidence)
-    except (OSError, sqlite3.Error, UnicodeError, ValueError, owner_attestation.AttestationError,
+    except (OSError, sqlite3.Error, UnicodeError, ValueError, app_host.HostError, owner_attestation.AttestationError,
             writer_sequencer.SequencerError, durable_preflight.DurablePreflightError) as exc:
         raise SnapshotError('Snapshot unavailable or invalid') from exc

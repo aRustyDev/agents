@@ -131,6 +131,7 @@ else:
         requested = {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read'}
         response = {'token': 'test-token', 'repositories': [{'id': 101}],
                     'permissions': {**requested, 'metadata': 'read'}}
+        revocations = []
         class FakeClient:
             def __init__(self, origin, token):
                 self.token = token
@@ -138,6 +139,8 @@ else:
                 return {'id': 22} if path == '/app' else {'id': 19, 'app_id': 22}
             def post(self, path, body):
                 return response
+            def revoke_installation_token(self):
+                revocations.append(self.token)
         identity = {'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20}
         with mock.patch.object(app_host, 'GitHubClient', FakeClient), mock.patch.object(app_host, 'app_jwt', return_value='jwt'):
             self.assertEqual(app_host.installation_client(cfg, '22', 'key', requested, **identity).token, 'test-token')
@@ -147,6 +150,7 @@ else:
                     response['permissions'] = {**requested, 'metadata': 'read', **extra}
                     with self.assertRaises(app_host.HostError):
                         app_host.installation_client(cfg, '22', 'key', requested, **identity)
+            self.assertEqual(revocations, ['test-token'] * 5)
             response['permissions'] = {**requested}
             self.assertEqual(app_host.installation_client(cfg, '22', 'key', requested, **identity).token, 'test-token')
 

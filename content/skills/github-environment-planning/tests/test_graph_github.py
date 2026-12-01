@@ -1,11 +1,15 @@
 import base64
 from pathlib import Path
+import subprocess
 import sys
+import traceback
 import unittest
 from unittest import mock
+from urllib import error
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release-protection'))
 import graph_github
+import app_host
 
 
 class Response:
@@ -129,6 +133,54 @@ class GraphGitHubTests(unittest.TestCase):
                 self.reader.opener.open.return_value = Response(body, status)
                 with self.assertRaises(graph_github.GraphGitHubError):
                     self.reader._get('')
+
+    def test_transport_and_host_wrapper_tracebacks_hide_untrusted_credential(self):
+        secret = 'synthetic-credential-in-transport-error'
+        opener = mock.Mock()
+        for failure in (error.URLError(secret), OSError(secret), graph_github.GraphGitHubError(secret)):
+            with self.subTest(failure=type(failure).__name__):
+                opener.open.side_effect = failure
+                self.reader.opener = opener
+                try:
+                    self.reader._get('')
+                except graph_github.GraphGitHubError as exc:
+                    rendered = ''.join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+                else:
+                    self.fail('unavailable graph read was accepted')
+                self.assertNotIn(secret, rendered)
+                client = app_host.GitHubClient('https://api.github.com', 'test-token')
+                client.opener = opener
+                try:
+                    client.list_attempt_jobs('acme', 'repo', 12, 42, 1)
+                except app_host.HostError as exc:
+                    rendered = ''.join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+                else:
+                    self.fail('unavailable jobs read was accepted')
+                self.assertNotIn(secret, rendered)
+        # Exercise the wrapper independently of the graph transport's own
+        # sanitization, including an unexpected sensitive adapter message.
+        client = app_host.GitHubClient('https://api.github.com', 'test-token')
+        with mock.patch.object(graph_github.GitHubGraphReader, 'list_jobs',
+                               side_effect=graph_github.GraphGitHubError(secret)):
+            try:
+                client.list_attempt_jobs('acme', 'repo', 12, 42, 1)
+            except app_host.HostError as exc:
+                rendered = ''.join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+            else:
+                self.fail('graph adapter failure was accepted')
+        self.assertNotIn(secret, rendered)
+
+    def test_jwt_signing_failure_tracebacks_hide_subprocess_details(self):
+        secret = 'synthetic-signing-key-detail'
+        for failure in (OSError(secret), subprocess.CalledProcessError(1, ['openssl', secret])):
+            with self.subTest(failure=type(failure).__name__), mock.patch.object(app_host.subprocess, 'run', side_effect=failure):
+                try:
+                    app_host.app_jwt('22', '/fixture/key')
+                except app_host.HostError as exc:
+                    rendered = ''.join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+                else:
+                    self.fail('failed signing was accepted')
+                self.assertNotIn(secret, rendered)
 
 
 if __name__ == '__main__':

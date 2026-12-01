@@ -24,16 +24,34 @@ remains a permanent tombstone for that run.
 **Every successful action also requires explicit operator reconciliation.** A
 normal callback or mutation returns to its caller but leaves the sequencer in
 `awaiting_reconciliation`, blocking every later cooperating action. The host
-may record the callback delivery as completed while the sequencer remains
-blocked. Until an operator independently confirms the outcome and reconciles
-the sequencer record, later deliveries can enter `needs_reconciliation`. This
-manual per-operation step is a deliberate throughput and availability tradeoff.
+also leaves a successful delivery in `awaiting_reconciliation`, blocking all
+new queue claims. The two stores must each be reconciled after an operator
+independently establishes the outcome and any required drain. This manual
+per-operation step is a deliberate throughput and availability tradeoff.
 
 On one trusted host, construct `WriterSequencer` with an absolute path to a
 private, persistent SQLite database on a local filesystem with reliable SQLite
-transactions and `flock`. Use one canonical database and lock path for every
+transactions and `flock`. An ordinary open refuses a missing or unmarked store.
+For a genuinely new, independently reviewed history, stop all workers and call
+`WriterSequencer.initialize_fresh_offline(path, operator_attests_new_and_reviewed=True)`.
+For an existing unmarked database with the exact current legacy schema, first
+stop and independently drain all old workers, issued tokens and in-flight
+requests; review **every** historical row, including already reconciled rows.
+Then call `WriterSequencer.adopt_legacy_offline(path, operator_attests_stopped_and_drained=True)`.
+Adoption keeps every row and does not settle outstanding barriers. Neither
+assertion proves that a path is truly new, that remote operations drained, or
+that another old worker cannot restart. If review is inconclusive, do not
+initialize or adopt. A partial initialization leaves files that ordinary open
+and fresh initialization refuse; preserve them for offline review. The marker
+is checked with the state in each transaction, but it is not independent of
+the database and cannot detect restoration of an older valid marked store.
+Use one canonical database and lock path for every
 cooperating operation. Protect the containing directory and all ancestors from
 replacement; protect the files and operator identity from other writers. The
+sequencer pins each database and lock file's device and inode and checks them
+before reuse. SQLite reopens the database by pathname after that check, so a
+trusted private directory remains necessary to prevent a check/open race.
+The
 sequencer has no independent anti-rollback anchor: restoring an older, valid
 database snapshot can erase a later unresolved barrier. Prevent rollback and
 require independently reviewed offline recovery before using a restored or
@@ -43,11 +61,9 @@ hosts, or action processes that can continue writing after the lock-holding
 process dies. These restrictions are requirements, not properties verified by
 the sequencer. The database stores random operation IDs, kinds, and states; it
 does not need GitHub tokens, key material, payloads, or external responses.
-The expected table and unique unsettled-operation index are checked before
-state transitions. This state-machine version rejects older databases rather
-than migrating them automatically; preserve and independently reconcile the
-old database offline before any separately reviewed replacement. Incompatible
-schema or malformed state is also rejected rather than automatically repaired.
+The expected table, unique unsettled-operation index and enrollment marker are
+checked before state transitions. Incompatible schema or malformed state is
+rejected rather than automatically repaired or adopted.
 The experimental protocol and broader recovery requirements are described in
 [anti-rollback and recovery](ANTI-ROLLBACK.md); that protocol is not integrated.
 
@@ -64,6 +80,18 @@ failure before finalization leaves `active`. All three states block all
 later cooperating actions across process restarts, with no automatic timeout or
 retry. Local serialization cannot bind a GitHub callback to an attempt or
 establish that a remote outcome is settled.
+
+The policy host and controller-mediated opt-in writer attempt to revoke each
+usable returned installation token with `DELETE /installation/token` before
+their reserved operation can settle, including after an action or token-scope
+validation failure. Only HTTP 204 is accepted. Failed or ambiguous revocation
+leaves the operation uncertain, including when the GitHub write already
+succeeded; the earlier action error remains primary if both fail. A lost or
+malformed issuance response or a crash can leave an issued token unavailable
+for revocation. Do not assume revocation or automatically replay: independently
+investigate and reconcile the operation. A 204 response does not establish that
+in-flight requests drained or that other writers are excluded. These checks do
+not qualify this sequencer as an admission or authorization-change fence.
 
 If the post-action SQLite commit or connection close reports an error, the row
 may be `active` or `awaiting_reconciliation`; both preserve the barrier. A

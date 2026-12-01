@@ -133,16 +133,24 @@ class OperationVerifier:
                  and 0 < listing.total_count == len(listing.jobs) <= self.config.stage_max_jobs,
                  "Stage job listing is incomplete")
         ids = set()
+        check_urls = set()
+        check_prefix = f"{github.origin}{self.prefix}/check-runs/"
         matched = []
         for job in listing.jobs:
             _require(isinstance(job, dict) and _positive(job.get("id")) and job["id"] not in ids
                      and type(job.get("run_id")) is int and job["run_id"] == receipt["run_id"]
                      and type(job.get("run_attempt")) is int and job["run_attempt"] == receipt["run_attempt"]
                      and job.get("head_sha") == run["head_sha"], "Stage job listing is inconsistent")
+            url = job.get("check_run_url")
+            _require(isinstance(url, str)
+                     and re.fullmatch(re.escape(check_prefix) + r"[1-9][0-9]{0,19}", url)
+                     and url not in check_urls,
+                     "Stage check-run listing is ambiguous or invalid")
             ids.add(job["id"])
+            check_urls.add(url)
             if job["id"] == receipt["job_id"]:
                 matched.append(job)
-        check_url = f"{github.origin}{self.prefix}/check-runs/{receipt['check_run_id']}"
+        check_url = f"{check_prefix}{receipt['check_run_id']}"
         _require(len(matched) == 1 and matched[0].get("check_run_url") == check_url
                  and matched[0].get("status") == "completed" and matched[0].get("conclusion") == "success",
                  "Stage job or check-run identity is not successful")

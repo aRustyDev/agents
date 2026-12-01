@@ -45,8 +45,8 @@ class GitHubGraphReader:
         try:
             parsed = urlsplit(origin)
             port = parsed.port
-        except ValueError as exc:
-            raise GraphGitHubError('Invalid API origin') from exc
+        except ValueError:
+            raise GraphGitHubError('Invalid API origin') from None
         if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password
                 or parsed.query or parsed.fragment or parsed.path not in ('', '/api/v3')
                 or (port is not None and not 1 <= port <= 65535)):
@@ -77,10 +77,8 @@ class GitHubGraphReader:
                 if response.status != 200 or len(data) > MAX_JSON:
                     raise GraphGitHubError('Invalid or oversized GitHub API response')
             return json.loads(data)
-        except GraphGitHubError:
-            raise
-        except (error.URLError, TimeoutError, OSError, ValueError, UnicodeDecodeError) as exc:
-            raise GraphGitHubError('GitHub API read failed') from exc
+        except (GraphGitHubError, error.URLError, TimeoutError, OSError, ValueError, UnicodeDecodeError):
+            raise GraphGitHubError('GitHub API read failed') from None
 
     def _repository(self):
         repo = self._get('')
@@ -136,8 +134,8 @@ class GitHubGraphReader:
             raise GraphGitHubError('Oversized workflow content')
         try:
             decoded = base64.b64decode(content, validate=True)
-        except (ValueError, binascii.Error) as exc:
-            raise GraphGitHubError('Invalid workflow content encoding') from exc
+        except (ValueError, binascii.Error):
+            raise GraphGitHubError('Invalid workflow content encoding') from None
         if len(decoded) != result['size']:
             raise GraphGitHubError('Truncated workflow content')
         return decoded

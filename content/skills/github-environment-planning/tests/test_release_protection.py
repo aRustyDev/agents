@@ -30,6 +30,7 @@ class GitHubFixture:
         }
         self.posts = []
         self.gets = []
+        self.revocations = 0
 
     def get(self, path):
         self.gets.append(path)
@@ -37,6 +38,9 @@ class GitHubFixture:
 
     def post(self, path, data):
         self.posts.append((path, data))
+
+    def revoke_installation_token(self):
+        self.revocations += 1
 
 
 class FakeAdmission:

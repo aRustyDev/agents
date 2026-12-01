@@ -66,8 +66,9 @@ class SharedQuarantineTests(unittest.TestCase):
         self.fixture.read_workflow = self.fixture.read
         self.now = 100
         self.evidence = self.open(bootstrap=True)
-        app_host.Store(self.queue_path)
-        writer_sequencer.WriterSequencer(self.sequencer_path)
+        app_host.Store.initialize_fresh_offline(self.queue_path, operator_attests_new_and_reviewed=True)
+        writer_sequencer.WriterSequencer.initialize_fresh_offline(
+            self.sequencer_path, operator_attests_new_and_reviewed=True)
         owner_attestation.ChallengeStore(self.challenges_path, clock=lambda: self.now)
         self.authority = FakeAuthority(checkpoint.snapshot_digest(self.snapshot()))
 

@@ -16,7 +16,7 @@ import subprocess
 import time
 from contextlib import closing, contextmanager
 from urllib import error, request
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import policy
 import writer_sequencer
@@ -24,6 +24,13 @@ import writer_sequencer
 
 MAX_BODY = 1024 * 1024
 MAX_RESPONSE = 2 * 1024 * 1024
+_ADOPTION_SCHEMA = ("CREATE TABLE queue_adoption (singleton INTEGER NOT NULL PRIMARY KEY "
+                    "CHECK(singleton=1), version INTEGER NOT NULL CHECK(version=1), "
+                    "origin TEXT NOT NULL CHECK(origin IN ('fresh', 'reviewed_legacy')))")
+_LEGACY_DELIVERY_SCHEMA = ("CREATE TABLE deliveries (delivery TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, "
+                           "body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL)")
+_DELIVERY_SCHEMA = _LEGACY_DELIVERY_SCHEMA[:-1] + ", target TEXT)"
+_DELIVERY_INDEX = "CREATE INDEX deliveries_target_status ON deliveries(target, status)"
 
 
 class HostError(Exception):
@@ -50,8 +57,8 @@ def app_jwt(app_id, private_key_path, now=None):
         signature = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(private_key_path)],
                                    input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    timeout=10, check=True).stdout
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise HostError("Cannot sign GitHub App JWT") from exc
+    except (OSError, subprocess.SubprocessError):
+        raise HostError("Cannot sign GitHub App JWT") from None
     return (data + b"." + _b64(signature)).decode("ascii")
 
 
@@ -61,7 +68,7 @@ class GitHubClient:
         if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
                 or parsed.query or parsed.fragment or parsed.path not in ("", "/api/v3")):
             raise HostError("Invalid GitHub API origin")
-        if not token or any(c.isspace() for c in token):
+        if not isinstance(token, str) or not token or any(c.isspace() for c in token):
             raise HostError("Missing API token")
         self.origin = origin.rstrip("/")
         self.token = token
@@ -90,14 +97,14 @@ class GitHubClient:
                         or (callback and response.status != 204)
                         or (expected_status is not None and response.status != expected_status)):
                     raise HostError("Invalid GitHub API response")
-        except (error.URLError, TimeoutError, OSError) as exc:
-            raise HostError("GitHub API unavailable") from exc
+        except (error.URLError, TimeoutError, OSError):
+            raise HostError("GitHub API unavailable") from None
         if not data:
             return None
         try:
             return json.loads(data)
-        except (ValueError, UnicodeDecodeError) as exc:
-            raise HostError("Invalid GitHub API response") from exc
+        except (ValueError, UnicodeDecodeError):
+            raise HostError("Invalid GitHub API response") from None
 
     def get(self, path):
         return self._request("GET", path)
@@ -110,16 +117,16 @@ class GitHubClient:
         """
         try:
             import graph_github
-        except ImportError as exc:
-            raise HostError("Attempt jobs reader dependencies unavailable") from exc
+        except ImportError:
+            raise HostError("Attempt jobs reader dependencies unavailable") from None
         try:
             reader = graph_github.GitHubGraphReader(
                 self.origin, owner, repo, repository_id, self.token, max_jobs=max_jobs)
             # Use the host's no-redirect transport and the same scoped token.
             reader.opener = self.opener
             return reader.list_jobs(run_id, attempt)
-        except graph_github.GraphGitHubError as exc:
-            raise HostError("Attempt jobs unavailable or inconsistent") from exc
+        except graph_github.GraphGitHubError:
+            raise HostError("Attempt jobs unavailable or inconsistent") from None
 
     def post(self, path, body):
         return self._request("POST", path, body)
@@ -131,6 +138,33 @@ class GitHubClient:
                 or not isinstance(body, dict) or set(body) != {"value"} or body["value"] not in ("true", "false")):
             raise HostError("Invalid repository variable path")
         return self._request("PATCH", path, body, expected_status=204)
+
+    def revoke_installation_token(self):
+        """Revoke this exact installation token using GitHub's 204 endpoint."""
+        try:
+            return self._request("DELETE", "/installation/token", expected_status=204)
+        except Exception:
+            raise HostError("Installation token revocation unavailable") from None
+
+
+@contextmanager
+def installation_token_lease(client, *, revoke_on_success=True):
+    """Revoke on settlement, preserving earlier failure and quarantine."""
+    revoke = getattr(client, 'revoke_installation_token', None)
+    if not callable(revoke):
+        raise HostError("Installation token revocation unavailable")
+    try:
+        yield client
+    except BaseException:
+        try:
+            revoke()
+        except BaseException:
+            # Preserve the original failure; callers retain uncertainty.
+            pass
+        raise
+    else:
+        if revoke_on_success:
+            revoke()
 
 
 def validate_installation_permissions(permissions):
@@ -169,56 +203,175 @@ def installation_client(config, app_id, private_key_path, permissions, *, policy
                         {"repository_ids": [config.repository_id], "permissions": permissions})
     if not isinstance(response, dict):
         raise HostError("Installation token unavailable")
-    repositories = response.get("repositories")
-    returned_permissions = response.get("permissions")
-    if (not isinstance(repositories, list) or len(repositories) != 1
-            or repositories[0].get("id") != config.repository_id
-            or not isinstance(returned_permissions, dict)
-            or any(returned_permissions.get(key) != value for key, value in permissions.items())
-            or set(returned_permissions) - (set(permissions) | {"metadata"})
-            or ("metadata" in returned_permissions and returned_permissions["metadata"] != "read")):
-        raise HostError("Installation token scope could not be verified")
-    return GitHubClient(config.api_origin, response.get("token", ""))
+    client = GitHubClient(config.api_origin, response.get("token", ""))
+    with installation_token_lease(client, revoke_on_success=False):
+        repositories = response.get("repositories")
+        returned_permissions = response.get("permissions")
+        if (not isinstance(repositories, list) or len(repositories) != 1
+                or not isinstance(repositories[0], dict)
+                or type(repositories[0].get("id")) is not int
+                or repositories[0]["id"] != config.repository_id
+                or not isinstance(returned_permissions, dict)
+                or any(returned_permissions.get(key) != value for key, value in permissions.items())
+                or set(returned_permissions) - (set(permissions) | {"metadata"})
+                or ("metadata" in returned_permissions and returned_permissions["metadata"] != "read")):
+            raise HostError("Installation token scope could not be verified")
+    return client
 
 
 class Store:
     """SQLite-backed queue and callback mutex on one host and persistent volume."""
     def __init__(self, path):
         self.path = os.path.abspath(os.fspath(path))
+        self._validate_parent(self.path)
+        self.lock_path = self.path + ".callback-lock"
+        self._identity = self._validate_existing_file(self.path)
+        self._lock_identity = self._validate_existing_file(self.lock_path)
+        with closing(self._connect()) as db:
+            self._require_adoption(db)
+
+    @staticmethod
+    def _validate_parent(path):
         try:
-            parent = os.stat(os.path.dirname(self.path), follow_symlinks=False)
+            parent = os.stat(os.path.dirname(path), follow_symlinks=False)
             if (not stat.S_ISDIR(parent.st_mode) or parent.st_uid != os.geteuid()
                     or parent.st_mode & 0o022):
                 raise HostError("Delivery database directory must be owned by the host and not group/world writable")
-        except OSError as exc:
-            raise HostError("Delivery database directory unavailable") from exc
-        self.lock_path = self.path + ".callback-lock"
-        self._prepare_file(self.path)
-        self._prepare_file(self.lock_path)
-        with closing(self._connect()) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute("CREATE TABLE IF NOT EXISTS deliveries (delivery TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, body BLOB NOT NULL, signature TEXT NOT NULL, event TEXT NOT NULL, status TEXT NOT NULL)")
-            columns = {row[1] for row in db.execute("PRAGMA table_info(deliveries)")}
-            if "target" not in columns:
-                # Legacy records have unknown targets. Every record that may
-                # have produced a callback blocks claims globally until an
-                # operator resolves and safely maps it offline.
-                db.execute("ALTER TABLE deliveries ADD COLUMN target TEXT")
-            db.execute("CREATE INDEX IF NOT EXISTS deliveries_target_status ON deliveries(target, status)")
+        except OSError:
+            raise HostError("Delivery database directory unavailable") from None
 
     @staticmethod
-    def _prepare_file(path):
+    def _no_follow():
+        if not getattr(os, 'O_NOFOLLOW', 0):
+            raise HostError("Safe queue file access unavailable")
+        return os.O_NOFOLLOW
+
+    @staticmethod
+    def _validate_existing_file(path):
         try:
-            fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            fd = os.open(path, os.O_RDWR | Store._no_follow())
             with os.fdopen(fd, "rb") as file:
                 info = os.fstat(file.fileno())
-                if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077:
+                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                        or info.st_mode & 0o077 or info.st_nlink != 1):
                     raise HostError("Delivery database must be a private regular file")
-        except OSError as exc:
-            raise HostError("Delivery database unavailable") from exc
+                return info.st_dev, info.st_ino
+        except OSError:
+            raise HostError("Delivery database unavailable; offline review required") from None
+
+    @staticmethod
+    def _connect_path(path):
+        # Never create a missing database as a side effect of a worker restart.
+        return sqlite3.connect("file:" + quote(path, safe="/") + "?mode=rw", uri=True, timeout=30)
+
+    @staticmethod
+    def _require_adoption(db):
+        try:
+            objects = db.execute("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").fetchall()
+            if set(objects) != {('table', 'deliveries', _DELIVERY_SCHEMA),
+                               ('index', 'deliveries_target_status', _DELIVERY_INDEX),
+                               ('table', 'queue_adoption', _ADOPTION_SCHEMA)}:
+                raise HostError("Queue adoption unavailable; offline review required")
+            rows = db.execute("SELECT singleton, version, origin FROM queue_adoption").fetchall()
+            if rows not in ([(1, 1, 'fresh')], [(1, 1, 'reviewed_legacy')]):
+                raise HostError("Queue adoption unavailable; offline review required")
+        except sqlite3.DatabaseError:
+            raise HostError("Queue adoption unavailable; offline review required") from None
+
+    @classmethod
+    def initialize_fresh_offline(cls, path, *, operator_attests_new_and_reviewed):
+        """Explicitly initialize a new store; never infer genesis on restart."""
+        if operator_attests_new_and_reviewed is not True:
+            raise HostError("Explicit offline new-store review required")
+        path = os.path.abspath(os.fspath(path))
+        cls._validate_parent(path)
+        # Preserve every existing database, journal, or lock for investigation.
+        if any(os.path.lexists(path + suffix) for suffix in ('', '-wal', '-shm', '-journal', '.callback-lock')):
+            raise HostError("Queue path or recovery files already exist")
+        try:
+            for target in (path, path + '.callback-lock'):
+                fd = os.open(target, os.O_CREAT | os.O_EXCL | os.O_RDWR | cls._no_follow(), 0o600)
+                os.close(fd)
+            with closing(cls._connect_path(path)) as db, db:
+                db.execute('BEGIN IMMEDIATE')
+                db.execute(_DELIVERY_SCHEMA)
+                db.execute(_DELIVERY_INDEX)
+                db.execute(_ADOPTION_SCHEMA)
+                db.execute("INSERT INTO queue_adoption VALUES (1, 1, 'fresh')")
+        except (OSError, sqlite3.DatabaseError):
+            # Do not delete partially created files or retry as fresh.
+            raise HostError("Fresh queue initialization unavailable; offline review required") from None
+        return cls(path)
+
+    @classmethod
+    @contextmanager
+    def _offline_callback_lock(cls, path):
+        identity = cls._validate_existing_file(path)
+        with closing(cls._connect_path(path)) as lock:
+            lock.execute('PRAGMA busy_timeout=0')
+            try:
+                lock.execute('BEGIN IMMEDIATE')
+            except sqlite3.DatabaseError:
+                raise HostError("Existing callback lock is busy or unavailable") from None
+            try:
+                yield identity
+            finally:
+                lock.rollback()
+
+    @classmethod
+    def adopt_legacy_offline(cls, path, *, operator_attests_stopped_and_drained):
+        """Record an operator-reviewed legacy adoption without settling rows."""
+        if operator_attests_stopped_and_drained is not True:
+            raise HostError("Explicit offline legacy review and drain required")
+        path = os.path.abspath(os.fspath(path))
+        cls._validate_parent(path)
+        database_identity = cls._validate_existing_file(path)
+        if any(os.path.lexists(path + suffix) for suffix in ('-wal', '-shm', '-journal')):
+            raise HostError("Queue recovery files require offline review")
+        lock_path = path + '.callback-lock'
+        if not os.path.lexists(lock_path):
+            try:
+                fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_RDWR | cls._no_follow(), 0o600)
+                os.close(fd)
+            except OSError:
+                raise HostError("Queue lock unavailable for offline adoption") from None
+        with cls._offline_callback_lock(lock_path) as lock_identity, closing(cls._connect_path(path)) as db, db:
+            db.execute('PRAGMA busy_timeout=0')
+            try:
+                db.execute('BEGIN IMMEDIATE')
+            except sqlite3.DatabaseError:
+                raise HostError("Existing queue is busy or unavailable") from None
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='queue_adoption'").fetchone():
+                raise HostError("Queue already has adoption metadata; offline review required")
+            objects = set(db.execute("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL").fetchall())
+            old = {('table', 'deliveries', _LEGACY_DELIVERY_SCHEMA)}
+            indexed = {('table', 'deliveries', _DELIVERY_SCHEMA),
+                       ('index', 'deliveries_target_status', _DELIVERY_INDEX)}
+            if objects not in (old, indexed):
+                raise HostError("Unrecognized legacy queue schema")
+            if objects == old:
+                db.execute('ALTER TABLE deliveries ADD COLUMN target TEXT')
+            cls._validate_delivery_records(db)
+            if objects == old:
+                db.execute(_DELIVERY_INDEX)
+            db.execute(_ADOPTION_SCHEMA)
+            db.execute("INSERT INTO queue_adoption VALUES (1, 1, 'reviewed_legacy')")
+            if (cls._validate_existing_file(path) != database_identity
+                    or cls._validate_existing_file(lock_path) != lock_identity):
+                raise HostError("Queue files changed during offline adoption")
+        return cls(path)
 
     def _connect(self, path=None):
-        return sqlite3.connect(self.path if path is None else path, timeout=30)
+        target = self.path if path is None else path
+        if target == self.path:
+            expected = self._identity
+        elif target == self.lock_path:
+            expected = self._lock_identity
+        else:
+            raise HostError("Invalid delivery database path")
+        if self._validate_existing_file(target) != expected:
+            raise HostError("Delivery database file was replaced")
+        return self._connect_path(target)
 
     def enqueue(self, delivery, raw, signature, event, repository_id, run_id):
         if any(type(value) is not int or value < 1 for value in (repository_id, run_id)):
@@ -226,8 +379,12 @@ class Store:
         # Conservatively quarantine the whole run: the GitHub callback is
         # addressed by run and environment, while environment IDs can change.
         target = json.dumps([repository_id, run_id], separators=(",", ":"))
+        if len(target) > 128:
+            raise HostError("Invalid callback target")
         try:
             with closing(self._connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                self._require_adoption(db)
                 db.execute("INSERT INTO deliveries (delivery, digest, body, signature, event, status, target) "
                            "VALUES (?, ?, ?, ?, ?, 'queued', ?)",
                            (delivery, hashlib.sha256(raw).hexdigest(), raw, signature, event, target))
@@ -235,26 +392,57 @@ class Store:
         except sqlite3.IntegrityError:
             return False
 
+    @staticmethod
+    def _validate_delivery_records(db):
+        """Reject malformed persisted states and noncanonical run targets."""
+        valid_states = {"queued", "processing", "needs_reconciliation",
+                        "awaiting_reconciliation", "completed", "reconciled"}
+        for status, target in db.execute("SELECT status, target FROM deliveries"):
+            if not isinstance(status, str) or status not in valid_states:
+                raise HostError("Delivery state is invalid; offline review required")
+            # Null targets retain the conservative legacy quarantine behavior.
+            if target is None:
+                continue
+            if not isinstance(target, str) or len(target) > 128:
+                raise HostError("Delivery target is invalid; offline review required")
+            try:
+                identity = json.loads(target)
+            except (ValueError, TypeError, RecursionError):
+                raise HostError("Delivery target is invalid; offline review required") from None
+            if (not isinstance(identity, list) or len(identity) != 2
+                    or any(type(value) is not int or value < 1 for value in identity)
+                    or json.dumps(identity, separators=(",", ":")) != target):
+                raise HostError("Delivery target is invalid; offline review required")
+
     def claim(self):
         with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
+            self._require_adoption(db)
+            self._validate_delivery_records(db)
+            # A policy installation token is scoped across repository runs.
+            # An unresolved operation blocks all new claims in this store.
+            if db.execute("SELECT 1 FROM deliveries WHERE status IN "
+                          "('processing', 'needs_reconciliation', 'awaiting_reconciliation', 'completed') LIMIT 1").fetchone():
+                return None
             if db.execute("SELECT 1 FROM deliveries WHERE target IS NULL AND "
-                          "status IN ('queued', 'processing', 'needs_reconciliation', 'completed', 'reconciled') LIMIT 1").fetchone():
+                          "status IN ('queued', 'processing', 'needs_reconciliation', 'awaiting_reconciliation', 'completed', 'reconciled') LIMIT 1").fetchone():
                 return None
             row = db.execute(
                 "SELECT q.delivery, q.body, q.signature, q.event FROM deliveries AS q "
                 "WHERE q.status='queued' AND NOT EXISTS "
                 "(SELECT 1 FROM deliveries AS held WHERE held.target=q.target "
-                "AND held.status IN ('processing', 'needs_reconciliation', 'completed', 'reconciled')) "
+                "AND held.status IN ('processing', 'needs_reconciliation', 'awaiting_reconciliation', 'completed', 'reconciled')) "
                 "ORDER BY q.rowid LIMIT 1").fetchone()
             if row:
                 db.execute("UPDATE deliveries SET status='processing' WHERE delivery=?", (row[0],))
             return row
 
     def finish(self, delivery, status):
-        if status not in ("completed", "needs_reconciliation"):
+        if status not in ("awaiting_reconciliation", "needs_reconciliation"):
             raise HostError("Invalid delivery state")
         with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self._require_adoption(db)
             changed = db.execute("UPDATE deliveries SET status=? WHERE delivery=? AND status='processing'",
                                  (status, delivery)).rowcount
             if changed != 1:
@@ -263,8 +451,12 @@ class Store:
     def reconcile(self, delivery):
         """Record reconciliation without reopening the callback target."""
         with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self._require_adoption(db)
+            self._validate_delivery_records(db)
             changed = db.execute("UPDATE deliveries SET status='reconciled' WHERE delivery=? "
-                                 "AND status='needs_reconciliation' AND target IS NOT NULL", (delivery,)).rowcount
+                                 "AND status IN ('needs_reconciliation', 'awaiting_reconciliation', 'completed') "
+                                 "AND target IS NOT NULL", (delivery,)).rowcount
             if changed != 1:
                 raise HostError("Delivery requires offline reconciliation")
 
@@ -333,7 +525,7 @@ class WebhookHost:
             parsed = policy._parse_request(self.config, raw, signature, event, self.secret)
             if not self.store.enqueue(delivery, raw, signature, event, self.config.repository_id, parsed["run_id"]):
                 return respond("202 Accepted", "Delivery already recorded")
-        except (OSError, sqlite3.Error):
+        except (OSError, sqlite3.Error, HostError):
             return respond("503 Service Unavailable", "Delivery storage unavailable")
         except (ValueError, TypeError, UnicodeError, KeyError, policy.Denied):
             return respond("400 Bad Request", "Delivery rejected")
@@ -349,9 +541,10 @@ class WebhookHost:
                 raise HostError("Qualified operation verifier and both independent fences are required")
             def authorize_and_callback():
                 client = self.client_factory()
-                return policy.approve(self.config, raw, signature, event, self.secret, client,
-                                      self.operation_verifier, self.store.callback_lock, self.fence,
-                                      self.authorization_fence)
+                with installation_token_lease(client):
+                    return policy.approve(self.config, raw, signature, event, self.secret, client,
+                                          self.operation_verifier, self.store.callback_lock, self.fence,
+                                          self.authorization_fence)
             if self.cooperating_sequencer is None:
                 authorize_and_callback()
             else:
@@ -361,5 +554,5 @@ class WebhookHost:
             # interruption. Never automatically replay an ambiguous approval.
             self.store.finish(delivery, "needs_reconciliation")
             return True
-        self.store.finish(delivery, "completed")
+        self.store.finish(delivery, "awaiting_reconciliation")
         return True
