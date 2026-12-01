@@ -251,7 +251,7 @@ class WorkflowGateTests(unittest.TestCase):
         plan = self.select(head)
         tested = plan["tested_sha"]
         verdict = {"lane": "docs", "tested_sha": tested, "run_id": "100",
-                   "attempt": "1", "result": "success"}
+                   "attempt": "1", "cells": ["build"], "result": "success"}
         needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
                  "test": {"result": "skipped", "outputs": {}},
                  "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict)}}}
@@ -300,7 +300,8 @@ class WorkflowGateTests(unittest.TestCase):
         self.json("lanes.json", self.lanes)
         plan = self.select(self.base, "workflow_dispatch")
         verdict = lambda lane: {"lane": lane, "tested_sha": self.base, "run_id": "100",
-                                "attempt": "1", "result": "success"}
+                                "attempt": "1", "cells": next(x["cells"] for x in self.lanes["lanes"]
+                                                               if x["id"] == lane), "result": "success"}
         needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
                  "test": {"result": "success", "outputs": {"verdict": json.dumps(verdict("test"))}},
                  "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict("docs"))}}}
@@ -550,7 +551,8 @@ class WorkflowGateTests(unittest.TestCase):
     def test_gate_requires_same_attempt_and_successful_lane_verdicts(self):
         plan = self.select(self.base, "workflow_dispatch")
         verdict = lambda lane: {"lane": lane, "tested_sha": self.base, "run_id": "100",
-                                "attempt": "1", "result": "success"}
+                                "attempt": "1", "cells": next(x["cells"] for x in self.lanes["lanes"]
+                                                               if x["id"] == lane), "result": "success"}
         needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
                  "test": {"result": "success", "outputs": {"verdict": json.dumps(verdict("test"))}},
                  "docs": {"result": "success", "outputs": {"verdict": json.dumps(verdict("docs"))}}}
@@ -566,6 +568,10 @@ class WorkflowGateTests(unittest.TestCase):
             ("stale attempt", lambda n: n["test"]["outputs"].update(verdict=json.dumps({**verdict("test"), "attempt": "2"}))),
             ("wrong sha", lambda n: n["test"]["outputs"].update(verdict=json.dumps({**verdict("test"), "tested_sha": "bad"}))),
             ("missing verdict", lambda n: n["test"]["outputs"].clear()),
+            ("old verdict without cells", lambda n: n["test"]["outputs"].update(verdict=json.dumps(
+                {k: v for k, v in verdict("test").items() if k != "cells"}))),
+            ("reordered cells", lambda n: n["test"]["outputs"].update(verdict=json.dumps(
+                {**verdict("test"), "cells": ["windows", "linux"]}))),
         ):
             with self.subTest(label=label):
                 modified = json.loads(json.dumps(needs))
@@ -597,9 +603,43 @@ class WorkflowGateTests(unittest.TestCase):
         record("windows", 2)
         result = self.run_cli(*args)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertEqual(json.loads((self.root / "verdict.json").read_text())["result"], "success")
+        verdict = json.loads((self.root / "verdict.json").read_text())
+        self.assertEqual(verdict["result"], "success")
+        self.assertEqual(verdict["cells"], ["linux", "windows"])
         self.write("records/duplicate.json", (records / "linux.json").read_text())
         self.assertNotEqual(self.run_cli(*args).returncode, 0)
+        self.assertFalse((self.root / "verdict.json").exists())
+
+    def test_gate_rejects_miswired_matrix_passing_only_one_planned_cell(self):
+        plan = self.select(self.base, "workflow_dispatch")
+        self.json("records/linux.json", {"lane": "test", "cell": "linux", "tested_sha": self.base,
+                                         "run_id": "100", "attempt": "1", "result": "success"})
+        matrix_args = ("matrix-verdict", "--lane", "test", "--cells", '["linux"]',
+                       "--records", "records", "--tested-sha", self.base, "--run-id", "100",
+                       "--attempt", "1", "--output", "verdict.json")
+        result = self.run_cli(*matrix_args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        verdict = json.loads((self.root / "verdict.json").read_text())
+        needs = {"selector": {"result": "success", "outputs": {"plan": json.dumps(plan)}},
+                 "test": {"result": "success", "outputs": {"verdict": json.dumps(verdict)}},
+                 "docs": {"result": "success", "outputs": {"verdict": json.dumps(
+                     {"lane": "docs", "tested_sha": self.base, "run_id": "100", "attempt": "1",
+                      "cells": ["build"], "result": "success"})}}}
+        self.json("needs.json", needs)
+        gate_args = ("gate", "--lanes", "lanes.json", "--plan", "plan.json", "--needs", "needs.json",
+                     "--tested-sha", self.base, "--run-id", "100", "--attempt", "1")
+        result = self.run_cli(*gate_args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Verdict cells do not match the planned cells", result.stderr)
+        self.json("records/windows.json", {"lane": "test", "cell": "windows", "tested_sha": self.base,
+                                           "run_id": "100", "attempt": "1", "result": "success"})
+        full_args = tuple('["linux","windows"]' if value == '["linux"]' else value for value in matrix_args)
+        result = self.run_cli(*full_args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        needs["test"]["outputs"]["verdict"] = (self.root / "verdict.json").read_text()
+        self.json("needs.json", needs)
+        result = self.run_cli(*gate_args)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

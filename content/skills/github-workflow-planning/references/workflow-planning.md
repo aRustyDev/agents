@@ -82,6 +82,15 @@ or prior-attempt evidence, report the affected lane or cell and instruct the
 maintainer to use **Re-run all jobs**. Show expected and excluded lanes and
 reasons in the run summary.
 
+Each passing lane verdict must include `cells` containing exactly the selected
+cell IDs in declaration order. The matrix verifier emits the list only after
+checking all those records, and the gate compares it to the selected plan.
+A singleton workflow must likewise identify its single verified cell. Verdicts
+from older producers without `cells` fail closed; update and review those
+producers together with the gate, then rerun all jobs to obtain new evidence.
+This check catches an accidentally narrowed matrix input; it does not prove that
+an untrusted workflow actually ran its claimed commands.
+
 ## Existing checks and protections
 
 Reuse a unique equivalent existing lane and its displayed identity. When a
