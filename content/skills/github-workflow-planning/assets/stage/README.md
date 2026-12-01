@@ -35,8 +35,9 @@ The owner adapters and their code remain trusted.
 
 The `request_id` is an untrusted lookup key, never authority. The authorization
 adapter at `.github/repo-init-stage/authorize` receives a file containing that
-key. On every invocation it must fetch and verify current repository opt-in,
-the exact named repository, protected controller identity and event, stage
+key. On every invocation it must independently obtain and verify current
+repository opt-in through a qualified source or credential, and verify the
+exact named repository, protected controller identity and event, stage
 environment and all required protections, authorized target and scoped deploy
 identity, and the eligible release PR and source revision. A candidate must be
 the current exact head of the eligible App-authored PR, with validated refs,
@@ -98,8 +99,10 @@ release-owner receipt verifier remain unqualified. Revalidation must reproduce
 the full identity and inventory while independently re-reading all mutable
 eligibility, opt-in and protections. JSON is an output of trusted verification,
 not an attestation.
-The attestation digest pins the exact sorted-JSON verifier output specified by
-the environment-planning script guide; it is not an independent signature.
+The attestation digest pins the `dsse-cert-sha256-v1` identity of the verified
+DSSE envelope and signing certificate described in the environment-planning
+script guide. It is not an independent signature or a complete transparency
+bundle; the verifier must independently check the full attestation each time.
 The owner must qualify and pin the verifier and GitHub CLI, since changes to
 their output can cause otherwise equivalent results to fail closed.
 
@@ -151,12 +154,15 @@ installations. See [GitHub's job context reference](https://docs.github.com/en/a
 
 Preflight and the stage job each mint a repository-scoped metadata App token
 using `REPO_INIT_PREFLIGHT_APP_ID` and `REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY`.
-The App needs Variables read and the minimum repository read access needed for
-environment policy, artifact and attestation verification. It has no deploy or
-release write permissions. The stage job mints a fresh token after approval and
-queueing and re-reads `REPO_INIT_STAGE_ENABLED` immediately before target writes
-and before recording evidence. A missing App, unreadable variable, or value
-other than `true` stops the job.
+The dedicated App installation is limited to this repository with Variables
+read and mandatory Metadata read; it has no deploy or release write permissions.
+Artifact verification and owner adapters use the separate job token described
+above. The adapter must obtain its own qualified opt-in evidence; the reader
+step does not pass its App token to the adapter or make authorization checks
+atomic. The stage job mints a fresh reader token after approval and queueing and
+re-reads `REPO_INIT_STAGE_ENABLED` immediately before target writes and before
+recording evidence. A missing App, unreadable variable, or value other than
+`true` stops the job.
 
 The environment owner must verify that the App installation is limited to the
 named repository and to the approved read-only permissions, and must check the

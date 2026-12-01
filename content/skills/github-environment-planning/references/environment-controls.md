@@ -71,8 +71,9 @@ job names, or a latest artifact as authorization.
   the additional read access needed for verification.
 
 A repo-scoped metadata App provides read-only preflight access. Its installation
-is limited to the named repository and the approved permissions, including
-Variables read and only other necessary read scopes. Reserve
+is limited to the named repository, Variables read and mandatory Metadata read.
+Use a separately reviewed reader for other necessary access; the token action
+can inherit the App installation's permissions. Reserve
 `REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY` for its repository-scoped key and verify
 that organization, repository and environment scopes cannot shadow it. Record
 `REPO_INIT_PREFLIGHT_APP_ID`, key ownership and rotations. Mint a short-lived
@@ -84,7 +85,9 @@ or environment variables and the merged `vars` context do not prove that the
 repository flag is set. Re-read with the fresh token before credential use or
 the first target write, and before recording evidence when applicable. A
 revoked flag or unreadable state blocks the write. The independent release
-protection rule also verifies the live flag before approval.
+protection rule also verifies the live flag before approval. These reads do
+not prevent an authorization change between a check and a write; independently
+enforced authorization-change controls remain required.
 
 ## Release-key protection rule
 
