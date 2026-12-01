@@ -35,7 +35,10 @@ it is never overwritten automatically.
 The selector output describes every declared lane. Each matrix cell writes a
 completion record only after its commands pass. The reusable workflow collects
 records for the current run attempt and reports one explicit verdict. The gate
-validates the selector and lane results from its direct dependencies. A partial
+validates the selector and lane results from its direct dependencies, including
+the exact planned cell list in each successful verdict. Singleton lanes also
+report their one verified cell. Older verdict producers must be updated; their
+verdicts lack the cell list and fail closed. A partial
 rerun that retains prior-attempt evidence requires **Re-run all jobs**.
 The example rechecks the checkout after the command and before recording the
 cell. These checks detect a changed final HEAD, but do not prove which source

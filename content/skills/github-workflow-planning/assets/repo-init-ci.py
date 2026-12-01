@@ -307,6 +307,8 @@ def index(args):
 
 
 def matrix_verdict(args):
+    # A failed revalidation must not leave an earlier passing verdict behind.
+    Path(args.output).unlink(missing_ok=True)
     cells = json.loads(args.cells)
     if not isinstance(cells, list) or not cells or len(set(cells)) != len(cells) or not all(isinstance(x, str) and x for x in cells):
         fail("Invalid expected cells")
@@ -323,7 +325,7 @@ def matrix_verdict(args):
         duplicate = sorted({cell for cell in records if records.count(cell) > 1}, key=str)
         fail(f"Invalid cell evidence for {args.lane}: missing={missing}, duplicate={duplicate}, "
              f"unexpected={unexpected}. Re-run all jobs.")
-    result = {"lane": args.lane, **identity(args), "result": "success"}
+    result = {"lane": args.lane, **identity(args), "cells": cells, "result": "success"}
     Path(args.output).write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
@@ -360,6 +362,8 @@ def gate(args):
         verify_identity(verdict, identity(args))
         if verdict.get("lane") != lane["id"] or verdict.get("result") != "success":
             fail(f"Invalid verdict for {lane['id']}")
+        if verdict.get("cells") != decision["cells"]:
+            fail(f"Verdict cells do not match the planned cells for {lane['id']}. Re-run all jobs.")
     print("All expected lanes passed.")
 
 
