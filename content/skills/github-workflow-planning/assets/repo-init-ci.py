@@ -167,17 +167,17 @@ def check_wiring(args):
         fail(f"Caller is missing required workflow events: {', '.join(missing_events)}")
     # A workflow-level PR path filter can prevent the caller and gate from
     # reporting at all. Path selection belongs in the lane selector instead.
-    if isinstance(triggers, dict) and "pull_request" in triggers:
-        pr = triggers["pull_request"]
-        if pr is not None and not isinstance(pr, dict):
-            fail("Caller has invalid pull_request configuration")
-        if isinstance(pr, dict) and ("paths" in pr or "paths-ignore" in pr):
-            fail("Caller pull_request must not use workflow-level path filters")
-        if isinstance(pr, dict) and "types" in pr:
-            types = pr["types"]
-            if (not isinstance(types, list) or not all(isinstance(value, str) for value in types)
-                    or not {"opened", "synchronize", "reopened"}.issubset(types)):
-                fail("Caller pull_request types must include opened, synchronize, and reopened")
+    if not isinstance(triggers, dict):
+        fail("Caller pull_request types must include opened, synchronize, reopened, and edited")
+    pr = triggers["pull_request"]
+    if pr is not None and not isinstance(pr, dict):
+        fail("Caller has invalid pull_request configuration")
+    if isinstance(pr, dict) and ("paths" in pr or "paths-ignore" in pr):
+        fail("Caller pull_request must not use workflow-level path filters")
+    types = pr.get("types") if isinstance(pr, dict) else None
+    if (not isinstance(types, list) or not all(isinstance(value, str) for value in types)
+            or not {"opened", "synchronize", "reopened", "edited"}.issubset(types)):
+        fail("Caller pull_request types must include opened, synchronize, reopened, and edited")
     if isinstance(triggers, dict):
         for event in ("push", "pull_request"):
             config = triggers[event]
