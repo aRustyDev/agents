@@ -113,5 +113,72 @@ class DeploymentControllerTests(unittest.TestCase):
                 self.assertFalse(marker.exists())
 
 
+    def test_verifier_checkout_change_stops_before_ready_or_handoff_guard(self):
+        for role in ("preview", "dev", "prod"):
+            for step in ("Verify activation, target, policy and artifact",
+                         "Recheck eligibility after approval and queue"):
+                for drift in (False, True):
+                    with self.subTest(role=role, step=step, drift=drift), tempfile.TemporaryDirectory() as directory:
+                        root = Path(directory)
+                        bindir = root / "bin"
+                        bindir.mkdir()
+                        (bindir / "git").write_text('#!/bin/sh\ncat "$HEAD_FILE"\n')
+                        (bindir / "git").chmod(0o755)
+                        (bindir / "gh").write_text('#!/bin/sh\nprintf "true\\n"\n')
+                        (bindir / "gh").chmod(0o755)
+                        scripts = root / ".github" / "scripts"
+                        owner = scripts / "repo-init"
+                        owner.mkdir(parents=True)
+                        (owner / f"verify-{role}.sh").write_text(
+                            'echo verified >> "$CALLS"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
+                        (scripts / "repo-init-deploy.py").write_text(
+                            'import os\nfrom pathlib import Path\n'
+                            'Path(os.environ["CALLS"]).open("a").write("guard\\n")\n')
+                        head = root / "head"
+                        head.write_text("a" * 40 + "\n")
+                        calls = root / "calls"
+                        output = root / "github-output"
+                        env = {**os.environ, "PATH": str(bindir) + os.pathsep + os.environ["PATH"],
+                               "GITHUB_SHA": "a" * 40, "GITHUB_REPOSITORY": "fixture/repo",
+                               "HEAD_FILE": str(head), "NEXT_SHA": ("b" if drift else "a") * 40,
+                               "CALLS": str(calls), "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output)}
+                        result = subprocess.run(["bash", "-c", script_for(WORKFLOWS / f"deploy-{role}.yml", step)],
+                                                cwd=root, env=env, text=True, capture_output=True)
+                        self.assertEqual(result.returncode == 0, not drift, result.stderr)
+                        self.assertEqual(calls.read_text().splitlines(),
+                                         ["verified"] if drift or step.startswith("Verify") else ["verified", "guard"])
+                        if step.startswith("Verify"):
+                            self.assertEqual(output.exists(), not drift)
+                            if not drift:
+                                self.assertIn("ready=true", output.read_text())
+
+    def test_deployer_checkout_change_fails_job_after_target_write(self):
+        for role in ("preview", "dev", "prod"):
+            for drift in (False, True):
+                with self.subTest(role=role, drift=drift), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    bindir = root / "bin"
+                    bindir.mkdir()
+                    (bindir / "git").write_text('#!/bin/sh\ncat "$HEAD_FILE"\n')
+                    (bindir / "git").chmod(0o755)
+                    owner = root / ".github" / "scripts" / "repo-init"
+                    owner.mkdir(parents=True)
+                    (owner / f"deploy-{role}.sh").write_text(
+                        'echo deployed > "$MARKER"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
+                    head = root / "head"
+                    head.write_text("a" * 40 + "\n")
+                    marker = root / "deployed"
+                    env = {**os.environ, "PATH": str(bindir) + os.pathsep + os.environ["PATH"],
+                           "GITHUB_SHA": "a" * 40, "HEAD_FILE": str(head),
+                           "NEXT_SHA": ("b" if drift else "a") * 40, "RUNNER_TEMP": str(root),
+                           "MARKER": str(marker)}
+                    self.prepare_handoff(root, role, env)
+                    result = subprocess.run(["bash", "-c", script_for(WORKFLOWS / f"deploy-{role}.yml",
+                                             "Deploy verified artifact")], cwd=root, env=env,
+                                            text=True, capture_output=True)
+                    self.assertEqual(result.returncode == 0, not drift, result.stderr)
+                    self.assertTrue(marker.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
