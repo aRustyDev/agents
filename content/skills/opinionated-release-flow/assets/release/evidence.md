@@ -222,4 +222,9 @@ The [GitHub CLI release verifier](https://cli.github.com/manual/gh_release_verif
 checks the signed release attestation; its
 [asset verifier](https://cli.github.com/manual/gh_release_verify-asset) checks
 individual file bytes against that release. The CLI, its configuration and
-trust roots must themselves be pinned and reviewed.
+trust roots must themselves be pinned and reviewed. The publication verifier
+snapshots and rechecks witness records around release verification; these reads
+remain non-atomic. It does not yet implement the approved bounded retry for a
+delayed release attestation: generic CLI errors do not distinguish absence from
+transport or authorization failure. Until a separately qualified absence check
+is available, an unavailable attestation denies completion.

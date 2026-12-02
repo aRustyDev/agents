@@ -125,6 +125,73 @@ class ReleaseVerificationTests(unittest.TestCase):
             with self.assertRaises(verify.VerificationError):
                 callback(self.pair, 7)
 
+    def test_callback_snapshots_mutable_witness_records(self):
+        for which in ('tag', 'release'):
+            with self.subTest(which=which):
+                self.setUp()
+                # Model an authority that returns its own mutable object.
+                self.fixture.witness.read = lambda key: self.fixture.witness.values.get(key)
+                self.fixture.release_witness.read = lambda key: self.fixture.release_witness.values.get(key)
+                callback = verify.publication_verifier(self.policy, self.client, token='fixture-token',
+                    tag_witness=self.fixture.witness, release_witness=self.fixture.release_witness)
+                def change(*_args, **_kwargs):
+                    if which == 'tag':
+                        self.fixture.witness.values['100:v1.2.3']['sha'] = '2' * 40
+                    else:
+                        self.fixture.release_witness.values['100:v1.2.3']['release_id'] = 8
+                    return True
+                with mock.patch.object(verify, 'verify_release', side_effect=change):
+                    with self.assertRaises(verify.VerificationError):
+                        callback(self.pair, 7)
+
+    def test_callback_rejects_boolean_release_id_after_verification(self):
+        self.fixture.release_witness.values['100:v1.2.3']['release_id'] = 1
+        self.fixture.release_witness.read = lambda key: self.fixture.release_witness.values.get(key)
+        policy = dataclasses.replace(self.policy, release_id=1)
+        callback = verify.publication_verifier(policy, self.client, token='fixture-token',
+            tag_witness=self.fixture.witness, release_witness=self.fixture.release_witness)
+        def change(*_args, **_kwargs):
+            self.fixture.release_witness.values['100:v1.2.3']['release_id'] = True
+            return True
+        with mock.patch.object(verify, 'verify_release', side_effect=change):
+            with self.assertRaises(verify.VerificationError):
+                callback(self.pair, 1)
+
+    def test_publisher_uses_real_release_verifier_and_rejects_witness_drift(self):
+        for drift in (False, True):
+            with self.subTest(drift=drift):
+                self.setUp()
+                # Start a new fake publisher rather than reusing setUp's published release.
+                self.fixture = publisher_fixtures.PublishTests()
+                self.fixture.setUp()
+                self.client = self.fixture.api
+                self.client.path = '/repos/owner/repo'
+                self.client.repository_id = 100
+                self.fixture.release_witness.read = lambda key: self.fixture.release_witness.values.get(key)
+                callback = verify.publication_verifier(self.policy, self.client, token='fixture-token',
+                    tag_witness=self.fixture.witness, release_witness=self.fixture.release_witness)
+                def execute(argv, *, env, cwd):
+                    result = self.execute(argv, env=env, cwd=cwd)
+                    if drift and argv[1:3] == ['release', 'verify-asset']:
+                        self.fixture.release_witness.values['100:v1.2.3']['release_id'] = 8
+                    return result
+                with mock.patch.object(verify, '_execute', side_effect=execute):
+                    if drift:
+                        with self.assertRaises(publisher_fixtures.publisher.PublishError):
+                            self.fixture.run_publish(verify_publication=callback,
+                                                     pair_verifier=lambda *_: self.pair)
+                    else:
+                        result = self.fixture.run_publish(verify_publication=callback,
+                                                          pair_verifier=lambda *_: self.pair)
+                        self.assertEqual(result['source_sha'], self.fixture.squash['source_sha'])
+                self.assertEqual(self.client.writes, ['create-tag-object', 'create-tag-ref', 'create-draft',
+                    'upload-asset', 'upload-asset', 'publish'])
+                # Drift is detected after publication; the immutable write cannot be undone.
+                self.assertFalse(self.client.releases_by_id[7]['draft'])
+                self.assertTrue(self.client.releases_by_id[7]['immutable'])
+                self.assertEqual(self.fixture.release_witness.values['100:v1.2.3']['release_id'],
+                                 8 if drift else 7)
+
     def test_mutable_or_changed_github_state_blocks_before_gh(self):
         changes = [
             lambda: self.client.releases_by_id[7].update(immutable=False),

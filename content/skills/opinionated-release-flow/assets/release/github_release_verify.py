@@ -312,27 +312,36 @@ def publication_verifier(policy, client, *, token, tag_witness, release_witness)
     _require(isinstance(policy, VerificationPolicy)
              and callable(getattr(tag_witness, 'read', None))
              and callable(getattr(release_witness, 'read', None)))
+
+    def snapshot_tag(value):
+        _require(type(value) is dict and set(value) == {'sha', 'message', 'phase'}
+                 and all(type(value[key]) is str for key in value)
+                 and value['phase'] == 'sealed' and receipt._match(receipt._HEX40, value['sha']))
+        return dict(value)
+
+    def snapshot_release(value):
+        _require(type(value) is dict and set(value) == {'release_id', 'tag_object_sha', 'tag_message'}
+                 and type(value['release_id']) is int and 0 < value['release_id'] <= receipt.MAX_ID
+                 and type(value['tag_object_sha']) is str and type(value['tag_message']) is str)
+        return dict(value)
+
     def verify(pair, release_id):
         try:
             _require(isinstance(pair, release_pair.VerifiedPair)
                      and type(policy.repository_id) is int and policy.repository_id > 0
                      and receipt._match(receipt._VERSION, policy.tag) and len(policy.tag) <= 64)
             key = str(policy.repository_id) + ':' + policy.tag
-            tag = tag_witness.read(key)
-            release = release_witness.read(key)
-            _require(type(tag) is dict and set(tag) == {'sha', 'message', 'phase'}
-                     and tag['phase'] == 'sealed' and receipt._match(receipt._HEX40, tag['sha'])
-                     and type(tag['message']) is str and type(release) is dict
-                     and set(release) == {'release_id', 'tag_object_sha', 'tag_message'}
-                     and type(release['release_id']) is int and 0 < release['release_id'] <= receipt.MAX_ID
-                     and release['tag_object_sha'] == tag['sha'] and release['tag_message'] == tag['message']
+            tag = snapshot_tag(tag_witness.read(key))
+            release = snapshot_release(release_witness.read(key))
+            _require(release['tag_object_sha'] == tag['sha'] and release['tag_message'] == tag['message']
                      and type(release_id) is int and release_id == release['release_id']
                      and (policy.release_id is None or (type(policy.release_id) is int
                                                         and policy.release_id == release['release_id']))
                      and (policy.tag_object_sha is None or policy.tag_object_sha == tag['sha']))
             pinned = dataclass_replace(policy, release_id=release['release_id'], tag_object_sha=tag['sha'])
             _require(verify_release(pinned, client, pair, release_id, token=token) is True)
-            _require(tag_witness.read(key) == tag and release_witness.read(key) == release)
+            _require(snapshot_tag(tag_witness.read(key)) == tag
+                     and snapshot_release(release_witness.read(key)) == release)
             return True
         except Exception:
             raise VerificationError('Release witness or readback is not verified') from None
