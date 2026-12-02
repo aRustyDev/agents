@@ -3,6 +3,7 @@ from dataclasses import replace
 import hashlib
 from pathlib import Path
 import sys
+import traceback
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release'))
@@ -100,6 +101,60 @@ class ReleasePairTests(unittest.TestCase):
                         self.run_pair(**{name: callback})
         with self.assertRaises(release_pair.PairDenied):
             self.run_pair(verify_target=lambda *_: (_ for _ in ()).throw(OSError('unavailable')))
+
+    def test_ambient_exception_does_not_leak_on_false_control_result(self):
+        sentinel = 'synthetic-ambient-secret'
+        def fail(*_):
+            return False
+        for name in ('verify_signature', 'verify_provenance', 'verify_target', 'verify_merge'):
+            with self.subTest(name=name):
+                try:
+                    raise ValueError(sentinel)
+                except ValueError:
+                    try:
+                        self.run_pair(**{name: fail})
+                    except release_pair.PairDenied as exc:
+                        self.assertTrue(exc.__suppress_context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
+
+    def test_ambient_exception_does_not_leak_through_callback_denial(self):
+        sentinel = 'synthetic-ambient-secret'
+        def fail(*_):
+            raise OSError('synthetic-callback-failure')
+        for name in ('verify_signature', 'verify_provenance', 'verify_target', 'verify_merge'):
+            with self.subTest(name=name):
+                try:
+                    raise ValueError(sentinel)
+                except ValueError:
+                    try:
+                        self.run_pair(**{name: fail})
+                    except release_pair.PairDenied as exc:
+                        self.assertIsNone(exc.__cause__)
+                        self.assertTrue(exc.__suppress_context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
+
+    def test_callback_errors_do_not_leak_through_denial_traceback(self):
+        sentinel = 'synthetic-secret-from-callback'
+        for name in ('verify_signature', 'verify_provenance', 'verify_target', 'verify_merge'):
+            for error_type in (OSError, release_pair.PairDenied):
+                def fail(*_):
+                    try:
+                        raise ValueError(sentinel + '-inner')
+                    except ValueError as error:
+                        raise error_type(sentinel + '-outer') from error
+                with self.subTest(name=name, error_type=error_type):
+                    try:
+                        self.run_pair(**{name: fail})
+                    except release_pair.PairDenied as exc:
+                        self.assertIsNone(exc.__cause__)
+                        self.assertIsNone(exc.__context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
 
     def test_unverified_sibling_receipt_or_target_is_not_accepted(self):
         for name in ('verify_signature', 'verify_provenance', 'verify_target'):

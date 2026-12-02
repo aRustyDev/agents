@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import traceback
 import unittest
 
 
@@ -128,6 +129,72 @@ class ReceiptFromAuthorizationTests(unittest.TestCase):
         controls['verify_target_observation'] = lambda *_: (_ for _ in ()).throw(OSError('unavailable'))
         with self.assertRaises(builder.ReceiptBuildDenied):
             builder.build_receipt(auth, self.stage, target, integration, **controls)
+
+    def test_ambient_exception_does_not_leak_on_false_control_result(self):
+        auth = self.authorize()
+        target, integration = self.evidence(self.record['source_sha'])
+        sentinel = 'synthetic-ambient-secret'
+        def fail(*_):
+            return False
+        for name in self.controls(auth, target, integration):
+            with self.subTest(name=name):
+                controls = self.controls(auth, target, integration)
+                controls[name] = fail
+                try:
+                    raise ValueError(sentinel)
+                except ValueError:
+                    try:
+                        builder.build_receipt(auth, self.stage, target, integration, **controls)
+                    except builder.ReceiptBuildDenied as exc:
+                        self.assertTrue(exc.__suppress_context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
+
+    def test_ambient_exception_does_not_leak_through_callback_denial(self):
+        auth = self.authorize()
+        target, integration = self.evidence(self.record['source_sha'])
+        sentinel = 'synthetic-ambient-secret'
+        def fail(*_):
+            raise OSError('synthetic-callback-failure')
+        for name in self.controls(auth, target, integration):
+            with self.subTest(name=name):
+                controls = self.controls(auth, target, integration)
+                controls[name] = fail
+                try:
+                    raise ValueError(sentinel)
+                except ValueError:
+                    try:
+                        builder.build_receipt(auth, self.stage, target, integration, **controls)
+                    except builder.ReceiptBuildDenied as exc:
+                        self.assertIsNone(exc.__cause__)
+                        self.assertTrue(exc.__suppress_context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
+
+    def test_callback_errors_do_not_leak_through_denial_traceback(self):
+        auth = self.authorize()
+        target, integration = self.evidence(self.record['source_sha'])
+        sentinel = 'synthetic-secret-from-callback'
+        for name in self.controls(auth, target, integration):
+            for error_type in (OSError, builder.ReceiptBuildDenied):
+                def fail(*_):
+                    try:
+                        raise ValueError(sentinel + '-inner')
+                    except ValueError as error:
+                        raise error_type(sentinel + '-outer') from error
+                controls = self.controls(auth, target, integration)
+                controls[name] = fail
+                with self.subTest(name=name, error_type=error_type):
+                    try:
+                        builder.build_receipt(auth, self.stage, target, integration, **controls)
+                    except builder.ReceiptBuildDenied as exc:
+                        self.assertIsNone(exc.__cause__)
+                        self.assertIsNone(exc.__context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
 
     def test_exact_target_and_integration_bytes_are_bound_to_receipt(self):
         auth = self.authorize()

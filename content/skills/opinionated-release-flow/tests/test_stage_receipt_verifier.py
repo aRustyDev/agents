@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 from types import SimpleNamespace
 import unittest
 
@@ -166,6 +167,79 @@ class StageReceiptVerifierTests(unittest.TestCase):
         self.jobs = [self.job, copy.deepcopy(self.job)]
         with self.assertRaises(verifier.StageReceiptDenied):
             self.verify()
+
+    def test_hostile_lookup_result_cannot_leak_during_attempt_validation(self):
+        sentinel = 'synthetic-secret-from-observation'
+        for error_type in (OSError, verifier.StageReceiptDenied):
+            class HostileRun(dict):
+                def get(self, key, default=None):
+                    raise error_type(sentinel)
+            def lookup(expected):
+                observed = self.lookup(expected)
+                return job_witness.AttemptObservation(HostileRun(observed.run), observed.listing)
+            with self.subTest(error_type=error_type):
+                try:
+                    self.verify(lookup_completed_attempt=lookup)
+                except verifier.StageReceiptDenied as exc:
+                    self.assertIsNone(exc.__cause__)
+                    self.assertIsNone(exc.__context__)
+                    self.assertNotIn(sentinel, traceback.format_exc())
+                else:
+                    self.fail('Expected denial')
+
+    def test_ambient_exception_does_not_leak_on_false_control_result(self):
+        sentinel = 'synthetic-ambient-secret'
+        def fail(*_):
+            return False
+        for name in ('lookup_completed_attempt', 'verify_provenance', 'verify_target'):
+            with self.subTest(name=name):
+                try:
+                    raise ValueError(sentinel)
+                except ValueError:
+                    try:
+                        self.verify(**{name: fail})
+                    except verifier.StageReceiptDenied as exc:
+                        self.assertTrue(exc.__suppress_context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
+
+    def test_ambient_exception_does_not_leak_through_callback_denial(self):
+        sentinel = 'synthetic-ambient-secret'
+        def fail(*_):
+            raise OSError('synthetic-callback-failure')
+        for name in ('lookup_completed_attempt', 'verify_provenance', 'verify_target'):
+            with self.subTest(name=name):
+                try:
+                    raise ValueError(sentinel)
+                except ValueError:
+                    try:
+                        self.verify(**{name: fail})
+                    except verifier.StageReceiptDenied as exc:
+                        self.assertIsNone(exc.__cause__)
+                        self.assertTrue(exc.__suppress_context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
+
+    def test_callback_errors_do_not_leak_through_denial_traceback(self):
+        sentinel = 'synthetic-secret-from-callback'
+        for name in ('lookup_completed_attempt', 'verify_provenance', 'verify_target'):
+            for error_type in (OSError, verifier.StageReceiptDenied):
+                def fail(*_):
+                    try:
+                        raise ValueError(sentinel + '-inner')
+                    except ValueError as error:
+                        raise error_type(sentinel + '-outer') from error
+                with self.subTest(name=name, error_type=error_type):
+                    try:
+                        self.verify(**{name: fail})
+                    except verifier.StageReceiptDenied as exc:
+                        self.assertIsNone(exc.__cause__)
+                        self.assertIsNone(exc.__context__)
+                        self.assertNotIn(sentinel, traceback.format_exc())
+                    else:
+                        self.fail('Expected denial')
 
     def test_target_and_provenance_are_required_and_literal_true(self):
         for name in ('verify_target', 'verify_provenance'):

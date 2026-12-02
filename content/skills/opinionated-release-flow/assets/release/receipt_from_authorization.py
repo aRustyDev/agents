@@ -81,7 +81,7 @@ class IntegrationEvidence:
 
 
 def _deny():
-    raise ReceiptBuildDenied('Stage receipt inputs are unavailable or inconsistent')
+    raise ReceiptBuildDenied('Stage receipt inputs are unavailable or inconsistent') from None
 
 
 def _unique(pairs):
@@ -123,6 +123,15 @@ def _number(value):
             or int(value) > receipt.MAX_ID):
         _deny()
     return int(value)
+
+
+def _call_control(control, *args):
+    # Discard callback exceptions and suppress ambient traceback context.
+    try:
+        return control(*args)
+    except Exception:
+        pass
+    raise ReceiptBuildDenied('Stage receipt control unavailable') from None
 
 
 def build_receipt(authorization_bytes, stage, target, integration, *,
@@ -180,10 +189,10 @@ def build_receipt(authorization_bytes, stage, target, integration, *,
                       integration_evidence_digest='sha256:' + hashlib.sha256(integration.evidence_bytes).hexdigest())
         # Validate all structural and size invariants before trusting callbacks.
         output = receipt.encode_receipt(record)
-        if (verify_authorization(authorization_bytes) is not True
-                or verify_stage_context(stage) is not True
-                or verify_target_observation(stage, target) is not True
-                or verify_integration(stage, target, integration) is not True):
+        if (_call_control(verify_authorization, authorization_bytes) is not True
+                or _call_control(verify_stage_context, stage) is not True
+                or _call_control(verify_target_observation, stage, target) is not True
+                or _call_control(verify_integration, stage, target, integration) is not True):
             _deny()
         return output
     except ReceiptBuildDenied:

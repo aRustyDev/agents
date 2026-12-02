@@ -18,7 +18,16 @@ class StageReceiptDenied(Exception):
 
 def _require(condition):
     if not condition:
-        raise StageReceiptDenied('Stage receipt verification denied')
+        raise StageReceiptDenied('Stage receipt verification denied') from None
+
+
+def _call_control(control, *args):
+    # Discard callback exceptions and suppress ambient traceback context.
+    try:
+        return control(*args)
+    except Exception:
+        pass
+    raise StageReceiptDenied('Stage receipt control unavailable') from None
 
 
 def _completed_attempt(observation, expected, workflow_path):
@@ -98,8 +107,10 @@ def verify_stage_receipt(receipt_bytes, witness_envelope, expected, public_key, 
         digest = 'sha256:' + hashlib.sha256(receipt_bytes).hexdigest()
         _require(job_witness.verify_witness(witness_envelope, expected, digest, public_key,
                                             key_sha256=key_sha256, openssl=openssl) is True)
-        _completed_attempt(lookup_completed_attempt(expected), expected, workflow_path)
-        _require(verify_provenance(receipt_bytes) is True and verify_target(receipt_bytes) is True)
+        observation = _call_control(lookup_completed_attempt, expected)
+        _call_control(_completed_attempt, observation, expected, workflow_path)
+        _require(_call_control(verify_provenance, receipt_bytes) is True
+                 and _call_control(verify_target, receipt_bytes) is True)
         return True
     except StageReceiptDenied:
         raise

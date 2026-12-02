@@ -64,10 +64,22 @@ issuers, and absence of release-key access. A job-bound signature over claims
 alone cannot prove those facts. This adapter does not provision that verifier
 or producer witness authority. The underlying artifact verifier handles current
 PR snapshots, but this bridge supports only protected-branch push and dispatch
-jobs. Neither reconstructs a closed or superseded candidate; retaining
-authenticated H evidence through S publication remains unimplemented. Focused
-tests use synthetic CLI responses and compare one previously verified fixture
-record; they do not establish live producer qualification.
+jobs. Neither reconstructs a closed or superseded candidate. Focused tests use
+synthetic CLI responses and compare one previously verified fixture record;
+they do not establish live producer qualification.
+
+`producer_history.py` provides a retained-record primitive for supported
+producer paths. Capture reruns the completed-attempt, graph, artifact and
+attestation verifier against the exact receipt before a separate history signer
+signs its canonical manifest. The manifest binds that receipt, the full pinned
+producer-evidence digest, producer witness and witness key, and verifier/CLI
+binary digests. A later verifier checks both signatures against independently
+pinned keys and requires a separate protected history authority to verify
+honest capture, exact attempt, durable retention, freshness and H-before-S
+ordering. The signed manifest and a callback returning true are not evidence
+that those authorities exist. No storage, anti-rollback, publisher admission,
+or closed-PR H capture is supplied. Synthetic tests mock artifact transport;
+real H/S producer retention, independent custody and job graph remain blocked.
 
 The draft `verify_provenance` interface requires `reader=` with
 `GitHubAttemptReader(state='completed_success')` and its exact `credential=`

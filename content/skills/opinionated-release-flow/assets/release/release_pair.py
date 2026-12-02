@@ -59,7 +59,16 @@ class VerifiedPair:
 
 def _require(condition):
     if not condition:
-        raise PairDenied('Candidate-to-squash evidence not verified')
+        raise PairDenied('Candidate-to-squash evidence not verified') from None
+
+
+def _call_control(control, *args):
+    # Discard callback exceptions and suppress ambient traceback context.
+    try:
+        return control(*args)
+    except Exception:
+        pass
+    raise PairDenied('Candidate-to-squash control unavailable') from None
 
 
 def verify_pair(policy, candidate_bytes, squash_bytes, assets, *,
@@ -131,10 +140,10 @@ def verify_pair(policy, candidate_bytes, squash_bytes, assets, *,
         _require(actual_inventory == squash['asset_inventory']
                  and receipt.inventory_digest(actual_inventory) == squash['inventory_digest'])
         for data in (candidate_bytes, squash_bytes):
-            _require(verify_signature(data) is True)
-            _require(verify_provenance(data) is True)
-            _require(verify_target(data) is True)
-        _require(verify_merge(policy, candidate_bytes, squash_bytes) is True)
+            _require(_call_control(verify_signature, data) is True)
+            _require(_call_control(verify_provenance, data) is True)
+            _require(_call_control(verify_target, data) is True)
+        _require(_call_control(verify_merge, policy, candidate_bytes, squash_bytes) is True)
         return VerifiedPair(candidate_bytes, squash_bytes, stable_assets, squash['inventory_digest'],
                             policy.release_notes_digest, policy.final_head_sha, policy.squash_sha)
     except PairDenied:
