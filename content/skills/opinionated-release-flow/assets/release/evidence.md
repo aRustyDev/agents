@@ -83,6 +83,30 @@ independent authority is provisioned. The existing artifact verifier requires a
 completed run, so it cannot independently supply the in-progress evidence
 needed by this issuer. An independently qualified observer is still required.
 
+`github_attempt_reader.py` provides a fixed-GitHub-origin, read-only reader
+for an independently pinned stage or producer attempt. It checks the current
+and exact attempt before and after reading every job page and the reviewed
+workflow bytes. Its required credential verifier must independently authenticate
+the actual App, installation, repository-only read scope, expiry and revocation;
+listing a single repository does not prove token permissions or identity. The
+reader cannot establish an executed graph or exclude future jobs or writers.
+
+`producer_in_progress.py` is a separate producer-witness evidence callback. It
+snapshots the independently pinned #868 verifier and GitHub CLI, reuses that
+verifier's DSSE identity and CLI version checks, fetches bounded artifact bytes,
+verifies the exact bundle using `gh attestation verify`, and brackets the reads
+with the exact in-progress attempt reader and required independent graph control.
+The expected artifact and attestation identities must themselves be resolved and
+pinned independently, not accepted from the requester. The graph control must
+prove the build-to-attestation handoff, exclude competing issuers and secret
+access, and account for jobs scheduled later. Artifact metadata alone identifies
+a run, not the producing job or attempt. The pinned GitHub CLI, its TLS/trust
+roots and artifact-download redirect handling are separate trust boundaries.
+The observer changes no #868 completed-run gate and does not show the job later
+succeeded, retain H evidence or provide an admission fence. Tests exercise
+synthetic CLI output and an optional previously verified fixture attestation;
+actual in-progress artifact and attestation visibility remain unqualified.
+
 The stage owner must independently authenticate the actual target and its
 serving state during integration and preserve a trustworthy observation for
 each result. A current read after S replaces H cannot prove that H was served.
