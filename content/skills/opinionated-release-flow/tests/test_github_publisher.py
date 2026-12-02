@@ -269,6 +269,184 @@ class PublishTests(unittest.TestCase):
             self.run_publish(authorize=authorize)
         self.assertNotIn('publish', self.api.writes)
 
+    def test_tag_authority_drift_during_authorization_blocks_each_effect(self):
+        prior_writes = {
+            'create-tag-object': [],
+            'reserve-tag-object': ['create-tag-object'],
+            'create-tag-ref': ['create-tag-object'],
+            'seal-tag-object': ['create-tag-object', 'create-tag-ref'],
+            'create-draft': ['create-tag-object', 'create-tag-ref'],
+            'reserve-release-id': ['create-tag-object', 'create-tag-ref', 'create-draft'],
+            'upload-asset': ['create-tag-object', 'create-tag-ref', 'create-draft'],
+            'publish': ['create-tag-object', 'create-tag-ref', 'create-draft',
+                        'upload-asset', 'upload-asset'],
+        }
+        key = '100:v1.2.3'
+        for target, expected in prior_writes.items():
+            with self.subTest(effect=target):
+                self.setUp()
+                def authorize(effect, _pair):
+                    if effect == target:
+                        record = self.witness.values.get(key)
+                        if record is None:
+                            self.witness.values[key] = {'sha': '9' * 40, 'message': 'unexpected', 'phase': 'sealed'}
+                        else:
+                            record['sha'] = '9' * 40
+                    return True
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=authorize)
+                self.assertEqual(self.api.writes, expected)
+
+    def test_absent_release_witness_drift_stops_before_tag_write(self):
+        def authorize(effect, _pair):
+            if effect == 'create-tag-object':
+                self.release_witness.values['100:v1.2.3'] = {'release_id': 8}
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=authorize)
+        self.assertEqual(self.api.writes, [])
+
+    def test_ref_drift_during_authorization_blocks_each_effect(self):
+        prior_writes = {
+            'create-tag-object': [],
+            'reserve-tag-object': ['create-tag-object'],
+            'create-tag-ref': ['create-tag-object'],
+            'seal-tag-object': ['create-tag-object', 'create-tag-ref'],
+            'create-draft': ['create-tag-object', 'create-tag-ref'],
+            'reserve-release-id': ['create-tag-object', 'create-tag-ref', 'create-draft'],
+            'upload-asset': ['create-tag-object', 'create-tag-ref', 'create-draft'],
+            'publish': ['create-tag-object', 'create-tag-ref', 'create-draft',
+                        'upload-asset', 'upload-asset'],
+        }
+        for target, expected in prior_writes.items():
+            with self.subTest(effect=target):
+                self.setUp()
+                def authorize(effect, _pair):
+                    if effect == target:
+                        if target in ('create-tag-object', 'reserve-tag-object', 'create-tag-ref'):
+                            self.api.refs['v1.2.3'] = {'ref': 'refs/tags/v1.2.3',
+                                                      'object': {'type': 'tag', 'sha': '1' * 40}}
+                        else:
+                            self.api.refs.pop('v1.2.3')
+                    return True
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=authorize)
+                self.assertEqual(self.api.writes, expected)
+
+    def test_release_drift_during_authorization_blocks_effect(self):
+        for target in ('create-tag-object', 'create-tag-ref', 'create-draft',
+                       'reserve-release-id', 'upload-asset', 'publish'):
+            with self.subTest(effect=target):
+                self.setUp()
+                def authorize(effect, _pair):
+                    if effect == target:
+                        if 7 not in self.api.releases_by_id:
+                            self.api.releases_by_id[7] = {'id': 7, 'tag_name': 'v1.2.3', 'name': 'v1.2.3',
+                                'body': self.notes, 'draft': True, 'prerelease': False}
+                            self.api.release_assets[7] = []
+                        else:
+                            self.api.releases_by_id[7]['body'] = 'drifted notes'
+                    return True
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=authorize)
+                corresponding_write = {'create-tag-object': 'create-tag-object',
+                    'create-tag-ref': 'create-tag-ref', 'create-draft': 'create-draft',
+                    'upload-asset': 'upload-asset', 'publish': 'publish'}.get(target)
+                if corresponding_write is not None:
+                    self.assertNotIn(corresponding_write, self.api.writes)
+                if target == 'reserve-release-id':
+                    self.assertIsNone(self.release_witness.read('100:v1.2.3'))
+
+    def test_inventory_drift_during_authorization_blocks_upload_and_publish(self):
+        for target in ('reserve-release-id', 'upload-asset', 'publish'):
+            with self.subTest(effect=target):
+                self.setUp()
+                def authorize(effect, _pair):
+                    if effect == target:
+                        self.api.release_assets[7].append({'id': 99, 'name': 'unexpected',
+                            'state': 'uploaded', 'size': 1, 'digest': 'sha256:' + '1' * 64})
+                    return True
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=authorize)
+                self.assertNotIn('publish', self.api.writes)
+                if target == 'upload-asset':
+                    self.assertNotIn('upload-asset', self.api.writes)
+                if target == 'reserve-release-id':
+                    self.assertIsNone(self.release_witness.read('100:v1.2.3'))
+
+    def test_release_drift_during_final_verification_cannot_report_success(self):
+        def verify(_pair, _rid):
+            self.api.releases_by_id[7]['body'] = 'drifted notes'
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(verify_publication=verify)
+        self.assertIn('publish', self.api.writes)
+
+    def test_release_witness_bool_id_is_not_equal_to_integer_id(self):
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=lambda effect, _pair: effect != 'publish')
+        self.api.releases_by_id[1] = self.api.releases_by_id.pop(7)
+        self.api.releases_by_id[1]['id'] = 1
+        self.api.release_assets[1] = self.api.release_assets.pop(7)
+        self.release_witness.values['100:v1.2.3']['release_id'] = 1
+        self.api.writes.clear()
+        def authorize(effect, _pair):
+            if effect == 'publish':
+                self.release_witness.values['100:v1.2.3']['release_id'] = True
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=authorize)
+        self.assertEqual(self.api.writes, [])
+        self.assertTrue(self.api.releases_by_id[1]['draft'])
+
+    def test_release_detail_bool_id_is_not_equal_to_listed_integer_id(self):
+        self.api.releases_by_id[1] = {'id': 1, 'tag_name': 'v1.2.3', 'name': 'v1.2.3',
+                                      'body': self.notes, 'draft': True, 'prerelease': False}
+        self.api.release = lambda _rid: dict(self.api.releases_by_id[1], id=True)
+        with self.assertRaises(publisher.PublishError):
+            publisher._release(self.api, 'v1.2.3', self.notes)
+
+    def test_witness_drift_during_final_verification_cannot_report_success(self):
+        def verify(_pair, _rid):
+            self.witness.values['100:v1.2.3']['phase'] = 'prepared'
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(verify_publication=verify)
+        self.assertIn('publish', self.api.writes)
+
+    def test_mutable_witness_reads_do_not_alias_frozen_retry_state(self):
+        class AliasWitness(FakeWitness):
+            def read(self, identity):
+                return self.values.get(identity)
+
+        for changed in ('tag', 'release'):
+            with self.subTest(witness=changed):
+                self.setUp()
+                self.witness, self.release_witness = AliasWitness(), AliasWitness()
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=lambda effect, _pair: effect != 'publish')
+                self.api.writes.clear()
+                def authorize(effect, _pair):
+                    if effect == 'publish':
+                        if changed == 'tag':
+                            self.witness.values['100:v1.2.3']['phase'] = 'prepared'
+                        else:
+                            self.release_witness.values['100:v1.2.3']['release_id'] = 8
+                    return True
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=authorize)
+                self.assertEqual(self.api.writes, [])
+                self.assertTrue(self.api.releases_by_id[7]['draft'])
+
+    def test_reviewed_tagger_is_snapshotted_before_callbacks(self):
+        tagger = {'name': 'Fixture', 'email': 'fixture@example.invalid', 'date': '2026-01-01T00:00:00Z'}
+        def authorize(effect, _pair):
+            if effect == 'create-tag-ref':
+                tagger['name'] = 'Changed externally'
+            return True
+        self.run_publish(tagger=tagger, authorize=authorize)
+        self.assertEqual(self.api.tags['1' * 40]['tagger']['name'], 'Fixture')
+
     def test_lost_publication_response_requires_readback_without_duplicate_write(self):
         self.api.uncertain = 'publish'
         with self.assertRaises(publisher.WriteUncertain):

@@ -204,6 +204,9 @@ in the annotated tag, reconcile partial drafts without overwriting conflicts,
 and read back the published tag, assets and release attestation. A missing or
 uncertain control blocks publication; no local parser or positive callback
 alone establishes independent custody or removes the #868 activation blockers.
+The publisher snapshots frozen witness records and rechecks them, the tag,
+draft and inventory after authorization before applicable effects. These are
+sampled reads, not an atomic fence against later or in-flight writes.
 
 `github_merge_verifier.py` provides a bounded read-only merge adapter for the
 pair. It checks the merged PR and unique S-to-PR association, GitHub's signature

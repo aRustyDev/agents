@@ -2,7 +2,7 @@
 import base64
 import contextlib
 import copy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import hashlib
 import json
 from pathlib import Path
@@ -12,6 +12,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE = ROOT / 'opinionated-release-flow'
@@ -26,8 +27,16 @@ import operation_stage_adapter
 import release_pair
 import github_publisher as publisher
 import lambda_target
+import target_history
+import producer_history
+import producer_provenance
+import producer_in_progress
+import github_attempt_reader
+import github_merge_verifier
 from test_job_witness import FakeDurableStore, b64, compact
 from test_github_publisher import FakeGitHub, FakeWitness
+import test_github_attempt_reader as attempt_fixture
+from test_github_merge_verifier import MergeTransport
 
 STAGE = ROOT / 'github-workflow-planning/assets/stage/.github/scripts/repo-init-stage.py'
 H, S = 'a' * 40, 'f' * 40
@@ -341,6 +350,152 @@ class IntegratedFixture(unittest.TestCase):
             self.make_receipt('candidate', extra_config={
                 'FileSystemConfigs': [{'Arn': 'unreviewed', 'LocalMountPath': '/mnt/extra'}]})
         self.assertEqual(self.api.writes, [])
+
+    def test_publisher_composes_signed_histories_and_merge_reader(self):
+        """Exercise real verifiers; all transports and authorities are synthetic."""
+        workflow = '.github/workflows/build.yml'
+        self.policy = replace(self.policy, candidate_producer_workflow=workflow,
+                              squash_producer_workflow=workflow)
+        producer_pins, producer_records = [], {}
+        target_pins, target_records = [], {}
+        for mode, initial in (('candidate', self.candidate), ('squash', self.squash)):
+            item = receipt.parse_receipt(initial)
+            item['producer_workflow'] = workflow
+            # The candidate controller is on the trusted branch; H is separate
+            # data. The squash producer is bound to the protected push SHA.
+            item['producer_run_sha'] = 'b' * 40 if mode == 'candidate' else '9' * 40
+            version = item['target_version']
+            target_policy = lambda_target.TargetPolicy(ARN, 'stage', version, item['bundle_sha256'])
+            observation = lambda_target.TargetObservation(
+                ARN, TARGET, 'alias-' + version, version, item['bundle_sha256'],
+                2, 'config-' + version, None)
+            target_bytes = target_history.observation_bytes(target_policy, observation)
+            target_digest = 'sha256:' + hashlib.sha256(target_bytes).hexdigest()
+            suite = witness._canonical({'schema': 'repo-init.target-integration.v1',
+                'observation_digest': target_digest,
+                'cases': [{'name': name, 'result': 'success', 'executed_version': version,
+                           'response_sha256': hashlib.sha256(name.encode()).hexdigest()}
+                          for name in ('health', 'identity')]})
+            item['target_observation_digest'] = target_digest
+            item['integration_evidence_digest'] = 'sha256:' + hashlib.sha256(suite).hexdigest()
+            raw = receipt.encode_receipt(item)
+            raw_digest = 'sha256:' + hashlib.sha256(raw).hexdigest()
+            if mode == 'candidate': self.candidate = raw
+            else: self.squash = raw
+
+            tp = target_history.Pins(raw_digest, 100, 23, mode, item['source_sha'],
+                item['stage_workflow_id'], item['stage_run_id'], item['stage_attempt'],
+                item['stage_job_id'], item['stage_check_run_id'], TARGET, version,
+                'alias-' + version, 'config-' + version, item['bundle_sha256'], ('health', 'identity'))
+            target_envelope = target_history.sign_record(raw, target_bytes, suite, tp, self.signer,
+                verify_observation=lambda *_: True, verify_integration=lambda *_: True)
+            target_pins.append(tp)
+            target_records[raw_digest] = target_history.HistoryRecord(target_envelope, target_bytes, suite)
+
+            expected = self.pin[mode]['expected']
+            stage_payload = {'type': witness.WITNESS_TYPE, 'version': 1, 'receipt_digest': raw_digest,
+                             'identity': asdict(expected), 'nonce': format(expected.run_id, '064x'), 'issued_at': 100}
+            self.proofs[mode] = {'payload': stage_payload,
+                'signature': base64.b64encode(self.signer(witness._canonical(stage_payload))).decode('ascii')}
+
+            producer_job = producer_provenance.ProducerJob(
+                'owner/repo', 100, item['producer_workflow_id'], 'owner/repo/' + workflow + '@refs/heads/main',
+                item['producer_workflow_sha'], 'refs/heads/main', item['producer_run_sha'],
+                'workflow_run' if mode == 'candidate' else 'push', item['producer_run_id'],
+                item['producer_attempt'], item['producer_job_id'], item['producer_check_run_id'], 'attest')
+            association = None
+            if mode == 'candidate':
+                association = producer_provenance.CandidateAssociation(
+                    100, 23, 100, 100, 'refs/heads/main', 'refs/heads/release/v1.2.3', H,
+                    51, '.github/workflows/observer.yml', '4' * 40, '5' * 64,
+                    'pull_request', 'observe', 52, 1, 53, 54)
+            pp = producer_provenance.Policy(producer_job, item['source_sha'], item['artifact_id'],
+                item['archive_sha256'], item['bundle_path'], item['bundle_sha256'], item['attestation_digest'],
+                'owner/repo/' + workflow, item['producer_workflow_sha'], 'https://example.invalid/predicate/v1',
+                '/tmp/synthetic-verifier', '1' * 64, '/tmp/synthetic-gh', '2' * 64,
+                self.public, self.key_sha256, association)
+            producer_payload = {'type': producer_provenance.TYPE, 'version': 1,
+                'evidence_digest': producer_provenance.evidence_digest(pp), 'identity': asdict(producer_job),
+                'nonce': 'd' * 64, 'issued_at': 100}
+            producer_envelope = {'payload': producer_payload,
+                'signature': base64.b64encode(self.signer(witness._canonical(producer_payload))).decode('ascii')}
+            credential = github_attempt_reader.ReadCredential(attempt_fixture.TOKEN, 101, 102, 1000)
+            transport = attempt_fixture.Transport(producer_job, state='completed_success')
+            reader = github_attempt_reader.GitHubAttemptReader(producer_job,
+                hashlib.sha256(attempt_fixture.WORKFLOW).hexdigest(), credential,
+                state='completed_success', verify_credential=lambda *_: True,
+                clock=lambda: 100, transport=transport)
+            ph = producer_history.Pins(raw_digest, pp)
+            # Actual attempt and signature verification runs; artifact I/O,
+            # graph and association authority are deliberately synthetic.
+            with mock.patch.object(producer_in_progress, '_verify_artifact'):
+                captured = producer_history.capture(raw, ph, witness._canonical(producer_envelope), self.signer,
+                    reader=reader, credential=credential, verify_execution_graph=lambda *_: True,
+                    verify_candidate_association=lambda *_: True, openssl=self.openssl)
+            producer_pins.append(ph)
+            producer_records[raw_digest] = captured
+
+        self.provenance = producer_history.HistoryVerifier(tuple(producer_pins), self.public,
+            key_sha256=self.key_sha256, load_record=producer_records.__getitem__,
+            verify_history=lambda pins, raw, record: producer_records.get(pins.receipt_digest) == record,
+            openssl=self.openssl)
+        self.target = target_history.HistoryVerifier(tuple(target_pins), self.public,
+            key_sha256=self.key_sha256, load_record=target_records.__getitem__,
+            verify_history=lambda pins, raw, record: target_records.get(pins.receipt_digest) == record,
+            openssl=self.openssl)
+
+        merge_pins = github_merge_verifier.MergePins('owner/repo', 100, 23, 501, 'refs/heads/main',
+            'refs/heads/release/v1.2.3', H, S, 777, 1, '8' * 40, '9' * 40)
+        merge_job = witness.ExpectedJob('owner/repo', 100, 43,
+            'owner/repo/' + workflow + '@refs/heads/main', 'c' * 40,
+            'refs/heads/main', '9' * 40, 'push', 777, 1, 45, 46, 'build', 'stage')
+        credential = github_attempt_reader.ReadCredential(attempt_fixture.TOKEN, 101, 102, 1000)
+        merge_transport = MergeTransport(merge_job, merge_pins)
+        merge_reader = github_attempt_reader.GitHubAttemptReader(merge_job,
+            hashlib.sha256(attempt_fixture.WORKFLOW).hexdigest(), credential,
+            state='in_progress', verify_credential=lambda *_: True, clock=lambda: 100,
+            transport=merge_transport)
+        self.merged = github_merge_verifier.GitHubMergeVerifier(
+            merge_pins, merge_reader, verify_authority=lambda *_: True)
+
+        # Substituting either historical record denies the pair before writes.
+        def assert_no_writes():
+            self.assertEqual(self.api.writes, [])
+            self.assertEqual(self.tag_witness.values, {})
+            self.assertEqual(self.release_witness.values, {})
+
+        h, s = (p.receipt_digest for p in target_pins)
+        original_target = target_records[h]
+        target_records[h] = target_records[s]
+        with self.assertRaises(publisher.PublishError): self.publish()
+        assert_no_writes()
+        target_records[h] = original_target
+        h, s = (p.receipt_digest for p in producer_pins)
+        original_producer = producer_records[h]
+        producer_records[h] = producer_records[s]
+        with self.assertRaises(publisher.PublishError): self.publish()
+        assert_no_writes()
+        producer_records[h] = original_producer
+        original_stage = self.proofs['candidate']
+        self.proofs['candidate'] = self.proofs['squash']
+        with self.assertRaises(publisher.PublishError): self.publish()
+        assert_no_writes()
+        self.proofs['candidate'] = original_stage
+        def retarget(path, query, value, transport):
+            if path.endswith('/pulls/23'):
+                value['base']['ref'] = 'other'
+            return value
+        merge_transport.mutate_merge = retarget
+        with self.assertRaises(publisher.PublishError): self.publish()
+        assert_no_writes()
+        merge_transport.mutate_merge = None
+        self.assertNotEqual(receipt.parse_receipt(self.candidate)['bundle_sha256'],
+                            receipt.parse_receipt(self.squash)['bundle_sha256'])
+        self.assertNotEqual(receipt.parse_receipt(self.candidate)['source_sha'],
+                            receipt.parse_receipt(self.squash)['source_sha'])
+        self.assertEqual(self.publish()['source_sha'], S)
+        self.assertEqual(self.api.writes, ['create-tag-object', 'create-tag-ref', 'create-draft',
+                                           'upload-asset', 'publish'])
 
 
 if __name__ == '__main__':

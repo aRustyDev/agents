@@ -264,7 +264,7 @@ def _release(client, tag, notes):
     rid = found[0].get('id')
     _require(type(rid) is int and 0 < rid <= receipt.MAX_ID, 'Invalid release ID')
     value = client.release(rid)
-    _require(type(value) is dict and value.get('id') == rid and value.get('tag_name') == tag
+    _require(type(value) is dict and type(value.get('id')) is int and value['id'] == rid and value.get('tag_name') == tag
              and value.get('name') == tag and value.get('body') == notes
              and type(value.get('draft')) is bool and value.get('prerelease') is False,
              'Release identity conflicts')
@@ -310,6 +310,7 @@ def publish_stable(client, *, candidate_receipt, squash_receipt, assets, notes,
     _require(type(tagger) is dict and set(tagger) == {'name', 'email', 'date'}
              and all(isinstance(v, str) and 0 < len(v) <= 255 and '\n' not in v and '\r' not in v
                      for v in tagger.values()), 'Invalid reviewed tagger')
+    tagger = dict(tagger)
     try:
         notes_bytes = notes.encode('utf-8')
     except UnicodeError:
@@ -358,18 +359,61 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
     try:
         with writer_guard() as confirm:
             _require(callable(confirm), 'Writer guard confirmation missing')
+            frozen_record = None
             frozen_release = None
+            tag_observed = False
+            release_observed = False
 
-            def effect(name):
-                _require(confirm() is True, 'Writer exclusivity is not confirmed')
-                if frozen_release is not None:
-                    _require(release_witness.read(witness_key) == frozen_release,
+            def check_witnesses():
+                if tag_observed:
+                    current_tag = tag_witness.read(witness_key)
+                    _require((current_tag is None if frozen_record is None else
+                              type(current_tag) is dict and set(current_tag) == {'sha', 'message', 'phase'}
+                              and all(type(current_tag[key]) is str for key in current_tag)
+                              and current_tag == frozen_record),
+                             'Frozen tag authority changed')
+                if release_observed:
+                    current_release = release_witness.read(witness_key)
+                    _require((current_release is None if frozen_release is None else
+                              type(current_release) is dict
+                              and set(current_release) == {'release_id', 'tag_object_sha', 'tag_message'}
+                              and type(current_release['release_id']) is int
+                              and type(current_release['tag_object_sha']) is str
+                              and type(current_release['tag_message']) is str
+                              and current_release == frozen_release),
                              'Frozen release authority changed')
+
+            def check_remote(name, release_id, expected_assets):
+                if not tag_observed:
+                    return
+                if name in ('create-tag-object', 'reserve-tag-object', 'create-tag-ref'):
+                    _require(not _tag(client, tag, source, message, tagger, frozen_sha, missing=True),
+                             'Tag appeared before the effect')
+                else:
+                    _tag(client, tag, source, message, tagger, frozen_sha)
+                current_release = _release(client, tag, notes)
+                if name in ('create-tag-object', 'reserve-tag-object', 'create-tag-ref',
+                            'seal-tag-object', 'create-draft'):
+                    _require(current_release is None, 'Release appeared before the effect')
+                else:
+                    _require(type(release_id) is int and current_release is not None
+                             and current_release['id'] == release_id
+                             and current_release['draft'] is (name != 'verify-publication'),
+                             'Release changed before the effect')
+                    if name == 'verify-publication':
+                        _require(current_release.get('immutable') is True, 'Published release is not immutable')
+                    _require(type(expected_assets) is frozenset
+                             and _assets(client.assets(release_id), inventory) == expected_assets,
+                             'Release inventory changed before the effect')
+
+            def effect(name, release_id=None, expected_assets=None):
+                _require(confirm() is True, 'Writer exclusivity is not confirmed')
+                check_witnesses()
                 pair = check_pair()
                 _require(authorize(name, pair) is True, 'Effect authorization failed')
-                if frozen_release is not None:
-                    _require(release_witness.read(witness_key) == frozen_release,
-                             'Frozen release authority changed')
+                check_witnesses()
+                check_remote(name, release_id, expected_assets)
+                check_witnesses()
                 _require(confirm() is True, 'Writer exclusivity was lost')
                 return pair
 
@@ -381,10 +425,13 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
             _require(frozen_record is None or (type(frozen_record) is dict
                      and set(frozen_record) == {'sha', 'message', 'phase'}
                      and frozen_record['message'] == message and frozen_record['phase'] in ('prepared', 'sealed')
-                     and isinstance(frozen_record['sha'], str)
+                     and type(frozen_record['sha']) is str and type(frozen_record['message']) is str
+                     and type(frozen_record['phase']) is str
                      and re.fullmatch(r'[0-9a-f]{40}', frozen_record['sha'])), 'Invalid frozen tag record')
             _require(frozen_record is None or frozen_record['phase'] == 'sealed',
                      'Prepared tag requires independent recovery')
+            frozen_record = None if frozen_record is None else dict(frozen_record)
+            tag_observed = True
             frozen_sha = None if frozen_record is None else frozen_record['sha']
             frozen_release = release_witness.read(witness_key)
             _require(frozen_release is None or (
@@ -392,8 +439,12 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
                 and set(frozen_release) == {'release_id', 'tag_object_sha', 'tag_message'}
                 and type(frozen_release['release_id']) is int
                 and 0 < frozen_release['release_id'] <= receipt.MAX_ID
+                and type(frozen_release['tag_object_sha']) is str
+                and type(frozen_release['tag_message']) is str
                 and frozen_release['tag_object_sha'] == frozen_sha
                 and frozen_release['tag_message'] == message), 'Invalid frozen release record')
+            frozen_release = None if frozen_release is None else dict(frozen_release)
+            release_observed = True
             has_tag = _tag(client, tag, source, message, tagger, frozen_sha, missing=True)
             _require(has_tag or frozen_record is None, 'Previously sealed tag is missing')
             current = _release(client, tag, notes)
@@ -414,7 +465,7 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
                     _tag_object(client, frozen_sha, tag, source, message, tagger)
                     effect('reserve-tag-object')
                     frozen_record = {'sha': frozen_sha, 'message': message, 'phase': 'prepared'}
-                    _require(tag_witness.reserve(witness_key, frozen_record) is True
+                    _require(tag_witness.reserve(witness_key, dict(frozen_record)) is True
                              and tag_witness.read(witness_key) == frozen_record, 'Frozen tag reservation uncertain')
                 else:
                     _tag_object(client, frozen_sha, tag, source, message, tagger)
@@ -424,7 +475,7 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
                 client.create_tag_ref(tag, frozen_sha)
                 _tag(client, tag, source, message, tagger, frozen_sha)
                 effect('seal-tag-object')
-                _require(tag_witness.seal(witness_key, frozen_record) is True, 'Tag seal uncertain')
+                _require(tag_witness.seal(witness_key, dict(frozen_record)) is True, 'Tag seal uncertain')
                 frozen_record = {'sha': frozen_sha, 'message': message, 'phase': 'sealed'}
                 _require(tag_witness.read(witness_key) == frozen_record, 'Tag seal not confirmed')
             _tag(client, tag, source, message, tagger, frozen_sha)
@@ -440,10 +491,10 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
                 _require(current is not None, 'Created draft is not readable')
                 _require(current['draft'] is True, 'Created release is not a draft')
                 _require(release_witness.read(witness_key) is None, 'Release witness appeared unexpectedly')
-                effect('reserve-release-id')
+                effect('reserve-release-id', current['id'], frozenset())
                 frozen_release = {'release_id': current['id'], 'tag_object_sha': frozen_sha,
                                   'tag_message': message}
-                _require(release_witness.reserve(witness_key, frozen_release) is True
+                _require(release_witness.reserve(witness_key, dict(frozen_release)) is True
                          and release_witness.read(witness_key) == frozen_release,
                          'Release reservation uncertain')
             rid = current['id']
@@ -458,7 +509,7 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
                                  'Draft changed')
                         observed = _assets(client.assets(rid), inventory)
                         _require(item['name'] not in observed, 'Asset appeared before upload')
-                        effect('upload-asset')
+                        effect('upload-asset', rid, frozenset(observed))
                         client.upload_asset(rid, item['name'], frozen[item['name']])
                         observed = _assets(client.assets(rid), inventory)
                         _require(item['name'] in observed, 'Uploaded asset is not readable')
@@ -469,7 +520,7 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
                 _require(fresh is not None and fresh['id'] == rid and fresh['draft'] is True,
                          'Draft changed before publication')
                 _require(_assets(client.assets(rid), inventory) == set(frozen), 'Stable inventory changed')
-                effect('publish')
+                effect('publish', rid, frozenset(frozen))
                 client.publish(rid)
                 current = _release(client, tag, notes)
             _require(current is not None and current['id'] == rid and current['draft'] is False
@@ -477,8 +528,10 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
             _require(tag_witness.read(witness_key) == frozen_record, 'Frozen tag authority changed')
             _tag(client, tag, source, message, tagger, frozen_sha)
             _require(_assets(client.assets(rid), inventory) == set(frozen), 'Published inventory differs')
-            pair = effect('verify-publication')
+            pair = effect('verify-publication', rid, frozenset(frozen))
             _require(verify_publication(pair, rid) is True, 'Independent publication verification failed')
+            check_remote('verify-publication', rid, frozenset(frozen))
+            check_witnesses()
             _require(confirm() is True, 'Writer exclusivity was lost')
             return {'release_id': rid, 'tag': tag, 'source_sha': source,
                     'inventory_digest': squash['inventory_digest']}
