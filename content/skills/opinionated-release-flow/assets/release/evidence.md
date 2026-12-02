@@ -35,6 +35,25 @@ distinct from the release App key, which stays in the
 GitHub release environment. Never persist the short-lived OIDC token as a
 receipt or select trust anchors from receipt contents.
 
+`producer_provenance.py` bridges a pinned copy of #868's GitHub artifact
+verifier to the receipt's producer fields. It snapshots the verifier and GitHub
+CLI against independently supplied digests, invokes the verifier with exact
+artifact, run, attempt, source and signer pins, and compares its returned
+artifact, attestation identity and bundle bytes with the receipt. A separately
+signed **producer-purpose** witness binds those facts to an independently
+pinned producer job, without requiring that unprivileged job to enter an
+environment. A fresh complete successful attempt lookup and an independent
+executed-graph and issuance verifier are mandatory. The latter must establish
+checkout/build handoff, attestation issuance by that job, absence of competing
+issuers, and absence of release-key access. A job-bound signature over claims
+alone cannot prove those facts. This adapter does not provision that verifier
+or producer witness authority. The underlying artifact verifier handles current
+PR snapshots, but this bridge supports only protected-branch push and dispatch
+jobs. Neither reconstructs a closed or superseded candidate; retaining
+authenticated H evidence through S publication remains unimplemented. Focused
+tests mock the verifier invocation and compare one previously verified fixture
+record; they do not establish live producer qualification.
+
 The stage owner must independently authenticate the actual target and its
 serving state during integration and preserve a trustworthy observation for
 each result. A current read after S replaces H cannot prove that H was served.
