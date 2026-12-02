@@ -5,6 +5,7 @@ issuance, observer and stage evidence rather than returning requester claims.
 """
 from dataclasses import dataclass
 import re
+from typing import Optional
 from urllib.parse import quote
 from graph_evidence import JobListing
 
@@ -40,6 +41,7 @@ class OperationConfig:
     observer_workflow_path: str
     stage_workflow_id: int
     stage_max_jobs: int
+    squash_stage_workflow_id: Optional[int] = None
 
 
 class OperationVerifier:
@@ -104,18 +106,23 @@ class OperationVerifier:
                  "Authenticated App issuance is not verified")
 
     def _stage(self, github, snapshot, receipt, kind, source, assets_digest):
+        _require(kind in ('candidate', 'squash'), "Invalid stage evidence kind")
+        workflow_id = (self.config.squash_stage_workflow_id
+                       if kind == 'squash' and self.config.squash_stage_workflow_id is not None
+                       else self.config.stage_workflow_id)
+        _require(_positive(workflow_id), "Invalid configured stage workflow")
         _require(isinstance(receipt, dict) and receipt.get("kind") == kind
                  and receipt.get("source_sha") == source
                  and receipt.get("result") == "success"
                  and _positive(receipt.get("run_id")) and _positive(receipt.get("run_attempt"))
                  and _positive(receipt.get("job_id")) and _positive(receipt.get("check_run_id"))
                  and type(receipt.get("workflow_id")) is int
-                 and receipt["workflow_id"] == self.config.stage_workflow_id,
+                 and receipt["workflow_id"] == workflow_id,
                  "Stage receipt identity does not match")
         if assets_digest is not None:
             _require(receipt.get("assets_digest") == assets_digest, "Stable asset inventory differs from stage")
         run = self._run(github, receipt["run_id"], receipt["run_attempt"])
-        self._check_success(run, receipt["run_id"], receipt["run_attempt"], self.config.stage_workflow_id)
+        self._check_success(run, receipt["run_id"], receipt["run_attempt"], workflow_id)
         _require(type(run.get("head_repository", {}).get("id")) is int
                  and run["head_repository"]["id"] == self.config.repository_id
                  and run.get("head_branch") == self.config.default_branch and _sha(run.get("head_sha")),
@@ -164,7 +171,9 @@ class OperationVerifier:
         _require(all(_positive(value) for value in (cfg.repository_id, cfg.release_bot_id, cfg.release_app_id,
                                                     cfg.release_installation_id, cfg.observer_workflow_id,
                                                     cfg.stage_workflow_id, cfg.stage_max_jobs))
-                 and cfg.stage_max_jobs <= 10000, "Missing configured identities or invalid stage job limit")
+                 and cfg.stage_max_jobs <= 10000
+                 and (cfg.squash_stage_workflow_id is None or _positive(cfg.squash_stage_workflow_id)),
+                 "Missing configured identities or invalid stage job limit")
         _require(isinstance(cfg.default_branch, str) and cfg.default_branch and isinstance(cfg.release_head_ref, str)
                  and cfg.release_head_ref and cfg.observer_workflow_path.startswith(".github/workflows/"),
                  "Missing protected refs or observer workflow")

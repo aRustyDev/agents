@@ -88,14 +88,16 @@ urllib.request.build_opener = lambda *handlers: Opener()
         inventory_digest = "sha256:" + hashlib.sha256(json.dumps(
             inventory, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.record = {
-            "authorized": True, "identity_schema": "repo-init-stage/v1", "repository_id": "1", "pull_request": "10",
+            "authorized": True, "identity_schema": "repo-init-stage/v2", "repository_id": "1", "pull_request": "10",
             "mode": "candidate", "source_sha": "a" * 40, "artifact_id": "20",
             "base_repository_id": "1", "head_repository_id": "1",
             "base_ref": "refs/heads/main", "head_ref": "refs/heads/release/1.2.3",
             "final_head_sha": "a" * 40, "release_version": "v1.2.3",
             "archive_sha256": hashlib.sha256(self.archive.read_bytes()).hexdigest(),
             "producer_workflow": ".github/workflows/build.yml", "producer_workflow_id": "40",
-            "producer_check_run_id": "41", "producer_run_id": "30",
+            "producer_job_id": "42", "producer_check_run_id": "41", "producer_run_id": "30",
+            "producer_run_sha": "d" * 40, "producer_workflow_sha": "b" * 40,
+            "release_notes_digest": "sha256:" + "e" * 64,
             "producer_attempt": "1", "target": "stage",
             "bundle_path": "build-bundle.tar", "bundle_sha256": hashlib.sha256(b"test bundle").hexdigest(),
             "release_packages": ["example"], "asset_inventory": inventory, "inventory_digest": inventory_digest,
@@ -325,6 +327,15 @@ printf '\\n# drift\\n' >> .github/scripts/repo-init-stage.py
         self.assertEqual(self.operations(), ["authorize"])
         self.assertFalse((self.runner / "stage-artifact.zip").exists())
 
+    def test_candidate_notes_change_while_queued_blocks_before_download(self):
+        self.record["release_notes_digest"] = "sha256:" + "f" * 64
+        self.current.write_text(json.dumps(self.record))
+        result = self.run_step("Recheck eligibility after approval and queueing")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changed while queued", result.stderr)
+        self.assertEqual(self.operations(), ["authorize"])
+        self.assertFalse((self.runner / "stage-artifact.zip").exists())
+
     def test_failed_attestation_before_write_prevents_deploy(self):
         self.prepare()
         (self.root / "deny-attestation").touch()
@@ -348,7 +359,8 @@ printf '\\n# drift\\n' >> .github/scripts/repo-init-stage.py
 
     def test_invalid_stage_job_or_attempt_identity_prevents_deployment(self):
         for key, value in (("STAGE_CHECK_RUN_ID", ""), ("STAGE_CHECK_RUN_ID", "0"),
-                           ("STAGE_CHECK_RUN_ID", "not-a-number"), ("STAGE_RUN_ID", "31"),
+                           ("STAGE_CHECK_RUN_ID", "not-a-number"), ("STAGE_CHECK_RUN_ID", str(1 << 63)),
+                           ("STAGE_RUN_ID", "31"),
                            ("STAGE_RUN_ATTEMPT", "1"), ("STAGE_RUN_ATTEMPT", "0")):
             with self.subTest(key=key, value=value):
                 self.log.unlink(missing_ok=True)
@@ -371,6 +383,79 @@ printf '\\n# drift\\n' >> .github/scripts/repo-init-stage.py
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("changed while queued", result.stderr)
         self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize"])
+
+    def test_notes_or_producer_identity_change_before_write_cannot_deploy(self):
+        for field, changed in (("release_notes_digest", "sha256:" + "f" * 64),
+                               ("producer_job_id", "43"),
+                               ("producer_run_sha", "c" * 40),
+                               ("producer_workflow_sha", "e" * 40)):
+            with self.subTest(field=field):
+                self.log.unlink(missing_ok=True)
+                self.prepare()
+                old = self.record[field]
+                self.record[field] = changed
+                self.current.write_text(json.dumps(self.record))
+                try:
+                    result = self.run_step("Deploy and verify integration under the stage lock")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("changed while queued", result.stderr)
+                    self.assertNotIn("deploy", self.operations())
+                finally:
+                    self.record[field] = old
+                    self.current.write_text(json.dumps(self.record))
+
+    def test_unrepresentable_receipt_fields_cannot_reach_target_write(self):
+        invalid = (
+            ("release_packages", ["@scope/../escape"]),
+            ("asset_inventory", [{"name": "../escape", "size": 1, "sha256": "f" * 64}]),
+            ("producer_workflow", ".github/workflows/" + "a" * 129 + ".yml"),
+            ("target", "stage\nforeign"),
+            ("release_version", "v" + "1" * 60 + ".0.0"),
+            ("bundle_path", "C:bundle.zip"),
+            ("bundle_path", "dir/\x00bundle.zip"),
+            ("bundle_path", "a" * 1025),
+        )
+        for field, changed in invalid:
+            with self.subTest(field=field):
+                self.log.unlink(missing_ok=True)
+                self.prepare()
+                old, old_digest = self.record[field], self.record["inventory_digest"]
+                self.record[field] = changed
+                if field == "asset_inventory":
+                    data = json.dumps(changed, ensure_ascii=True, sort_keys=True,
+                                      separators=(",", ":")).encode()
+                    self.record["inventory_digest"] = "sha256:" + hashlib.sha256(data).hexdigest()
+                self.current.write_text(json.dumps(self.record))
+                try:
+                    result = self.run_step("Deploy and verify integration under the stage lock")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("deploy", self.operations())
+                finally:
+                    self.record[field], self.record["inventory_digest"] = old, old_digest
+                    self.current.write_text(json.dumps(self.record))
+
+    def test_scoped_npm_package_survives_preflight_and_queue(self):
+        self.record["release_packages"] = ["@scope/pkg"]
+        self.current.write_text(json.dumps(self.record))
+        self.env["PREVIOUS"] = json.dumps(self.record)
+        for step in ("Resolve live stage eligibility", "Recheck eligibility after approval and queueing"):
+            result = self.run_step(step)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_oversize_authorization_cannot_reach_target_write(self):
+        self.prepare()
+        self.record["asset_inventory"] = [
+            {"name": "asset%04d-" % i + "a" * 220, "size": 1, "sha256": "f" * 64}
+            for i in range(300)
+        ]
+        data = json.dumps(self.record["asset_inventory"], ensure_ascii=True, sort_keys=True,
+                          separators=(",", ":")).encode()
+        self.record["inventory_digest"] = "sha256:" + hashlib.sha256(data).hexdigest()
+        self.current.write_text(json.dumps(self.record))
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Stage authorization is too large", result.stderr)
+        self.assertNotIn("deploy", self.operations())
 
     def test_bundle_changed_during_final_authorization_cannot_deploy(self):
         self.prepare()
@@ -476,6 +561,18 @@ cat "$CURRENT_RECORD"
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("changed while queued", result.stderr)
         self.assertEqual(self.operations(), ["authorize", "verify-artifact", "authorize", "verify-artifact", "deploy", "integrate", "verify-serving", "authorize"])
+
+    def test_notes_change_during_integration_cannot_record_evidence(self):
+        self.prepare()
+        self.record["release_notes_digest"] = "sha256:" + "f" * 64
+        changed = self.root / "changed-notes.json"
+        changed.write_text(json.dumps(self.record))
+        self.env["CHANGED_RECORD"] = str(changed)
+        self.executable(self.adapters / "integrate", '#!/bin/sh\necho integrate >> "$OPERATIONS"\ncp "$CHANGED_RECORD" "$CURRENT_RECORD"\n')
+        result = self.run_step("Deploy and verify integration under the stage lock")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changed while queued", result.stderr)
+        self.assertNotIn("record-evidence", self.operations())
 
 
 if __name__ == "__main__":

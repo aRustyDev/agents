@@ -1,0 +1,439 @@
+import contextlib
+import copy
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import types
+import unittest
+from unittest import mock
+from urllib import error
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release'))
+import github_publisher as publisher
+import receipt
+from test_receipt import sample
+
+
+class FakeGitHub:
+    """Deterministic API simulator; it cannot qualify actual GitHub behavior."""
+    def __init__(self):
+        self.writes = []
+        self.refs = {}
+        self.tags = {}
+        self.releases_by_id = {}
+        self.release_assets = {}
+        self.uncertain = None
+        self.repo_id = 100
+
+    def repository(self):
+        return {'id': self.repo_id, 'owner': {'id': 101}, 'full_name': 'owner/repo'}
+
+    def ref(self, tag):
+        return copy.deepcopy(self.refs.get(tag))
+
+    def tag_object(self, sha):
+        return copy.deepcopy(self.tags[sha])
+
+    def _write(self, name):
+        self.writes.append(name)
+        if self.uncertain == name:
+            self.uncertain = None
+            raise publisher.WriteUncertain('lost response')
+
+    def create_tag_object(self, tag, source, message, tagger):
+        sha = '1' * 40
+        self.tags[sha] = {'sha': sha, 'tag': tag, 'message': message,
+                          'object': {'type': 'commit', 'sha': source}, 'tagger': copy.deepcopy(tagger)}
+        self._write('create-tag-object')
+        return {'sha': sha}
+
+    def create_tag_ref(self, tag, sha):
+        self.refs[tag] = {'ref': 'refs/tags/' + tag, 'object': {'type': 'tag', 'sha': sha}}
+        self._write('create-tag-ref')
+
+    def releases(self):
+        return copy.deepcopy(list(self.releases_by_id.values()))
+
+    def release(self, rid):
+        return copy.deepcopy(self.releases_by_id[rid])
+
+    def assets(self, rid):
+        return copy.deepcopy(self.release_assets[rid])
+
+    def create_draft(self, tag, notes):
+        self.releases_by_id[7] = {'id': 7, 'tag_name': tag, 'name': tag, 'body': notes,
+                                  'draft': True, 'prerelease': False, 'immutable': False}
+        self.release_assets[7] = []
+        self._write('create-draft')
+
+    def upload_asset(self, rid, name, data):
+        self.release_assets[rid].append({
+            'id': len(self.release_assets[rid]) + 1, 'name': name, 'state': 'uploaded',
+            'size': len(data), 'digest': 'sha256:' + hashlib.sha256(data).hexdigest()})
+        self._write('upload-asset')
+
+    def publish(self, rid):
+        self.releases_by_id[rid]['draft'] = False
+        self.releases_by_id[rid]['immutable'] = True
+        self._write('publish')
+
+
+@contextlib.contextmanager
+def fake_guard():
+    yield lambda: True
+
+
+class FakeWitness:
+    """In-memory test double; supplies no independent durability or custody."""
+    def __init__(self):
+        self.values = {}
+
+    def read(self, identity):
+        return copy.deepcopy(self.values.get(identity))
+
+    def reserve(self, identity, value):
+        if identity in self.values:
+            return False
+        self.values[identity] = copy.deepcopy(value)
+        return True
+
+    def seal(self, identity, expected):
+        if self.values.get(identity) != expected or expected['phase'] != 'prepared':
+            return False
+        self.values[identity] = dict(expected, phase='sealed')
+        return True
+
+
+class PublishTests(unittest.TestCase):
+    def setUp(self):
+        self.api = FakeGitHub()
+        self.witness = FakeWitness()
+        self.release_witness = FakeWitness()
+        self.candidate, self.squash = sample(), sample('squash')
+        self.asset_bytes = {'a.tar.gz': b'one', 'b.tar.gz': b'two'}
+        self.notes = 'Reviewed release notes\n'
+        self.squash['asset_inventory'] = [
+            {'name': name, 'size': len(value), 'sha256': hashlib.sha256(value).hexdigest()}
+            for name, value in sorted(self.asset_bytes.items())]
+        self.squash['inventory_digest'] = receipt.inventory_digest(self.squash['asset_inventory'])
+        self.squash['release_notes_digest'] = 'sha256:' + hashlib.sha256(self.notes.encode()).hexdigest()
+        self.candidate['release_notes_digest'] = self.squash['release_notes_digest']
+        self.candidate_bytes = receipt.encode_receipt(self.candidate)
+        self.squash_bytes = receipt.encode_receipt(self.squash)
+        self.calls = []
+
+    def verified(self, candidate, squash, assets):
+        self.calls.append('pair')
+        return types.SimpleNamespace(candidate_receipt=candidate, squash_receipt=squash,
+                                     final_head_sha=self.squash['final_head_sha'],
+                                     squash_sha=self.squash['source_sha'],
+                                     inventory_digest=self.squash['inventory_digest'],
+                                     assets=tuple(sorted(assets.items())))
+
+    def run_publish(self, **override):
+        opts = {'candidate_receipt': self.candidate_bytes, 'squash_receipt': self.squash_bytes,
+                'assets': self.asset_bytes, 'notes': self.notes,
+                'pair_verifier': self.verified, 'writer_guard': fake_guard,
+                'authorize': lambda _effect, _pair: True,
+                'verify_publication': lambda _pair, _rid: True,
+                'tag_witness': self.witness,
+                'release_witness': self.release_witness,
+                'tagger': {'name': 'Fixture', 'email': 'fixture@example.invalid', 'date': '2026-01-01T00:00:00Z'}}
+        opts.update(override)
+        return publisher.publish_stable(self.api, **opts)
+
+    def test_publishes_exact_stable_bytes_and_reconciles_idempotently(self):
+        result = self.run_publish()
+        self.assertEqual(result['source_sha'], self.squash['source_sha'])
+        self.assertEqual(self.api.writes, ['create-tag-object', 'create-tag-ref', 'create-draft',
+                                           'upload-asset', 'upload-asset', 'publish'])
+        self.assertGreaterEqual(self.calls.count('pair'), len(self.api.writes))
+        self.api.writes.clear()
+        self.assertEqual(self.run_publish(), result)
+        self.assertEqual(self.api.writes, [])
+
+    def test_missing_controls_and_mismatched_bytes_do_no_writes(self):
+        cases = [
+            {'pair_verifier': None}, {'writer_guard': None}, {'authorize': None},
+            {'verify_publication': None}, {'authorize': lambda _e, _p: False},
+            {'tag_witness': None},
+            {'release_witness': None},
+            {'pair_verifier': lambda *_: None}, {'notes': 'wrong notes'},
+            {'assets': {'a.tar.gz': b'bad', 'b.tar.gz': b'two'}},
+        ]
+        for case in cases:
+            with self.subTest(case=list(case)):
+                self.api = FakeGitHub()
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(**case)
+                self.assertEqual(self.api.writes, [])
+
+    def test_changed_repository_or_pair_binding_stops_before_writes(self):
+        self.api.repo_id = 101
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+        self.api = FakeGitHub()
+        self.squash['final_head_sha'] = 'b' * 40
+        self.squash_bytes = receipt.encode_receipt(self.squash)
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_existing_conflicting_draft_is_checked_before_any_tag_write(self):
+        self.api.releases_by_id[7] = {'id': 7, 'tag_name': 'v1.2.3', 'name': 'v1.2.3',
+                                      'body': 'wrong', 'draft': True, 'prerelease': False}
+        self.api.release_assets[7] = []
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_lost_guard_or_changed_pair_blocks_first_write(self):
+        calls = []
+        @contextlib.contextmanager
+        def losing_guard():
+            def confirm():
+                calls.append(1)
+                return len(calls) <= 2
+            yield confirm
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(writer_guard=losing_guard)
+        self.assertEqual(self.api.writes, [])
+
+        calls.clear()
+        def stale_pair(*args):
+            calls.append(1)
+            return self.verified(*args) if len(calls) == 1 else None
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(pair_verifier=stale_pair)
+        self.assertEqual(self.api.writes, [])
+
+    def test_lost_upload_response_requires_retry_from_readback(self):
+        self.api.uncertain = 'upload-asset'
+        with self.assertRaises(publisher.WriteUncertain):
+            self.run_publish()
+        self.assertEqual(len(self.api.release_assets[7]), 1)
+        self.api.writes.clear()
+        self.run_publish()
+        self.assertEqual(self.api.writes, ['upload-asset', 'publish'])
+        self.assertEqual(len(self.api.release_assets[7]), 2)
+
+    def test_uncertain_ref_write_stays_prepared_until_external_reconciliation(self):
+        self.api.uncertain = 'create-tag-ref'
+        with self.assertRaises(publisher.WriteUncertain):
+            self.run_publish()
+        record = self.witness.read('100:v1.2.3')
+        self.assertEqual(record['phase'], 'prepared')
+        self.api.writes.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+        # Test double models a separately reviewed resolution, not real recovery.
+        self.assertTrue(self.witness.seal('100:v1.2.3', record))
+        self.run_publish()
+        self.assertNotIn('create-tag-ref', self.api.writes)
+
+    def test_unknown_draft_after_lost_create_response_requires_reconciliation(self):
+        self.api.uncertain = 'create-draft'
+        with self.assertRaises(publisher.WriteUncertain):
+            self.run_publish()
+        self.assertIsNone(self.release_witness.read('100:v1.2.3'))
+        self.api.writes.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_witnessed_release_missing_or_replaced_blocks_without_writes(self):
+        self.run_publish()
+        self.api.writes.clear()
+        original = self.api.releases_by_id.pop(7)
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+        replacement = dict(original, id=8)
+        self.api.releases_by_id[8] = replacement
+        self.api.release_assets[8] = copy.deepcopy(self.api.release_assets[7])
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_release_witness_drift_at_publish_blocks_write(self):
+        def authorize(effect, _pair):
+            if effect == 'publish':
+                self.release_witness.values['100:v1.2.3']['release_id'] = 8
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=authorize)
+        self.assertNotIn('publish', self.api.writes)
+
+    def test_lost_publication_response_requires_readback_without_duplicate_write(self):
+        self.api.uncertain = 'publish'
+        with self.assertRaises(publisher.WriteUncertain):
+            self.run_publish()
+        self.assertFalse(self.api.releases_by_id[7]['draft'])
+        self.api.writes.clear()
+        self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_conflicting_tag_never_publishes(self):
+        self.run_publish()
+        self.api.writes.clear()
+        self.api.tags['1' * 40]['object']['sha'] = '9' * 40
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_unwitnessed_or_replaced_annotated_object_is_rejected(self):
+        self.run_publish()
+        original = self.api.tags['1' * 40]
+        replacement = copy.deepcopy(original)
+        replacement['sha'] = '2' * 40
+        replacement['tagger']['name'] = 'Different tagger'
+        self.api.tags['2' * 40] = replacement
+        self.api.refs['v1.2.3']['object']['sha'] = '2' * 40
+        self.api.writes.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+        self.api.refs['v1.2.3']['object']['sha'] = '1' * 40
+        self.witness.values.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_frozen_version_rejects_changed_inventory_even_if_tag_is_removed(self):
+        self.run_publish()
+        self.api.refs.clear()
+        self.api.releases_by_id.clear()
+        self.api.writes.clear()
+        self.asset_bytes['a.tar.gz'] = b'changed'
+        self.squash['asset_inventory'][0]['size'] = len(b'changed')
+        self.squash['asset_inventory'][0]['sha256'] = hashlib.sha256(b'changed').hexdigest()
+        self.squash['inventory_digest'] = receipt.inventory_digest(self.squash['asset_inventory'])
+        self.squash_bytes = receipt.encode_receipt(self.squash)
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_previously_sealed_tag_missing_is_not_recreated(self):
+        self.run_publish()
+        self.api.refs.clear()
+        self.api.releases_by_id.clear()
+        self.api.writes.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_unexpected_asset_never_publishes(self):
+        self.api = FakeGitHub()
+        self.witness = FakeWitness()
+        self.release_witness = FakeWitness()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=lambda effect, _pair: effect != 'upload-asset')
+        self.api.release_assets[7].append({'id': 10, 'name': 'unexpected', 'state': 'uploaded',
+                                            'size': 1, 'digest': 'sha256:' + '1' * 64})
+        self.api.writes.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+    def test_no_publish_after_live_authorization_revoked(self):
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=lambda effect, _pair: effect != 'publish')
+        self.assertNotIn('publish', self.api.writes)
+        self.assertTrue(self.api.releases_by_id[7]['draft'])
+
+    def test_nonimmutable_or_unverified_publication_cannot_succeed(self):
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(verify_publication=lambda _pair, _rid: False)
+        self.assertIn('publish', self.api.writes)
+        self.api.releases_by_id[7]['immutable'] = False
+        self.api.writes.clear()
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish()
+        self.assertEqual(self.api.writes, [])
+
+
+class ClientTests(unittest.TestCase):
+    def test_client_disables_ambient_proxies(self):
+        with mock.patch.dict(os.environ, {'HTTPS_PROXY': 'http://untrusted.invalid:8080'}):
+            with mock.patch.object(publisher.request, 'build_opener') as build:
+                publisher.GitHubReleaseClient('owner', 'repo', 'fake-token', repository_id=100)
+        handlers = build.call_args.args
+        self.assertIsInstance(handlers[0], publisher.request.ProxyHandler)
+        self.assertEqual(handlers[0].proxies, {})
+        self.assertIsInstance(handlers[1], publisher._NoRedirect)
+
+    def test_short_page_next_link_is_followed_and_terminal_probe_is_required(self):
+        client = publisher.GitHubReleaseClient('owner', 'repo', 'fake-token', repository_id=100)
+        path = 'https://api.github.com/repos/owner/repo/releases'
+        pages = [([{'id': 1}], f'<{path}?page=2&per_page=100>; rel="next"'),
+                 ([{'id': 2}], None), ([], None)]
+        with mock.patch.object(client, '_call', side_effect=pages) as call:
+            self.assertEqual(client.releases(), [{'id': 1}, {'id': 2}])
+            self.assertEqual(call.call_count, 3)
+
+    def test_numeric_repository_links_and_empty_final_page(self):
+        client = publisher.GitHubReleaseClient('owner', 'repo', 'fake-token', repository_id=100)
+        path = 'https://api.github.com/repositories/100/releases'
+        url = lambda page: f'<{path}?per_page=100&page={page}>'
+        pages = [([{'id': 1}], f'{url(2)}; rel="next", {url(2)}; rel="last"'),
+                 ([{'id': 2}], f'{url(1)}; rel="prev", {url(1)}; rel="first"'),
+                 ([], f'{url(2)}; rel="prev", {url(2)}; rel="last", {url(1)}; rel="first"')]
+        with mock.patch.object(client, '_call', side_effect=pages):
+            self.assertEqual(client.releases(), [{'id': 1}, {'id': 2}])
+
+    def test_pagination_rejects_foreign_duplicate_and_missing_links(self):
+        client = publisher.GitHubReleaseClient('owner', 'repo', 'fake-token', repository_id=100)
+        good = 'https://api.github.com/repos/owner/repo/releases?page=2&per_page=100'
+        cases = [
+            [([{'id': 1}], '<https://evil.invalid/repos/owner/repo/releases?page=2&per_page=100>; rel="next"')],
+            [([{'id': 1}], '<https://api.github.com/repositories/101/releases?page=2&per_page=100>; rel="next"')],
+            [([{'id': 1}], f'<{good}>; rel="next", <{good}>; rel="next"')],
+            [([{'id': 1}], f'<{good}>; rel="next"'), ([{'id': 1}], None)],
+            [([{'id': 1}], None), ([{'id': 2}], None)],
+        ]
+        for pages in cases:
+            with self.subTest(pages=pages), mock.patch.object(client, '_call', side_effect=pages):
+                with self.assertRaises(publisher.PublishError):
+                    client.releases()
+
+    def test_upload_uses_fixed_origin_and_never_a_server_url(self):
+        class Response:
+            status = 201
+            def __enter__(self):
+                return self
+            def __exit__(self, *_):
+                return False
+            def read(self, _limit):
+                return b'{"id":1}'
+        class Opener:
+            def open(self, req, timeout):
+                self.req = req
+                return Response()
+        opener = Opener()
+        with mock.patch.object(publisher.request, 'build_opener', return_value=opener):
+            client = publisher.GitHubReleaseClient('owner', 'repo', 'fake-token', repository_id=100)
+        client.upload_asset(7, 'archive.zip', b'bytes')
+        self.assertEqual(opener.req.full_url,
+                         'https://uploads.github.com/repos/owner/repo/releases/7/assets?name=archive.zip')
+        with self.assertRaises(publisher.PublishError):
+            client.upload_asset(7, '../escape', b'bytes')
+        with self.assertRaises(publisher.PublishError):
+            client.ref('../../other')
+
+    def test_redirect_and_incomplete_write_are_uncertain_and_not_followed(self):
+        class Opener:
+            def open(self, req, timeout):
+                raise error.HTTPError(req.full_url, 302, 'redirect', {}, io.BytesIO())
+        with mock.patch.object(publisher.request, 'build_opener', return_value=Opener()):
+            client = publisher.GitHubReleaseClient('owner', 'repo', 'fake-token', repository_id=100)
+        with self.assertRaises(publisher.WriteUncertain):
+            client.upload_asset(7, 'archive.zip', b'bytes')
+
+
+if __name__ == '__main__':
+    unittest.main()
