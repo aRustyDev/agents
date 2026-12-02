@@ -238,19 +238,25 @@ class InProgressArtifactVerifier:
     Reader credential, immutable workflow and attempt are independently pinned.
     The required graph control proves the build/issuance handoff by the pinned
     job and excludes competing issuers and secret access. Neither artifact
-    metadata nor a current job list establishes these facts. GitHub/CLI trust
+    metadata nor a current job list establishes these facts. A workflow_run
+    candidate also requires an independently protected verifier that resolves
+    exact triggering observer/PR/H association and fresh eligibility; nested
+    PR head fields cannot establish the event-time head. GitHub/CLI trust
     roots, signer custody, durable H history and admission remain separate.
     In particular the pinned GitHub CLI and its artifact-download redirect
     handling must be independently trusted to keep the reader token scoped.
     """
-    def __init__(self, policy, reader, credential, verify_execution_graph):
+    def __init__(self, policy, reader, credential, verify_execution_graph, verify_candidate_association=None):
         provenance._validate_policy(policy)
         _require(type(reader) is github_attempt_reader.GitHubAttemptReader
                  and type(credential) is github_attempt_reader.ReadCredential
                  and reader.matches_credential(credential) is True
                  and job_witness._canonical(asdict(reader.expected)) == job_witness._canonical(asdict(policy.expected_job))
                  and reader.state == 'in_progress'
-                 and callable(verify_execution_graph))
+                 and callable(verify_execution_graph)
+                 and (policy.expected_job.event_name != 'workflow_run'
+                      or callable(verify_candidate_association)))
+        self.candidate = verify_candidate_association
         self.policy, self.reader, self._credential, self.graph = policy, reader, credential, verify_execution_graph
 
     def __call__(self, policy, observed, evidence_digest):
@@ -261,10 +267,15 @@ class InProgressArtifactVerifier:
                      and evidence_digest == provenance.evidence_digest(self.policy))
             metadata = job_witness.ExpectedJob(**asdict(policy.expected_job), environment='metadata-only')
             job_witness._verify_attempt(observed, metadata)
-            _require(self.graph(policy, observed, evidence_digest) is True)
-            _observe(policy, self.reader, self.graph)
+            def graph_with_candidate(current, observation, digest):
+                if self.graph(current, observation, digest) is not True:
+                    return False
+                return (current.expected_job.event_name != 'workflow_run'
+                        or self.candidate(current, observation, digest) is True)
+            _require(graph_with_candidate(policy, observed, evidence_digest) is True)
+            _observe(policy, self.reader, graph_with_candidate)
             _verify_artifact(policy, self.reader, self._credential)
-            _observe(policy, self.reader, self.graph)
+            _observe(policy, self.reader, graph_with_candidate)
         except Exception:
             failed = True
         if failed:

@@ -69,11 +69,14 @@ class ProducerWitness:
     artifact verifier requires a completed run, whereas this issuer requires the
     signer job in progress. A separately qualified in-progress observer is
     required; the completed-run verifier alone cannot implement this control.
+    A workflow_run candidate additionally requires a separately protected
+    triggering observer and current PR/H association verifier; neither this
+    interface nor its bracketing supplies that authority or an atomic fence.
     An exposed challenge endpoint also requires independently enforced
     admission, rate limits and storage-exhaustion controls.
     """
     def __init__(self, policy, nonce_store, validator_factory, job_lookup,
-                 verify_graph_and_evidence, signer, *, clock=lambda: int(time.time()),
+                 verify_graph_and_evidence, signer, *, verify_candidate_association=None, clock=lambda: int(time.time()),
                  nonce_factory=secrets.token_hex, ttl=120, openssl='/usr/bin/openssl'):
         failed = False
         try:
@@ -83,10 +86,13 @@ class ProducerWitness:
                      and callable(getattr(nonce_store, 'check_consumed', None))
                      and all(callable(v) for v in (validator_factory, job_lookup, verify_graph_and_evidence,
                                                     signer, clock, nonce_factory))
+                     and (policy.expected_job.event_name != 'workflow_run'
+                          or callable(verify_candidate_association))
                      and type(ttl) is int and 1 <= ttl <= 300 and type(openssl) is str and openssl)
             self.policy, self.nonce_store = policy, nonce_store
             self.validator_factory, self.job_lookup = validator_factory, job_lookup
             self.verify_graph_and_evidence, self.signer = verify_graph_and_evidence, signer
+            self.candidate_association = verify_candidate_association
             self.clock, self.nonce_factory, self.ttl, self.openssl = clock, nonce_factory, ttl, openssl
             self.digest = provenance.evidence_digest(policy)
             self.binding = job_witness._canonical({'type': 'repo-init.producer-witness-binding.v1',
@@ -121,6 +127,8 @@ class ProducerWitness:
         metadata = job_witness.ExpectedJob(**asdict(self.policy.expected_job), environment='metadata-only')
         job_witness._verify_attempt(observation, metadata)
         _require(self.verify_graph_and_evidence(self.policy, observation, self.digest) is True)
+        if self.policy.expected_job.event_name == 'workflow_run':
+            _require(self.candidate_association(self.policy, observation, self.digest) is True)
 
     def sign(self, digest, nonce, token):
         failed = False

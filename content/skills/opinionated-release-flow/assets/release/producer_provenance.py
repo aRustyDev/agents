@@ -77,6 +77,28 @@ class ProducerJob:
 
 
 @dataclass(frozen=True)
+class CandidateAssociation:
+    """Host-pinned candidate and triggering observer identity, not event payload."""
+    repository_id: int
+    pull_request: int
+    base_repository_id: int
+    head_repository_id: int
+    base_ref: str
+    head_ref: str
+    final_head_sha: str
+    observer_workflow_id: int
+    observer_workflow: str
+    observer_workflow_sha: str
+    observer_workflow_sha256: str
+    observer_event: str
+    observer_job_name: str
+    observer_run_id: int
+    observer_attempt: int
+    observer_job_id: int
+    observer_check_run_id: int
+
+
+@dataclass(frozen=True)
 class Policy:
     """These pins must be supplied by an independent trusted host."""
     expected_job: ProducerJob
@@ -95,6 +117,7 @@ class Policy:
     gh_sha256: str
     witness_public_key: str
     witness_key_sha256: str
+    candidate: CandidateAssociation = None
 
 
 def _validate_policy(policy):
@@ -103,7 +126,7 @@ def _validate_policy(policy):
     # Reuse the stage verifier's metadata checks only; the sentinel is never a
     # signed producer claim and does not add an environment to a build job.
     job_witness.ExpectedJob(**asdict(expected), environment='metadata-only')
-    _require(expected.event_name in ('push', 'workflow_dispatch')
+    _require(expected.event_name in ('push', 'workflow_dispatch', 'workflow_run')
              and type(policy.artifact_id) is int and 0 < policy.artifact_id <= receipt.MAX_ID
              and all(_sha(value) for value in (policy.archive_sha256, policy.bundle_sha256,
                                                policy.verifier_sha256, policy.gh_sha256,
@@ -122,6 +145,30 @@ def _validate_policy(policy):
              and policy.signer_digest == expected.workflow_sha
              and all(type(p) is str and os.path.isabs(p) for p in
                      (policy.verifier_path, policy.gh_path, policy.witness_public_key)))
+    if expected.event_name == 'workflow_run':
+        candidate = policy.candidate
+        _require(type(candidate) is CandidateAssociation
+                 and all(type(getattr(candidate, name)) is int and 0 < getattr(candidate, name) <= receipt.MAX_ID
+                         for name in ('repository_id', 'pull_request', 'base_repository_id', 'head_repository_id',
+                                      'observer_workflow_id', 'observer_run_id', 'observer_attempt',
+                                      'observer_job_id', 'observer_check_run_id'))
+                 and candidate.repository_id == candidate.base_repository_id == candidate.head_repository_id == expected.repository_id
+                 and receipt._git_ref(candidate.base_ref) and receipt._git_ref(candidate.head_ref)
+                 and candidate.base_ref == expected.ref and candidate.head_ref != candidate.base_ref
+                 and type(candidate.final_head_sha) is str and re.fullmatch(r'[0-9a-f]{40}', candidate.final_head_sha)
+                 and candidate.final_head_sha == policy.source_sha
+                 and candidate.observer_workflow_id != expected.workflow_id
+                 and candidate.observer_run_id != expected.run_id
+                 and candidate.observer_job_id != expected.job_id
+                 and candidate.observer_check_run_id != expected.check_run_id
+                 and receipt._match(receipt._WORKFLOW, candidate.observer_workflow)
+                 and type(candidate.observer_workflow_sha) is str
+                 and re.fullmatch(r'[0-9a-f]{40}', candidate.observer_workflow_sha)
+                 and _sha(candidate.observer_workflow_sha256)
+                 and candidate.observer_event == 'pull_request'
+                 and type(candidate.observer_job_name) is str and 0 < len(candidate.observer_job_name) <= 200)
+    else:
+        _require(policy.candidate is None)
 
 
 def _pins(policy, record):
@@ -136,6 +183,11 @@ def _pins(policy, record):
                    'archive_sha256': policy.archive_sha256, 'bundle_path': policy.bundle_path,
                    'bundle_sha256': policy.bundle_sha256, 'attestation_digest': policy.attestation_digest}
     _require(all(record[key] == value for key, value in comparisons.items()))
+    if policy.expected_job.event_name == 'workflow_run':
+        candidate = policy.candidate
+        _require(record['mode'] == 'candidate' and all(record[key] == getattr(candidate, key) for key in
+                 ('repository_id', 'pull_request', 'base_repository_id', 'head_repository_id',
+                  'base_ref', 'head_ref', 'final_head_sha')))
 
 
 def _snapshot(path, expected_digest, destination, executable=False):
@@ -188,6 +240,8 @@ def evidence_digest(policy):
              'bundle_sha256': policy.bundle_sha256, 'attestation_digest': policy.attestation_digest,
              'signer_workflow': policy.signer_workflow, 'signer_digest': policy.signer_digest,
              'predicate_type': policy.predicate_type}
+    if policy.candidate is not None:
+        value['candidate'] = asdict(policy.candidate)
     return 'sha256:' + _hash(job_witness._canonical(value))
 
 
@@ -215,7 +269,7 @@ def _verify_witness(policy, envelope, *, openssl):
 
 
 def verify_provenance(receipt_bytes, policy, witness_envelope, *, reader, credential,
-                      verify_execution_graph, openssl='/usr/bin/openssl'):
+                      verify_execution_graph, verify_candidate_association=None, openssl='/usr/bin/openssl'):
     """Verify fresh artifact bytes and the producer job for one stage receipt.
 
     The host must independently pin ``policy`` and provide a separately
@@ -230,9 +284,16 @@ def verify_provenance(receipt_bytes, policy, witness_envelope, *, reader, creden
     credential verifier, the graph control and their custody are not supplied
     by this module. The gh binary and its redirect handling remain trusted.
 
-    Current verifier support is limited to push/dispatch branch jobs. It cannot
-    reconstruct a candidate PR after merge; retained H evidence is a separate
-    unimplemented authority. No publication or release authorization occurs.
+    A workflow_run candidate additionally requires an independently protected
+    association verifier. On each call it must prove the exact completed,
+    successful upstream observer attempt, pinned workflow path, revision and
+    bytes, event and complete job graph are the event that triggered this
+    controller, uniquely resolve the PR and its event-time H from independent
+    run/PR data, and freshly verify same-repository open PR refs and H. Nested
+    PR head fields on a run may reflect current rather than event-time values.
+    The graph verifier must separately prove the controller built exactly H and
+    excluded candidate code from credentialed jobs. Bracketing is not an
+    atomic fence; no history custody or publication authorization is supplied.
     """
     failed = False
     try:
@@ -245,7 +306,9 @@ def verify_provenance(receipt_bytes, policy, witness_envelope, *, reader, creden
                  and reader.matches_credential(credential) is True
                  and reader.state == 'completed_success'
                  and job_witness._canonical(asdict(reader.expected)) == job_witness._canonical(asdict(policy.expected_job))
-                 and callable(verify_execution_graph))
+                 and callable(verify_execution_graph)
+                 and (policy.expected_job.event_name != 'workflow_run'
+                      or callable(verify_candidate_association)))
         record = receipt.parse_receipt(receipt_bytes)
         _pins(policy, record)
         _verify_witness(policy, witness_envelope, openssl=openssl)
@@ -254,7 +317,10 @@ def verify_provenance(receipt_bytes, policy, witness_envelope, *, reader, creden
             observation = reader.lookup(policy.expected_job)
             metadata = job_witness.ExpectedJob(**asdict(policy.expected_job), environment='metadata-only')
             stage_receipt_verifier._completed_attempt(observation, metadata, record['producer_workflow'])
-            _require(verify_execution_graph(policy, observation, evidence_digest(policy)) is True)
+            digest = evidence_digest(policy)
+            _require(verify_execution_graph(policy, observation, digest) is True)
+            if policy.expected_job.event_name == 'workflow_run':
+                _require(verify_candidate_association(policy, observation, digest) is True)
 
         check_completed()
         producer_in_progress._verify_artifact(policy, reader, credential)

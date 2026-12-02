@@ -3,8 +3,8 @@
 The caller must protect the capture code, signer, policy and history separately
 from the producer and publisher. A signature alone does not prove that capture
 ran honestly or establish immutable storage, freshness, ordering or admission.
-The current producer verifier still supports only its branch push/dispatch paths;
-this module does not make closed or superseded PR artifacts observable.
+Workflow-run candidate capture requires a separately supplied live association
+control; this module does not establish its correctness or custody.
 """
 import base64
 from dataclasses import dataclass
@@ -89,7 +89,7 @@ def _validate(raw_receipt, witness_bytes, pins, openssl):
 
 
 def capture(raw_receipt, pins, producer_witness, signer, *, reader, credential,
-            verify_execution_graph, openssl='/usr/bin/openssl'):
+            verify_execution_graph, verify_candidate_association=None, openssl='/usr/bin/openssl'):
     """Sign only after fresh completed-attempt, graph and artifact verification.
 
     ``pins`` and the history signer must come from a trusted capture host, never
@@ -109,6 +109,7 @@ def capture(raw_receipt, pins, producer_witness, signer, *, reader, credential,
         _require(producer.verify_provenance(raw_receipt, pins.policy, witness,
                                             reader=reader, credential=credential,
                                             verify_execution_graph=verify_execution_graph,
+                                            verify_candidate_association=verify_candidate_association,
                                             openssl=openssl) is True)
         signature = signer(_canonical(payload))
         _require(type(signature) is bytes and len(signature) == 64)

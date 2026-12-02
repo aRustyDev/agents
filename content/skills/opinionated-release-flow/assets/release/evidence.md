@@ -62,11 +62,21 @@ executed-graph and issuance verifier are mandatory. The latter must establish
 checkout/build handoff, attestation issuance by that job, absence of competing
 issuers, and absence of release-key access. A job-bound signature over claims
 alone cannot prove those facts. This adapter does not provision that verifier
-or producer witness authority. The underlying artifact verifier handles current
-PR snapshots, but this bridge supports only protected-branch push and dispatch
-jobs. Neither reconstructs a closed or superseded candidate. Focused tests use
-synthetic CLI responses and compare one previously verified fixture record;
-they do not establish live producer qualification.
+or producer witness authority. The candidate path supports a default-branch
+`workflow_run` controller only with independently pinned PR/repository IDs,
+full refs, H, and observer workflow path, ID, revision, bytes, event, run,
+attempt, job and check-run identity. These pins enter the signed producer
+evidence. A separate `verify_candidate_association` control must establish
+that the exact successful upstream observer triggered this controller, bind
+its independently obtained event-time H and unique PR association, and re-read
+the open same-repository PR's head and refs before and after artifact checks.
+It must not infer event-time H from mutable nested PR fields on a run. The
+graph control must prove the controller checked out and built H and kept
+candidate code outside credentialed jobs. Neither callback, this module, nor
+bracketing is an independently protected authority or an atomic writer fence.
+The association is not supplied or live-qualified here. Focused tests use
+synthetic controls and CLI responses; real PR mapping, reruns, signer and
+producer qualification remain blocked.
 
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
@@ -78,8 +88,11 @@ pinned keys and requires a separate protected history authority to verify
 honest capture, exact attempt, durable retention, freshness and H-before-S
 ordering. The signed manifest and a callback returning true are not evidence
 that those authorities exist. No storage, anti-rollback, publisher admission,
-or closed-PR H capture is supplied. Synthetic tests mock artifact transport;
-real H/S producer retention, independent custody and job graph remain blocked.
+or protected association authority is supplied. Candidate capture requires
+the live association control while the PR is eligible; later verification
+requires the separately protected historical authority. Synthetic tests mock
+artifact transport; real H/S retention, independent custody and job graph
+remain blocked.
 
 The draft `verify_provenance` interface requires `reader=` with
 `GitHubAttemptReader(state='completed_success')` and its exact `credential=`
