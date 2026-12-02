@@ -1,5 +1,19 @@
 # Stage evidence and publication contract
 
+`proposal_issuance.py` prepares one exact reviewed release-file manifest and
+uses GitHub's `createCommitOnBranch` expected-head precondition under a required
+repository-wide durable writer ticket. It emits unsigned #847 subject and
+predicate bytes using the SHA from that mutation's authenticated response; a
+separate trusted verifier must establish App identity, exact response
+attribution, GitHub signature, parent and resulting file changes. A pending
+ticket survives a crash and must exclude all proposal, RC and stable writers;
+ambiguous results require quarantine and independent reconciliation. A
+successful return remains issuance-pending until a separately qualified
+attestation producer completes the handoff. This module does not provide the
+admission fence, writer authority, signing service, PR creation or live App
+qualification. Its synthetic tests and callbacks are not proof of those
+controls; the release App private key stays in the GitHub environment.
+
 Record two separate stage results. The candidate result identifies the reviewed
 release PR and its final head H; the squash result identifies the same PR and H,
 the actual squash commit S, its authorizing push, and the stable asset
