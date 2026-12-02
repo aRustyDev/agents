@@ -75,6 +75,7 @@ class IntegratedFixture(unittest.TestCase):
                         [cls.openssl, 'pkey', '-in', cls.private, '-pubout', '-out', cls.public],
                         [cls.openssl, 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048', '-out', cls.issuer]):
             subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cls.key_sha256 = hashlib.sha256(subprocess.check_output([cls.openssl, 'pkey', '-pubin', '-in', cls.public, '-outform', 'DER'])).hexdigest()
         modulus = subprocess.check_output([cls.openssl, 'rsa', '-in', cls.issuer, '-noout', '-modulus'],
                                           stderr=subprocess.DEVNULL).decode().strip().split('=', 1)[1]
         cls.jwks = compact({'keys': [{'kid': 'fixture', 'kty': 'RSA', 'alg': 'RS256', 'use': 'sig',
@@ -92,7 +93,7 @@ class IntegratedFixture(unittest.TestCase):
         self.exclusive = True
         self.fixture_enabled = True
         self.now = 100
-        self.signer = witness.OpenSSLEd25519Signer(self.private, self.public, openssl=self.openssl)
+        self.signer = witness.OpenSSLEd25519Signer(self.private, self.public, key_sha256=self.key_sha256, openssl=self.openssl)
         self.candidate = self.make_receipt('candidate')
         self.squash = self.make_receipt('squash')
         self.policy = release_pair.PairPolicy(
@@ -234,7 +235,7 @@ class IntegratedFixture(unittest.TestCase):
         item = receipt.parse_receipt(data)
         fact = self.pin[item['mode']]
         return stage_receipt_verifier.verify_stage_receipt(
-            data, self.proofs[item['mode']], fact['expected'], self.public, openssl=self.openssl,
+            data, self.proofs[item['mode']], fact['expected'], self.public, key_sha256=self.key_sha256, openssl=self.openssl,
             lookup_completed_attempt=lambda expected: fact['completed'] if expected == fact['expected'] else None,
             verify_provenance=self.provenance, verify_target=self.target)
 

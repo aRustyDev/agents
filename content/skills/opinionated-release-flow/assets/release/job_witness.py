@@ -8,10 +8,12 @@ and must not be used as a release-activation control without qualification.
 """
 import base64
 from dataclasses import asdict, dataclass
+import hashlib
 import json
 import os
 import re
 import secrets
+import stat
 import subprocess
 import tempfile
 import time
@@ -272,11 +274,52 @@ def _public_der(openssl, path, *, private):
     return data
 
 
+def _pinned_public_der(openssl, path, key_sha256):
+    """Capture a bounded public key once and compare its DER with an independent pin."""
+    if (not all(isinstance(x, str) and os.path.isabs(x) for x in (openssl, path))
+            or type(key_sha256) is not str or re.fullmatch(r'[0-9a-f]{64}', key_sha256) is None
+            or not hasattr(os, 'O_NOFOLLOW')):
+        _deny()
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                _deny()
+            key = stream.read(8193)
+        if not key or len(key) > 8192:
+            _deny()
+        der = _openssl([openssl, 'pkey', '-pubin', '-outform', 'DER'], data=key)
+        if (len(der) != 44 or not der.startswith(ED25519_SPKI_PREFIX)
+                or hashlib.sha256(der).hexdigest() != key_sha256):
+            _deny()
+        return der
+    except WitnessDenied:
+        raise
+    except Exception:
+        raise WitnessDenied('Stage witness key unavailable') from None
+
+
+def _verify_signature(openssl, der, payload, signature):
+    with tempfile.TemporaryDirectory(prefix='stage-witness-verify-') as tmp:
+        paths = [os.path.join(tmp, name) for name in ('message', 'signature', 'key.der')]
+        for path, data in zip(paths, (payload, signature, der)):
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, 'wb') as out:
+                out.write(data)
+        _openssl([openssl, 'pkeyutl', '-verify', '-pubin', '-keyform', 'DER', '-inkey', paths[2],
+                  '-rawin', '-in', paths[0], '-sigfile', paths[1]])
+
+
 class OpenSSLEd25519Signer:
-    """Use a separately provisioned Ed25519 key matching a pinned public key."""
-    def __init__(self, private_key, public_key, *, openssl='/usr/bin/openssl'):
+    """Use a separately provisioned key matching the independently pinned SPKI DER digest.
+
+    Snapshot verification detects key-path replacement, but does not protect
+    the process, key, pin or executable from a shared administrator.
+    """
+    def __init__(self, private_key, public_key, *, key_sha256, openssl='/usr/bin/openssl'):
         self.private_key, self.public_key, self.openssl = private_key, public_key, openssl
-        if _public_der(openssl, private_key, private=True) != _public_der(openssl, public_key, private=False):
+        self._public_snapshot = _pinned_public_der(openssl, public_key, key_sha256)
+        if _public_der(openssl, private_key, private=True) != self._public_snapshot:
             _deny()
 
     def __call__(self, payload):
@@ -291,11 +334,12 @@ class OpenSSLEd25519Signer:
                                   '-rawin', '-in', path])
         if len(signature) != 64:
             _deny()
+        _verify_signature(self.openssl, self._public_snapshot, payload, signature)
         return signature
 
 
-def verify_witness(envelope, expected, digest, public_key, *, openssl='/usr/bin/openssl'):
-    """Verify against independently pinned identity, receipt digest and key.
+def verify_witness(envelope, expected, digest, public_key, *, key_sha256, openssl='/usr/bin/openssl'):
+    """Verify against independently pinned identity, receipt digest and SPKI DER SHA-256.
 
     This checks neither target state, job success after issuance, signer custody,
     nor the freshness/eligibility of an otherwise valid receipt.
@@ -318,15 +362,8 @@ def verify_witness(envelope, expected, digest, public_key, *, openssl='/usr/bin/
         signature = base64.b64decode(encoded, validate=True)
         if len(signature) != 64 or base64.b64encode(signature).decode('ascii') != encoded:
             _deny()
-        _public_der(openssl, public_key, private=False)
-        with tempfile.TemporaryDirectory(prefix='stage-witness-verify-') as tmp:
-            message_path, signature_path = os.path.join(tmp, 'message'), os.path.join(tmp, 'signature')
-            for path, data in ((message_path, _canonical(payload)), (signature_path, signature)):
-                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(fd, 'wb') as out:
-                    out.write(data)
-            _openssl([openssl, 'pkeyutl', '-verify', '-pubin', '-inkey', public_key,
-                      '-rawin', '-in', message_path, '-sigfile', signature_path])
+        der = _pinned_public_der(openssl, public_key, key_sha256)
+        _verify_signature(openssl, der, _canonical(payload), signature)
         return True
     except WitnessDenied:
         raise

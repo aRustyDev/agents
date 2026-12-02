@@ -69,7 +69,7 @@ class OperationStageAdapterTests(unittest.TestCase):
                     verify_controller=self.controller, lookup_completed_attempt=self.lookup,
                     verify_provenance=self.provenance, verify_target=self.target,
                     verify_release_context=self.release_context,
-                    openssl=self.fixture.openssl)
+                    key_sha256=self.fixture.key_sha256, openssl=self.fixture.openssl)
         args.update(overrides)
         return adapter.StageEvidenceProvider({'candidate': self.pins, 'squash': self.pins},
                                              self.fixture.public, **args)
@@ -87,6 +87,10 @@ class OperationStageAdapterTests(unittest.TestCase):
                                       'release_context'])
 
     def test_missing_configured_controls_and_unpinned_keys_are_rejected(self):
+        for pin in (None, '', 'A' * 64):
+            with self.subTest(pin=pin), self.assertRaises(ValueError):
+                self.provider(key_sha256=pin)
+        self.assertFalse(self.verify(provider=self.provider(key_sha256='0' * 64)))
         for name in ('resolve_material', 'resolve_expected', 'verify_controller',
                      'lookup_completed_attempt', 'verify_provenance', 'verify_target', 'verify_release_context'):
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -96,7 +100,7 @@ class OperationStageAdapterTests(unittest.TestCase):
                 resolve_material=self.material, resolve_expected=self.expected,
                 verify_controller=self.controller, lookup_completed_attempt=self.lookup,
                 verify_provenance=self.provenance, verify_target=self.target,
-                verify_release_context=self.release_context)
+                verify_release_context=self.release_context, key_sha256=self.fixture.key_sha256)
         with self.assertRaises(ValueError):
             self.provider(openssl='openssl')
 

@@ -64,7 +64,7 @@ def _completed_attempt(observation, expected, workflow_path):
 
 
 def verify_stage_receipt(receipt_bytes, witness_envelope, expected, public_key, *,
-                         lookup_completed_attempt, verify_provenance, verify_target,
+                         key_sha256, lookup_completed_attempt, verify_provenance, verify_target,
                          openssl='/usr/bin/openssl'):
     """Verify the exact bytes, signed job identity and independently fetched job.
 
@@ -74,6 +74,8 @@ def verify_stage_receipt(receipt_bytes, witness_envelope, expected, public_key, 
     GitHub, and the provenance/target callbacks must independently validate the
     same receipt bytes and return literal True. The target callback must verify
     the historical observation, not only read the current shared stage alias.
+    ``key_sha256`` is the independently provisioned SHA-256 of the witness
+    Ed25519 public key's SubjectPublicKeyInfo DER, not an input from the receipt.
     Callback trust, witness custody, job graph, request freshness, protection
     and authorization are separate activation prerequisites.
     """
@@ -95,7 +97,7 @@ def verify_stage_receipt(receipt_bytes, witness_envelope, expected, public_key, 
                  and record['stage_check_run_id'] == expected.check_run_id)
         digest = 'sha256:' + hashlib.sha256(receipt_bytes).hexdigest()
         _require(job_witness.verify_witness(witness_envelope, expected, digest, public_key,
-                                            openssl=openssl) is True)
+                                            key_sha256=key_sha256, openssl=openssl) is True)
         _completed_attempt(lookup_completed_attempt(expected), expected, workflow_path)
         _require(verify_provenance(receipt_bytes) is True and verify_target(receipt_bytes) is True)
         return True

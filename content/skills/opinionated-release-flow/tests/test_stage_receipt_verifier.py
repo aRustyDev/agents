@@ -34,7 +34,8 @@ class StageReceiptVerifierTests(unittest.TestCase):
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run([cls.openssl, 'pkey', '-in', private, '-pubout', '-out', public],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        cls.signer = job_witness.OpenSSLEd25519Signer(cls.private, cls.public, openssl=cls.openssl)
+        cls.key_sha256 = hashlib.sha256(subprocess.check_output([cls.openssl, 'pkey', '-pubin', '-in', cls.public, '-outform', 'DER'])).hexdigest()
+        cls.signer = job_witness.OpenSSLEd25519Signer(cls.private, cls.public, key_sha256=cls.key_sha256, openssl=cls.openssl)
 
     @classmethod
     def tearDownClass(cls):
@@ -84,7 +85,7 @@ class StageReceiptVerifierTests(unittest.TestCase):
 
     def verify(self, data=None, envelope=None, expected=None, public=None, **overrides):
         args = dict(lookup_completed_attempt=self.lookup, verify_provenance=self.control('provenance'),
-                    verify_target=self.control('target'), openssl=self.openssl)
+                    verify_target=self.control('target'), key_sha256=self.key_sha256, openssl=self.openssl)
         args.update(overrides)
         return verifier.verify_stage_receipt(self.data if data is None else data,
                                              self.envelope if envelope is None else envelope,
@@ -96,6 +97,16 @@ class StageReceiptVerifierTests(unittest.TestCase):
         self.assertEqual([call[0] for call in self.calls], ['lookup', 'provenance', 'target'])
         self.assertEqual(self.calls[1][1], self.data)
         self.assertEqual(self.calls[2][1], self.data)
+
+    def test_witness_key_pin_is_required_and_wrong_pin_fails_before_callbacks(self):
+        with self.assertRaises(TypeError):
+            verifier.verify_stage_receipt(self.data, self.envelope, self.expected, self.public,
+                lookup_completed_attempt=self.lookup, verify_provenance=self.control('provenance'),
+                verify_target=self.control('target'), openssl=self.openssl)
+        for pin in (None, '0' * 64):
+            with self.subTest(pin=pin), self.assertRaises(verifier.StageReceiptDenied):
+                self.verify(key_sha256=pin)
+        self.assertEqual(self.calls, [])
 
     def test_receipt_must_match_every_independently_pinned_stage_identity(self):
         for field, bad in (('repository_id', 101), ('base_ref', 'refs/heads/other'),

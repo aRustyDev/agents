@@ -1,5 +1,6 @@
 import base64
 import copy
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -9,6 +10,7 @@ import tempfile
 import threading
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 ENV = ROOT.parent / 'github-environment-planning/assets/release-protection'
@@ -64,6 +66,7 @@ class JobWitnessTests(unittest.TestCase):
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run([cls.openssl, 'pkey', '-in', private, '-pubout', '-out', public],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cls.key_sha256 = hashlib.sha256(subprocess.check_output([cls.openssl, 'pkey', '-pubin', '-in', cls.public, '-outform', 'DER'])).hexdigest()
         subprocess.run([cls.openssl, 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048',
                         '-out', cls.oidc_private], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         modulus = subprocess.check_output([cls.openssl, 'rsa', '-in', cls.oidc_private, '-noout', '-modulus'],
@@ -85,7 +88,7 @@ class JobWitnessTests(unittest.TestCase):
             job_id=66, check_run_id=77, job_name='stage', environment='stage')
         self.digest = 'sha256:' + 'c' * 64
         self.store = FakeDurableStore()
-        self.signer = witness.OpenSSLEd25519Signer(self.private, self.public, openssl=self.openssl)
+        self.signer = witness.OpenSSLEd25519Signer(self.private, self.public, key_sha256=self.key_sha256, openssl=self.openssl)
         self.jobs = [self.job()]
         self.complete = True
         self.run_data = {'id': 42, 'run_attempt': 2, 'workflow_id': 23, 'head_sha': 'b' * 40,
@@ -136,23 +139,82 @@ class JobWitnessTests(unittest.TestCase):
         challenge, token = self.start()
         result = self.service.sign(self.digest, challenge['nonce'], token)
         self.assertTrue(witness.verify_witness(result, self.expected, self.digest, self.public,
-                                               openssl=self.openssl))
+                                               key_sha256=self.key_sha256, openssl=self.openssl))
         self.assertNotIn(token, repr(result))
         self.assertEqual(len(self.sign_calls), 1)
+
         for bad in (self.other_public,):
             with self.assertRaises(witness.WitnessDenied):
-                witness.verify_witness(result, self.expected, self.digest, bad, openssl=self.openssl)
+                witness.verify_witness(result, self.expected, self.digest, bad, key_sha256=self.key_sha256, openssl=self.openssl)
         changed = copy.deepcopy(result)
         changed['payload']['receipt_digest'] = 'sha256:' + 'e' * 64
         with self.assertRaises(witness.WitnessDenied):
             witness.verify_witness(changed, self.expected, 'sha256:' + 'e' * 64, self.public,
-                                   openssl=self.openssl)
+                                   key_sha256=self.key_sha256, openssl=self.openssl)
         with self.assertRaises(witness.WitnessDenied):
             self.service.sign(self.digest, challenge['nonce'], token)
         self.assertEqual(len(self.sign_calls), 1)
         with self.assertRaises(witness.WitnessDenied):
             self.service.challenge(self.digest)
 
+
+    def test_public_key_pin_and_snapshot_prevent_replacement(self):
+        challenge, token = self.start()
+        result = self.service.sign(self.digest, challenge['nonce'], token)
+        with self.assertRaises(TypeError):
+            witness.verify_witness(result, self.expected, self.digest, self.public, openssl=self.openssl)
+        for bad_pin in (None, '0' * 64, 'A' * 64):
+            with self.subTest(pin=bad_pin), self.assertRaises(witness.WitnessDenied):
+                witness.verify_witness(result, self.expected, self.digest, self.public,
+                                       key_sha256=bad_pin, openssl=self.openssl)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'public.pem'
+            shutil.copyfile(self.public, path)
+            original = witness._openssl
+            def replace_after_capture(args, **kwargs):
+                data = original(args, **kwargs)
+                if args[1] == 'pkey':
+                    shutil.copyfile(self.other_public, path)
+                return data
+            with mock.patch.object(witness, '_openssl', side_effect=replace_after_capture):
+                self.assertTrue(witness.verify_witness(result, self.expected, self.digest, str(path),
+                                                       key_sha256=self.key_sha256, openssl=self.openssl))
+            other_pin = hashlib.sha256(subprocess.check_output(
+                [self.openssl, 'pkey', '-pubin', '-in', self.other_public, '-outform', 'DER'])).hexdigest()
+            other_signer = witness.OpenSSLEd25519Signer(self.other_private, self.other_public,
+                                                       key_sha256=other_pin, openssl=self.openssl)
+            forged = copy.deepcopy(result)
+            forged['signature'] = base64.b64encode(other_signer(witness._canonical(forged['payload']))).decode('ascii')
+            shutil.copyfile(self.public, path)
+            with mock.patch.object(witness, '_openssl', side_effect=replace_after_capture):
+                with self.assertRaises(witness.WitnessDenied):
+                    witness.verify_witness(forged, self.expected, self.digest, str(path),
+                                           key_sha256=self.key_sha256, openssl=self.openssl)
+            with self.assertRaises(witness.WitnessDenied):
+                witness.verify_witness(result, self.expected, self.digest, str(path),
+                                       key_sha256=self.key_sha256, openssl=self.openssl)
+            path.unlink()
+            path.write_bytes(b'x' * 8193)
+            with self.assertRaises(witness.WitnessDenied):
+                witness.verify_witness(result, self.expected, self.digest, str(path),
+                                       key_sha256=self.key_sha256, openssl=self.openssl)
+            path.unlink()
+            path.symlink_to(self.public)
+            with self.assertRaises(witness.WitnessDenied):
+                witness.verify_witness(result, self.expected, self.digest, str(path),
+                                       key_sha256=self.key_sha256, openssl=self.openssl)
+
+    def test_signer_refuses_private_key_replaced_after_initial_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            private = Path(tmp) / 'private.pem'
+            shutil.copyfile(self.private, private)
+            with self.assertRaises(TypeError):
+                witness.OpenSSLEd25519Signer(str(private), self.public, openssl=self.openssl)
+            signer = witness.OpenSSLEd25519Signer(str(private), self.public,
+                                                 key_sha256=self.key_sha256, openssl=self.openssl)
+            shutil.copyfile(self.other_private, private)
+            with self.assertRaises(witness.WitnessDenied):
+                signer(b'synthetic test payload')
     def test_sibling_signer_attempt_and_workflow_are_denied(self):
         for key, value in (('check_run_id', '78'), ('run_attempt', '1'), ('run_id', '43'),
                            ('repository_id', '9'), ('workflow_ref', 'fixture/repo/.github/workflows/other.yml@refs/heads/main'),
@@ -269,7 +331,7 @@ class JobWitnessTests(unittest.TestCase):
         with self.assertRaises(witness.WitnessDenied):
             witness.JobWitness(self.expected, None, self.validator, self.listing, self.signer)
         with self.assertRaises(witness.WitnessDenied):
-            witness.OpenSSLEd25519Signer(self.private, self.other_public, openssl=self.openssl)
+            witness.OpenSSLEd25519Signer(self.private, self.other_public, key_sha256=self.key_sha256, openssl=self.openssl)
 
     def test_nonce_expiry_and_ambiguous_consume_fail_closed(self):
         challenge, token = self.start()

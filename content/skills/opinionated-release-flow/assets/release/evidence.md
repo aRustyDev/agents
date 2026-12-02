@@ -20,9 +20,11 @@ deployed `record-evidence` adapter.
 The host supplies the expected repository, workflow revision, run, attempt,
 job and check-run identity, obtains a one-time challenge, validates the GitHub
 OIDC token for the digest-bound audience, independently reads the complete job
-listing, and consumes the challenge before signing. The verifier pins its public
-key and expected identity independently, checks the signature and separately
-checks that the exact job completed successfully. GitHub's signed check-run ID
+listing, and consumes the challenge before signing. The verifier independently
+pins the SHA-256 fingerprint of the Ed25519 public key's SubjectPublicKeyInfo
+DER and the expected job identity, checks the signature against a captured key
+matching that pin, and separately checks that the exact job completed
+successfully. GitHub's signed check-run ID
 identifies a job, not the step that requested the token: the entire executed
 job, workflow graph, runner and signer ingress require independent review.
 `stage_receipt_verifier.py` binds the witness to the exact canonical receipt

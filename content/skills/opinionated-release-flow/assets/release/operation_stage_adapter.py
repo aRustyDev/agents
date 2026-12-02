@@ -94,10 +94,10 @@ class StageEvidenceProvider:
     returning literal True. The release-context control must independently
     resolve and compare the approved PR, refs, final head, squash, version and
     release notes; the #868 operation identity does not contain those fields.
-    The key and all callbacks are host trust anchors, not requester inputs.
+    The key fingerprint and all callbacks are host trust anchors, not requester inputs.
     """
 
-    def __init__(self, pins_by_kind, public_key, *, resolve_material, resolve_expected,
+    def __init__(self, pins_by_kind, public_key, *, key_sha256, resolve_material, resolve_expected,
                  verify_controller, lookup_completed_attempt, verify_provenance,
                  verify_target, verify_release_context, openssl='/usr/bin/openssl'):
         dependencies = (resolve_material, resolve_expected, verify_controller,
@@ -109,10 +109,12 @@ class StageEvidenceProvider:
                         for p in pins_by_kind.values()}) != 1
                 or not all(callable(value) for value in dependencies)
                 or not isinstance(public_key, str) or not os.path.isabs(public_key)
+                or type(key_sha256) is not str or re.fullmatch(r'[0-9a-f]{64}', key_sha256) is None
                 or not isinstance(openssl, str) or not os.path.isabs(openssl)):
             raise ValueError('Stage evidence configuration unavailable')
         self.pins_by_kind = dict(pins_by_kind)
         self.public_key, self.openssl = public_key, openssl
+        self.key_sha256 = key_sha256
         self.resolve_material, self.resolve_expected = resolve_material, resolve_expected
         self.verify_controller, self.lookup_completed_attempt = verify_controller, lookup_completed_attempt
         self.verify_provenance, self.verify_target = verify_provenance, verify_target
@@ -154,7 +156,7 @@ class StageEvidenceProvider:
             if not _matches_identity(identity, receipt_codec.operation_identity(record)):
                 return False
             verified = stage_receipt_verifier.verify_stage_receipt(
-                raw, witness, expected, self.public_key, openssl=self.openssl,
+                raw, witness, expected, self.public_key, key_sha256=self.key_sha256, openssl=self.openssl,
                 lookup_completed_attempt=lambda job: self.lookup_completed_attempt(github, job),
                 verify_provenance=lambda data: self.verify_provenance(snapshot, data, github),
                 verify_target=lambda data: self.verify_target(snapshot, data, github))
