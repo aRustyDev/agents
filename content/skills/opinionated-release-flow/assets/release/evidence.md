@@ -131,7 +131,26 @@ unkeyed digests of them must not be recorded or logged. Authenticated AWS reads,
 the verifier, the integration runner and target administration remain trust
 boundaries; the adapter cannot rule out transient changes, managed-runtime
 updates, alternate traffic, or later changes. It does not itself sign or store
-proof.
+proof. On failure it drops its comparison snapshots before raising; traceback
+frames can still reference caller-owned clients and callbacks, so the host must
+control their sensitive state and any traceback-local collection.
+
+`lambda_integration.py` connects that observer to a bounded, ordered suite of
+real synchronous invocations through a host-supplied AWS client. Each reviewed
+case pins its exact nonsecret request bytes and request digest, as well as the
+expected digest of a nonsecret response. Every successful invocation must report the
+pinned executed version. One execution produces both the observer's
+`IntegrationResult` and the canonical named-case bytes expected by
+`target_history.py`; it does not rerun the suite or emit request or response
+bodies. The host must independently authenticate the client and its target,
+pin and protect the suite, enforce SDK network timeouts, verify the complete
+target configuration and executed workflow graph, exclude unauthorized
+writers, and sign and durably retain the history. The adapter's elapsed-time
+checks cannot interrupt an already-blocked SDK request. It does not establish
+the source revision, independent custody, admission or #868 qualification.
+Response digests must not be used for secret or low-entropy sensitive values.
+Caller-owned clients, callbacks and cases can remain in traceback frames; a
+separate exception active in the caller can also become ambient context.
 
 `release_pair.py` compares the two canonical receipts with reviewed repository,
 PR, source, workflow, version, target, package and notes pins. It requires

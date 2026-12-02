@@ -222,4 +222,11 @@ def observe_stage_target(policy, client, integration, *, verify_configuration=No
     except Exception:
         # AWS responses and trusted callbacks may contain secret-valued
         # configuration. Never include their exception details in tracebacks.
-        raise TargetDenied("Lambda target observation unavailable") from None
+        # The traceback of the denial retains this frame: release references
+        # to both complete configurations and any untrusted callback result.
+        before = after = result = None
+    # Raise outside the handler so the underlying exception is not retained in
+    # __context__, even when a caller inspects exception objects directly.
+    # The frame still references caller-owned client and callbacks; their state
+    # and any traceback-local collection are the caller's responsibility.
+    raise TargetDenied("Lambda target observation unavailable")

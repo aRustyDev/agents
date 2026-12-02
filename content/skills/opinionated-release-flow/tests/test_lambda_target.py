@@ -2,18 +2,14 @@ import base64
 import copy
 from dataclasses import asdict
 import hashlib
-import importlib.util
 from pathlib import Path
 import sys
 import traceback
 import unittest
 
 
-SOURCE = Path(__file__).resolve().parents[1] / 'assets/release/lambda_target.py'
-spec = importlib.util.spec_from_file_location('lambda_target', SOURCE)
-target = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = target
-spec.loader.exec_module(target)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release'))
+import lambda_target as target
 
 ARN = 'arn:aws:lambda:us-east-1:123456789012:function:stage-fixture'
 ALIAS = 'stage'
@@ -172,6 +168,32 @@ class LambdaObservationTests(unittest.TestCase):
             self.assertNotIn('fake-environment-secret', output)
         else:
             self.fail('Callback error must deny the observation')
+
+    def test_failure_traceback_drops_private_comparison_state(self):
+        for fail_after_both_reads in (False, True):
+            with self.subTest(fail_after_both_reads=fail_after_both_reads):
+                self.client = FakeLambda()
+                self.client.configs[0]['Environment']['Variables']['DUMMY_SECRET'] = 'synthetic-secret'
+                if fail_after_both_reads:
+                    changed = copy.deepcopy(self.client.configs[0])
+                    changed['Environment']['Variables']['DUMMY_SECRET'] = 'changed-synthetic-secret'
+                    self.client.configs.append(changed)
+                    integration = self.suite
+                else:
+                    def integration(*_):
+                        raise ValueError('synthetic-callback-error')
+                try:
+                    self.observe(integration=integration, verifier=lambda *_: True)
+                except target.TargetDenied as error:
+                    self.assertIsNone(error.__context__)
+                    tb = error.__traceback__
+                    while tb and tb.tb_frame.f_code.co_name != 'observe_stage_target':
+                        tb = tb.tb_next
+                    self.assertIsNotNone(tb)
+                    for name in ('before', 'after', 'result'):
+                        self.assertIsNone(tb.tb_frame.f_locals.get(name))
+                else:
+                    self.fail('Failure must deny the observation')
 
     def test_complete_configuration_drift_denied_even_if_verifier_returns_true(self):
         after = copy.deepcopy(self.client.configs[0])
