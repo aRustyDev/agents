@@ -96,6 +96,15 @@ to controller binding and durable history remain mandatory. Actual PR OIDC
 claims, REST mapping, independent reader/graph controls and custody have not
 been live-qualified; synthetic RSA tests do not establish those facts.
 
+`github_pr_observer_reader.py` supplies scoped read-only attempt, job and
+workflow observations for that checker; `pr_observer_witness.py` supplies a
+purpose-separated issuer that consumes a host-provided nonce before signing
+and rechecks identity afterward. Neither supplies the durable nonce store,
+authenticated event truth, protected signer, completed-job evidence or the
+observer-to-controller link. A signed projection is not proof that the job
+captured its actual event. Synthetic tests do not qualify the reader credential,
+GitHub PR claims, execution graph, anti-replay custody or writer fence.
+
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
 attestation verifier against the exact receipt before a separate history signer
