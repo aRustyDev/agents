@@ -74,9 +74,17 @@ It must not infer event-time H from mutable nested PR fields on a run. The
 graph control must prove the controller checked out and built H and kept
 candidate code outside credentialed jobs. Neither callback, this module, nor
 bracketing is an independently protected authority or an atomic writer fence.
-The association is not supplied or live-qualified here. Focused tests use
-synthetic controls and CLI responses; real PR mapping, reruns, signer and
-producer qualification remain blocked.
+`github_candidate_association.py` supplies a bounded read-only adapter for
+the pinned observer attempt, job pages, workflow bytes and current PR. It checks
+latest-attempt status and brackets controller and PR reads; it never treats the
+nested PR head on a run as event-time evidence. It requires a separately
+protected `verify_event_link` authority to authenticate the exact downstream
+controller to upstream observer run/attempt, event-time H and executed graph,
+and enforce freshness and replay exclusion. A signed upstream webhook, OIDC
+audience or a callback returning true does not provide this linkage. Credential
+custody, event linkage, eligibility, ABA fencing and live GitHub mapping remain
+unqualified. Focused tests use synthetic controls and transport; real PR mapping,
+reruns, signer and producer qualification remain blocked.
 
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
@@ -196,6 +204,17 @@ in the annotated tag, reconcile partial drafts without overwriting conflicts,
 and read back the published tag, assets and release attestation. A missing or
 uncertain control blocks publication; no local parser or positive callback
 alone establishes independent custody or removes the #868 activation blockers.
+
+`github_merge_verifier.py` provides a bounded read-only merge adapter for the
+pair. It checks the merged PR and unique S-to-PR association, GitHub's signature
+verification for S, and
+ancestry from the pinned push's before commit through S and its after commit to
+the current base tip. Its separately protected authority must authenticate the
+event-time push and run attempt, squash method, final-H review and policy, and
+maintain the authorization and writer fence. A one-parent commit, merge SHA,
+sampled ancestry, or callback result alone does not establish those facts.
+Synthetic tests exercise denials; a fixture read matched API response shapes
+but did not qualify a live merge or publication.
 The [GitHub CLI release verifier](https://cli.github.com/manual/gh_release_verify)
 checks the signed release attestation; its
 [asset verifier](https://cli.github.com/manual/gh_release_verify-asset) checks
