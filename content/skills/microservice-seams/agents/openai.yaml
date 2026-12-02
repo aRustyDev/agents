@@ -1,0 +1,4 @@
+interface:
+  display_name: "Microservice Seams"
+  short_description: "Define and diagram evidence-based service boundaries"
+  default_prompt: "Use $microservice-seams to propose and diagram the service boundaries for this application."
