@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import unittest
 from urllib.parse import parse_qs, urlsplit
-from urllib import request, response
+from urllib import error, request, response
 from email.message import Message
 
 sys.dont_write_bytecode = True
@@ -188,6 +188,59 @@ class AttemptReaderTests(unittest.TestCase):
         self.allowed = True
         with self.assertRaises(reader.AttemptReadDenied):
             instance.lookup(replace(self.expected, run_attempt=3))
+
+    def test_secret_bearing_failures_do_not_chain_exceptions(self):
+        def secret_failure(*_args):
+            raise ValueError('sensitive callback or transport: ' + TOKEN)
+
+        def assert_redacted(action):
+            with self.assertRaises(reader.AttemptReadDenied) as caught:
+                action()
+            self.assertNotIn(TOKEN, str(caught.exception))
+            self.assertIsNone(caught.exception.__context__)
+            self.assertIsNone(caught.exception.__cause__)
+
+        # The constructor wraps a credential-verifier exception.
+        with self.subTest(boundary='constructor'):
+            assert_redacted(lambda: self.make(verify=secret_failure))
+
+        # Each method is exercised directly, not only through lookup's wrapper.
+        instance, _ = self.make()
+        instance._verify_credential = secret_failure
+        with self.subTest(boundary='credential'):
+            assert_redacted(instance._credential_check)
+
+        def fail_transport(path, query, value, transport):
+            return ValueError('sensitive transport: ' + TOKEN)
+        instance, _ = self.make(mutate=fail_transport)
+        with self.subTest(boundary='transport'):
+            assert_redacted(lambda: instance._get('/installation/repositories'))
+
+        class FailedClose(error.HTTPError):
+            def close(self):
+                # Release the in-memory response before simulating a failing
+                # close, so Python does not emit a secret-bearing warning at GC.
+                super().close()
+                raise ValueError('sensitive close: ' + TOKEN)
+
+        def http_failure(path, query, value, transport):
+            return FailedClose('https://api.github.com/', 500, TOKEN, None, None)
+        instance, _ = self.make(mutate=http_failure)
+        with self.subTest(boundary='http-close'):
+            assert_redacted(lambda: instance._get('/installation/repositories'))
+
+        instance, _ = self.make()
+        instance._scope = secret_failure
+        with self.subTest(boundary='lookup'):
+            assert_redacted(lambda: instance.lookup(self.expected))
+
+        def invalid_workflow(path, query, value, transport):
+            if '/contents/' in path:
+                value['content'] = 'invalid%%%'
+            return value
+        instance, _ = self.make(mutate=invalid_workflow)
+        with self.subTest(boundary='workflow-decode'):
+            assert_redacted(instance._workflow)
 
     def test_incomplete_duplicate_or_wrong_job_denied(self):
         for fault in ('duplicate', 'wrong-check', 'failure', 'count'):

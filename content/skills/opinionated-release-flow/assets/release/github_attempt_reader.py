@@ -90,6 +90,7 @@ class GitHubAttemptReader:
     """
     def __init__(self, expected, workflow_sha256, credential, *, verify_credential,
                  state, clock=lambda: int(time.time()), transport=None, max_jobs=256):
+        failed = False
         try:
             _require(type(expected) in (job_witness.ExpectedJob, producer_provenance.ProducerJob)
                      and type(workflow_sha256) is str and re.fullmatch(r'[0-9a-f]{64}', workflow_sha256)
@@ -123,7 +124,9 @@ class GitHubAttemptReader:
             _require(callable(getattr(self._opener, 'open', None)))
             self._credential_check()
         except Exception:
-            raise AttemptReadDenied('GitHub reader configuration denied') from None
+            failed = True
+        if failed:
+            raise AttemptReadDenied('GitHub reader configuration denied')
 
     @property
     def expected(self):
@@ -138,12 +141,15 @@ class GitHubAttemptReader:
         return credential is self._credential
 
     def _credential_check(self):
+        failed = False
         try:
             now = self._clock()
             _require(type(now) is int and 0 <= now < self._credential.expires_at
                      and self._verify_credential(self._expected, self._credential) is True)
         except Exception:
-            raise AttemptReadDenied('GitHub reader credential denied') from None
+            failed = True
+        if failed:
+            raise AttemptReadDenied('GitHub reader credential denied')
 
     def _get(self, path, params=None):
         self._credential_check()
@@ -170,7 +176,7 @@ class GitHubAttemptReader:
                     exc.close()
                 except Exception:
                     pass
-            raise AttemptReadDenied('GitHub attempt data unavailable') from None
+        raise AttemptReadDenied('GitHub attempt data unavailable')
 
     def _scope(self):
         scope = self._get('/installation/repositories', {'per_page': 100, 'page': 1})
@@ -204,10 +210,13 @@ class GitHubAttemptReader:
                  and type(content.get('content')) is str)
         encoded = content['content'].replace('\n', '').replace('\r', '')
         _require(len(encoded) <= 4 * ((1024 * 1024 + 2) // 3))
+        data = None
         try:
             data = base64.b64decode(encoded, validate=True)
         except Exception:
-            raise AttemptReadDenied('GitHub workflow bytes invalid') from None
+            pass
+        if data is None:
+            raise AttemptReadDenied('GitHub workflow bytes invalid')
         _require(len(data) == content['size'] and hashlib.sha256(data).hexdigest() == self._workflow_sha256)
 
     def _jobs(self):
@@ -258,4 +267,5 @@ class GitHubAttemptReader:
                     stage_receipt_verifier._completed_attempt(item, self._metadata, self._workflow_path)
             return observation
         except Exception:
-            raise AttemptReadDenied('GitHub attempt observation denied') from None
+            pass
+        raise AttemptReadDenied('GitHub attempt observation denied')
