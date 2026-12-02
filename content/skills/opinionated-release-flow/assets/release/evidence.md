@@ -122,6 +122,15 @@ authority must still prove the submitted event bytes were the actual trigger;
 the module does not provide that authority, durable replay custody, ingress or
 an atomic fence. Its tests use synthetic tokens, events and controls.
 
+`controller_event_capture.py` can read a bounded event file from an
+independently pinned runner path and checks the pinned controller context. It
+does not send data or request a token. File and context checks are sampled:
+they do not authenticate GitHub origin, exclude an intervening writer, or
+prevent an ABA change. The runner, capture code and graph must be separately
+protected; actual GitHub runner path compatibility remains unqualified. Raw
+event bytes and traceback locals can contain sensitive data and must not be
+logged.
+
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
 attestation verifier against the exact receipt before a separate history signer
