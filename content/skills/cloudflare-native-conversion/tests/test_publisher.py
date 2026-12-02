@@ -111,14 +111,17 @@ elif path == "/milestones?state=all&per_page=100":
     reply([[milestone] for milestone in state["milestones"]])
 elif path == "/milestones":
     assert args[2:] == ["--method", "POST", "--input", "-"]
-    title = json.load(sys.stdin)["title"]
+    payload = json.load(sys.stdin)
+    assert payload["description"].strip()
     number = max([item["number"] for item in state["milestones"]], default=0) + 1
     item = {
-        "number": number, "title": title, "state": "open",
+        "number": number, "due_on": None, **payload, "state": "open",
         "html_url": f"https://github.com/example/receipt-runner/milestone/{number}",
     }
+    if state["failure"] == "ignore_milestone_metadata":
+        item.update(description=None, due_on=None)
     state["milestones"].append(item)
-    state["milestone_requests"].append(title)
+    state["milestone_requests"].append(payload)
     save()
     reply(item)
 elif re.fullmatch(r"/milestones/\d+", path):
@@ -143,6 +146,8 @@ elif re.fullmatch(r"/issues/\d+", path):
         save()
     if args[2:] == ["--header", "Accept: application/vnd.github.full+json"]:
         urls = re.findall(r"^- \[`[^`]+`\]\((https://[^)]+)\)$", issue["body"], re.M)
+        if state["failure"] == "omit_rendered_link":
+            urls = []
         html = state.get("rendered_body", "".join(f'<a href="{url}"><code>phase</code></a>' for url in urls))
         issue = {**issue, "body_html": html}
     reply(issue)
@@ -239,6 +244,13 @@ def remote_milestone(title, number=1):
         "number": number,
         "state": "closed",
         "html_url": f"https://github.com/example/receipt-runner/milestone/{number}",
+    }
+
+
+def milestone_specs(*titles):
+    return {
+        title: {"description": f"## Objective\n\nDeliver {title}.\n\n- **Exit gate** Pass smoke tests."}
+        for title in titles
     }
 
 
@@ -640,7 +652,10 @@ class PublisherTest(unittest.TestCase):
         self.journal_path = self.manifest_path.parent.parent / ".github-issue-publication.json"
         phase = self.history_phase()
         body = f"Acceptance for event history.\n\n## Plan links\n\n- `.agents/plans/receipt-runner/{phase}`\n\n## Notes\n\nKeep this."
-        self.manifest(draft("W-010", body=body, phase_plans=[phase], milestone="Prototype"))
+        self.manifest(
+            draft("W-010", body=body, phase_plans=[phase], milestone="Prototype"),
+            milestones=milestone_specs("Prototype"),
+        )
         self.git("init", "--quiet", "--initial-branch=main")
         return phase
 
@@ -826,6 +841,145 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(self.remote(), before)
         self.assertFalse(self.journal_path.exists())
 
+    def mapi_frontend(self):
+        self.git("init", "--quiet", "--initial-branch=main")
+        directory = ".agents/plans/mapi/zitadel"
+        plan = self.root / directory
+        self.manifest_path = plan / "docs/github-issues.json"
+        self.manifest_path.parent.mkdir(parents=True)
+        self.journal_path = plan / ".github-issue-publication.json"
+        phase = "phase/00-baseline/c-002-identity-adapter.md"
+        (plan / phase).parent.mkdir(parents=True)
+        (plan / phase).write_text("# Browser adapter contract\n")
+        url = f"https://github.com/example/receipt-runner/blob/main/{directory}/{phase}"
+        # The published MaPi component issues already had direct links under free-form prose.
+        body = (
+            f"Compare browser origins.\n\nPhase plans under `{directory}/`.\n\n- [`{phase}`]({url})"
+        )
+        rows = [draft("W-001"), draft("W-002", ["W-001"], phase_plans=[phase], body=body)]
+        self.manifest(*rows, slug="mapi-zitadel")
+        for number, row in zip((215, 217), rows):
+            issue = remote_issue(number, row["id"], state="closed")
+            issue.update(
+                title=row["title"],
+                body=issue_body(row["id"], row["body"]).replace(
+                    "cloudflare-native:receipt-runner:", "cloudflare-native:mapi-zitadel:"
+                ),
+            )
+            self.state["issues"].append(issue)
+        for number, slug, work_id in ((187, "mapi", "W-002"), (216, "mapi-kratos", "W-004")):
+            issue = remote_issue(number, work_id)
+            issue["body"] = issue["body"].replace("receipt-runner:", slug + ":")
+            self.state["issues"].append(issue)
+        self.state["blockers"]["217"] = [315, 316]  # Native IDs for ZITADEL #215 and Kratos #216.
+        self.save_remote()
+        self.apply()
+        return phase, url
+
+    def test_mapi_nested_links_reuse_issues_and_preserve_cross_workstream_edges(self):
+        phase, url = self.mapi_frontend()
+        prepared = self.prepare_phase_links()
+        self.assertEqual(prepared, self.prepare_phase_links())
+        self.assertEqual(prepared["slug"], "mapi-zitadel")
+        self.assertEqual(prepared["issues"][1]["body"].count(url), 1)
+        self.git("add", ".agents/plans/mapi")
+        commit = self.record_pushed_commit()
+        self.state = self.remote()
+        issue = self.state["issues"][1]
+        issue["body"] += "\n\nHuman handoff notes."
+        issue["title"] = "Maintainer title"
+        self.save_remote()
+        before = self.remote()
+        report = self.apply("--links-only")
+        entry = report["issues"]["W-002"]
+        self.assertEqual(entry["number"], 217)
+        self.assertEqual(entry["phase_plan_urls"], {phase: url})
+        self.assertEqual(entry["preserved_blockers"], [316])
+        self.assertEqual(report["dependencies"][0]["status"], "verified")
+        self.assertEqual(report["roadmap"]["commit"], commit)
+        self.assertEqual(report["roadmap"]["status"], "verified")
+        after = self.remote()
+        expected = before["issues"][1].copy()
+        expected["body"] = expected["body"].replace(
+            "- [`" + phase + "`](" + url + ")",
+            "<!-- cloudflare-native-phase-links:begin -->\n- [`"
+            + phase
+            + "`]("
+            + url
+            + ")\n<!-- cloudflare-native-phase-links:end -->",
+        )
+        before["issues"][1] = expected
+        before["edit_requests"].append([217, {"body": expected["body"]}])
+        self.assertEqual(after, before)
+        self.apply("--links-only")
+        self.assertEqual(self.remote(), after)
+
+    def test_links_only_checks_all_identities_before_writes_and_preserves_managed_edits(self):
+        self.mapi_frontend()
+        prepared = self.prepare_phase_links()
+        extra = draft("W-003")
+        self.manifest(*prepared["issues"], extra, slug="mapi-zitadel", roadmap_branch="main")
+        self.git("add", ".agents")
+        self.record_pushed_commit()
+        before = self.remote()
+        result = self.apply("--links-only", status=1)
+        self.assertIn("no existing issue", " ".join(result["errors"]))
+        self.assertEqual(self.remote(), before)
+        self.manifest_path.write_text(json.dumps(prepared))
+        self.git("add", ".agents")
+        self.record_pushed_commit()
+        self.state["issues"][1]["body"] = self.state["issues"][1]["body"].replace(
+            "Compare browser origins.", "Keep the maintainer's additional acceptance case."
+        )
+        self.save_remote()
+        before = self.remote()
+        result = self.apply("--links-only", status=1)
+        self.assertIn("differs beyond phase links", " ".join(result["errors"]))
+        self.assertEqual(self.remote(), before)
+
+    def test_mapi_links_migrate_branch_and_require_a_rendered_anchor(self):
+        phase, original_url = self.mapi_frontend()
+        branch = "review/mapi"
+        prepared = self.prepare_phase_links(branch)
+        expected = original_url.replace("/blob/main/", "/blob/review/mapi/")
+        body = prepared["issues"][1]["body"]
+        self.assertNotIn(original_url, body)
+        self.assertEqual(body.count(expected), 1)
+        self.git("add", ".agents")
+        self.record_pushed_commit(branch)
+        self.state["failure"] = "omit_rendered_link"
+        self.save_remote()
+        failed = self.apply("--links-only", status=1)
+        self.assertEqual(failed["roadmap"]["status"], "pushed")
+        self.assertIn(expected, " ".join(failed["errors"]))
+        self.state = self.remote()
+        self.state["failure"] = None
+        self.save_remote()
+        before = self.remote()
+        done = self.apply("--links-only")
+        self.assertEqual(done["issues"]["W-002"]["phase_plan_urls"], {phase: expected})
+        self.assertEqual(self.remote(), before)
+
+    def test_application_phase_link_requires_the_nested_blob_on_the_pushed_branch(self):
+        phase, _ = self.mapi_frontend()
+        self.manifest_path = self.root / ".agents/plans/mapi/docs/github-issues.json"
+        self.manifest_path.parent.mkdir()
+        self.manifest(draft("W-001", phase_plans=["zitadel/" + phase]), slug="mapi")
+        prepared = self.prepare_phase_links()
+        self.assertIn("/.agents/plans/mapi/zitadel/" + phase, prepared["issues"][0]["body"])
+        # A similarly named root plan cannot satisfy the missing component file.
+        root_file = self.manifest_path.parent.parent / phase
+        root_file.parent.mkdir(parents=True)
+        root_file.write_text("# Application plan\n")
+        self.git("add", str(root_file), str(self.manifest_path))
+        self.record_pushed_commit()
+        before = self.remote()
+        result = self.apply("--links-only", status=1)
+        self.assertIn(".agents/plans/mapi/zitadel/" + phase, result["errors"][0])
+        self.assertEqual(self.remote(), before)
+        self.manifest(draft("W-001", phase_plans=["../zitadel/" + phase]), slug="mapi")
+        self.assertNotEqual(self.cli().returncode, 0)
+
     def test_ignored_link_update_does_not_verify_the_roadmap(self):
         self.init_roadmap_checkout()
         self.apply()
@@ -845,10 +999,15 @@ class PublisherTest(unittest.TestCase):
             "GET /api/v1/events/ returns the latest 100 own events, including a zero-match event. "
             "A newer foreign event is absent. Check detail and attempt cursors separately."
         )
-        self.manifest(draft("W-010", milestone="Prototype", phase_plans=[phase], body=acceptance))
+        specs = milestone_specs("Prototype")
+        specs["Prototype"]["due_on"] = "2027-01-15"
+        self.manifest(
+            draft("W-010", milestone="Prototype", phase_plans=[phase], body=acceptance),
+            milestones=specs,
+        )
         preview = json.loads(self.cli().stdout)
         self.assertEqual(preview["issues"]["W-010"]["phase_plans"], [phase])
-        self.assertEqual(preview["milestones"], {"Prototype": {"status": "pending"}})
+        self.assertEqual(preview["milestones"], {"Prototype": {"status": "pending", **specs["Prototype"]}})
         self.assertEqual(self.remote(), self.state)
         first = self.apply()
         self.assertEqual(
@@ -860,7 +1019,14 @@ class PublisherTest(unittest.TestCase):
             },
         )
         self.assertEqual(first["milestones"]["Prototype"]["status"], "created")
+        self.assertEqual(first["milestones"]["Prototype"]["description"], specs["Prototype"]["description"])
+        self.assertEqual(first["milestones"]["Prototype"]["due_on"], "2027-01-15")
         state = self.remote()
+        self.assertEqual(state["milestone_requests"], [{
+            "title": "Prototype",
+            "description": specs["Prototype"]["description"],
+            "due_on": "2027-01-15T00:00:00Z",
+        }])
         self.assertEqual(state["issues"][0]["milestone"]["title"], "Prototype")
         self.assertIn(acceptance, state["issues"][0]["body"])
         second = self.apply()
@@ -868,21 +1034,55 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(second["issues"]["W-010"]["number"], first["issues"]["W-010"]["number"])
         self.assertEqual(self.remote(), state)
 
+    def test_new_milestone_without_description_stops_before_remote_writes(self):
+        self.manifest(
+            draft("W-001", milestone="PoC"), draft("W-010", milestone="Prototype"),
+            milestones=milestone_specs("PoC"),
+        )
+        report = self.apply(status=1)
+        self.assertIn("New GitHub milestones require Markdown descriptions: 'Prototype'", report["errors"][0])
+        self.assertEqual(self.remote(), self.state)
+
+    def test_invalid_milestone_metadata_fails_preview(self):
+        for spec, expected in (
+            ({"description": " \n"}, "needs a nonempty Markdown description"),
+            ({"description": "A description", "due_on": "2027-02-29"}, "due_on must be a date"),
+        ):
+            with self.subTest(spec=spec):
+                self.manifest(draft("W-001", milestone="PoC"), milestones={"PoC": spec})
+                self.assertIn(expected, self.cli().stderr)
+                self.assertEqual(self.remote(), self.state)
+
+    def test_new_milestone_reports_metadata_readback_discrepancies(self):
+        self.state["failure"] = "ignore_milestone_metadata"
+        self.save_remote()
+        specs = milestone_specs("PoC")
+        specs["PoC"]["due_on"] = "2027-01-15"
+        self.manifest(draft("W-001", milestone="PoC"), milestones=specs)
+        report = self.apply(status=1)
+        self.assertIn("Milestone 'PoC' description differs in GitHub readback.", report["errors"])
+        self.assertIn("Milestone 'PoC' due date differs in GitHub readback.", report["errors"])
+
     def test_milestone_reuses_closed_title_and_readback_detects_ignored_assignment(self):
         self.state["milestones"] = [remote_milestone("Prototype")]
+        self.state["milestones"][0].update(description="Maintainer notes", due_on="2027-02-15T00:00:00Z")
         self.state["failure"] = "ignore_assignment"
         self.save_remote()
         self.manifest(draft("W-010", milestone="Prototype", phase_plans=[self.history_phase()]))
         report = self.apply(status=1)
         self.assertEqual(report["milestones"]["Prototype"]["status"], "reused")
+        self.assertEqual(report["milestones"]["Prototype"]["description"], "Maintainer notes")
+        self.assertEqual(report["milestones"]["Prototype"]["due_on"], "2027-02-15")
         self.assertEqual(report["issues"]["W-010"]["fields"]["milestone"], "pending")
         self.assertIn("milestone: GitHub readback differs", report["errors"][0])
         self.assertEqual(self.remote()["milestone_requests"], [])
 
     def test_sync_keeps_human_title_notes_and_status_while_updating_managed_text(self):
-        self.manifest(draft("W-010", milestone="PoC", body="Original compatibility cases"))
+        specs = milestone_specs("PoC")
+        self.manifest(draft("W-010", milestone="PoC", body="Original compatibility cases"), milestones=specs)
         self.apply()
         self.state = self.remote()
+        self.assertEqual(self.state["milestone_requests"], [{"title": "PoC", **specs["PoC"]}])
         edited = self.state["issues"][0]
         human_note = "\n\n## Maintainer notes\n\nKeep the body cap here."
         edited.update(title="Maintainer triage title", state="closed", labels=[{"name": "triage"}])
@@ -891,7 +1091,8 @@ class PublisherTest(unittest.TestCase):
         self.manifest(
             draft(
                 "W-010", milestone="Prototype", title="Update history cases", body="Add event list."
-            )
+            ),
+            milestones=milestone_specs("Prototype"),
         )
         report = self.apply(status=1)
         self.assertEqual(
@@ -910,7 +1111,9 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(observed["milestone"]["title"], "Prototype")
 
     def test_sync_preserves_human_changes_inside_the_managed_section_and_assignment(self):
-        self.manifest(draft("W-010", milestone="Prototype", body="Original."))
+        self.manifest(
+            draft("W-010", milestone="Prototype", body="Original."), milestones=milestone_specs("Prototype")
+        )
         self.apply()
         self.state = self.remote()
         edited = self.state["issues"][0]
@@ -925,7 +1128,7 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(self.remote(), self.state)
 
     def test_sync_preserves_a_human_renamed_milestone_without_creating_a_replacement(self):
-        self.manifest(draft("W-010", milestone="Prototype"))
+        self.manifest(draft("W-010", milestone="Prototype"), milestones=milestone_specs("Prototype"))
         self.apply()
         self.state = self.remote()
         self.state["milestones"][0]["title"] = "Maintainer rename"
@@ -937,7 +1140,7 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(self.remote(), self.state)
 
     def test_older_manifest_leaves_assignment_and_explicit_null_clears_managed_assignment(self):
-        self.manifest(draft("W-010", milestone="Prototype"))
+        self.manifest(draft("W-010", milestone="Prototype"), milestones=milestone_specs("Prototype"))
         self.apply()
         before = self.remote()
         self.manifest(draft("W-010"))

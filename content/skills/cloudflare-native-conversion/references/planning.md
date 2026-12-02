@@ -14,6 +14,14 @@ Prepare `FEATURES.md` (`F-001` style), `CAPABILITIES.md` (`C-001` style), and `d
 - `docs/github-issues.md` indexes work IDs, issue URLs, milestone, phase-plan links and blockers. Record verified issue metadata and any discrepancies there. Include already published plan-owned work when the user authorizes a sync. Preserve verified links to any separately managed work in the index and phase plans. See [GitHub publication](github.md).
 - `README.md` provides navigation. `AGENTS.md` tells implementers where to update the reference pin, inventory, acceptance evidence and issue links. Retain existing local instructions.
 
+## Combine component roadmaps
+
+Start with the application and component manifests, journals and current GitHub issues. A work ID such as `W-001` belongs to its manifest slug. Preserve the registered slug when nesting a component directory. Keep existing issue numbers, completed evidence, in-flight owners, milestone assignments and acceptance cases with the workstream that owns them.
+
+Give each application milestone an objective and an observable **composed** exit test. In a crosswalk, link the application gate, the component milestone or phase supplying the evidence, and the existing issue that accepts the handoff. Show which work can start in parallel. Record hard dependencies as downstream issue, prerequisite issue and evidence needed for closure. Record elective scope and indirect dependencies separately. On an authorized dependency update, compare these pairs with GitHub’s native graph, check for cycles across the combined graph, apply missing required edges and read them back.
+
+Link the component chapters from the application book’s `SUMMARY.md`. Keep one manifest and publication journal per owner. Run the book checks on each component’s inventory and on the assembled book for cross-component navigation. The [MaPi example](examples.md#mapi-application-roadmap) shows how the same component contributes evidence to several application milestones.
+
 ## Verify coverage and rendered navigation
 
 For every in-scope compatibility promise, identify the pinned contract, the stable work ID of its tracking issue, and a named observable acceptance case with its setup, action and expected result. Link supporting phase plans as additional context. Step through the normal client entry points and required wire paths. Inspect cases separately when an issue covers several operations. Reusing one issue across linked inventory items gives traceability. Coverage still depends on the assertions. Compare with the [cHook0f history regression](examples.md#chook0f-event-list-regression).
