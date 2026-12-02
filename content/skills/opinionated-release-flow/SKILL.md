@@ -44,9 +44,12 @@ Keep publication blocked until the selected signer, target observer, operation
 verifier, admission and authorization fences, and publisher are independently
 qualified, including the real candidate-to-squash and retry paths.
 
-The [read-only preview](assets/release/preview.py) compares bounded whole-file
-destinations for standalone or guided selections. This starter does not yet
-provide proposal, RC or stable workflow templates, Git-cliff integration, or
-section-aware changelog reconciliation. Report those contributions as blocked
-until supplied and verified. An empty change list with blocked contributions is
-not a successful idempotence check.
+The [read-only preview](assets/release/preview.py) compares bounded destinations
+for standalone or guided selections. Its [Git-cliff adapter](assets/release/changelog.py)
+renders a limited squash-message subset over an explicitly supplied baseline and
+head, preserves prior managed releases and handwritten content, and reports a
+reviewable section edit. Independently verify the baseline, tool pin and policy;
+the preview is not release authorization. It blocks ambiguous boundaries,
+unsupported messages and unauthenticated housekeeping instead of omitting them.
+Proposal, RC and stable workflow templates remain unavailable. An empty change
+list with blocked contributions is not a successful idempotence check.

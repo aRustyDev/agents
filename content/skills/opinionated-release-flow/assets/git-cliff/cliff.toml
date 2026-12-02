@@ -1,0 +1,11 @@
+# repo-init opinionated-release-flow v1: context is rendered by changelog.py.
+# Keep every commit visible. Unknown or unsupported messages block rendering.
+[changelog]
+body = "{{ commits | json_encode }}"
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+filter_commits = false
+split_commits = false

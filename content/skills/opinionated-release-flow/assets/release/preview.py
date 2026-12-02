@@ -1,8 +1,8 @@
 """Read-only preview of the release-flow skill's selected file contributions.
 
 This is a narrow whole-file reconciler, not a release authorizer or an apply
-operation. Missing templates and conflicting destinations are blocked. The
-managed changelog section remains blocked until a section-aware adapter exists.
+operation. Missing templates and conflicting destinations are blocked.
+Changelog rendering needs an explicit range and pinned Git-cliff executable.
 The same entry point is used for standalone and guided invocations.
 """
 import argparse
@@ -12,6 +12,8 @@ import json
 import os
 from pathlib import Path
 import stat
+
+import changelog
 
 
 class PreviewError(ValueError):
@@ -108,12 +110,18 @@ def _fingerprint(data):
 def _preview(repo_root, selection, mode, asset_root):
     if (mode not in ('standalone', 'guided') or type(selection) is not dict
             or not {'selected', 'owner', 'origin'} <= set(selection)
-            or set(selection) - {'selected', 'owner', 'origin', 'destinations'}
+            or set(selection) - {'selected', 'owner', 'origin', 'destinations', 'changelog'}
             or type(selection['selected']) is not list or not selection['selected']
             or any(type(item) is not str or item not in CONTRIBUTIONS for item in selection['selected'])
             or len(set(selection['selected'])) != len(selection['selected'])
             or not _text(selection['owner']) or not _text(selection['origin'])):
         raise PreviewError('Invalid reviewed selection')
+    changelog_inputs = selection.get('changelog')
+    if changelog_inputs is not None and (type(changelog_inputs) is not dict
+            or set(changelog_inputs) != {'baseline', 'head', 'version', 'render_date',
+                                         'executable', 'executable_sha256'}
+            or 'release/changelog' not in selection['selected']):
+        raise PreviewError('Invalid changelog selection')
     overrides = selection.get('destinations', {})
     if (type(overrides) is not dict or set(overrides) - set(selection['selected'])
             or any(type(value) is not str for value in overrides.values())):
@@ -139,12 +147,34 @@ def _preview(repo_root, selection, mode, asset_root):
                 if template_id.startswith('release/') and command[0] == 'actionlint':
                     command = (command[0], destination)
                 elif template_id == 'release/git-cliff':
-                    command = ('git-cliff', '--config', destination, '--unreleased')
+                    command = ('git-cliff', '--version')
                 try:
                     current = _read_relative(root_fd, destination)
                     source = _read_relative(asset_fd, asset)
                     current_info, source_info = _fingerprint(current), _fingerprint(source)
-                    if template_id == 'release/changelog':
+                    extra = {}
+                    if template_id == 'release/changelog' and changelog_inputs is not None:
+                        config = _read_relative(asset_fd, 'git-cliff/cliff.toml')
+                        result = changelog.render(str(repo_root), config_bytes=config, **changelog_inputs)
+                        status, proposed = changelog.reconcile(current, result.pop('notes'))
+                        source_info = _fingerprint(proposed)
+                        reason = {'create': 'The managed changelog is absent',
+                                  'edit': 'The reviewed managed section differs',
+                                  'reuse': 'The reviewed managed section matches'}[status]
+                        extra = {'render': result}
+                        command = ('python3', str(Path(__file__).resolve()), str(repo_root),
+                                   '--owner', selection['owner'], '--origin', selection['origin'],
+                                   '--select', template_id,
+                                   '--destination', template_id + '=' + destination,
+                                   '--changelog-baseline', changelog_inputs['baseline'],
+                                   '--changelog-head', changelog_inputs['head'],
+                                   '--changelog-version', changelog_inputs['version'],
+                                   '--changelog-date', changelog_inputs['render_date'],
+                                   '--git-cliff-executable', changelog_inputs['executable'],
+                                   '--git-cliff-sha256', changelog_inputs['executable_sha256'])
+                        if status != 'reuse':
+                            extra['proposed_content'] = proposed.decode('utf-8')
+                    elif template_id == 'release/changelog':
                         status, reason = 'blocked', 'A reviewed section-aware changelog adapter is unavailable'
                     elif not source:
                         status, reason = 'blocked', 'The skill template is unavailable or empty'
@@ -154,18 +184,24 @@ def _preview(repo_root, selection, mode, asset_root):
                         status, reason = 'reuse', 'The destination matches the selected template'
                     else:
                         status, reason = 'blocked', 'Existing content requires a scoped owner decision'
+                except changelog.ChangelogBlocked as exc:
+                    current_info, source_info = None, None
+                    status, reason = 'blocked', str(exc)
+                    extra = {}
                 except PreviewError:
                     current_info, source_info = None, None
                     status, reason = 'blocked', 'A file path is unsafe or unreadable'
+                    extra = {}
                 records.append({
                     'capability': 'opinionated-release-flow', 'owner': selection['owner'],
                     'template': template_id, 'variant': 'whole-file' if template_id != 'release/changelog' else 'managed-section',
                     'origin': selection['origin'], 'asset': asset, 'destination': destination,
                     'current': current_info, 'proposed': source_info, 'status': status, 'reason': reason,
                     'verification': {'argv': list(command), 'working_directory': '.'},
+                    **extra,
                 })
             return {'contributions': records,
-                    'changes': [r['destination'] for r in records if r['status'] == 'create']}
+                    'changes': [r['destination'] for r in records if r['status'] in ('create', 'edit')]}
         finally:
             os.close(asset_fd)
     finally:
@@ -185,10 +221,34 @@ def main():
     parser.add_argument('--origin', required=True, help='reviewed selection origin, not a secret')
     parser.add_argument('--select', action='append', required=True, choices=sorted(CONTRIBUTIONS))
     parser.add_argument('--mode', choices=('standalone', 'guided'), default='standalone')
+    parser.add_argument('--destination', action='append', default=[], help='selected template=relative path')
+    parser.add_argument('--changelog-baseline')
+    parser.add_argument('--changelog-head')
+    parser.add_argument('--changelog-version')
+    parser.add_argument('--changelog-date')
+    parser.add_argument('--git-cliff-executable')
+    parser.add_argument('--git-cliff-sha256')
     args = parser.parse_args()
     try:
-        result = preview(args.repository_root, {'selected': args.select, 'owner': args.owner,
-                                                'origin': args.origin}, mode=args.mode)
+        selection = {'selected': args.select, 'owner': args.owner, 'origin': args.origin}
+        if args.destination:
+            destinations = {}
+            for item in args.destination:
+                if '=' not in item:
+                    raise PreviewError('Invalid destination')
+                template, path = item.split('=', 1)
+                if template in destinations:
+                    raise PreviewError('Duplicate destination')
+                destinations[template] = path
+            selection['destinations'] = destinations
+        inputs = (args.changelog_baseline, args.changelog_head, args.changelog_version,
+                  args.changelog_date, args.git_cliff_executable, args.git_cliff_sha256)
+        if any(item is not None for item in inputs):
+            if any(item is None for item in inputs):
+                raise PreviewError('All changelog inputs are required together')
+            selection['changelog'] = dict(zip(('baseline', 'head', 'version', 'render_date',
+                                                'executable', 'executable_sha256'), inputs))
+        result = preview(args.repository_root, selection, mode=args.mode)
     except PreviewError as exc:
         parser.exit(2, 'Preview blocked: ' + str(exc) + '\n')
     print(json.dumps(result, sort_keys=True, indent=2))
