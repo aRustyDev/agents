@@ -114,6 +114,14 @@ separately protected event, graph and durable replay/order authorities; the
 controller's actual triggering event is not proven by matching REST fields.
 The reads are sampled, and no admission or atomic writer fence is supplied.
 
+`controller_event_witness.py` binds a bounded workflow-run event digest, exact
+observer witness, and pinned controller job to a purpose-separated signed
+projection. It consumes a host-provided nonce and rechecks the controller and
+completed observer around signing. A separately protected capture and graph
+authority must still prove the submitted event bytes were the actual trigger;
+the module does not provide that authority, durable replay custody, ingress or
+an atomic fence. Its tests use synthetic tokens, events and controls.
+
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
 attestation verifier against the exact receipt before a separate history signer
