@@ -15,8 +15,6 @@ import os
 from pathlib import Path
 import re
 import stat
-import subprocess
-import tempfile
 
 import job_witness
 import receipt
@@ -147,12 +145,14 @@ def _snapshot(path, expected_digest, destination, executable=False):
         _require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 150 * 1024 * 1024)
         digest = hashlib.sha256()
         with source.open('rb') as reader, open(destination, 'xb') as writer:
-            while True:
-                data = reader.read(1024 * 1024)
-                if not data:
-                    break
+            remaining = info.st_size
+            while remaining:
+                data = reader.read(min(1024 * 1024, remaining))
+                _require(data)
                 digest.update(data)
                 writer.write(data)
+                remaining -= len(data)
+            _require(not reader.read(1))
         _require(digest.hexdigest() == expected_digest)
         if executable:
             os.chmod(destination, 0o700)
@@ -160,60 +160,6 @@ def _snapshot(path, expected_digest, destination, executable=False):
         raise
     except OSError:
         raise ProducerDenied('Pinned producer verifier unavailable') from None
-
-
-def _read(path, limit):
-    try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-        try:
-            info = os.fstat(fd)
-            _require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit)
-            with os.fdopen(fd, 'rb', closefd=False) as source:
-                data = source.read(limit + 1)
-            after = os.fstat(fd)
-            _require(len(data) == info.st_size and (info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns)
-                     == (after.st_dev, after.st_ino, after.st_mtime_ns, after.st_ctime_ns))
-            return data
-        finally:
-            os.close(fd)
-    except ProducerDenied:
-        raise
-    except (OSError, AttributeError):
-        raise ProducerDenied('Producer verifier output unavailable') from None
-
-
-def _invoke_verifier(policy, token):
-    """Run pinned shipped verifier and GH CLI; only GitHub read operations occur."""
-    _require(type(token) is str and 0 < len(token) <= 4096 and all(32 < ord(c) < 127 for c in token))
-    job = policy.expected_job
-    with tempfile.TemporaryDirectory(prefix='repo-init-producer-') as root:
-        verifier = os.path.join(root, 'verify-artifact.py')
-        gh = os.path.join(root, 'gh')
-        output = os.path.join(root, 'output')
-        config = os.path.join(root, 'gh-config')
-        os.mkdir(output, 0o700)
-        os.mkdir(config, 0o700)
-        _snapshot(policy.verifier_path, policy.verifier_sha256, verifier)
-        _snapshot(policy.gh_path, policy.gh_sha256, gh, executable=True)
-        argv = ['/usr/bin/python3', '-I', verifier, '--repo', job.repository,
-                '--repository-id', str(job.repository_id), '--run', str(job.run_id),
-                '--attempt', str(job.run_attempt), '--artifact', str(policy.artifact_id),
-                '--workflow-id', str(job.workflow_id), '--source-sha', policy.source_sha,
-                '--signer-workflow', policy.signer_workflow, '--signer-digest', policy.signer_digest,
-                '--predicate-type', policy.predicate_type, '--bundle-path', policy.bundle_path,
-                '--output-dir', output]
-        if job.event_name == 'workflow_dispatch':
-            argv.extend(['--producer-ref', job.ref])
-        env = {'PATH': root + os.pathsep + os.defpath, 'GH_TOKEN': token, 'GH_CONFIG_DIR': config,
-               'GH_PROMPT_DISABLED': '1', 'LC_ALL': 'C'}
-        try:
-            subprocess.run(argv, env=env, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           check=True, timeout=180)
-        except (OSError, subprocess.SubprocessError):
-            raise ProducerDenied('Pinned GitHub artifact verifier failed') from None
-        return (_read(os.path.join(output, 'artifact-record.json'), 65536),
-                _read(os.path.join(output, 'attestation-identity.json'), 65536),
-                _read(os.path.join(output, 'bundle'), 64 * 1024 * 1024))
 
 
 def _verified_artifact(policy, record_bytes, identity_bytes, bundle):
@@ -268,8 +214,8 @@ def _verify_witness(policy, envelope, *, openssl):
         raise ProducerDenied('Producer witness denied') from None
 
 
-def verify_provenance(receipt_bytes, policy, witness_envelope, *, token,
-                      lookup_completed_attempt, verify_execution_graph, openssl='/usr/bin/openssl'):
+def verify_provenance(receipt_bytes, policy, witness_envelope, *, reader, credential,
+                      verify_execution_graph, openssl='/usr/bin/openssl'):
     """Verify fresh artifact bytes and the producer job for one stage receipt.
 
     The host must independently pin ``policy`` and provide a separately
@@ -279,40 +225,42 @@ def verify_provenance(receipt_bytes, policy, witness_envelope, *, token,
     the graph verifier independently binds the exact evidence to the issuance,
     checkout/build handoff and pinned job, excludes competing issuers, and
     verifies the build job has no environment or release-key access.
-    Lookup fetches the exact complete successful GitHub attempt. These controls,
-    their custody and their freshness are not implemented here.
+    The independently scoped reader fetches the exact latest successful
+    completed attempt before and after bounded artifact verification. Its
+    credential verifier, the graph control and their custody are not supplied
+    by this module. The gh binary and its redirect handling remain trusted.
 
     Current verifier support is limited to push/dispatch branch jobs. It cannot
     reconstruct a candidate PR after merge; retained H evidence is a separate
     unimplemented authority. No publication or release authorization occurs.
     """
+    failed = False
     try:
-        _require(callable(lookup_completed_attempt) and callable(verify_execution_graph))
+        # Local imports avoid a dependency cycle: the reader and shared byte
+        # verifier depend on this module's policy and signature helpers.
+        import github_attempt_reader
+        import producer_in_progress
+        _require(type(reader) is github_attempt_reader.GitHubAttemptReader
+                 and type(credential) is github_attempt_reader.ReadCredential
+                 and reader.matches_credential(credential) is True
+                 and reader.state == 'completed_success'
+                 and job_witness._canonical(asdict(reader.expected)) == job_witness._canonical(asdict(policy.expected_job))
+                 and callable(verify_execution_graph))
         record = receipt.parse_receipt(receipt_bytes)
         _pins(policy, record)
-        output = _invoke_verifier(policy, token)
-        _verified_artifact(policy, *output)
         _verify_witness(policy, witness_envelope, openssl=openssl)
-        for _ in range(2):
-            failed = False
-            try:
-                observation = lookup_completed_attempt(policy.expected_job)
-            except Exception:
-                failed = True
-            if failed:
-                raise ProducerDenied('Producer job lookup denied')
+
+        def check_completed():
+            observation = reader.lookup(policy.expected_job)
             metadata = job_witness.ExpectedJob(**asdict(policy.expected_job), environment='metadata-only')
             stage_receipt_verifier._completed_attempt(observation, metadata, record['producer_workflow'])
-            failed = False
-            try:
-                authorized = verify_execution_graph(policy, observation, evidence_digest(policy))
-            except Exception:
-                failed = True
-            if failed:
-                raise ProducerDenied('Producer graph verification denied')
-            _require(authorized is True)
-        return True
-    except ProducerDenied:
-        raise
+            _require(verify_execution_graph(policy, observation, evidence_digest(policy)) is True)
+
+        check_completed()
+        producer_in_progress._verify_artifact(policy, reader, credential)
+        check_completed()
     except Exception:
-        raise ProducerDenied('Producer provenance unavailable') from None
+        failed = True
+    if failed:
+        raise ProducerDenied('Producer provenance unavailable')
+    return True

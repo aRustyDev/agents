@@ -49,11 +49,12 @@ distinct from the release App key, which stays in the
 GitHub release environment. Never persist the short-lived OIDC token as a
 receipt or select trust anchors from receipt contents.
 
-`producer_provenance.py` bridges a pinned copy of #868's GitHub artifact
-verifier to the receipt's producer fields. It snapshots the verifier and GitHub
-CLI against independently supplied digests, invokes the verifier with exact
-artifact, run, attempt, source and signer pins, and compares its returned
-artifact, attestation identity and bundle bytes with the receipt. A separately
+`producer_provenance.py` binds the receipt's producer fields to bounded GitHub
+artifact and attestation verification. It snapshots #868's verifier helper and
+the GitHub CLI against independently supplied digests, checks the independently
+pinned archive, bundle and attestation identity, and brackets the reads with an
+exact latest successful completed-attempt reader and graph control. It never
+replaces or weakens #868's completed-run gate. A separately
 signed **producer-purpose** witness binds those facts to an independently
 pinned producer job, without requiring that unprivileged job to enter an
 environment. A fresh complete successful attempt lookup and an independent
@@ -65,8 +66,16 @@ or producer witness authority. The underlying artifact verifier handles current
 PR snapshots, but this bridge supports only protected-branch push and dispatch
 jobs. Neither reconstructs a closed or superseded candidate; retaining
 authenticated H evidence through S publication remains unimplemented. Focused
-tests mock the verifier invocation and compare one previously verified fixture
+tests use synthetic CLI responses and compare one previously verified fixture
 record; they do not establish live producer qualification.
+
+The draft `verify_provenance` interface requires `reader=` with
+`GitHubAttemptReader(state='completed_success')` and its exact `credential=`
+object; the earlier raw `token=` / `lookup_completed_attempt=` interface is no
+longer supported. Bind those independently configured inputs and the graph
+control in a host closure when supplying the single-argument callback expected
+by stage or pair verification. Credential checks bracket each bounded CLI call,
+but they do not revoke or drain a request already in flight.
 
 `producer_witness.py` provides an environment-free producer-purpose OIDC
 challenge and Ed25519 witness for that adapter. The issuer requires a distinct

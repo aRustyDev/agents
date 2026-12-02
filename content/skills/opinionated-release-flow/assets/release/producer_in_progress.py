@@ -177,6 +177,61 @@ def _observe(policy, reader, graph):
     return observation
 
 
+def _verify_artifact(policy, reader, credential):
+    """Verify bounded artifact and attestation bytes for a pinned attempt.
+
+    The caller must independently check the attempt state and graph before and
+    after this routine. The reader's credential verifier brackets every CLI
+    operation; already-issued requests still need a separately qualified fence.
+    """
+    _require(type(reader) is github_attempt_reader.GitHubAttemptReader
+             and type(credential) is github_attempt_reader.ReadCredential
+             and reader.matches_credential(credential) is True)
+    token = credential.token
+    _require(type(token) is str and 0 < len(token) <= 4096 and all(32 < ord(c) < 127 for c in token))
+    with tempfile.TemporaryDirectory(prefix='repo-init-producer-artifact-') as root:
+        verifier, gh = os.path.join(root, 'verify-artifact.py'), os.path.join(root, 'gh')
+        provenance._snapshot(policy.verifier_path, policy.verifier_sha256, verifier)
+        provenance._snapshot(policy.gh_path, policy.gh_sha256, gh, executable=True)
+        helper = _helper(verifier)
+        config = os.path.join(root, 'gh-config')
+        os.mkdir(config, 0o700)
+        env = {'PATH': root + os.pathsep + os.defpath, 'GH_TOKEN': token, 'GH_CONFIG_DIR': config,
+               'GH_PROMPT_DISABLED': '1', 'LC_ALL': 'C'}
+
+        def run(args, limit, timeout):
+            reader._credential_check()
+            result = _run_bounded([gh, *args], env, root, limit, timeout)
+            reader._credential_check()
+            return result
+
+        helper.gh = lambda *args: run(args, MAX_METADATA, 30)
+        helper.require_safe_gh_version()
+        base = '/repos/' + policy.expected_job.repository + '/actions/artifacts/' + str(policy.artifact_id)
+        artifact = _json(run(['api', '--hostname', 'github.com', '--method', 'GET', base], MAX_METADATA, 30),
+                         MAX_METADATA)
+        _require(type(artifact) is dict and type(artifact.get('id')) is int
+                 and artifact['id'] == policy.artifact_id and artifact.get('expired') is False
+                 and type(artifact.get('workflow_run')) is dict
+                 and type(artifact['workflow_run'].get('id')) is int
+                 and artifact['workflow_run']['id'] == policy.expected_job.run_id
+                 and artifact.get('digest') == 'sha256:' + policy.archive_sha256
+                 and type(artifact.get('size_in_bytes')) is int
+                 and 0 < artifact['size_in_bytes'] <= MAX_ARCHIVE)
+        archive = run(['api', '--hostname', 'github.com', '--method', 'GET', base + '/zip'], MAX_ARCHIVE, 60)
+        _require(hashlib.sha256(archive).hexdigest() == policy.archive_sha256)
+        bundle = _bundle(archive, policy.bundle_path)
+        _require(hashlib.sha256(bundle).hexdigest() == policy.bundle_sha256)
+        path = os.path.join(root, 'bundle')
+        with open(path, 'xb') as output:
+            output.write(bundle)
+        raw = run(['attestation', 'verify', path, '--repo', policy.expected_job.repository,
+                   '--hostname', 'github.com', '--signer-workflow', policy.signer_workflow,
+                   '--signer-digest', policy.signer_digest, '--predicate-type', policy.predicate_type,
+                   '--format', 'json'], MAX_VERIFIED, 120)
+        _verified_attestation(policy, bundle, raw, helper)
+
+
 class InProgressArtifactVerifier:
     """ProducerWitness evidence callback backed by pinned GitHub reads.
 
@@ -208,44 +263,7 @@ class InProgressArtifactVerifier:
             job_witness._verify_attempt(observed, metadata)
             _require(self.graph(policy, observed, evidence_digest) is True)
             _observe(policy, self.reader, self.graph)
-            token = self._credential.token
-            _require(type(token) is str and 0 < len(token) <= 4096 and all(32 < ord(c) < 127 for c in token))
-            with tempfile.TemporaryDirectory(prefix='repo-init-in-progress-') as root:
-                verifier, gh = os.path.join(root, 'verify-artifact.py'), os.path.join(root, 'gh')
-                provenance._snapshot(policy.verifier_path, policy.verifier_sha256, verifier)
-                provenance._snapshot(policy.gh_path, policy.gh_sha256, gh, executable=True)
-                helper = _helper(verifier)
-                config = os.path.join(root, 'gh-config')
-                os.mkdir(config, 0o700)
-                env = {'PATH': root + os.pathsep + os.defpath, 'GH_TOKEN': token, 'GH_CONFIG_DIR': config,
-                       'GH_PROMPT_DISABLED': '1', 'LC_ALL': 'C'}
-                helper.gh = lambda *args: _run_bounded([gh, *args], env, root, MAX_METADATA, 30)
-                helper.require_safe_gh_version()
-                base = '/repos/' + policy.expected_job.repository + '/actions/artifacts/' + str(policy.artifact_id)
-                raw = _run_bounded([gh, 'api', '--hostname', 'github.com', '--method', 'GET', base],
-                                   env, root, MAX_METADATA, 30)
-                artifact = _json(raw, MAX_METADATA)
-                _require(type(artifact) is dict and type(artifact.get('id')) is int
-                         and artifact['id'] == policy.artifact_id and artifact.get('expired') is False
-                         and type(artifact.get('workflow_run')) is dict
-                         and type(artifact['workflow_run'].get('id')) is int
-                         and artifact['workflow_run']['id'] == policy.expected_job.run_id
-                         and artifact.get('digest') == 'sha256:' + policy.archive_sha256
-                         and type(artifact.get('size_in_bytes')) is int
-                         and 0 < artifact['size_in_bytes'] <= MAX_ARCHIVE)
-                archive = _run_bounded([gh, 'api', '--hostname', 'github.com', '--method', 'GET', base + '/zip'],
-                                       env, root, MAX_ARCHIVE, 60)
-                _require(hashlib.sha256(archive).hexdigest() == policy.archive_sha256)
-                bundle = _bundle(archive, policy.bundle_path)
-                _require(hashlib.sha256(bundle).hexdigest() == policy.bundle_sha256)
-                path = os.path.join(root, 'bundle')
-                with open(path, 'xb') as output:
-                    output.write(bundle)
-                raw = _run_bounded([gh, 'attestation', 'verify', path, '--repo', policy.expected_job.repository,
-                                    '--hostname', 'github.com', '--signer-workflow', policy.signer_workflow,
-                                    '--signer-digest', policy.signer_digest, '--predicate-type', policy.predicate_type,
-                                    '--format', 'json'], env, root, MAX_VERIFIED, 120)
-                _verified_attestation(policy, bundle, raw, helper)
+            _verify_artifact(policy, self.reader, self._credential)
             _observe(policy, self.reader, self.graph)
         except Exception:
             failed = True

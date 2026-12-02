@@ -4,6 +4,8 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import sys
 import unittest
@@ -18,6 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release'))
 import github_attempt_reader as attempt_reader
 import producer_in_progress as observer
 import producer_provenance as producer
+import job_witness
+import receipt
+from dataclasses import asdict
+from test_receipt import sample
 from test_github_attempt_reader import Transport, WORKFLOW, TOKEN
 
 
@@ -116,6 +122,41 @@ class ProducerInProgressTests(unittest.TestCase):
         self.assertEqual(len(self.graph_calls), 3)
         self.assertNotIn(TOKEN, repr(self.reader))
 
+    def test_completed_provenance_runs_shared_bounded_artifact_core(self):
+        openssl = '/opt/homebrew/bin/openssl' if Path('/opt/homebrew/bin/openssl').exists() else shutil.which('openssl')
+        if not openssl:
+            self.skipTest('OpenSSL unavailable')
+        root = Path(self.temp.name)
+        private, public = root / 'private.pem', root / 'public.pem'
+        subprocess.run([openssl, 'genpkey', '-algorithm', 'ED25519', '-out', str(private)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([openssl, 'pkey', '-in', str(private), '-pubout', '-out', str(public)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        der = subprocess.check_output([openssl, 'pkey', '-pubin', '-in', str(public), '-outform', 'DER'])
+        key_pin = hashlib.sha256(der).hexdigest()
+        policy = replace(self.policy, witness_public_key=str(public), witness_key_sha256=key_pin)
+        signer = job_witness.OpenSSLEd25519Signer(str(private), str(public), key_sha256=key_pin, openssl=openssl)
+        payload = {'type': producer.TYPE, 'version': 1, 'evidence_digest': producer.evidence_digest(policy),
+                   'identity': asdict(self.job), 'nonce': 'd' * 64, 'issued_at': 100}
+        envelope = {'payload': payload, 'signature': base64.b64encode(
+            signer(job_witness._canonical(payload))).decode('ascii')}
+        record = sample('candidate')
+        record.update(repository_id=42, base_repository_id=42, head_repository_id=42,
+                      final_head_sha=policy.source_sha, source_sha=policy.source_sha,
+                      serving_revision=policy.source_sha, producer_workflow_id=43,
+                      producer_job_id=45, producer_check_run_id=46, producer_run_id=44,
+                      producer_attempt=2, producer_run_sha='b' * 40, producer_workflow_sha='a' * 40,
+                      artifact_id=99, archive_sha256=self.archive_sha, bundle_path='lambda.zip',
+                      bundle_sha256=policy.bundle_sha256, attestation_digest=policy.attestation_digest)
+        completed = attempt_reader.GitHubAttemptReader(self.job, hashlib.sha256(WORKFLOW).hexdigest(),
+            self.credential, state='completed_success', verify_credential=lambda *_: True,
+            clock=lambda: 100, transport=Transport(self.job, state='completed_success'))
+        with mock.patch.object(observer, '_run_bounded', side_effect=self.cli):
+            self.assertTrue(producer.verify_provenance(receipt.encode_receipt(record), policy, envelope,
+                reader=completed, credential=self.credential, verify_execution_graph=self.graph, openssl=openssl))
+        self.assertEqual(len(self.commands), 4)
+        self.assertEqual(len(self.graph_calls), 2)
+
     def test_drift_wrong_attempt_and_graph_denial(self):
         def later(path, query, value, transport):
             if path.endswith('/actions/runs/44') and transport.current_reads >= 5:
@@ -147,6 +188,16 @@ class ProducerInProgressTests(unittest.TestCase):
         with self.assertRaises(observer.InProgressDenied): observer._bundle(duplicate, 'lambda.zip')
         with mock.patch.object(observer, 'MAX_BUNDLE', 2):
             with self.assertRaises(observer.InProgressDenied): observer._bundle(self.archive, 'lambda.zip')
+
+    def test_compressed_bundle_limit_is_independent_of_archive_size(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w', compression=zipfile.ZIP_DEFLATED) as package:
+            package.writestr('lambda.zip', b'x' * 8192)
+        archive = raw.getvalue()
+        self.assertLess(len(archive), 1024)
+        with mock.patch.object(observer, 'MAX_BUNDLE', 1024):
+            with self.assertRaises(observer.InProgressDenied):
+                observer._bundle(archive, 'lambda.zip')
 
     def test_credential_binding_and_completed_reader_are_rejected(self):
         with self.assertRaises(observer.InProgressDenied):

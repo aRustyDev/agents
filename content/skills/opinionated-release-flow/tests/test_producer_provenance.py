@@ -8,7 +8,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -16,9 +15,12 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'assets/release'))
 import job_witness
+import github_attempt_reader as attempt_reader
+import producer_in_progress as observer
 import producer_provenance as producer
 import receipt
 from test_receipt import sample
+from test_github_attempt_reader import TOKEN, Transport, WORKFLOW
 
 
 class ProducerProvenanceTests(unittest.TestCase):
@@ -71,6 +73,12 @@ class ProducerProvenanceTests(unittest.TestCase):
         self.job = {'id': 12, 'run_id': 14, 'run_attempt': 2, 'head_sha': '7' * 40,
                     'check_run_url': 'https://api.github.com/repos/fixture/repo/check-runs/13',
                     'name': 'attest', 'status': 'completed', 'conclusion': 'success'}
+        self.credential = attempt_reader.ReadCredential(TOKEN, 101, 102, 1000)
+        self.transport = Transport(self.expected, state='completed_success', mutate=self._mutate_transport)
+        self.reader = attempt_reader.GitHubAttemptReader(
+            self.expected, hashlib.sha256(WORKFLOW).hexdigest(), self.credential,
+            state='completed_success', verify_credential=lambda *_: True,
+            clock=lambda: 100, transport=self.transport)
         self.envelope = self.sign(self.policy)
 
     def sign(self, policy):
@@ -79,20 +87,42 @@ class ProducerProvenanceTests(unittest.TestCase):
         return {'payload': payload, 'signature': base64.b64encode(
             self.signer(job_witness._canonical(payload))).decode('ascii')}
 
-    def lookup(self, expected):
-        listing = SimpleNamespace(complete=True, run_id=14, attempt=2, total_count=1, jobs=[copy.deepcopy(self.job)])
-        return job_witness.AttemptObservation(copy.deepcopy(self.run), listing)
+    def _mutate_transport(self, path, query, value, transport):
+        if path.endswith('/jobs') and query.get('page') == ['1']:
+            value['jobs'] = [copy.deepcopy(self.job)]
+        elif '/actions/runs/' in path and not path.endswith('/jobs'):
+            value = copy.deepcopy(self.run)
+        return value
 
     def verify(self, *, data=None, policy=None, envelope=None, graph=None):
         graph = graph or (lambda policy, observation, digest: True)
         return producer.verify_provenance(data or self.data, policy or self.policy, envelope or self.envelope,
-                                         token='fixture-token', lookup_completed_attempt=self.lookup,
+                                         reader=self.reader, credential=self.credential,
                                          verify_execution_graph=graph, openssl=self.openssl)
 
-    def test_real_signature_exact_attempt_and_verifier_output(self):
-        with mock.patch.object(producer, '_invoke_verifier', return_value=self.outputs) as verifier:
-            self.assertTrue(self.verify())
-            verifier.assert_called_once_with(self.policy, 'fixture-token')
+    def test_real_signature_exact_attempt_and_bounded_artifact_call(self):
+        calls = []
+        def graph(policy, observation, digest):
+            calls.append((observation.run['run_attempt'], digest))
+            return True
+        with mock.patch.object(observer, '_verify_artifact') as verifier:
+            self.assertTrue(self.verify(graph=graph))
+            verifier.assert_called_once_with(self.policy, self.reader, self.credential)
+        self.assertEqual(calls, [(2, producer.evidence_digest(self.policy))] * 2)
+
+    def test_completed_reader_and_exact_credential_are_required(self):
+        unbound = replace(self.credential)
+        running = attempt_reader.GitHubAttemptReader(
+            self.expected, hashlib.sha256(WORKFLOW).hexdigest(), self.credential,
+            state='in_progress', verify_credential=lambda *_: True,
+            clock=lambda: 100, transport=Transport(self.expected))
+        for reader, credential in ((self.reader, unbound), (running, self.credential)):
+            with self.subTest(state=reader.state), mock.patch.object(observer, '_verify_artifact') as verifier:
+                with self.assertRaises(producer.ProducerDenied):
+                    producer.verify_provenance(self.data, self.policy, self.envelope,
+                        reader=reader, credential=credential, verify_execution_graph=lambda *_: True,
+                        openssl=self.openssl)
+                verifier.assert_not_called()
 
     def test_receipt_pins_and_output_fields_must_match(self):
         for field, value in (('producer_job_id', 88), ('producer_check_run_id', 99),
@@ -101,14 +131,16 @@ class ProducerProvenanceTests(unittest.TestCase):
                              ('archive_sha256', '2' * 64), ('bundle_sha256', '3' * 64),
                              ('attestation_digest', 'sha256:' + '0' * 64)):
             altered = dict(self.record, **{field: value})
-            with self.subTest(field=field), mock.patch.object(producer, '_invoke_verifier') as verifier:
+            with self.subTest(field=field), mock.patch.object(observer, '_verify_artifact') as verifier:
                 with self.assertRaises(producer.ProducerDenied):
                     self.verify(data=receipt.encode_receipt(altered))
                 verifier.assert_not_called()
         for index in range(3):
             altered = list(self.outputs)
             altered[index] = b'wrong'
-            with self.subTest(output=index), mock.patch.object(producer, '_invoke_verifier', return_value=tuple(altered)):
+            def verify_output(policy, reader, credential):
+                producer._verified_artifact(policy, *altered)
+            with self.subTest(output=index), mock.patch.object(observer, '_verify_artifact', side_effect=verify_output):
                 with self.assertRaises(producer.ProducerDenied):
                     self.verify()
 
@@ -119,7 +151,7 @@ class ProducerProvenanceTests(unittest.TestCase):
         envelopes[1]['payload']['type'] = job_witness.WITNESS_TYPE
         for envelope in envelopes:
             with self.subTest(envelope=envelope['payload']['type']), \
-                 mock.patch.object(producer, '_invoke_verifier', return_value=self.outputs):
+                 mock.patch.object(observer, '_verify_artifact'):
                 with self.assertRaises(producer.ProducerDenied):
                     self.verify(envelope=envelope)
 
@@ -134,7 +166,7 @@ class ProducerProvenanceTests(unittest.TestCase):
             producer._verify_witness(policy, envelope, openssl=self.openssl)
 
     def test_job_completion_and_separate_graph_are_mandatory(self):
-        with mock.patch.object(producer, '_invoke_verifier', return_value=self.outputs):
+        with mock.patch.object(observer, '_verify_artifact'):
             self.job['conclusion'] = 'failure'
             with self.assertRaises(producer.ProducerDenied):
                 self.verify()
@@ -151,7 +183,7 @@ class ProducerProvenanceTests(unittest.TestCase):
             # The separate trusted graph found a sibling issuer or secret-bearing
             # job. A job signature alone cannot prove issuance or isolation.
             return False
-        with mock.patch.object(producer, '_invoke_verifier', return_value=self.outputs):
+        with mock.patch.object(observer, '_verify_artifact'):
             with self.assertRaises(producer.ProducerDenied):
                 self.verify(graph=graph)
         self.assertEqual(observed[0][0], self.policy)
@@ -177,20 +209,22 @@ class ProducerProvenanceTests(unittest.TestCase):
     def test_callback_exception_is_redacted_without_chaining(self):
         def leaking(*_):
             raise producer.ProducerDenied('synthetic-credential-marker')
-        with mock.patch.object(producer, '_invoke_verifier', return_value=self.outputs):
-            for name in ('lookup_completed_attempt', 'verify_execution_graph'):
-                options = {'lookup_completed_attempt': self.lookup, 'verify_execution_graph': lambda *_: True}
-                options[name] = leaking
+        with mock.patch.object(observer, '_verify_artifact'):
+            for name in ('reader', 'verify_execution_graph'):
+                options = {'reader': self.reader, 'verify_execution_graph': lambda *_: True}
+                if name == 'verify_execution_graph':
+                    options[name] = leaking
                 with self.subTest(name=name):
-                    try:
-                        producer.verify_provenance(self.data, self.policy, self.envelope, token='fixture-token',
-                                                   openssl=self.openssl, **options)
-                    except producer.ProducerDenied as exc:
-                        self.assertNotIn('synthetic-credential-marker', str(exc))
-                        self.assertIsNone(exc.__cause__)
-                        self.assertIsNone(exc.__context__)
-                    else:
-                        self.fail('Callback failure unexpectedly accepted')
+                    with mock.patch.object(self.reader, 'lookup', side_effect=leaking if name == 'reader' else self.reader.lookup):
+                        try:
+                            producer.verify_provenance(self.data, self.policy, self.envelope,
+                                                       credential=self.credential, openssl=self.openssl, **options)
+                        except producer.ProducerDenied as exc:
+                            self.assertNotIn('synthetic-credential-marker', str(exc))
+                            self.assertIsNone(exc.__cause__)
+                            self.assertIsNone(exc.__context__)
+                        else:
+                            self.fail('Callback failure unexpectedly accepted')
 
     def test_pinned_digest_snapshot_rejects_replacement(self):
         with tempfile.TemporaryDirectory() as root:

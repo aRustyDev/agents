@@ -146,22 +146,21 @@ class ProducerWitnessTests(unittest.TestCase):
                                        key_sha256=self.key, openssl=self.openssl)
         record = sample('candidate')
         record['bundle_sha256'] = self.policy.bundle_sha256
-        artifact = {'repository': 'fixture/repo', 'repository_id': '100', 'producer_workflow_id': '11',
-                    'producer_run_id': '14', 'producer_attempt': '2', 'source_sha': 'a' * 40,
-                    'artifact_id': '25', 'archive_sha256': 'sha256:' + 'c' * 64,
-                    'bundle_sha256': self.policy.bundle_sha256}
-        outputs = (json.dumps(artifact).encode(), json.dumps({'scheme': 'dsse-cert-sha256-v1',
-                   'digest': self.policy.attestation_digest}).encode(), self.bundle)
-        def completed(expected):
-            run, job = copy.deepcopy(self.run), copy.deepcopy(self.job)
-            run.update(status='completed', conclusion='success')
-            job.update(status='completed', conclusion='success')
-            listing = SimpleNamespace(complete=True, run_id=14, attempt=2, total_count=1, jobs=[job])
-            return job_witness.AttemptObservation(run, listing)
-        with mock.patch.object(provenance, '_invoke_verifier', return_value=outputs):
+        # A real reader instance backed by synthetic transport feeds the
+        # completed-job path; artifact byte verification has its own tests.
+        import github_attempt_reader as attempt_reader
+        import producer_in_progress as observer
+        from test_github_attempt_reader import TOKEN, Transport, WORKFLOW
+        credential = attempt_reader.ReadCredential(TOKEN, 101, 102, 1000)
+        reader = attempt_reader.GitHubAttemptReader(
+            self.expected, hashlib.sha256(WORKFLOW).hexdigest(), credential,
+            state='completed_success', verify_credential=lambda *_: True,
+            clock=lambda: 100, transport=Transport(self.expected, state='completed_success'))
+        with mock.patch.object(observer, '_verify_artifact') as artifact_verifier:
             self.assertTrue(provenance.verify_provenance(receipt.encode_receipt(record), self.policy, envelope,
-                token='fixture-token', lookup_completed_attempt=completed,
+                reader=reader, credential=credential,
                 verify_execution_graph=lambda policy, observation, digest: True, openssl=self.openssl))
+            artifact_verifier.assert_called_once_with(self.policy, reader, credential)
         self.assertEqual(self.observations, 3)
         self.assertNotIn(token, repr(envelope))
         with self.assertRaises(witness.ProducerWitnessDenied):
