@@ -86,6 +86,16 @@ custody, event linkage, eligibility, ABA fencing and live GitHub mapping remain
 unqualified. Focused tests use synthetic controls and transport; real PR mapping,
 reruns, signer and producer qualification remain blocked.
 
+`pr_job_identity.py` separately models the observer's PR job rather than
+reusing the branch-only witness identity. It expects host-pinned OIDC merge
+ref/SHA, base/head claims and workflow identity against a signed token, while independently
+checking REST run/job head H, latest and exact attempts, complete job listing,
+and reviewed workflow bytes. It does not infer event-time H from nested PR
+data. A separately protected event/graph control, nonce consumption, observer
+to controller binding and durable history remain mandatory. Actual PR OIDC
+claims, REST mapping, independent reader/graph controls and custody have not
+been live-qualified; synthetic RSA tests do not establish those facts.
+
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
 attestation verifier against the exact receipt before a separate history signer
