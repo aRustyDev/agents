@@ -56,6 +56,29 @@ write or verified single-writer window with fresh read-back. Existing required
 checks and other protections must be preserved through any separately owned
 cutover. This prototype does not implement or authorize such a write.
 
+## Incumbent-preservation evidence and blocker
+
+In [fixture PR #10](https://github.com/aRustyDev/issue-868-protection-fixture/pull/10),
+the synthetic incumbent `Issue865 incumbent fixture` from GitHub Actions App
+15368 remained required while `CI gate` from the same App was added. Both were
+still required when a failed-only rerun was blocked and when the full rerun
+passed. The fixture used an adapted caller, and the incumbent was not removed;
+these observations do not establish a production cutover.
+
+**Blocked:** No production branch with an incumbent has been selected for this
+migration. The settings owner must identify the repository, branch, incumbent
+and replacement identities, affected sibling and inherited rules, and approve
+the exact change. The replacement needs protected-event pass, real-failure,
+and legitimate-exclusion evidence, including merge-queue events where used.
+Keep the incumbent producer and requirement active while collecting that
+evidence. Add the replacement alongside the incumbent, or use a documented
+supported atomic update, then verify effective read-back before a separately
+authorized retirement. Continue the old producer on any sibling that still
+requires it. If visibility, producer identity, evidence, authorization, or a
+server-enforced precondition or verified single-writer window is missing, do
+not retire the incumbent. [Issue #869](https://github.com/aRustyDev/agents/issues/869)
+tracks the settings implementation and cutover.
+
 Example read-only use, after confirming the target ID and permissions:
 
 ```sh
