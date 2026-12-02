@@ -68,6 +68,21 @@ authenticated H evidence through S publication remains unimplemented. Focused
 tests mock the verifier invocation and compare one previously verified fixture
 record; they do not establish live producer qualification.
 
+`producer_witness.py` provides an environment-free producer-purpose OIDC
+challenge and Ed25519 witness for that adapter. The issuer requires a distinct
+digest-bound audience, exact signed run/attempt/check-run claims, independently
+looked-up in-progress job data, a mandatory graph and artifact/issuer control,
+and an independently protected durable nonce authority. The authority must
+reject every second nonce for the same binding, retain tombstones and quarantine
+uncertain outcomes; expiry is checked again before signing and return. The
+host must independently enforce admission, rate limits and bounded storage.
+The signature is verified with a separately pinned public key, and a signer must
+retain it privately until all post-sign checks finish. The included tests use
+synthetic keys, a fake in-memory store and fake graph controls; no host or
+independent authority is provisioned. The existing artifact verifier requires a
+completed run, so it cannot independently supply the in-progress evidence
+needed by this issuer. An independently qualified observer is still required.
+
 The stage owner must independently authenticate the actual target and its
 serving state during integration and preserve a trustworthy observation for
 each result. A current read after S replaces H cannot prove that H was served.

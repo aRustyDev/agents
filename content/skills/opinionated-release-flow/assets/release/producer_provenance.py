@@ -99,7 +99,7 @@ class Policy:
     witness_key_sha256: str
 
 
-def _pins(policy, record):
+def _validate_policy(policy):
     _require(type(policy) is Policy and type(policy.expected_job) is ProducerJob)
     expected = policy.expected_job
     # Reuse the stage verifier's metadata checks only; the sentinel is never a
@@ -118,11 +118,18 @@ def _pins(policy, record):
              and type(policy.predicate_type) is str and 0 < len(policy.predicate_type) <= 2048
              and all(32 < ord(c) < 127 for c in policy.predicate_type)
              and type(policy.signer_workflow) is str
-             and policy.signer_workflow == expected.repository + '/' + record['producer_workflow']
+             and policy.signer_workflow.startswith(expected.repository + '/')
+             and receipt._match(receipt._WORKFLOW, policy.signer_workflow[len(expected.repository) + 1:])
              and expected.workflow_ref == policy.signer_workflow + '@' + expected.ref
              and policy.signer_digest == expected.workflow_sha
              and all(type(p) is str and os.path.isabs(p) for p in
                      (policy.verifier_path, policy.gh_path, policy.witness_public_key)))
+
+
+def _pins(policy, record):
+    _validate_policy(policy)
+    expected = policy.expected_job
+    _require(policy.signer_workflow == expected.repository + '/' + record['producer_workflow'])
     comparisons = {'repository_id': expected.repository_id, 'producer_workflow_id': expected.workflow_id,
                    'producer_job_id': expected.job_id, 'producer_check_run_id': expected.check_run_id,
                    'producer_run_id': expected.run_id, 'producer_attempt': expected.run_attempt,
