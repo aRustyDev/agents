@@ -352,7 +352,8 @@ def verify_witness(envelope, expected, digest, public_key, *, key_sha256, openss
         if (set(payload) != {'type', 'version', 'receipt_digest', 'identity', 'nonce', 'issued_at'}
                 or payload['type'] != WITNESS_TYPE
                 or type(payload['version']) is not int or payload['version'] != 1
-                or payload['receipt_digest'] != digest or payload['identity'] != asdict(expected)
+                or payload['receipt_digest'] != digest
+                or _canonical(payload['identity']) != _canonical(asdict(expected))
                 or type(payload['issued_at']) is not int or payload['issued_at'] < 0):
             _deny()
         audience(digest, payload['nonce'])

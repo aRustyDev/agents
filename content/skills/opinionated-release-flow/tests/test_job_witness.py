@@ -1,5 +1,6 @@
 import base64
 import copy
+from dataclasses import asdict, replace
 import hashlib
 import json
 from pathlib import Path
@@ -156,6 +157,22 @@ class JobWitnessTests(unittest.TestCase):
         self.assertEqual(len(self.sign_calls), 1)
         with self.assertRaises(witness.WitnessDenied):
             self.service.challenge(self.digest)
+
+    def test_validly_signed_boolean_attempt_is_not_integer_attempt(self):
+        expected = replace(self.expected, run_attempt=1)
+        payload = {'type': witness.WITNESS_TYPE, 'version': 1,
+                   'receipt_digest': self.digest, 'identity': asdict(expected),
+                   'nonce': 'd' * 64, 'issued_at': 100}
+        def envelope(value):
+            return {'payload': value, 'signature': base64.b64encode(
+                self.signer(witness._canonical(value))).decode('ascii')}
+        self.assertTrue(witness.verify_witness(envelope(payload), expected, self.digest, self.public,
+                                               key_sha256=self.key_sha256, openssl=self.openssl))
+        altered = copy.deepcopy(payload)
+        altered['identity']['run_attempt'] = True
+        with self.assertRaises(witness.WitnessDenied):
+            witness.verify_witness(envelope(altered), expected, self.digest, self.public,
+                                   key_sha256=self.key_sha256, openssl=self.openssl)
 
 
     def test_public_key_pin_and_snapshot_prevent_replacement(self):
