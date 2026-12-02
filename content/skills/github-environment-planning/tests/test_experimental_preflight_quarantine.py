@@ -158,6 +158,49 @@ class SharedQuarantineTests(unittest.TestCase):
             self.assertFalse(worker.is_alive())
         self.assertEqual(outcomes, [True])
 
+    def test_ambiguous_reader_revocation_quarantines_concurrent_and_new_instances(self):
+        entered, release = threading.Event(), threading.Event()
+        outcomes = []
+
+        @contextlib.contextmanager
+        def uncertain_reader():
+            yield self.fixture
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError('timed out waiting to simulate revocation')
+            raise RuntimeError('ambiguous revocation')
+
+        self.evidence.reader_factory = uncertain_reader
+        contender = self.open()
+        worker = threading.Thread(target=lambda: outcomes.append(self.wrapper().submit('authenticated-token')))
+        worker.start()
+        try:
+            self.assertTrue(entered.wait(5))
+            intent = self.authority.read()
+            self.assertEqual((intent.phase, intent.target.kind, intent.target.action),
+                             ('intent', 'preflight', 'submit'))
+            with mock.patch.object(contender, 'submit', side_effect=AssertionError('must not observe')) as call:
+                self.assertFalse(self.wrapper(contender).submit('authenticated-token'))
+                call.assert_not_called()
+            with self.assertRaises(locking.LockError):
+                self.control().run(CALLBACK, lambda: self.fail('callback must remain blocked'))
+        finally:
+            release.set()
+            worker.join(5)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(outcomes, [False])
+        self.assertEqual(self.authority.read(), intent)
+
+        # A fresh controller and evidence instance still see the same intent.
+        # This fake authority models neither independent custody nor remote drain.
+        restarted = self.open()
+        with mock.patch.object(restarted, 'submit', side_effect=AssertionError('must not observe')) as call:
+            self.assertFalse(self.wrapper(restarted).submit('authenticated-token'))
+            call.assert_not_called()
+        with self.assertRaises(checkpoint.CheckpointError):
+            self.control().run(CALLBACK, lambda: self.fail('callback must remain blocked'))
+        self.assertEqual(self.authority.read(), intent)
+
     def test_running_callback_blocks_preflight(self):
         entered, release = threading.Event(), threading.Event()
         failures = []
