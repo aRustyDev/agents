@@ -12,7 +12,8 @@ import re
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import date
 from graphlib import CycleError, TopologicalSorter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -31,7 +32,8 @@ MANAGED_END = "<!-- cloudflare-native-managed:end -->"
 LINKS_BEGIN = "<!-- cloudflare-native-phase-links:begin -->"
 LINKS_END = "<!-- cloudflare-native-phase-links:end -->"
 PHASE_PLAN = re.compile(
-    r"phase/[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*/[fc]-[0-9]{3,}-[a-z0-9]+(?:-[a-z0-9]+)*\.md"
+    r"(?:[a-z0-9]+(?:-[a-z0-9]+)*/)*phase/[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*/"
+    r"[fc]-[0-9]{3,}-[a-z0-9]+(?:-[a-z0-9]+)*\.md"
 )
 UNMANAGED = object()
 ISSUE_FIELDS = {"Priority", "Uncertainty", "Complexity"}
@@ -95,6 +97,8 @@ class Manifest:
     schema_version: int
     roadmap_branch: str | None
     snapshot: dict
+    directory: str
+    milestone_specs: dict[str, dict[str, str]]
 
     def marker(self, work_id):
         return f"{MARKER_PREFIX}{self.slug}:{work_id} -->"
@@ -104,6 +108,31 @@ class Manifest:
         return dict.fromkeys(
             draft.milestone for draft in self.drafts.values() if isinstance(draft.milestone, str)
         )
+
+
+def read_milestone_specs(specs):
+    if not isinstance(specs, dict):
+        raise PublicationError("milestones must be an object keyed by exact milestone title.")
+    result = {}
+    for title, spec in specs.items():
+        if not metadata_name(title) or not isinstance(spec, dict):
+            raise PublicationError("Each milestone needs an exact title and a metadata object.")
+        description = spec.get("description")
+        if not isinstance(description, str) or not description.strip() or "\0" in description:
+            raise PublicationError(f"Milestone {title!r} needs a nonempty Markdown description.")
+        fields = {"description": description}
+        if "due_on" in spec:
+            due_on = spec["due_on"]
+            try:
+                if date.fromisoformat(due_on).isoformat() != due_on:
+                    raise ValueError("Noncanonical date")
+            except (TypeError, ValueError) as error:
+                raise PublicationError(
+                    f"Milestone {title!r} due_on must be a date in YYYY-MM-DD format."
+                ) from error
+            fields["due_on"] = due_on
+        result[title] = fields
+    return result
 
 
 def read_manifest(path, *, check_paths=True):  # noqa: PLR0912, PLR0915
@@ -127,6 +156,7 @@ def read_manifest(path, *, check_paths=True):  # noqa: PLR0912, PLR0915
         )
     if not isinstance(data.get("issues"), list):
         raise PublicationError("The manifest requires an issues array.")
+    milestone_specs = read_milestone_specs(data.get("milestones", {}))
 
     drafts = {}
     for row in data["issues"]:
@@ -227,7 +257,10 @@ def read_manifest(path, *, check_paths=True):  # noqa: PLR0912, PLR0915
         order = tuple(TopologicalSorter(graph).static_order())
     except CycleError as error:
         raise PublicationError(f"Issue dependency cycle: {' → '.join(error.args[1])}.") from error
-    return Manifest(data["slug"], repository, drafts, order, version, branch, data)
+    directory = roadmap_directory(path, data["slug"])
+    return Manifest(
+        data["slug"], repository, drafts, order, version, branch, data, directory, milestone_specs
+    )
 
 
 def run_gh(*args, payload=None):
@@ -451,8 +484,11 @@ class GitHub:
                     found[title] = milestone
         return found
 
-    def create_milestone(self, title):
-        created = self.api("/milestones", "--method", "POST", payload={"title": title})
+    def create_milestone(self, title, spec):
+        payload = {"title": title, "description": spec["description"]}
+        if "due_on" in spec:
+            payload["due_on"] = f"{spec['due_on']}T00:00:00Z"
+        created = self.api("/milestones", "--method", "POST", payload=payload)
         milestone = self.get_milestone(created["number"])
         if milestone["title"] != title:
             raise PublicationError(f"GitHub did not confirm the milestone named {title!r}.")
@@ -586,7 +622,10 @@ def new_report(manifest):
             }
             for work_id in manifest.order
         },
-        "milestones": {title: {"status": "pending"} for title in manifest.milestone_titles},
+        "milestones": {
+            title: {"status": "pending", **manifest.milestone_specs.get(title, {})}
+            for title in manifest.milestone_titles
+        },
         "dependencies": [
             {"issue": work_id, "blocked_by": blocker, "status": "pending"}
             for work_id in manifest.order
@@ -639,12 +678,17 @@ def managed_parts(body, begin=MANAGED_BEGIN, end=MANAGED_END):
     )
 
 
-def roadmap_directory(manifest):
-    return f".agents/plans/{manifest.slug}"
+def roadmap_directory(path, slug):
+    plan = path.resolve().parent.parent
+    for parent in plan.parents:
+        if parent.name == "plans" and parent.parent.name == ".agents":
+            return plan.relative_to(parent.parent.parent).as_posix()
+    # Standalone drafts historically previewed links for a flat plan.
+    return f".agents/plans/{slug}"
 
 
 def phase_plan_urls(manifest, draft, branch):
-    base = f"https://{manifest.repository}/blob/{quote(branch, safe='/')}/{roadmap_directory(manifest)}"
+    base = f"https://{manifest.repository}/blob/{quote(branch)}/{quote(manifest.directory)}"
     return {phase: f"{base}/{phase}" for phase in draft.phase_plans}
 
 
@@ -759,24 +803,32 @@ def phase_link_body(manifest, draft, branch):
     elif not links:
         return body
 
-    listing = "## Phase plans\n\n" + "\n".join(
-        f"- [`{phase}`]({url})" for phase, url in links.items()
-    )
-    block = f"{LINKS_BEGIN}\n{listing}\n{LINKS_END}"
+    rows = "\n".join(f"- [`{phase}`]({url})" for phase, url in links.items())
+    listing = f"{LINKS_BEGIN}\n{rows}\n{LINKS_END}"
+    block = f"{LINKS_BEGIN}\n## Phase plans\n\n{rows}\n{LINKS_END}"
     if parts:
-        return prefix + block + suffix
+        return prefix + (block if parts[1].startswith("## Phase plans\n") else listing) + suffix
 
     origin = f"https://{manifest.repository}"
     legacy_rows = []
     for phase, url in links.items():
-        local = re.escape(f"`{roadmap_directory(manifest)}/{phase}`")
+        local = rf"`(?:{re.escape(manifest.directory)}/)?{re.escape(phase)}`"
         direct = rf"\[[^\[\]\r\n]+\]\((?i:{re.escape(origin)}){re.escape(url[len(origin) :])}\)"
-        legacy_rows.append(rf"- (?:{local}|{direct})")
+        # MaPi's unmarked lists used the relative phase path as the link label.
+        previous_branch = (
+            rf"\[`{re.escape(phase)}`\]\((?i:{re.escape(origin)})/blob/[^\s()]+/"
+            rf"{re.escape(quote(manifest.directory))}/{re.escape(phase)}\)"
+        )
+        legacy_rows.append(rf"- (?:{local}|{direct}|{previous_branch})")
     match = re.search(
-        r"(?m)^## Plan links\r?\n\r?\n" + r"\r?\n".join(legacy_rows) + r"(?=\r?\n\r?\n|\Z)", source
+        r"(?m)^(?:#{2,3} (?:Plan links|Phase plans)\r?\n\r?\n)?"
+        + r"\r?\n".join(legacy_rows)
+        + r"(?=\r?\n\r?\n|\Z)",
+        source,
     )
     if match and source[match.start() : match.end()] == body[match.start() : match.end()]:
-        return body[: match.start()] + block + body[match.end() :]
+        replacement = block if match.group().startswith("#") else listing
+        return body[: match.start()] + replacement + body[match.end() :]
     # Put new links before prose, even when the body ends in an unclosed example.
     return f"{block}\n\n{body}"
 
@@ -838,7 +890,7 @@ def verify_linked_manifest(manifest):
 def verify_pushed_roadmap(github, path, commit):
     manifest = github.manifest
     branch = manifest.roadmap_branch
-    root = roadmap_directory(manifest)
+    root = manifest.directory
     manifest_path = f"{root}/docs/github-issues.json"
     required = {
         f"{root}/{phase}" for draft in manifest.drafts.values() for phase in draft.phase_plans
@@ -1161,10 +1213,15 @@ def sync_metadata(github, journal, report, work_id, issue, definitions):  # noqa
 
 def sync_milestones(github, journal, report, previous):
     wanted = github.manifest.milestone_titles
+    specs = github.manifest.milestone_specs
     titles = set(wanted) | (set(previous.milestone_titles) if previous else set())
     if not titles:
         return {}
     found = github.find_milestones(titles)
+    missing = wanted.keys() - found.keys() - journal.milestones.keys() - specs.keys()
+    if missing:
+        names = ", ".join(repr(title) for title in sorted(missing))
+        raise PublicationError(f"New GitHub milestones require Markdown descriptions: {names}.")
     for title in wanted:
         milestone = found.get(title)
         status = "reused"
@@ -1189,8 +1246,9 @@ def sync_milestones(github, journal, report, previous):
                 )
             continue
         if milestone is None:
+            spec = specs[title]
             try:
-                milestone = github.create_milestone(title)
+                milestone = github.create_milestone(title, spec)
                 status = "created"
             except PublicationError as error:
                 try:
@@ -1200,11 +1258,17 @@ def sync_milestones(github, journal, report, previous):
                 if milestone is None:
                     report["errors"].append(f"Milestone {title!r}: {error}")
                     continue
+            if canonical_body(milestone.get("description") or "") != canonical_body(spec["description"]):
+                report["errors"].append(f"Milestone {title!r} description differs in GitHub readback.")
+            if "due_on" in spec and (milestone.get("due_on") or "")[:10] != spec["due_on"]:
+                report["errors"].append(f"Milestone {title!r} due date differs in GitHub readback.")
             found[title] = milestone
         report["milestones"][title] = {
             "status": status,
             "number": milestone["number"],
             "url": milestone["html_url"],
+            "description": milestone.get("description"),
+            "due_on": (milestone.get("due_on") or "")[:10] or None,
         }
         journal.record_milestone(title, milestone["number"])
     return found
@@ -1323,7 +1387,60 @@ def reconcile_dependencies(github, journal, issues, report, previous, verified_i
         )
 
 
-def publish(github, journal, report, retry_missing, previous, manifest_path):  # noqa: PLR0912, PLR0915
+def sync_existing_phase_links(github, journal, report, found, previous):
+    """Only patch the link list on previously published work. Observe its native graph."""
+    manifest = github.manifest
+    for work_id, draft in manifest.drafts.items():
+        entry = report["issues"][work_id]
+        entry["fields"] = {"body": "pending"}
+        try:
+            blockers = github.get_blockers(found[work_id])
+            issue = github.get_issue(work_id, found[work_id]["number"])
+            remote = issue.get("body") or ""
+            parts = managed_parts(remote)
+            if not parts:
+                raise PublicationError("Missing managed body markers. Preserved the existing text.")
+            desired = canonical_body(draft.body)
+            linked = phase_link_body(
+                manifest, replace(draft, body=parts[1]), manifest.roadmap_branch
+            )
+            if linked != desired:
+                raise PublicationError("The managed text differs beyond phase links. Preserved it.")
+            baseline = journal.managed.get(work_id, {}).get("body")
+            old = previous.drafts.get(work_id) if previous else None
+            body, _ = planned_body(remote, draft, manifest.marker(work_id), baseline, old)
+            if body != remote:
+                github.update_issue(issue["number"], {"body": body})
+                issue = github.get_issue(work_id, issue["number"])
+                if github.get_blockers(issue) != blockers:
+                    raise PublicationError("Native blockers changed during the link update.")
+            observed = managed_parts(issue["body"])
+            if (
+                not observed
+                or canonical_body(observed[1]) != desired
+                or (observed[0], observed[2]) != (parts[0], parts[2])
+            ):
+                raise PublicationError("GitHub body or surrounding human text failed readback.")
+            missing_links = check_rendered_links(work_id, entry, issue)
+            if missing_links:
+                raise PublicationError(" ".join(missing_links))
+            entry["fields"]["body"] = "verified"
+            journal.record_managed(work_id, body=body_digest(desired))
+            local = {found[key]["id"] for key in draft.blocked_by}
+            entry["preserved_blockers"] = sorted(blockers - local)
+            for edge in report["dependencies"]:
+                if edge["issue"] == work_id:
+                    present = found[edge["blocked_by"]]["id"] in blockers
+                    edge["status"] = "verified" if present else "missing"
+                    if not present:
+                        report["errors"].append(
+                            f"{work_id} lacks native blocker {edge['blocked_by']}."
+                        )
+        except PublicationError as error:
+            report["errors"].append(f"{work_id} phase links: {error}")
+
+
+def publish(github, journal, report, retry_missing, previous, manifest_path, links_only=False):  # noqa: PLR0912, PLR0915
     github.preflight()
     branch = github.manifest.roadmap_branch
     if branch:
@@ -1333,7 +1450,7 @@ def publish(github, journal, report, retry_missing, previous, manifest_path):  #
             report["roadmap"].update(commit=commit, status="verified")
             return
         report["roadmap"].update(commit=commit, status="pushed")
-    definitions = resolve_metadata(github, report)
+    definitions = {} if links_only else resolve_metadata(github, report)
     if report["errors"]:
         return
     work_ids = github.manifest.drafts.keys() | (previous.drafts.keys() if previous else set())
@@ -1354,6 +1471,8 @@ def publish(github, journal, report, retry_missing, previous, manifest_path):  #
             )
         elif issue:
             record_issue(report, journal, work_id, issue, "reused")
+        elif links_only:
+            report["errors"].append(f"{work_id} has no existing issue with its marker.")
         elif work_id in journal.issues and work_id != retry_missing:
             report["errors"].append(
                 f"{work_id} has an unresolved previous creation. Verify it before retrying."
@@ -1364,8 +1483,19 @@ def publish(github, journal, report, retry_missing, previous, manifest_path):  #
         recorded = journal.issues.get(work_id)
         if recorded is not None and found.get(work_id, {}).get("number") != recorded:
             raise PublicationError(f"Previous work {work_id} no longer matches issue #{recorded}.")
-    milestones = sync_milestones(github, journal, report, previous)
+    if links_only:
+        sync_existing_phase_links(github, journal, report, found, previous)
+    else:
+        sync_manifest_issues(github, journal, report, found, previous, definitions, work_ids)
+    if branch and not report["errors"]:
+        head = github.branch_commit(branch)
+        if head != commit:
+            verify_pushed_roadmap(github, manifest_path, head)
+        report["roadmap"].update(commit=head, status="verified")
 
+
+def sync_manifest_issues(github, journal, report, found, previous, definitions, work_ids):
+    milestones = sync_milestones(github, journal, report, previous)
     for work_id in github.manifest.order:
         if work_id in found:
             continue
@@ -1397,11 +1527,6 @@ def publish(github, journal, report, retry_missing, previous, manifest_path):  #
         except PublicationError as error:
             report["errors"].append(f"{work_id} field verification: {error}")
     reconcile_dependencies(github, journal, found, report, previous, verified_issues)
-    if branch and not report["errors"]:
-        head = github.branch_commit(branch)
-        if head != commit:
-            verify_pushed_roadmap(github, manifest_path, head)
-        report["roadmap"].update(commit=head, status="verified")
 
 
 def main():
@@ -1420,6 +1545,11 @@ def main():
         help="Print a manifest with direct links for the branch to push.",
     )
     parser.add_argument(
+        "--links-only",
+        action="store_true",
+        help="Sync only published phase links on existing issues and read back their blockers.",
+    )
+    parser.add_argument(
         "--retry-missing",
         metavar="WORK_ID",
         help="Retry an unresolved create after checking GitHub.",
@@ -1436,6 +1566,14 @@ def main():
             raise PublicationError("--repo must match the manifest's explicit repository.")
         if args.apply and not args.repo:
             raise PublicationError("--apply requires --repo.")
+        if args.links_only and (
+            not manifest.roadmap_branch
+            or args.prepare_phase_links is not None
+            or args.retry_missing
+        ):
+            raise PublicationError(
+                "--links-only requires a prepared roadmap_branch and existing issues."
+            )
         if args.retry_missing and (not args.apply or args.retry_missing not in manifest.drafts):
             raise PublicationError(
                 "--retry-missing requires --apply and an existing manifest work ID."
@@ -1463,6 +1601,8 @@ def main():
         parser.error(str(error))
 
     report = new_report(manifest)
+    if args.links_only:
+        report["mode"] = "links-only"
     if args.apply and (manifest.drafts or manifest.roadmap_branch):
         directory = args.manifest.absolute().parent.parent
         try:
@@ -1475,7 +1615,13 @@ def main():
                     ) from error
                 journal = Journal(directory / ".github-issue-publication.json", manifest)
                 publish(
-                    GitHub(manifest), journal, report, args.retry_missing, previous, args.manifest
+                    GitHub(manifest),
+                    journal,
+                    report,
+                    args.retry_missing,
+                    previous,
+                    args.manifest,
+                    links_only=args.links_only,
                 )
         except (OSError, PublicationError) as error:
             report["errors"].append(str(error))
