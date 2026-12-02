@@ -3,6 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'assets/release'),
@@ -155,6 +156,89 @@ class OperationStageAdapterTests(unittest.TestCase):
                                  verify_release_context=lambda _, data, github:
                                      receipt.parse_receipt(data)['pull_request'] == 23)
         self.assertFalse(self.verify(provider=provider))
+
+    def test_publisher_requires_exact_signed_receipt_not_only_operation_identity(self):
+        provider = self.provider()
+        verify = lambda data: provider.verify_publisher_receipt(
+            self.snapshot, data, self.fixture.run, self.github)
+        self.assertTrue(verify(self.fixture.data))
+        for field, value in (('pull_request', 24), ('authorization_digest', 'sha256:' + '1' * 64),
+                             ('release_notes_digest', 'sha256:' + '2' * 64)):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(self.fixture.record)
+                changed[field] = value
+                self.assertEqual(receipt.operation_identity(changed), self.identity)
+                self.assertFalse(verify(receipt.encode_receipt(changed)))
+        self.assertFalse(verify(bytearray(self.fixture.data)))
+        self.assertFalse(verify(self.fixture.data + b' '))
+
+    def test_publisher_captures_one_material_for_comparison_and_signature(self):
+        changed = copy.deepcopy(self.fixture.record)
+        changed['pull_request'] = 24
+        changed_bytes = receipt.encode_receipt(changed)
+        other = adapter.ReceiptMaterial(changed_bytes, self.fixture.sign(changed_bytes, self.fixture.expected))
+        original = adapter.ReceiptMaterial(self.fixture.data, self.fixture.envelope)
+        calls = []
+
+        def changing_resolver(*_):
+            calls.append(True)
+            return original if len(calls) == 1 else other
+
+        provider = self.provider(resolve_material=changing_resolver)
+        self.assertTrue(provider.verify_publisher_receipt(
+            self.snapshot, self.fixture.data, self.fixture.run, self.github))
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(provider.verify_publisher_receipt(
+            self.snapshot, self.fixture.data, self.fixture.run, self.github))
+        self.assertEqual(len(calls), 2)
+
+        wrong_witness = adapter.ReceiptMaterial(self.fixture.data, other.witness)
+        provider = self.provider(resolve_material=lambda *_: wrong_witness)
+        self.assertFalse(provider.verify_publisher_receipt(
+            self.snapshot, self.fixture.data, self.fixture.run, self.github))
+
+    def test_publisher_accepts_signed_squash_receipt_with_independent_controls(self):
+        from test_receipt import sample
+        raw = receipt.encode_receipt(sample('squash'))
+        material = adapter.ReceiptMaterial(raw, self.fixture.sign(raw, self.fixture.expected))
+        provider = self.provider(resolve_material=lambda *_: material,
+                                 verify_provenance=lambda _, data, __: data == raw,
+                                 verify_target=lambda _, data, __: data == raw,
+                                 verify_release_context=lambda _, data, __: data == raw)
+        self.assertTrue(provider.verify_publisher_receipt(
+            self.snapshot, raw, self.fixture.run, self.github))
+
+    def test_publisher_fails_closed_when_controls_unavailable(self):
+        for name in ('resolve_material', 'resolve_expected', 'verify_controller',
+                     'lookup_completed_attempt', 'verify_provenance', 'verify_target',
+                     'verify_release_context'):
+            with self.subTest(name=name):
+                def unavailable(*_):
+                    raise OSError('unavailable')
+                provider = self.provider(**{name: unavailable})
+                self.assertFalse(provider.verify_publisher_receipt(
+                    self.snapshot, self.fixture.data, self.fixture.run, self.github))
+
+    def test_publisher_captures_caller_objects_and_witness_before_later_mutation(self):
+        observation = self.fixture.lookup(self.fixture.expected)
+        original_verifier = adapter.stage_receipt_verifier.verify_stage_receipt
+
+        def material(snapshot, identity, run, github):
+            self.snapshot['ref'] = 'refs/heads/changed'
+            self.fixture.run['id'] = 999
+            return adapter.ReceiptMaterial(self.fixture.data, self.fixture.envelope)
+
+        def verifier(*args, **kwargs):
+            self.fixture.envelope['signature'] = 'changed after capture'
+            return original_verifier(*args, **kwargs)
+
+        provider = self.provider(resolve_material=material,
+                                 lookup_completed_attempt=lambda *_: observation,
+                                 verify_release_context=lambda snapshot, data, github:
+                                     snapshot['ref'] == 'refs/heads/main' and data == self.fixture.data)
+        with mock.patch.object(adapter.stage_receipt_verifier, 'verify_stage_receipt', side_effect=verifier):
+            self.assertTrue(provider.verify_publisher_receipt(
+                self.snapshot, self.fixture.data, self.fixture.run, self.github))
 
     def test_actual_operation_verifier_accepts_only_exact_backed_identity(self):
         fixture = self.fixture

@@ -22,6 +22,7 @@ import receipt_from_authorization as builder
 import job_witness as witness
 import oidc_validator
 import stage_receipt_verifier
+import operation_stage_adapter
 import release_pair
 import github_publisher as publisher
 import lambda_target
@@ -283,6 +284,43 @@ class IntegratedFixture(unittest.TestCase):
         self.api.writes.clear()
         self.assertEqual(self.publish(), result)
         self.assertEqual(self.api.writes, [])
+
+    def test_publisher_pair_uses_exact_signed_stage_material(self):
+        originals = {'candidate': self.candidate, 'squash': self.squash}
+        pins = operation_stage_adapter.StagePins(
+            'owner/repo', 100, 'refs/heads/main', '.github/workflows/stage.yml',
+            21, '3' * 40, 'stage', 'stage', ('workflow_dispatch',))
+        provider = operation_stage_adapter.StageEvidenceProvider(
+            {'candidate': pins, 'squash': pins}, self.public, key_sha256=self.key_sha256,
+            openssl=self.openssl,
+            resolve_material=lambda _, identity, __, ___: operation_stage_adapter.ReceiptMaterial(
+                originals[identity['kind']], self.proofs[identity['kind']]),
+            resolve_expected=lambda _, identity, __, ___: self.pin[identity['kind']]['expected'],
+            verify_controller=lambda _, expected, __: expected in
+                (self.pin['candidate']['expected'], self.pin['squash']['expected']),
+            lookup_completed_attempt=lambda _, expected: next(
+                item['completed'] for item in self.pin.values() if item['expected'] == expected),
+            verify_provenance=lambda _, data, __: self.provenance(data),
+            verify_target=lambda _, data, __: self.target(data),
+            verify_release_context=lambda _, data, __: data in originals.values())
+        snapshot = {'repository_id': 100, 'ref': 'refs/heads/main'}
+
+        def signed(data):
+            mode = receipt.parse_receipt(data)['mode']
+            run = self.pin[mode]['completed'].run
+            return provider.verify_publisher_receipt(snapshot, data, run, self.api)
+
+        self.signed = signed
+        changed = receipt.parse_receipt(self.candidate)
+        changed['target_version'] = '99'
+        self.assertEqual(receipt.operation_identity(changed),
+                         receipt.operation_identity(receipt.parse_receipt(self.candidate)))
+        self.candidate = receipt.encode_receipt(changed)
+        with self.assertRaises(publisher.PublishError):
+            self.publish()
+        self.assertEqual(self.api.writes, [])
+        self.candidate = originals['candidate']
+        self.assertEqual(self.publish()['source_sha'], S)
 
     def test_substituted_sibling_signature_or_asset_causes_zero_writes(self):
         original = copy.deepcopy(self.proofs['squash'])

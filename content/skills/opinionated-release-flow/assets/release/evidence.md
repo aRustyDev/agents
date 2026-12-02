@@ -137,7 +137,14 @@ proof.
 PR, source, workflow, version, target, package and notes pins. It requires
 independent signature, producer, target and merge verifiers and hashes the
 actual stable asset bytes against S's inventory. These callbacks are trust
-boundaries, not default implementations. Before a real publisher writes,
+boundaries, not default implementations. `StageEvidenceProvider` offers a
+`verify_publisher_receipt` bridge for the pair's signature callback: it
+resolves material once, requires its canonical bytes to equal the publisher's
+supplied bytes, and verifies that captured witness, job and other controls.
+The host must independently bind the snapshot and run used for each receipt;
+an operation identity alone omits receipt fields and is not a byte binding.
+This bridge does not provision its controls or replace the pair's independent
+provenance, historical target and merge checks. Before a real publisher writes,
 recheck authorization and eligibility under the qualified single-writer fence,
 and ensure the publisher uses the exact verified bytes. The publisher must
 verify protected-tag and immutable-release policy, freeze the reviewed identity

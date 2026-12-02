@@ -95,6 +95,9 @@ class StageEvidenceProvider:
     resolve and compare the approved PR, refs, final head, squash, version and
     release notes; the #868 operation identity does not contain those fields.
     The key fingerprint and all callbacks are host trust anchors, not requester inputs.
+    Callbacks are trusted not to mutate the internal snapshot, identity or run
+    copies passed to them; those copies isolate caller-owned objects, not
+    malicious or faulty configured callbacks.
     """
 
     def __init__(self, pins_by_kind, public_key, *, key_sha256, resolve_material, resolve_expected,
@@ -122,6 +125,25 @@ class StageEvidenceProvider:
 
     def verify_stage_receipt(self, snapshot, receipt, run, github):
         """Return True only for exact, independently verified evidence."""
+        return self._verify(snapshot, receipt, run, github)
+
+    def verify_publisher_receipt(self, snapshot, receipt_bytes, run, github):
+        """Verify publisher-supplied bytes against one captured signed material.
+
+        The host must independently resolve snapshot and run and bind them to
+        this publication. A True result does not replace the pair's separate
+        provenance, target, merge, writer and authorization controls.
+        """
+        try:
+            if type(receipt_bytes) is not bytes:
+                return False
+            record = receipt_codec.parse_receipt(receipt_bytes)
+            identity = receipt_codec.operation_identity(record)
+            return self._verify(snapshot, identity, run, github, exact_bytes=receipt_bytes)
+        except Exception:
+            return False
+
+    def _verify(self, snapshot, receipt, run, github, *, exact_bytes=None):
         try:
             if (type(snapshot) is not dict or type(receipt) is not dict or type(run) is not dict
                     or receipt.get('kind') not in self.pins_by_kind or github is None):
@@ -149,7 +171,8 @@ class StageEvidenceProvider:
                 return False
             material = self.resolve_material(snapshot, identity, run, github)
             if (type(material) is not ReceiptMaterial or type(material.receipt_bytes) is not bytes
-                    or type(material.witness) is not dict):
+                    or type(material.witness) is not dict
+                    or (exact_bytes is not None and material.receipt_bytes != exact_bytes)):
                 return False
             raw, witness = material.receipt_bytes, copy.deepcopy(material.witness)
             record = receipt_codec.parse_receipt(raw)
