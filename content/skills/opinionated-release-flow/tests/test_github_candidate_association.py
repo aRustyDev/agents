@@ -79,7 +79,8 @@ class CandidateAssociationTests(unittest.TestCase):
         self.job = replace(self.f.expected, event_name='workflow_run')
         self.c = producer.CandidateAssociation(100, 23, 100, 100, 'refs/heads/main',
             'refs/heads/release/v1.2.3', 'a'*40, 101, '.github/workflows/observer.yml', '4'*40,
-            hashlib.sha256(WORKFLOW).hexdigest(), 'pull_request', 'observe', 102, 2, 103, 104)
+            hashlib.sha256(WORKFLOW).hexdigest(), 'pull_request', 'observe', 102, 2, 103, 104,
+            'sha256:' + '8' * 64, 'sha256:' + '9' * 64)
         self.policy = replace(self.f.policy, expected_job=self.job, candidate=self.c)
 
     def make(self, *, mutate=None, count=1, authority=lambda *_: True):
@@ -95,7 +96,7 @@ class CandidateAssociationTests(unittest.TestCase):
         verify, observed, transport = self.make(count=101, authority=authority)
         self.assertTrue(verify(self.policy, observed, producer.evidence_digest(self.policy)))
         self.assertEqual(len(calls), 1)
-        self.assertEqual(len([x for x in transport.requests if '/runs/102/attempts/2/jobs' in x[0]]), 3)
+        self.assertEqual(len([x for x in transport.requests if '/runs/102/attempts/2/jobs' in x[0]]), 6)
         self.assertNotIn(self.f.credential.token, repr(calls))
 
     def test_missing_authority_and_wrong_binding_denied(self):
@@ -131,6 +132,33 @@ class CandidateAssociationTests(unittest.TestCase):
                 if scenario == 'job' and path.endswith('/jobs') and q.get('page') == ['1']: value['jobs'][0]['conclusion'] = 'failure'
                 return value
             verify, observed, _ = self.make(mutate=mutate)
+            with self.subTest(scenario=scenario), self.assertRaises(candidate.CandidateReadDenied):
+                verify(self.policy, observed, producer.evidence_digest(self.policy))
+
+    def test_changes_during_link_authority_are_rechecked(self):
+        for scenario in ('observer-attempt', 'pr-head', 'observer-job', 'workflow', 'controller-attempt'):
+            after = [False]
+            def authority(*_):
+                after[0] = True
+                return True
+            def mutate(path, query, value, _):
+                if not after[0]:
+                    return value
+                if scenario == 'observer-attempt' and path.endswith('/runs/102'):
+                    value['run_attempt'] = 3
+                if scenario == 'pr-head' and path.endswith('/pulls/23'):
+                    value['head']['sha'] = 'b' * 40
+                if scenario == 'observer-job' and path.endswith('/runs/102/attempts/2/jobs') and query.get('page') == ['1']:
+                    value['jobs'][0]['conclusion'] = 'failure'
+                if scenario == 'workflow' and '/observer.yml' in path:
+                    value['content'] = base64.b64encode(b'changed').decode()
+                return value
+            verify, observed, transport = self.make(mutate=mutate, authority=authority)
+            def controller_mutate(path, query, value, _):
+                if after[0] and scenario == 'controller-attempt' and path.endswith('/runs/14'):
+                    value['run_attempt'] = 3
+                return value
+            transport.mutate = controller_mutate
             with self.subTest(scenario=scenario), self.assertRaises(candidate.CandidateReadDenied):
                 verify(self.policy, observed, producer.evidence_digest(self.policy))
 

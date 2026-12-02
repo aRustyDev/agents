@@ -96,14 +96,18 @@ def _claims(claims, expected, aud, now):
              and claims['exp'] - claims['iat'] <= 600)
 
 
-def _run(run, e):
+def _run(run, e, *, state='in_progress'):
+    _require(state in ('in_progress', 'completed_success'))
     _require(type(run) is dict and type(run.get('id')) is int and run['id'] == e.run_id
              and type(run.get('run_attempt')) is int and run['run_attempt'] == e.attempt
              and type(run.get('workflow_id')) is int and run['workflow_id'] == e.workflow_id
              and run.get('event') == 'pull_request' and run.get('head_sha') == e.head_sha
              and run.get('head_branch') == e.head_ref[len('refs/heads/'):]
-             and run.get('path') == e.workflow_path and run.get('status') == 'in_progress'
-             and 'conclusion' in run and run['conclusion'] is None)
+             and run.get('path') == e.workflow_path
+             and ((state == 'in_progress' and run.get('status') == 'in_progress'
+                   and 'conclusion' in run and run['conclusion'] is None)
+                  or (state == 'completed_success' and run.get('status') == 'completed'
+                      and run.get('conclusion') == 'success')))
     for key in ('repository', 'head_repository'):
         value = run.get(key)
         _require(type(value) is dict and type(value.get('id')) is int
@@ -120,7 +124,8 @@ def _run(run, e):
     # separate protected graph/event control and is not derived here.
 
 
-def _listing(listing, e):
+def _listing(listing, e, *, state='in_progress'):
+    _require(state in ('in_progress', 'completed_success'))
     _require(getattr(listing, 'complete', None) is True
              and type(getattr(listing, 'run_id', None)) is int and listing.run_id == e.run_id
              and type(getattr(listing, 'attempt', None)) is int and listing.attempt == e.attempt
@@ -135,13 +140,18 @@ def _listing(listing, e):
                  and type(job.get('run_attempt')) is int and job['run_attempt'] == e.attempt
                  and job.get('head_sha') == e.head_sha and type(job.get('check_run_url')) is str
                  and re.fullmatch(re.escape(prefix) + r'[1-9][0-9]{0,19}', job['check_run_url'])
-                 and job['check_run_url'] not in urls)
+                 and job['check_run_url'] not in urls
+                 and (state != 'completed_success'
+                      or (job.get('status') == 'completed' and job.get('conclusion') == 'success')))
         ids.add(job['id']); urls.add(job['check_run_url'])
         if job['id'] == e.job_id:
             matches.append(job)
     _require(len(matches) == 1 and matches[0]['check_run_url'] == prefix + str(e.check_run_id)
-             and matches[0].get('name') == e.job_name and matches[0].get('status') == 'in_progress'
-             and 'conclusion' in matches[0] and matches[0]['conclusion'] is None)
+             and matches[0].get('name') == e.job_name
+             and ((state == 'in_progress' and matches[0].get('status') == 'in_progress'
+                   and 'conclusion' in matches[0] and matches[0]['conclusion'] is None)
+                  or (state == 'completed_success' and matches[0].get('status') == 'completed'
+                      and matches[0].get('conclusion') == 'success')))
 
 
 def verify(token, expected, nonce, *, validator_factory, lookup, read_workflow,

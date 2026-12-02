@@ -43,11 +43,12 @@ class GitHubPRObserverReader(shared.GitHubAttemptReader):
     the executed graph. ``transport`` is a trusted injectable test opener.
     """
     def __init__(self, expected, credential, *, verify_credential,
-                 clock=lambda: int(time.time()), transport=None, max_jobs=256):
+                 clock=lambda: int(time.time()), transport=None, max_jobs=256, state='in_progress'):
         try:
             identity._validate_expected(expected)
             _require(type(credential) is shared.ReadCredential and callable(verify_credential)
                      and callable(clock) and type(max_jobs) is int and 1 <= max_jobs <= 256
+                     and state in ('in_progress', 'completed_success')
                      and type(credential.token) is str and 0 < len(credential.token) <= 4096
                      and all(32 < ord(c) < 127 for c in credential.token)
                      and all(type(getattr(credential, k)) is int and getattr(credential, k) > 0
@@ -59,7 +60,7 @@ class GitHubPRObserverReader(shared.GitHubAttemptReader):
             self._credential_identity = shared._canonical(asdict(credential))
             self._verify_credential, self._clock, self._max_jobs = verify_credential, clock, max_jobs
             self._metadata = _Metadata(expected.repository, expected.repository_id, expected.run_id, expected.attempt)
-            self._state = 'in_progress'
+            self._state = state
             self._prefix = '/repos/' + expected.repository
             self._settings = (self._prefix, max_jobs, self._state)
             self._opener = transport if transport is not None else request.build_opener(
@@ -141,8 +142,8 @@ class GitHubPRObserverReader(shared.GitHubAttemptReader):
             self._scope()
             self._credential_check()
             for run in (latest_first, exact_first, exact_second, latest_second):
-                identity._run(run, self._expected)
-            identity._listing(jobs, self._expected)
+                identity._run(run, self._expected, state=self._state)
+            identity._listing(jobs, self._expected, state=self._state)
             self._unchanged()
             return latest_second, exact_second, jobs
         except Exception:

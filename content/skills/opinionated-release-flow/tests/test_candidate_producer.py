@@ -36,7 +36,8 @@ class CandidateProducerTests(unittest.TestCase):
         self.job = replace(self.f.expected, event_name='workflow_run')
         self.association = producer.CandidateAssociation(100, 23, 100, 100, 'refs/heads/main',
             'refs/heads/release/v1.2.3', 'a' * 40, 101, '.github/workflows/observer.yml',
-            '4' * 40, '5' * 64, 'pull_request', 'observe', 102, 2, 103, 104)
+            '4' * 40, '5' * 64, 'pull_request', 'observe', 102, 2, 103, 104,
+            'sha256:' + '8' * 64, 'sha256:' + '9' * 64)
         self.policy = replace(self.f.policy, expected_job=self.job, candidate=self.association)
         self.envelope = self.f.sign(self.policy)
         self.data = self.f.data
@@ -90,7 +91,9 @@ class CandidateProducerTests(unittest.TestCase):
                 with self.assertRaises(producer.ProducerDenied): self.verify(association=lambda *_: True, policy=modified)
         for field, value in (('observer_workflow', '.github/workflows/other.yml'),
                              ('observer_workflow_sha', '6' * 40), ('observer_workflow_sha256', '7' * 64),
-                             ('observer_job_name', 'other')):
+                             ('observer_job_name', 'other'),
+                             ('observer_projection_digest', 'sha256:' + 'a' * 64),
+                             ('observer_witness_digest', 'sha256:' + 'b' * 64)):
             modified = replace(self.policy, candidate=replace(self.association, **{field: value}))
             self.assertNotEqual(producer.evidence_digest(self.policy), producer.evidence_digest(modified))
             with self.subTest(field=field), mock.patch.object(observer, '_verify_artifact'):

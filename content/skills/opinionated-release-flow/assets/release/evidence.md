@@ -105,6 +105,15 @@ observer-to-controller link. A signed projection is not proof that the job
 captured its actual event. Synthetic tests do not qualify the reader credential,
 GitHub PR claims, execution graph, anti-replay custody or writer fence.
 
+`pr_observer_completed.py` verifies the pinned signed witness against fresh
+latest and exact completed-success attempt data, requires all observed jobs
+to succeed in the same attempt, and rechecks after the event and history
+controls. `pr_controller_link.py` binds that exact witness and projection into
+the controller's candidate policy and producer evidence. Both still require
+separately protected event, graph and durable replay/order authorities; the
+controller's actual triggering event is not proven by matching REST fields.
+The reads are sampled, and no admission or atomic writer fence is supplied.
+
 `producer_history.py` provides a retained-record primitive for supported
 producer paths. Capture reruns the completed-attempt, graph, artifact and
 attestation verifier against the exact receipt before a separate history signer

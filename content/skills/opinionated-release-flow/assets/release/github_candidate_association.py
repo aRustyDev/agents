@@ -163,6 +163,20 @@ class GitHubCandidateAssociation:
             _require(self._verify_link(policy, copy.deepcopy(controller_first), copy.deepcopy(controller_second),
                                        copy.deepcopy((first_latest, first, second, second_latest)),
                                        copy.deepcopy((pr_first, pr_second)), copy.deepcopy(jobs), evidence_digest) is True)
+            # Link verification can include network and durable-history reads.
+            # Recheck sampled eligibility after it returns; this is not an
+            # atomic authorization or an ABA-resistant writer fence.
+            _require(job_witness._canonical(asdict(policy)) == self._identity
+                     and evidence_digest == producer.evidence_digest(policy))
+            self._reader.lookup(policy.expected_job)
+            self._run(False)
+            self._run(True)
+            self._pr()
+            self._workflow()
+            self._jobs()
+            self._reader._scope()
+            _require(job_witness._canonical(asdict(policy)) == self._identity
+                     and evidence_digest == producer.evidence_digest(policy))
             return True
         except Exception:
             pass

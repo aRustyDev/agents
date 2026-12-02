@@ -408,7 +408,8 @@ class IntegratedFixture(unittest.TestCase):
                 association = producer_provenance.CandidateAssociation(
                     100, 23, 100, 100, 'refs/heads/main', 'refs/heads/release/v1.2.3', H,
                     51, '.github/workflows/observer.yml', '4' * 40, '5' * 64,
-                    'pull_request', 'observe', 52, 1, 53, 54)
+                    'pull_request', 'observe', 52, 1, 53, 54,
+                    'sha256:' + '8' * 64, 'sha256:' + '9' * 64)
             pp = producer_provenance.Policy(producer_job, item['source_sha'], item['artifact_id'],
                 item['archive_sha256'], item['bundle_path'], item['bundle_sha256'], item['attestation_digest'],
                 'owner/repo/' + workflow, item['producer_workflow_sha'], 'https://example.invalid/predicate/v1',

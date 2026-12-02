@@ -96,6 +96,8 @@ class CandidateAssociation:
     observer_attempt: int
     observer_job_id: int
     observer_check_run_id: int
+    observer_projection_digest: str
+    observer_witness_digest: str
 
 
 @dataclass(frozen=True)
@@ -161,6 +163,10 @@ def _validate_policy(policy):
                  and candidate.observer_run_id != expected.run_id
                  and candidate.observer_job_id != expected.job_id
                  and candidate.observer_check_run_id != expected.check_run_id
+                 and type(candidate.observer_projection_digest) is str
+                 and job_witness._digest(candidate.observer_projection_digest)
+                 and type(candidate.observer_witness_digest) is str
+                 and job_witness._digest(candidate.observer_witness_digest)
                  and receipt._match(receipt._WORKFLOW, candidate.observer_workflow)
                  and type(candidate.observer_workflow_sha) is str
                  and re.fullmatch(r'[0-9a-f]{40}', candidate.observer_workflow_sha)
