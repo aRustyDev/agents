@@ -3,8 +3,10 @@
 No lock, GitHub protection, receipt, serving-target or release attestation
 verification is provided here. Unknown writes halt and require reconciliation.
 """
+from dataclasses import dataclass
 import json
 import re
+import time
 from urllib import error, parse, request
 
 import receipt
@@ -16,6 +18,24 @@ class PublishError(RuntimeError):
 
 class WriteUncertain(PublishError):
     """A GitHub write may have taken effect; do not automatically retry it."""
+
+
+@dataclass(frozen=True)
+class AttestationWait:
+    """Bound polls and between-operation elapsed time, never prove absence.
+
+    Blocking GitHub reads and host controls cannot be interrupted by this
+    budget. Each GitHub socket has its own timeout; neither is a hard wall clock.
+    """
+    max_polls: int
+    interval_seconds: int
+    max_seconds: int
+
+    def __post_init__(self):
+        _require(type(self.max_polls) is int and 1 <= self.max_polls <= 12
+                 and type(self.interval_seconds) is int and 1 <= self.interval_seconds <= 30
+                 and type(self.max_seconds) is int and 1 <= self.max_seconds <= 300,
+                 'Invalid attestation wait budget')
 
 
 class _NoRedirect(request.HTTPRedirectHandler):
@@ -55,11 +75,14 @@ class GitHubReleaseClient:
         # redirect bearer-bearing GitHub requests to an unreviewed intermediary.
         self._opener = request.build_opener(request.ProxyHandler({}), _NoRedirect())
 
-    def _call(self, method, path, *, payload=None, raw=None, missing=False, upload=False, with_headers=False):
+    def _call(self, method, path, *, payload=None, raw=None, missing=False, upload=False, with_headers=False,
+              expected_status=None, fresh=False, strict_links=False):
         origin = 'https://uploads.github.com' if upload else 'https://api.github.com'
         headers = {'Authorization': 'Bearer ' + self._token,
                    'Accept': 'application/vnd.github+json',
                    'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'repo-init-stable-publisher'}
+        if fresh:
+            headers['Cache-Control'] = 'no-cache'
         if raw is not None:
             data = raw
             headers['Content-Type'] = 'application/octet-stream'
@@ -73,7 +96,13 @@ class GitHubReleaseClient:
             with self._opener.open(req, timeout=30) as response:
                 body = response.read(8 * 1024 * 1024 + 1)
                 link = response.headers.get('Link') if with_headers else None
-                if len(body) > 8 * 1024 * 1024 or not 200 <= response.status < 300:
+                if strict_links:
+                    links = response.headers.get_all('Link') or []
+                    if type(links) is not list or len(links) > 1 or any(type(value) is not str for value in links):
+                        raise ValueError('ambiguous Link headers')
+                    link = links[0] if links else None
+                if (len(body) > 8 * 1024 * 1024 or not 200 <= response.status < 300
+                        or (expected_status is not None and response.status != expected_status)):
                     raise ValueError('invalid response')
         except error.HTTPError as exc:
             if method == 'GET' and missing and exc.code == 404:
@@ -191,6 +220,35 @@ class GitHubReleaseClient:
         _require(type(release_id) is int and 0 < release_id <= receipt.MAX_ID, 'Invalid release ID')
         return self._pages('/releases/' + str(release_id) + '/assets')
 
+    def release_attestation_visible(self, tag_object_sha):
+        """Observe release attestations for the exact frozen tag object.
+
+        Empty means only that this credential currently sees none; it is not
+        proof of absence. A nonempty response is not verification. The SHA-1
+        endpoint follows the pinned GitHub CLI and needs live private/delayed
+        qualification before production use.
+        """
+        _require(type(tag_object_sha) is str and receipt._match(receipt._HEX40, tag_object_sha),
+                 'Invalid attestation subject')
+        path = '/attestations/sha1:' + tag_object_sha
+        def read(page):
+            value, link = self._call('GET', path + '?per_page=100&predicate_type=release&page=' + str(page),
+                                     with_headers=True, expected_status=200, fresh=True, strict_links=True)
+            _require(type(value) is dict and set(value) == {'attestations'}
+                     and type(value['attestations']) is list and len(value['attestations']) <= 100
+                     and all(type(item) is dict for item in value['attestations']),
+                     'Invalid attestation listing')
+            return value['attestations'], link
+        first, link = read(1)
+        if first:
+            return True  # The independent cryptographic verifier remains mandatory.
+        deprecation = '<https://docs.github.com/en/rest/about-the-rest-api/api-versions>; rel="deprecation"; type="text/html"'
+        _require(link is None or link == deprecation, 'Ambiguous empty attestation listing')
+        second, second_link = read(2)
+        _require(not second and (second_link is None or second_link == deprecation),
+                 'Ambiguous empty attestation pagination')
+        return False
+
     def create_draft(self, tag, notes):
         _require(receipt._match(receipt._VERSION, tag) and len(tag) <= 64 and type(notes) is str,
                  'Invalid stable draft identity')
@@ -273,7 +331,7 @@ def _release(client, tag, notes):
 
 def publish_stable(client, *, candidate_receipt, squash_receipt, assets, notes,
                    pair_verifier, writer_guard, authorize, verify_publication, tagger, tag_witness,
-                   release_witness):
+                   release_witness, attestation_wait=None):
     """Publish only when independently qualified host controls all succeed.
 
     pair_verifier(candidate_bytes, squash_bytes, assets) must authenticate both
@@ -289,7 +347,15 @@ def publish_stable(client, *, candidate_receipt, squash_receipt, assets, notes,
     on entry requires independent reconciliation. release_witness must durably
     and independently bind the draft release ID to the frozen tag before asset
     upload and quarantine uncertainty. Unwitnessed existing drafts require
-    independent reconciliation. Fake integrations do not qualify.
+    independent reconciliation. With explicit ``attestation_wait``, the exact
+    fixed-origin client polls the tag-object subject, treating only a strict
+    empty response as not yet visible. It still runs the full verifier once;
+    a nonempty response is not proof, and API or verification errors are not
+    retried. The same release App installation token needs Attestations: read.
+    Before any write, the host's authorization control must verify its effective
+    grants; a post-publication 403 leaves a published release unfinished. Host
+    credential scope and private/delayed API behavior must be independently
+    qualified. Fake integrations do not qualify.
     """
     import hashlib
     _require(all(callable(x) for x in (pair_verifier, writer_guard, authorize, verify_publication)),
@@ -298,6 +364,10 @@ def publish_stable(client, *, candidate_receipt, squash_receipt, assets, notes,
              'Independent frozen tag authority is required')
     _require(all(callable(getattr(release_witness, name, None)) for name in ('read', 'reserve')),
              'Independent frozen release authority is required')
+    _require(attestation_wait is None or type(attestation_wait) is AttestationWait,
+             'Invalid attestation wait policy')
+    _require(attestation_wait is None or type(client) is GitHubReleaseClient,
+             'Fixed-origin GitHub client required')
     _require(type(candidate_receipt) is bytes and type(squash_receipt) is bytes
              and type(assets) is dict and type(notes) is str, 'Invalid inputs')
     candidate = receipt.parse_receipt(candidate_receipt)
@@ -350,12 +420,12 @@ def publish_stable(client, *, candidate_receipt, squash_receipt, assets, notes,
     witness_key = str(squash['repository_id']) + ':' + tag
     return _publish_guarded(client, writer_guard, authorize, verify_publication, check_pair,
                             squash, inventory, frozen, tag, source, message, tagger, notes,
-                            tag_witness, release_witness, witness_key)
+                            tag_witness, release_witness, witness_key, attestation_wait)
 
 
 def _publish_guarded(client, writer_guard, authorize, verify_publication, check_pair,
                      squash, inventory, frozen, tag, source, message, tagger, notes, tag_witness,
-                     release_witness, witness_key):
+                     release_witness, witness_key, attestation_wait):
     try:
         with writer_guard() as confirm:
             _require(callable(confirm), 'Writer guard confirmation missing')
@@ -529,6 +599,24 @@ def _publish_guarded(client, writer_guard, authorize, verify_publication, check_
             _tag(client, tag, source, message, tagger, frozen_sha)
             _require(_assets(client.assets(rid), inventory) == set(frozen), 'Published inventory differs')
             pair = effect('verify-publication', rid, frozenset(frozen))
+            if attestation_wait is not None:
+                deadline = time.monotonic() + attestation_wait.max_seconds
+                for poll in range(attestation_wait.max_polls):
+                    _require(time.monotonic() < deadline, 'Attestation visibility wait expired')
+                    visible = client.release_attestation_visible(frozen_sha)
+                    # Recheck after each observation, before verification or sleeping.
+                    pair = effect('verify-publication', rid, frozenset(frozen))
+                    _require(time.monotonic() < deadline, 'Attestation visibility wait expired')
+                    if visible is True:
+                        break
+                    _require(visible is False and poll + 1 < attestation_wait.max_polls,
+                             'Release attestation is not yet visible')
+                    _require(time.monotonic() + attestation_wait.interval_seconds < deadline,
+                             'Attestation visibility wait expired')
+                    time.sleep(attestation_wait.interval_seconds)
+                    pair = effect('verify-publication', rid, frozenset(frozen))
+                else:
+                    raise PublishError('Release attestation is not yet visible')
             _require(verify_publication(pair, rid) is True, 'Independent publication verification failed')
             check_remote('verify-publication', rid, frozenset(frozen))
             check_witnesses()

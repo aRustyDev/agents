@@ -224,7 +224,17 @@ checks the signed release attestation; its
 individual file bytes against that release. The CLI, its configuration and
 trust roots must themselves be pinned and reviewed. The publication verifier
 snapshots and rechecks witness records around release verification; these reads
-remain non-atomic. It does not yet implement the approved bounded retry for a
-delayed release attestation: generic CLI errors do not distinguish absence from
-transport or authorization failure. Until a separately qualified absence check
-is available, an unavailable attestation denies completion.
+remain non-atomic. An explicit `AttestationWait` can poll the exact frozen
+tag-object subject with the fixed-origin GitHub client before the one full
+verification. Only two strict, HTTP-200 empty pages with no ambiguous Link are
+treated as not yet visible; nonempty results still require cryptographic
+verification, and errors, malformed data and conflicting links deny rather
+than retry. Poll count and between-operation time are bounded; blocking calls
+cannot be interrupted by that budget. The same release App installation token
+needs Attestations: read, whose effective grant the host must verify before any
+write; a 403 discovered after publication leaves the release unfinished. The
+SHA-1 subject path follows the pinned GitHub CLI and
+has been observed publicly, but private-repository, delayed visibility and
+permission behavior are not live-qualified. An empty response is only a
+visibility observation, not proof that no attestation exists. This does not
+replace independently enforced authorization or the writer fence.
