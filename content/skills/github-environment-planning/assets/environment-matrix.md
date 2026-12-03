@@ -16,6 +16,21 @@ equivalent environment retains its actual name and policies.
 | Provider identity policy | `<issuer, audience, repo, workflow, environment, target>` | `<provider policy and verification>` | `<status, owner>` |
 | Required-check inventory | `<check names and producers>` | `<branch rules and rulesets>` | `<status, owner>` |
 
+## Release trust and writer decisions
+
+Complete this section with the target maintainer when release is selected.
+Record nonsecret identities, categories and evidence only. Mark unknown or
+unverified items blocked with an owner and the next verification; a trust
+decision is not evidence that GitHub or an external authority enforces it.
+
+| Decision or evidence | Selected arrangement / coverage | Source / reviewer and verification | Status / owner / next step |
+| --- | --- | --- | --- |
+| Trusted repository owner, administrators and break-glass | `<participants and trust boundary>` | `<maintainer decision and independent review>` | `<status, owner>` |
+| Writer and credential categories | `<Apps, OAuth, tokens, keys, collaborators, workflows, platform and external actors>` | `<reviewed or unknown per category; no secret values>` | `<status, owner>` |
+| Authorization and token-lifecycle authority | `<provider, administrator, writer routing and protected state>` | `<effective permissions, exclusions and custody>` | `<status, owner>` |
+| Recovery and request drainage | `<recovery owner, evidence and process>` | `<session and in-flight request verification>` | `<status, owner>` |
+| Exact-attempt admission and preflight reader quarantine | `<selected controls and accountable owners>` | `<independent enforcement and race tests>` | `<status, owner>` |
+
 ## Roles
 
 | Role / actual environment | Trusted caller, event, workflow run ref | Eligible source and artifact evidence | Target and provider identity | Permissions | Reviewers, self-review, ref and other protections | Concurrency | Repo opt-in and activation proof | Status, owner, blockers |

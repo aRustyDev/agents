@@ -26,6 +26,14 @@ before enabling release-key access.
    protection settings, reader access, and the source of every fact. Inventory
    names and scopes of required variables and secrets, never their values.
    Include existing required checks and preserve them during initial setup.
+   For a repository not yet created, record the proposed name and creation
+   owner and mark its numeric ID pending; continue the review plan, but block
+   remote environment settings and activation until its ID is read back.
+   When release is selected, ask the target maintainer to choose and confirm
+   the trust, writer and authority arrangements described in the control
+   reference, using already supplied decisions without asking again. Do this
+   for direct invocation and `repo-init` alike; do not assume the current
+   operator's accounts or a particular cloud provider will be used.
 2. Match each selected role to an existing equivalent environment and target.
    Reuse a unique compatible name such as `staging`; report drift as a scoped
    proposed edit. Ambiguous mappings, conflicting identities, unreadable

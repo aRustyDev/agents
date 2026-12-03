@@ -47,7 +47,7 @@ while preserving independently reviewed break-glass access. An administrator
 who can change the policy or assume the service role remains trusted. DynamoDB
 also permits the account root to remove its resource policy despite an explicit
 deny, so account root and policy administrators are within the trust boundary.
-The user has not yet reviewed this AWS administrative inventory. DynamoDB
+The target account's administrator inventory must be reviewed before use. DynamoDB
 can restrict writes to transaction context but [does not enforce the specific
 condition expressions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html)
 required by this protocol. Direct use of its write credentials can rewrite the

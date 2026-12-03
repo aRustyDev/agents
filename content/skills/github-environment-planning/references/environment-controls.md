@@ -10,7 +10,10 @@ publication. Record every unavailable owner handoff as a blocker.
 
 ## Inventory and reconciliation
 
-Resolve the target repository by name and numeric ID. Inventory its protected
+Resolve an existing target repository by name and numeric ID. For a repository
+not yet created, record its proposed name and creation owner, mark the ID
+pending and continue planning; block remote environment settings and activation
+until the ID is read back. Inventory its protected
 default branch, environments and their protections, workflow run refs and
 identities, deployment targets, access and visibility limits, required checks,
 existing provider trust, reader and release App installations, and variable and
@@ -24,6 +27,37 @@ The configuration owner alone applies approved changes for the named repo and
 verifies the resulting effective settings. Resolve matching identifiers rather
 than duplicating entries. Preserve custom and handwritten content and verify an
 identical second preview is empty.
+
+### Release trust and writer decisions
+
+For a selected release role, inspect available authorized sources first, then
+ask the target maintainer for missing or ambiguous decisions; reuse decisions
+already confirmed in the session. Identify the trusted repository owner,
+administrators and break-glass participants; the authority that orders
+authorization changes and token lifecycle; its administrator, recovery owner
+and independent verifier; and
+how each permitted writer routes changes through that authority. Do not assume
+an owner assertion excludes out-of-band writes or that distinct roles prove
+independent administration. The maintainer selects the provider and trust boundary; do not
+assume the skill author's account, App or infrastructure is available.
+
+Review the relevant writer categories with the maintainer: installed and
+authorized Apps, OAuth grants, personal tokens, SSH and deploy keys,
+collaborators, workflows and their credentials, platform actors and external
+automation, plus administrators able to change repository and environment
+protections or the chosen authority. For an external authority include its
+effective administrative access, inherited policies and sessions. Record only
+nonsecret identities or categories, the source and reviewer, and whether each
+is reviewed or unknown. Never request or record credential values. A reviewed
+empty category is different from an unavailable or unknown category.
+
+In the matrix distinguish the maintainer's selected trust assumptions from
+evidence independently establishing the control, writer exclusion, session and
+request drainage, recovery and exact-attempt admission. Link each unverified
+item to its owner and next verification. Unavailable inventory, a missing
+authority, an unqualified fence or ambiguous recovery keeps release activation
+blocked; documenting a choice, signed assertion or local lock is not proof of
+enforcement. Other independently usable planning work can continue.
 
 ## Role policies and activation
 
