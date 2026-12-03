@@ -11,6 +11,22 @@
     {
       "bundle": "/docs/refs",
       "kind": "body",
+      "raw": "rust-module-worker.md",
+      "source": "cloudflare/compatibility-upgrades.md",
+      "target": "cloudflare/rust-module-worker.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "rust-worker.md",
+      "source": "cloudflare/compatibility-upgrades.md",
+      "target": "cloudflare/rust-worker.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
       "raw": "tinygo-worker.md",
       "source": "cloudflare/go-worker.md",
       "target": "cloudflare/tinygo-worker.md",
@@ -19,8 +35,64 @@
     {
       "bundle": "/docs/refs",
       "kind": "body",
+      "raw": "worker-abi.md",
+      "source": "cloudflare/guest-capabilities.md",
+      "target": "cloudflare/worker-abi.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "../wasm/design/host-boundaries.md",
+      "source": "cloudflare/guest-capabilities.md",
+      "target": "wasm/design/host-boundaries.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "../guides/measure.md",
+      "source": "cloudflare/hot-path-port.md",
+      "target": "guides/measure.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "compatibility-upgrades.md",
+      "source": "cloudflare/release-and-observe.md",
+      "target": "cloudflare/compatibility-upgrades.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "rust-worker-d1.md",
+      "source": "cloudflare/release-and-observe.md",
+      "target": "cloudflare/rust-worker-d1.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
       "raw": "rust-worker.md",
       "source": "cloudflare/rust-module-worker.md",
+      "target": "cloudflare/rust-worker.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "release-and-observe.md",
+      "source": "cloudflare/rust-worker-d1.md",
+      "target": "cloudflare/release-and-observe.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "rust-worker.md",
+      "source": "cloudflare/rust-worker-d1.md",
       "target": "cloudflare/rust-worker.md",
       "target_kind": "concept"
     },
@@ -35,9 +107,33 @@
     {
       "bundle": "/docs/refs",
       "kind": "body",
+      "raw": "rust-worker-d1.md",
+      "source": "cloudflare/rust-worker.md",
+      "target": "cloudflare/rust-worker-d1.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
       "raw": "go-worker.md",
       "source": "cloudflare/tinygo-worker.md",
       "target": "cloudflare/go-worker.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "../guides/diagnose.md",
+      "source": "cloudflare/worker-abi.md",
+      "target": "guides/diagnose.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "../wasm/design/abi-memory.md",
+      "source": "cloudflare/worker-abi.md",
+      "target": "wasm/design/abi-memory.md",
       "target_kind": "concept"
     },
     {
@@ -134,6 +230,14 @@
       "raw": "../wasm/toolchains.md",
       "source": "guides/glossary.md",
       "target": "wasm/toolchains.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "../cloudflare/hot-path-port.md",
+      "source": "guides/measure.md",
+      "target": "cloudflare/hot-path-port.md",
       "target_kind": "concept"
     },
     {
@@ -299,6 +403,14 @@
     {
       "bundle": "/docs/refs",
       "kind": "body",
+      "raw": "../../cloudflare/worker-abi.md",
+      "source": "wasm/design/abi-memory.md",
+      "target": "cloudflare/worker-abi.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
       "raw": "../hosts.md",
       "source": "wasm/design/abi-memory.md",
       "target": "wasm/hosts.md",
@@ -310,6 +422,14 @@
       "raw": "../refined/js-host-probes.md",
       "source": "wasm/design/abi-memory.md",
       "target": "wasm/refined/js-host-probes.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "../../cloudflare/guest-capabilities.md",
+      "source": "wasm/design/host-boundaries.md",
+      "target": "cloudflare/guest-capabilities.md",
       "target_kind": "concept"
     },
     {
@@ -339,6 +459,22 @@
     {
       "bundle": "/docs/refs",
       "kind": "body",
+      "raw": "browser-bun.md",
+      "source": "wasm/hosts.md",
+      "target": "wasm/browser-bun.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "component-compose.md",
+      "source": "wasm/hosts.md",
+      "target": "wasm/component-compose.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
       "raw": "design/abi-memory.md",
       "source": "wasm/hosts.md",
       "target": "wasm/design/abi-memory.md",
@@ -358,6 +494,14 @@
       "raw": "refined/js-host-probes.md",
       "source": "wasm/hosts.md",
       "target": "wasm/refined/js-host-probes.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "wasmtime-preview1.md",
+      "source": "wasm/hosts.md",
+      "target": "wasm/wasmtime-preview1.md",
       "target_kind": "concept"
     },
     {
@@ -405,6 +549,14 @@
       "kind": "body",
       "raw": "hosts.md",
       "source": "wasm/toolchains.md",
+      "target": "wasm/hosts.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "raw": "hosts.md",
+      "source": "wasm/wasmtime-preview1.md",
       "target": "wasm/hosts.md",
       "target_kind": "concept"
     }
@@ -2121,6 +2273,13 @@
     {
       "bundle": "/docs/refs",
       "kind": "concept",
+      "path": "cloudflare/compatibility-upgrades.md",
+      "title": "Compare Workers Wasm builds across compatibility changes",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
       "path": "cloudflare/go-worker.md",
       "title": "Call a standard Go Wasm export from a TypeScript Worker",
       "type": "Workflow"
@@ -2128,8 +2287,36 @@
     {
       "bundle": "/docs/refs",
       "kind": "concept",
+      "path": "cloudflare/guest-capabilities.md",
+      "title": "Check Workers Wasm guest capabilities and artifact provenance",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
+      "path": "cloudflare/hot-path-port.md",
+      "title": "Profile and port a JavaScript Workers hot path to Wasm",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
+      "path": "cloudflare/release-and-observe.md",
+      "title": "Rehearse a Wasm Worker release and rollback",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
       "path": "cloudflare/rust-module-worker.md",
       "title": "Call Rust Wasm from a TypeScript Worker",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
+      "path": "cloudflare/rust-worker-d1.md",
+      "title": "Verify D1 persistence from a complete Rust Worker",
       "type": "Workflow"
     },
     {
@@ -2144,6 +2331,13 @@
       "kind": "concept",
       "path": "cloudflare/tinygo-worker.md",
       "title": "Call a TinyGo Wasm reactor from a TypeScript Worker",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
+      "path": "cloudflare/worker-abi.md",
+      "title": "Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers",
       "type": "Workflow"
     },
     {
@@ -2198,6 +2392,20 @@
     {
       "bundle": "/docs/refs",
       "kind": "concept",
+      "path": "wasm/browser-bun.md",
+      "title": "Smoke-test a core module in Chromium and Bun",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
+      "path": "wasm/component-compose.md",
+      "title": "Compose WIT components and verify Wasmtime and Node",
+      "type": "Workflow"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
       "path": "wasm/design/abi-memory.md",
       "title": "Design the WebAssembly ABI and memory lifecycle",
       "type": "Design Guide"
@@ -2236,24 +2444,31 @@
       "path": "wasm/tools/maintenance.md",
       "title": "WASM Engineering verification tools",
       "type": "Tool Guide"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "concept",
+      "path": "wasm/wasmtime-preview1.md",
+      "title": "Verify a WASI Preview 1 command in Wasmtime",
+      "type": "Workflow"
     }
   ],
   "stats": [
     {
       "artifacts": 0,
       "bundle": "/docs/refs",
-      "concept_pairs": 50,
-      "concepts": 261,
-      "density": 0.0007368110816386678,
+      "concept_pairs": 69,
+      "concepts": 270,
+      "density": 0.0009500206526228831,
       "edge_counts": {
         "attester": 0,
-        "body": 50,
+        "body": 69,
         "computation": 0,
         "executor": 0,
         "source": 0
       },
       "isolated": 233,
-      "max_backlinks": 7,
+      "max_backlinks": 8,
       "orphans": 238
     }
   ]

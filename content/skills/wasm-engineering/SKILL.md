@@ -1,6 +1,6 @@
 ---
 name: wasm-engineering
-description: Build, integrate, inspect, debug, or benchmark WebAssembly for Cloudflare Workers, including Go or TinyGo and Rust modules called from JavaScript or TypeScript, and complete Rust Workers. Also use for Wasm target, ABI, imports, glue, WASI, and component/WIT decisions on browser, Node.js, and standalone hosts.
+description: Build, integrate, inspect, debug, or benchmark WebAssembly for Cloudflare Workers, including Go or TinyGo and Rust modules called from JavaScript or TypeScript, and complete Rust Workers. Also use for Wasm targets, ABI, imports, glue, WASI, and component/WIT on browser, Node.js, Deno, Bun, and Wasmtime.
 ---
 
 # WASM Engineering
@@ -13,6 +13,9 @@ Identify the compiler and version, target, binary format, host, and task first. 
 - For TinyGo called from a Worker, use the [TinyGo module workflow](docs/refs/cloudflare/tinygo-worker.md). Choose command or reactor startup based on how the Worker calls the export.
 - For a Rust library called from TypeScript, use the [Rust module workflow](docs/refs/cloudflare/rust-module-worker.md). Match the Rust binding generator to the crate, inspect the generated loader, and pass Wrangler's compiled module to it.
 - For a Worker whose handler is in Rust, use the [complete Rust Worker workflow](docs/refs/cloudflare/rust-worker.md). Check the generated worker-build entry point and Wrangler's custom build.
+- For a Rust Worker that stores and reopens records, use the [local D1 persistence workflow](docs/refs/cloudflare/rust-worker-d1.md).
+- Before changing Wrangler or module registry settings, use the [compatibility regression workflow](docs/refs/cloudflare/compatibility-upgrades.md).
+- When shipping or recovering a Wasm Worker, use the [release, rollback, and observability workflow](docs/refs/cloudflare/release-and-observe.md).
 
 Build a minimal export or handler first. Inspect actual imports and exports, verify the generated bundle, and make a request against the pinned local runtime. Keep the compiled Wasm module, its host import object, and its initialized instance distinct when diagnosing startup or repeated requests.
 
@@ -20,11 +23,18 @@ Build a minimal export or handler first. Inspect actual imports and exports, ver
 
 - For an invalid binary, an unresolved import, or a mismatch between browser/WASI glue and Workers, use [binary and import diagnosis](docs/refs/guides/diagnose.md).
 - For strings, buffers, instances, callbacks, or cross-language ownership, use [ABI and linear memory](docs/refs/wasm/design/abi-memory.md).
+- For a Workers buffer handoff with memory growth or request overlap, use the [Workers ABI example](docs/refs/cloudflare/worker-abi.md).
+- For import policy, bounded guest input, or packaged artifact hashes, use the [guest capability and provenance workflow](docs/refs/cloudflare/guest-capabilities.md).
 - For SIMD, threads, capabilities, and use-case feasibility, use [host boundaries](docs/refs/wasm/design/host-boundaries.md).
 - For size, startup, profiling, or throughput, use [local measurement](docs/refs/guides/measure.md). Compare correctness and a JavaScript baseline, and record the actual workload and environment with each result.
+- To decide whether a JavaScript hot path belongs in Wasm, use the [profile and port workflow](docs/refs/cloudflare/hot-path-port.md).
 
 ## Other hosts and tools
 
 Use the [host guide](docs/refs/wasm/hosts.md) for browser, Node.js, Deno, Bun, WASI, or component/WIT questions. Use the [secondary toolchains](docs/refs/wasm/toolchains.md) guide for C/C++, Zig, AssemblyScript, Python, and .NET. For the runnable checks and reference maintenance, see [tool interfaces](docs/refs/wasm/tools/maintenance.md).
+
+- For browser streaming, shared-memory fallback, or Bun asset loading, run the [browser and Bun core-module checks](docs/refs/wasm/browser-bun.md).
+- For a standalone WASI Preview 1 core command, use [Wasmtime command verification](docs/refs/wasm/wasmtime-preview1.md).
+- For WIT provider and consumer interfaces, use [component composition and host verification](docs/refs/wasm/component-compose.md).
 
 Use the project’s normal Worker workflow for a JavaScript-only task with no Wasm artifact or Wasm decision.

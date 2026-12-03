@@ -30,18 +30,24 @@ generated:
   at: '2026-12-03T14:22:08+00:00'
 x-wasm-review-state: approved
 x-wasm-needs: []
-x-wasm-word-count: 231
+x-wasm-word-count: 244
 x-wasm-outbound-links:
 - https://developers.cloudflare.com/workers/languages/rust/
 - https://github.com/cloudflare/workers-rs/releases/tag/v0.9.0
 - https://developers.cloudflare.com/workers/wrangler/bundling/
 - https://github.com/cloudflare/workers-rs/blob/v0.9.0/worker-build/README.md
 x-wasm-backlinks:
+- source: cloudflare/compatibility-upgrades.md
+  id: 03585061-c439-4be3-9d5f-732d60b89a98
+  line: 4
 - source: cloudflare/index.md
   id: null
   line: 6
 - source: cloudflare/rust-module-worker.md
   id: 558cbe7b-37cf-427e-a1a3-fe3726ee424f
+  line: 4
+- source: cloudflare/rust-worker-d1.md
+  id: 719a5a2e-c1c6-4181-a43f-2d898da74916
   line: 4
 - source: guides/glossary.md
   id: 09469505-22c4-4175-953c-259f269aa528
@@ -66,6 +72,8 @@ Choose `workers-rs` when Rust implements the Worker event handler and uses Cloud
 Use a `cdylib` crate with a `#[event(fetch)]` handler and the `wasm32-unknown-unknown` target. Configure Wrangler’s custom build to invoke `worker-build` and set `main` to the generated `build/index.js`. The Wasm export and the JavaScript adapter are coupled build outputs. In `workers-rs` 0.9.0, the generated entrypoint uses the Wasm source-phase import, so the Wrangler build and runtime must support that syntax.[^s1][^s2][^s3]
 
 The verified fixture lives in `examples/rust-worker`. Use `worker-build` 0.9.0 and `wasm-bindgen-cli` 0.2.130 with the corresponding Cargo lockfile. Set `WASM_BINDGEN_BIN` to the matching CLI when supplying it explicitly. Run `npm run build`, then `npm run dev` and request `/`. The example disables the optional optimization step with `--no-opt`.[^s4]
+
+For a Rust handler that needs durable record storage, follow [local D1 persistence](rust-worker-d1.md).
 
 ## Diagnose a missing entrypoint
 

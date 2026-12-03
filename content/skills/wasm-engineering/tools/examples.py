@@ -35,10 +35,10 @@ def worker(command, directory, env, log):
                 process.wait()
 
 
-def request(port):
+def request(port, path="/", method="GET", body=None, headers=None):
     conn = HTTPConnection("127.0.0.1", port, timeout=2)
     try:
-        conn.request("GET", "/")
+        conn.request(method, path, body, headers or {})
         response = conn.getresponse()
         return {"status": response.status, "body": response.read().decode("utf-8")}
     finally:

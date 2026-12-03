@@ -10,7 +10,10 @@ Make this skill folder available to your agent's skill loader. It needs no OpenL
 - [TinyGo in a TypeScript Worker](examples/tinygo/README.md)
 - [Rust module in a TypeScript Worker](examples/rust-module/README.md)
 - [Complete Rust Worker](examples/rust-worker/README.md)
+- [Workers buffer ABI](examples/worker-abi/README.md), [compatibility regression](examples/worker-compat/README.md), and [Rust Worker with D1](examples/rust-worker-d1/README.md)
+- [Release rehearsal](examples/worker-release/README.md), [guest capability and provenance](examples/worker-security/README.md), and [hot-path port benchmark](examples/worker-hot-path/README.md)
 - [Binary diagnostics](examples/diagnose/README.md) and [local measurements](examples/benchmark/README.md)
+- [Chromium, Bun, Wasmtime Preview 1, and WIT composition](examples/secondary-hosts/README.md)
 
 All four primary examples use local workerd. The [verification report](reports/README.md) gives the tested host and versions, receipts, and outstanding evidence gaps.
 
@@ -25,5 +28,7 @@ just corpus::validator
 just corpus::pilot
 just corpus::check
 ```
+
+Use the [workflow review suite](tests/README.md) to assess skill coverage by workflow, host, and artifact.
 
 Set `LORE_OKF_ROOT` to a `lore_okf` checkout matching [the recorded source and lockfile fingerprints](maintainers/lore-okf-lock.json). Set `LORE_OKF_PYTHON` to use a separately synchronized environment there. The recorded graph used Python 3.14.7. [Maintainer setup and recipes](maintainers/README.md)

@@ -2442,11 +2442,61 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
+    "line": 48,
+    "location": "03585061-c439-4be3-9d5f-732d60b89a98:48",
+    "raw": "rust-module-worker.md",
+    "source": "cloudflare/compatibility-upgrades.md",
+    "target": "cloudflare/rust-module-worker.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 48,
+    "location": "03585061-c439-4be3-9d5f-732d60b89a98:48",
+    "raw": "rust-worker.md",
+    "source": "cloudflare/compatibility-upgrades.md",
+    "target": "cloudflare/rust-worker.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
     "line": 77,
     "location": "02fb0427-6e2e-472f-b76e-562aee9888fd:77",
     "raw": "tinygo-worker.md",
     "source": "cloudflare/go-worker.md",
     "target": "cloudflare/tinygo-worker.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 50,
+    "location": "c465ab14-f832-4652-b4db-d79f2a1da6d7:50",
+    "raw": "worker-abi.md",
+    "source": "cloudflare/guest-capabilities.md",
+    "target": "cloudflare/worker-abi.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 50,
+    "location": "c465ab14-f832-4652-b4db-d79f2a1da6d7:50",
+    "raw": "../wasm/design/host-boundaries.md",
+    "source": "cloudflare/guest-capabilities.md",
+    "target": "wasm/design/host-boundaries.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 52,
+    "location": "c5413e9a-b9f1-4102-8079-f282e008ad25:52",
+    "raw": "../guides/measure.md",
+    "source": "cloudflare/hot-path-port.md",
+    "target": "guides/measure.md",
     "target_kind": "concept"
   },
   {
@@ -2494,6 +2544,66 @@
     "kind": "body",
     "line": 7,
     "location": null,
+    "raw": "worker-abi.md",
+    "source": "cloudflare/index.md",
+    "target": "cloudflare/worker-abi.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 8,
+    "location": null,
+    "raw": "compatibility-upgrades.md",
+    "source": "cloudflare/index.md",
+    "target": "cloudflare/compatibility-upgrades.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 9,
+    "location": null,
+    "raw": "rust-worker-d1.md",
+    "source": "cloudflare/index.md",
+    "target": "cloudflare/rust-worker-d1.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 10,
+    "location": null,
+    "raw": "release-and-observe.md",
+    "source": "cloudflare/index.md",
+    "target": "cloudflare/release-and-observe.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 11,
+    "location": null,
+    "raw": "guest-capabilities.md",
+    "source": "cloudflare/index.md",
+    "target": "cloudflare/guest-capabilities.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 12,
+    "location": null,
+    "raw": "hot-path-port.md",
+    "source": "cloudflare/index.md",
+    "target": "cloudflare/hot-path-port.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 13,
+    "location": null,
     "raw": "../wasm/design/host-boundaries.md",
     "source": "cloudflare/index.md",
     "target": "wasm/design/host-boundaries.md",
@@ -2502,8 +2612,28 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 75,
-    "location": "558cbe7b-37cf-427e-a1a3-fe3726ee424f:75",
+    "line": 49,
+    "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:49",
+    "raw": "compatibility-upgrades.md",
+    "source": "cloudflare/release-and-observe.md",
+    "target": "cloudflare/compatibility-upgrades.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 53,
+    "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:53",
+    "raw": "rust-worker-d1.md",
+    "source": "cloudflare/release-and-observe.md",
+    "target": "cloudflare/rust-worker-d1.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 78,
+    "location": "558cbe7b-37cf-427e-a1a3-fe3726ee424f:78",
     "raw": "rust-worker.md",
     "source": "cloudflare/rust-module-worker.md",
     "target": "cloudflare/rust-worker.md",
@@ -2512,11 +2642,41 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 62,
-    "location": "2d96e21f-3eeb-4669-88da-fe0ef9f2ade2:62",
+    "line": 47,
+    "location": "719a5a2e-c1c6-4181-a43f-2d898da74916:47",
+    "raw": "rust-worker.md",
+    "source": "cloudflare/rust-worker-d1.md",
+    "target": "cloudflare/rust-worker.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 55,
+    "location": "719a5a2e-c1c6-4181-a43f-2d898da74916:55",
+    "raw": "release-and-observe.md",
+    "source": "cloudflare/rust-worker-d1.md",
+    "target": "cloudflare/release-and-observe.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 68,
+    "location": "2d96e21f-3eeb-4669-88da-fe0ef9f2ade2:68",
     "raw": "rust-module-worker.md",
     "source": "cloudflare/rust-worker.md",
     "target": "cloudflare/rust-module-worker.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 76,
+    "location": "2d96e21f-3eeb-4669-88da-fe0ef9f2ade2:76",
+    "raw": "rust-worker-d1.md",
+    "source": "cloudflare/rust-worker.md",
+    "target": "cloudflare/rust-worker-d1.md",
     "target_kind": "concept"
   },
   {
@@ -2532,8 +2692,28 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 68,
-    "location": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b:68",
+    "line": 57,
+    "location": "d2574835-4933-4ebf-87c3-233eb1e7df98:57",
+    "raw": "../guides/diagnose.md",
+    "source": "cloudflare/worker-abi.md",
+    "target": "guides/diagnose.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 57,
+    "location": "d2574835-4933-4ebf-87c3-233eb1e7df98:57",
+    "raw": "../wasm/design/abi-memory.md",
+    "source": "cloudflare/worker-abi.md",
+    "target": "wasm/design/abi-memory.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 71,
+    "location": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b:71",
     "raw": "../wasm/hosts.md",
     "source": "guides/diagnose.md",
     "target": "wasm/hosts.md",
@@ -2542,8 +2722,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 72,
-    "location": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b:72",
+    "line": 75,
+    "location": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b:75",
     "raw": "../wasm/design/abi-memory.md",
     "source": "guides/diagnose.md",
     "target": "wasm/design/abi-memory.md",
@@ -2552,8 +2732,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 78,
-    "location": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b:78",
+    "line": 81,
+    "location": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b:81",
     "raw": "../cloudflare/rust-module-worker.md",
     "source": "guides/diagnose.md",
     "target": "cloudflare/rust-module-worker.md",
@@ -2942,6 +3122,16 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
+    "line": 65,
+    "location": "3448154d-d557-43b6-9e05-79c226b390a9:65",
+    "raw": "../cloudflare/hot-path-port.md",
+    "source": "guides/measure.md",
+    "target": "cloudflare/hot-path-port.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
     "line": 9,
     "location": null,
     "raw": "cloudflare/index.md",
@@ -3242,8 +3432,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 106,
-    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:106",
+    "line": 109,
+    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:109",
     "raw": "../../cloudflare/rust-module-worker.md",
     "source": "wasm/design/abi-memory.md",
     "target": "cloudflare/rust-module-worker.md",
@@ -3252,8 +3442,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 114,
-    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:114",
+    "line": 117,
+    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:117",
     "raw": "../hosts.md",
     "source": "wasm/design/abi-memory.md",
     "target": "wasm/hosts.md",
@@ -3262,8 +3452,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 114,
-    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:114",
+    "line": 117,
+    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:117",
     "raw": "../refined/js-host-probes.md",
     "source": "wasm/design/abi-memory.md",
     "target": "wasm/refined/js-host-probes.md",
@@ -3272,8 +3462,18 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 103,
-    "location": "e926d638-14c4-4da0-9ffe-4ccebe0a5d58:103",
+    "line": 119,
+    "location": "29a172f0-5f7f-4078-9bcf-cd48b9b4a736:119",
+    "raw": "../../cloudflare/worker-abi.md",
+    "source": "wasm/design/abi-memory.md",
+    "target": "cloudflare/worker-abi.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 106,
+    "location": "e926d638-14c4-4da0-9ffe-4ccebe0a5d58:106",
     "raw": "abi-memory.md",
     "source": "wasm/design/host-boundaries.md",
     "target": "wasm/design/abi-memory.md",
@@ -3282,8 +3482,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 103,
-    "location": "e926d638-14c4-4da0-9ffe-4ccebe0a5d58:103",
+    "line": 106,
+    "location": "e926d638-14c4-4da0-9ffe-4ccebe0a5d58:106",
     "raw": "../hosts.md",
     "source": "wasm/design/host-boundaries.md",
     "target": "wasm/hosts.md",
@@ -3292,8 +3492,18 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 131,
-    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:131",
+    "line": 108,
+    "location": "e926d638-14c4-4da0-9ffe-4ccebe0a5d58:108",
+    "raw": "../../cloudflare/guest-capabilities.md",
+    "source": "wasm/design/host-boundaries.md",
+    "target": "cloudflare/guest-capabilities.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 134,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:134",
     "raw": "design/abi-memory.md",
     "source": "wasm/hosts.md",
     "target": "wasm/design/abi-memory.md",
@@ -3302,8 +3512,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 141,
-    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:141",
+    "line": 144,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:144",
     "raw": "../cloudflare/rust-module-worker.md",
     "source": "wasm/hosts.md",
     "target": "cloudflare/rust-module-worker.md",
@@ -3312,8 +3522,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 143,
-    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:143",
+    "line": 146,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:146",
     "raw": "refined/js-host-probes.md",
     "source": "wasm/hosts.md",
     "target": "wasm/refined/js-host-probes.md",
@@ -3322,11 +3532,41 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 152,
-    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:152",
+    "line": 147,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:147",
+    "raw": "browser-bun.md",
+    "source": "wasm/hosts.md",
+    "target": "wasm/browser-bun.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 156,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:156",
     "raw": "design/host-boundaries.md",
     "source": "wasm/hosts.md",
     "target": "wasm/design/host-boundaries.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 158,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:158",
+    "raw": "component-compose.md",
+    "source": "wasm/hosts.md",
+    "target": "wasm/component-compose.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 158,
+    "location": "24a30603-c474-4586-a010-d3c6f5e6b610:158",
+    "raw": "wasmtime-preview1.md",
+    "source": "wasm/hosts.md",
+    "target": "wasm/wasmtime-preview1.md",
     "target_kind": "concept"
   },
   {
@@ -3344,6 +3584,36 @@
     "kind": "body",
     "line": 4,
     "location": null,
+    "raw": "browser-bun.md",
+    "source": "wasm/index.md",
+    "target": "wasm/browser-bun.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 5,
+    "location": null,
+    "raw": "wasmtime-preview1.md",
+    "source": "wasm/index.md",
+    "target": "wasm/wasmtime-preview1.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 6,
+    "location": null,
+    "raw": "component-compose.md",
+    "source": "wasm/index.md",
+    "target": "wasm/component-compose.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 7,
+    "location": null,
     "raw": "toolchains.md",
     "source": "wasm/index.md",
     "target": "wasm/toolchains.md",
@@ -3352,7 +3622,7 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 5,
+    "line": 8,
     "location": null,
     "raw": "design/abi-memory.md",
     "source": "wasm/index.md",
@@ -3362,7 +3632,7 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 6,
+    "line": 9,
     "location": null,
     "raw": "design/host-boundaries.md",
     "source": "wasm/index.md",
@@ -3372,7 +3642,7 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 7,
+    "line": 10,
     "location": null,
     "raw": "tools/maintenance.md",
     "source": "wasm/index.md",
@@ -3437,6 +3707,16 @@
     "raw": "design/host-boundaries.md",
     "source": "wasm/toolchains.md",
     "target": "wasm/design/host-boundaries.md",
+    "target_kind": "concept"
+  },
+  {
+    "bundle": "/docs/refs",
+    "kind": "body",
+    "line": 46,
+    "location": "b8724806-67a3-4373-895f-52df15989001:46",
+    "raw": "hosts.md",
+    "source": "wasm/wasmtime-preview1.md",
+    "target": "wasm/hosts.md",
     "target_kind": "concept"
   }
 ]

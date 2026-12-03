@@ -56,11 +56,11 @@ x-wasm-id: 24a30603-c474-4586-a010-d3c6f5e6b610
 id: 24a30603-c474-4586-a010-d3c6f5e6b610
 generated:
   by: codex/wasm-engineering
-  at: '2026-12-03T14:22:09+00:00'
+  at: '2026-12-03T15:50:19+00:00'
 x-wasm-review-state: approved
 x-wasm-needs:
 - verification
-x-wasm-word-count: 491
+x-wasm-word-count: 534
 x-wasm-outbound-links:
 - https://webassembly.github.io/spec/js-api/
 - https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Loading_and_running
@@ -124,6 +124,9 @@ x-wasm-backlinks:
 - source: wasm/toolchains.md
   id: 50073bc8-8aba-4ffc-b336-9adddbc9aee0
   line: 14
+- source: wasm/wasmtime-preview1.md
+  id: b8724806-67a3-4373-895f-52df15989001
+  line: 6
 ---
 
 # Choose a host for a WebAssembly artifact
@@ -141,6 +144,7 @@ Identify the artifact before choosing the loader. A `.wasm` extension can descri
 | Cloudflare Workers | Cloudflare documents instantiation of precompiled modules. Use the Workers-specific import and glue configuration. [^s11] | Use a pinned local Wrangler/workerd run with the project’s compatibility date and flags. See [Rust modules in a Worker](../cloudflare/rust-module-worker.md). |
 
 The [local JS host probe](refined/js-host-probes.md) records the observed Node 26.14.0 and Deno 2.9.8 results for one import-free core module.
+The [Chromium and Bun smoke tests](browser-bun.md) exercise an explicit host import, browser streaming and shared-memory fallback, and Bun loading before and after bundling.
 
 ## WASI and components
 
@@ -150,6 +154,8 @@ The [local JS host probe](refined/js-host-probes.md) records the observed Node 2
 - **Workers WASI** is documented as experimental with partial syscall coverage. Treat the adapter release and its implemented imports as the evidence boundary. Use the published Worker core-module route when the artifact only needs computation. [^s11]
 
 For a standalone smoke check, pin `wasmtime --version`, inspect the binary, and run `wasmtime run ./program.wasm` with a fixture input. Record exit code, output, and any preopened directories. Grant only the host capabilities exercised by the fixture. See [host boundaries](design/host-boundaries.md).
+
+Run [Preview 1 command verification](wasmtime-preview1.md) for a core artifact. For a typed guest interface, see [WIT composition in Wasmtime and Node](component-compose.md).
 
 [^s1]: [WebAssembly JavaScript interface, 2026-12-03 editor’s draft](https://webassembly.github.io/spec/js-api/)
 [^s2]: [MDN browser loading guide](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Loading_and_running)

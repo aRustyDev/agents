@@ -42,7 +42,7 @@ generated:
 x-wasm-review-state: approved
 x-wasm-needs:
 - verification
-x-wasm-word-count: 457
+x-wasm-word-count: 476
 x-wasm-outbound-links:
 - https://webassembly.github.io/spec/core/
 - https://webassembly.github.io/spec/js-api/
@@ -52,6 +52,9 @@ x-wasm-outbound-links:
 - https://github.com/WebAssembly/component-model/blob/main/design/mvp/CanonicalABI.md
 - https://developers.cloudflare.com/workers/reference/how-workers-works/
 x-wasm-backlinks:
+- source: cloudflare/worker-abi.md
+  id: d2574835-4933-4ebf-87c3-233eb1e7df98
+  line: 13
 - source: guides/diagnose.md
   id: 0e6afa9f-f3b0-4d43-8718-8ca14361b27b
   line: 17
@@ -81,7 +84,7 @@ x-wasm-backlinks:
   line: 4
 - source: wasm/index.md
   id: null
-  line: 5
+  line: 8
 - source: wasm/refined/js-host-probes.md
   id: 4eb1191f-7924-4b96-afa3-081c97649cfa
   line: 55
@@ -112,6 +115,8 @@ For core modules in a JS host, use the failing stage to choose the next check. F
 Initialize once per isolate for stateless Workers code where the documented library lifecycle permits it. Keep request data and release responsibility scoped to the request, especially when the handler awaits I/O. A Workers instance can interleave requests on the event loop. For reusable modules, test two separate requests and overlapping calls where the binding accepts asynchronous work. [^s7]
 
 Verify one correct result, a malformed input, memory growth when enabled, expected cleanup, and any host import documented as optional. The [local JS host probe](../refined/js-host-probes.md) includes a fixed-buffer growth check on Node 26.14.0. Use the [host guide](../hosts.md) when the failure points to a different runtime.
+
+The [Workers ABI fixture](../../cloudflare/worker-abi.md) exercises owned UTF-8 buffers, a growing memory, successful and failed cleanup paths, and overlapping requests.
 
 [^s1]: [WebAssembly Core Specification 3.0, 2026-12-02 draft](https://webassembly.github.io/spec/core/)
 [^s2]: [WebAssembly JavaScript interface, 2026-12-03 editor’s draft](https://webassembly.github.io/spec/js-api/)

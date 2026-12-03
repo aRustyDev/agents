@@ -1,0 +1,16 @@
+{
+  "entry": "_start",
+  "exit": 0,
+  "import": "wasi_snapshot_preview1.sched_yield",
+  "passed": true,
+  "platform": "Darwin arm64",
+  "preopened_directories": [],
+  "recorded_at": "2026-12-03T15:46:11+00:00",
+  "scenario": "wasmtime-preview1",
+  "schema_version": 1,
+  "stderr": "",
+  "stdout": "",
+  "target": "wasm32 core/WASI Preview 1 command",
+  "wasm_tools": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)",
+  "wasmtime": "wasmtime 51.0.0 (32656dc48 2026-11-20)"
+}

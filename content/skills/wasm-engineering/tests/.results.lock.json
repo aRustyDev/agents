@@ -1,0 +1,740 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-03T15:51:12+00:00",
+  "scope": "Canonical workspace skill. Hosted and untested host/app combinations carry documentation or gap grades.",
+  "basis": {
+    "executed_locally": [
+      "reports/secondary-hosts/browser.json",
+      "reports/secondary-hosts/bun.json",
+      "reports/secondary-hosts/wasmtime-preview1.json",
+      "reports/secondary-hosts/component-compose.json"
+    ],
+    "carried_forward": "Primary Workers, P0, P1, the Node/Deno probes, and the independent forward test use existing evidence.",
+    "assessment": "Per-lane evidence grades. Full numeric criterion vectors and additional fresh-agent selection runs are open."
+  },
+  "flows": [
+    {
+      "id": "01",
+      "path": "tests/flows/01-decide-and-choose.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "TypeScript baseline and Rust wasm32 core plus TypeScript",
+          "grade": "R",
+          "finding": "A CPU profile identified the example hot path. The full request comparison supported keeping JS under the example budget.",
+          "evidence": [
+            "docs/refs/cloudflare/hot-path-port.md",
+            "reports/forward-tests.md",
+            "reports/worker-p1/hot-path.json"
+          ]
+        },
+        {
+          "host": [
+            "Cloudflare Workers"
+          ],
+          "artifact": "Go/TinyGo core and JS glue; generated Rust Worker",
+          "grade": "G",
+          "finding": "Each primary route names a target and lifecycle. Build receipts support their feasibility for the fixture.",
+          "evidence": [
+            "SKILL.md",
+            "examples/go/smoke-receipt.json",
+            "examples/rust-module/receipt.json",
+            "examples/rust-worker/receipt.json",
+            "examples/tinygo/smoke-receipt.json"
+          ]
+        },
+        {
+          "host": [
+            "browser",
+            "JS runtimes",
+            "standalone Wasm hosts"
+          ],
+          "artifact": "core, WASI, or component target selection",
+          "grade": "G",
+          "finding": "Host and secondary compiler guides give artifact-specific questions and verification steps.",
+          "evidence": [
+            "docs/refs/wasm/hosts.md",
+            "docs/refs/wasm/toolchains.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "path": "tests/flows/02-build-and-package.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "Go and TinyGo core modules and TypeScript glue",
+          "grade": "R",
+          "finding": "The two pinned build paths produced callable Worker bundles.",
+          "evidence": [
+            "examples/go/smoke-receipt.json",
+            "examples/tinygo/smoke-receipt.json"
+          ]
+        },
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "Rust library and TypeScript; generated Rust Worker",
+          "grade": "R",
+          "finding": "The matrix checks clean-build repeatability and version-scoped Wrangler output.",
+          "evidence": [
+            "docs/refs/cloudflare/compatibility-upgrades.md",
+            "reports/worker-p0/worker-compat.json"
+          ]
+        },
+        {
+          "host": [
+            "Bun"
+          ],
+          "artifact": "emitted JavaScript and hashed Wasm asset",
+          "grade": "R",
+          "finding": "The emitted WebAssembly sidecar matches the source bytes.",
+          "evidence": [
+            "examples/secondary-hosts/README.md",
+            "reports/secondary-hosts/bun.json"
+          ]
+        },
+        {
+          "host": [
+            "Wasmtime",
+            "Node.js via jco"
+          ],
+          "artifact": "WAT/WIT sources, component binary, ESM and core modules",
+          "grade": "R",
+          "finding": "The runner builds WAT and WIT inputs, composes native bytes, and inspects the emitted JS and core modules.",
+          "evidence": [
+            "docs/refs/wasm/component-compose.md",
+            "reports/secondary-hosts/component-compose.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "path": "tests/flows/03-inspect-and-transform.md",
+      "lanes": [
+        {
+          "host": [
+            "Node.js"
+          ],
+          "artifact": "valid core, malformed core, WASI Preview 1 command",
+          "grade": "R",
+          "finding": "The fixture classifies missing imports and truncation and shows the exact failing path.",
+          "evidence": [
+            "docs/refs/guides/diagnose.md",
+            "examples/diagnose/receipt.json"
+          ]
+        },
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "raw and Binaryen-transformed core module",
+          "grade": "R",
+          "finding": "The recorded experiment compares imports, exports, custom-section names, and response equality.",
+          "evidence": [
+            "examples/worker-hot-path/README.md",
+            "reports/worker-p1/hot-path.json"
+          ]
+        },
+        {
+          "host": [
+            "Wasmtime",
+            "Node.js via jco"
+          ],
+          "artifact": "component binary and emitted core modules",
+          "grade": "R",
+          "finding": "The inspected WIT world exposes the typed answer and emitted Wasm files are checked as core modules.",
+          "evidence": [
+            "docs/refs/wasm/component-compose.md",
+            "reports/secondary-hosts/component-compose.json"
+          ]
+        },
+        {
+          "host": [
+            "multiple hosts"
+          ],
+          "artifact": "arbitrary hand-edited Wasm binary",
+          "grade": "P",
+          "finding": "[Diagnosis](../../docs/refs/guides/diagnose.md) provides the read and validation route. A semantic round-trip or patch-and-test workflow is missing.",
+          "evidence": [
+            "docs/refs/guides/diagnose.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "path": "tests/flows/04-interface-and-compose.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "Rust core and TypeScript ABI",
+          "grade": "R",
+          "finding": "UTF-8, view invalidation after growth, request overlap, and zero live allocations were checked.",
+          "evidence": [
+            "docs/refs/cloudflare/worker-abi.md",
+            "reports/worker-p0/worker-abi.json"
+          ]
+        },
+        {
+          "host": [
+            "Wasmtime",
+            "Node.js via jco"
+          ],
+          "artifact": "native component and ESM with core modules",
+          "grade": "R",
+          "finding": "An `s32` provider composes and both hosts return `42`; a same-name `s64` provider is rejected.",
+          "evidence": [
+            "docs/refs/wasm/component-compose.md",
+            "reports/secondary-hosts/component-compose.json"
+          ]
+        },
+        {
+          "host": [
+            "browser",
+            "JS runtimes"
+          ],
+          "artifact": "core module and JS glue",
+          "grade": "G",
+          "finding": "The ABI guide covers representations, ownership, and memory-view lifetime. The browser/Bun fixture exercises a simple function import.",
+          "evidence": [
+            "docs/refs/wasm/design/abi-memory.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "path": "tests/flows/05-host-integration.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "Go/TinyGo and Rust core with JS/TS; generated Rust Worker",
+          "grade": "R",
+          "finding": "Repeated requests return the expected value.",
+          "evidence": [
+            "examples/go/smoke-receipt.json",
+            "examples/rust-module/receipt.json",
+            "examples/rust-worker/receipt.json",
+            "examples/tinygo/smoke-receipt.json",
+            "reports/README.md"
+          ]
+        },
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "generated Rust Worker and local D1 binding",
+          "grade": "R",
+          "finding": "A migration, rejected write, and restart exercise host persistence.",
+          "evidence": [
+            "docs/refs/cloudflare/rust-worker-d1.md",
+            "reports/worker-p0/rust-worker-d1.json"
+          ]
+        },
+        {
+          "host": [
+            "Chromium",
+            "Bun"
+          ],
+          "artifact": "import-bearing core module and JS, with browser shared variant or bundled Bun asset",
+          "grade": "R",
+          "finding": "Chromium streams both isolation paths and Bun runs source and the bundled sidecar.",
+          "evidence": [
+            "docs/refs/wasm/browser-bun.md",
+            "reports/secondary-hosts/browser.json",
+            "reports/secondary-hosts/bun.json"
+          ]
+        },
+        {
+          "host": [
+            "Node.js",
+            "Deno"
+          ],
+          "artifact": "import-free core module and JS/TS loader",
+          "grade": "R",
+          "finding": "The core probes record direct imports and export calls.",
+          "evidence": [
+            "docs/refs/wasm/refined/js-host-probes.md"
+          ]
+        },
+        {
+          "host": [
+            "Node.js",
+            "Wasmtime"
+          ],
+          "artifact": "WASI Preview 1 core command",
+          "grade": "R",
+          "finding": "Both hosts run the command.",
+          "evidence": [
+            "examples/diagnose/receipt.json",
+            "reports/secondary-hosts/wasmtime-preview1.json"
+          ]
+        },
+        {
+          "host": [
+            "Wasmtime",
+            "Node.js via jco"
+          ],
+          "artifact": "native component and ESM with core modules",
+          "grade": "R",
+          "finding": "The composed export returns the same result in a native component host and generated Node JS.",
+          "evidence": [
+            "reports/secondary-hosts/component-compose.json"
+          ]
+        },
+        {
+          "host": [
+            "hosted Workers"
+          ],
+          "artifact": "Worker upload bundle and runtime settings",
+          "grade": "G",
+          "finding": "Host setup, settings, and smoke steps are documented.",
+          "evidence": [
+            "docs/refs/cloudflare/release-and-observe.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "path": "tests/flows/06-test-and-upgrade.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "Rust module with JS glue and generated Rust Worker",
+          "grade": "R",
+          "finding": "Two Wrangler releases and the legacy registry ran both fixtures. A mismatched package returned HTTP 422.",
+          "evidence": [
+            "docs/refs/cloudflare/compatibility-upgrades.md",
+            "reports/worker-p0/worker-compat.json"
+          ]
+        },
+        {
+          "host": [
+            "Chromium",
+            "Bun",
+            "Wasmtime",
+            "Node.js via jco"
+          ],
+          "artifact": "core modules, Preview 1 command, component and transpiled ESM",
+          "grade": "R",
+          "finding": "The browser exercises both header modes, Bun source and emitted sidecar, and component composition accepts and rejects the respective providers. These are version-pinned checks.",
+          "evidence": [
+            "examples/secondary-hosts/README.md",
+            "reports/secondary-hosts/browser.json",
+            "reports/secondary-hosts/bun.json",
+            "reports/secondary-hosts/component-compose.json",
+            "reports/secondary-hosts/wasmtime-preview1.json"
+          ]
+        },
+        {
+          "host": [
+            "Cloudflare Workers"
+          ],
+          "artifact": "Go/TinyGo core and matching glue",
+          "grade": "P",
+          "finding": "Pinned smoke tests exist. A compiler/glue/Wrangler upgrade matrix for these guests is missing.",
+          "evidence": [
+            "examples/go/smoke-receipt.json",
+            "examples/tinygo/smoke-receipt.json",
+            "reports/README.md"
+          ]
+        },
+        {
+          "host": [
+            "hosted Workers"
+          ],
+          "artifact": "staged Worker version and runtime settings",
+          "grade": "G",
+          "finding": "Published host procedures and a staged validation plan are routed from the release guidance.",
+          "evidence": [
+            "docs/refs/cloudflare/release-and-observe.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "path": "tests/flows/07-measure-and-optimize.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "JS baseline, raw core, Binaryen core, and upload bundles",
+          "grade": "R",
+          "finding": "Checksums, fresh-process first request, warm HTTP, and module and bundle sizes were measured.",
+          "evidence": [
+            "docs/refs/guides/measure.md",
+            "examples/benchmark/benchmark-receipt.json"
+          ]
+        },
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "JS CPU profile and Rust core with TS",
+          "grade": "R",
+          "finding": "CPU profile, copy-inclusive workload, and optimization budget produce a concrete recommendation.",
+          "evidence": [
+            "docs/refs/cloudflare/hot-path-port.md",
+            "reports/worker-p1/hot-path.json"
+          ]
+        },
+        {
+          "host": [
+            "hosted Workers"
+          ],
+          "artifact": "upload bundle and production profiles",
+          "grade": "G",
+          "finding": "The guides route hosted profiling, published timing semantics, and rollout comparisons.",
+          "evidence": [
+            "docs/refs/cloudflare/hot-path-port.md",
+            "docs/refs/cloudflare/release-and-observe.md"
+          ]
+        },
+        {
+          "host": [
+            "browser",
+            "JS runtimes",
+            "Wasmtime"
+          ],
+          "artifact": "core and component benchmarks",
+          "grade": "P",
+          "finding": "Host constraints and benchmark principles exist. These hosts lack equivalent size, throughput, and profiling receipts.",
+          "evidence": [
+            "docs/refs/wasm/design/host-boundaries.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "path": "tests/flows/08-diagnose-and-observe.md",
+      "lanes": [
+        {
+          "host": [
+            "Node.js"
+          ],
+          "artifact": "valid and truncated core modules and WASI Preview 1 command",
+          "grade": "R",
+          "finding": "The same fixture distinguishes validation errors from import errors and checks the corrected invocation.",
+          "evidence": [
+            "docs/refs/guides/diagnose.md",
+            "examples/diagnose/receipt.json"
+          ]
+        },
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "generated Rust Worker, release package and structured logs",
+          "grade": "R",
+          "finding": "Missing generated entry recovery and a correlated synthetic guest failure are recorded.",
+          "evidence": [
+            "examples/rust-worker/receipt.json",
+            "reports/worker-p1/release.json"
+          ]
+        },
+        {
+          "host": [
+            "WAC",
+            "Wasmtime",
+            "Node.js via jco"
+          ],
+          "artifact": "provider and consumer components and generated ESM",
+          "grade": "R",
+          "finding": "WAC rejects the separately defined wrong-width provider. The compatible provider produces `42` in both hosts.",
+          "evidence": [
+            "docs/refs/wasm/component-compose.md",
+            "reports/secondary-hosts/component-compose.json"
+          ]
+        },
+        {
+          "host": [
+            "hosted Workers"
+          ],
+          "artifact": "Wasm bundle and operational telemetry",
+          "grade": "G",
+          "finding": "The guide describes logs, versioning, and correlation questions.",
+          "evidence": [
+            "docs/refs/cloudflare/release-and-observe.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "path": "tests/flows/09-boundary-and-provenance.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd",
+            "Node.js"
+          ],
+          "artifact": "raw core module, allowlist, and packaged JS/Wasm",
+          "grade": "R",
+          "finding": "The example checks an import allowlist, pre-instantiation input limits, and independent tamper detection for JS and Wasm.",
+          "evidence": [
+            "docs/refs/cloudflare/guest-capabilities.md",
+            "reports/worker-p1/security.json"
+          ]
+        },
+        {
+          "host": [
+            "Wasmtime"
+          ],
+          "artifact": "WASI Preview 1 command and store resource policies",
+          "grade": "G",
+          "finding": "Preview 1 smoke execution grants zero preopens. The host guide describes fuel, deadlines, and store limits and asks for a stop test.",
+          "evidence": [
+            "docs/refs/wasm/design/host-boundaries.md",
+            "docs/refs/wasm/wasmtime-preview1.md"
+          ]
+        },
+        {
+          "host": [
+            "Chromium"
+          ],
+          "artifact": "served core module with shared memory",
+          "grade": "P",
+          "finding": "The recorded fixture proves origin isolation and the fallback. A multi-worker guest/resource-limit policy is missing.",
+          "evidence": [
+            "reports/secondary-hosts/browser.json"
+          ]
+        },
+        {
+          "host": [
+            "hosted Workers",
+            "cross-host build chain"
+          ],
+          "artifact": "packaged dependency provenance",
+          "grade": "P",
+          "finding": "The local package hashes and documented Workers boundaries support an initial policy. CI signature and hosted enforcement evidence is missing.",
+          "evidence": [
+            "docs/refs/cloudflare/guest-capabilities.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "path": "tests/flows/10-release-and-recover.md",
+      "lanes": [
+        {
+          "host": [
+            "local workerd"
+          ],
+          "artifact": "packaged Rust Worker and reused local D1 directory",
+          "grade": "R",
+          "finding": "The local A → B → A rehearsal verifies recovery and reads B's record after restoration.",
+          "evidence": [
+            "examples/worker-release/README.md",
+            "reports/worker-p1/release.json"
+          ]
+        },
+        {
+          "host": [
+            "hosted Workers"
+          ],
+          "artifact": "upload bundle, deployment version, traffic and D1",
+          "grade": "G",
+          "finding": "The runbook covers dry-run review, staging, version or deployment rollback, and the persistent-data checkpoint.",
+          "evidence": [
+            "docs/refs/cloudflare/release-and-observe.md"
+          ]
+        },
+        {
+          "host": [
+            "browser",
+            "other serverless hosts",
+            "standalone Wasm hosts"
+          ],
+          "artifact": "released Wasm and host-specific packaging",
+          "grade": "Gap",
+          "finding": "A local loader or CLI smoke test gives execution evidence; a release and recovery runbook for these targets is missing.",
+          "evidence": [
+            "examples/secondary-hosts/README.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "SKILL.md": {
+      "kind": "guidance",
+      "sha256": "9f68bd68b0ddcd9c3447ff098b871f81b5c367cdbed9d49cccf9fd7141ea228b"
+    },
+    "docs/refs/cloudflare/compatibility-upgrades.md": {
+      "kind": "guidance",
+      "sha256": "4371451b7bdbae8ebe6ccd4ecb530f17b77fa8900c37ee2896315e24e0f881e7"
+    },
+    "docs/refs/cloudflare/guest-capabilities.md": {
+      "kind": "guidance",
+      "sha256": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0"
+    },
+    "docs/refs/cloudflare/hot-path-port.md": {
+      "kind": "guidance",
+      "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef"
+    },
+    "docs/refs/cloudflare/release-and-observe.md": {
+      "kind": "guidance",
+      "sha256": "9df6087cf0fff9920372425c91a43cb84972defa482bf45f52f5637918680185"
+    },
+    "docs/refs/cloudflare/rust-worker-d1.md": {
+      "kind": "guidance",
+      "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13"
+    },
+    "docs/refs/cloudflare/worker-abi.md": {
+      "kind": "guidance",
+      "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb"
+    },
+    "docs/refs/guides/diagnose.md": {
+      "kind": "guidance",
+      "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7"
+    },
+    "docs/refs/guides/measure.md": {
+      "kind": "guidance",
+      "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8"
+    },
+    "docs/refs/wasm/browser-bun.md": {
+      "kind": "guidance",
+      "sha256": "a2d4b456cea4d877ea415e45c81cceb91813cc015a8853b7a8ce899f89f648c5"
+    },
+    "docs/refs/wasm/component-compose.md": {
+      "kind": "guidance",
+      "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a"
+    },
+    "docs/refs/wasm/design/abi-memory.md": {
+      "kind": "guidance",
+      "sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88"
+    },
+    "docs/refs/wasm/design/host-boundaries.md": {
+      "kind": "guidance",
+      "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6"
+    },
+    "docs/refs/wasm/hosts.md": {
+      "kind": "guidance",
+      "sha256": "a80ad26b1c1fc98f2aa1335bd58ce398dbb1667e33f9776fa833192b15a5adc6"
+    },
+    "docs/refs/wasm/refined/js-host-probes.md": {
+      "kind": "prior-recorded-review",
+      "sha256": "4d62351094130cf4efde0ae3ee4217826cf0cb4c30463ffa5c8e696ef7c6036e"
+    },
+    "docs/refs/wasm/toolchains.md": {
+      "kind": "guidance",
+      "sha256": "ff0a86b33372e9188ce27eacc8d0effe65d0ac190777a6951256a184ac084dc8"
+    },
+    "docs/refs/wasm/wasmtime-preview1.md": {
+      "kind": "guidance",
+      "sha256": "858a4989438c9e19765d5cd502d383769679932cd28b17b6dc14cef9ca365077"
+    },
+    "examples/benchmark/benchmark-receipt.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "7bc46c9d11f43486604918c2ee41b27c272e5bc6ed89dd48da86b87385bbb611"
+    },
+    "examples/diagnose/receipt.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "e71cd3b23649b872d71920c73f2391ede4f9f862a661716f33f04c387c5a495e"
+    },
+    "examples/go/smoke-receipt.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "b89fc0d6840b953abc0001dda49b9b2ad994fca811b1c45d07507f2b0f02aa0b"
+    },
+    "examples/rust-module/receipt.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "aa4f6697877dbae931617b5e9a7d1f4b19c574ab65726b58a5048e5b4a379a80"
+    },
+    "examples/rust-worker/receipt.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "ad5859e986f510a989841bc11dbc653a8115e4a8993ea3b0a39c6707c8f9dc57"
+    },
+    "examples/secondary-hosts/README.md": {
+      "kind": "guidance",
+      "sha256": "db80d07b91b5f8e79cf0f80c5e4a6ace798ac6a2cedcd5e8c1688d4006cc18b3"
+    },
+    "examples/tinygo/smoke-receipt.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "18cc2feeb8784399c7d2911cb1ec421c9e09aba6e31e6954cdf6df6e12e39260"
+    },
+    "examples/worker-hot-path/README.md": {
+      "kind": "guidance",
+      "sha256": "d2978f300fd02a0404716e1a8a6da982f735cca17919a3aadcf3368bd68a6a3a"
+    },
+    "examples/worker-release/README.md": {
+      "kind": "guidance",
+      "sha256": "7ca6308d5d4ed46cb811e06f0c27cd42cffaa96ce5fff2684de1bc8d314bfa5d"
+    },
+    "reports/README.md": {
+      "kind": "guidance",
+      "sha256": "bc93530d089bda1585f6837dcd930f315a6b1eea43c680bc437a822b86c5032f"
+    },
+    "reports/audit.json": {
+      "kind": "current-validation",
+      "sha256": "809555f6d818d958f5ee1665e59cecd492be150e70102d3fd13b99a085f3e46f"
+    },
+    "reports/forward-tests.md": {
+      "kind": "prior-recorded-review",
+      "sha256": "78a950301355cec236343ccd91e6878fc5b8e60e00249e78872a8777a579b31a"
+    },
+    "reports/okf.json": {
+      "kind": "current-validation",
+      "sha256": "924ee1434d1f2da96ebc17b8d14f56671cd417b85357c3a23eccb94db2825897"
+    },
+    "reports/secondary-hosts/browser.json": {
+      "kind": "p2-local-receipt",
+      "sha256": "9ec629d0fd107d41c6ef6716c732c94eaec4221c0df26c249302d79cab9c6eed"
+    },
+    "reports/secondary-hosts/bun.json": {
+      "kind": "p2-local-receipt",
+      "sha256": "07c8c6312f9088d0c0b4bf634c4d3107b8207202056ab6e6d47785d3fe666641"
+    },
+    "reports/secondary-hosts/component-compose.json": {
+      "kind": "p2-local-receipt",
+      "sha256": "7d96dc9d0c78f102e610120a013f23790af853f6117898e8963b1340fb2d98b0"
+    },
+    "reports/secondary-hosts/wasmtime-preview1.json": {
+      "kind": "p2-local-receipt",
+      "sha256": "35a77291b024a8e6b7bb7b65ffc6dbd613e9cd36db72d1b36a5bea2f5e640426"
+    },
+    "reports/worker-p0/rust-worker-d1.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "264399f1a12a8fac6bbdf305128f769710dcb5824946a41aa865201a389c7e25"
+    },
+    "reports/worker-p0/worker-abi.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "9130172d729504e17dfd0ab675860b11755d4e79c1d3e1e0e560b86318ce6278"
+    },
+    "reports/worker-p0/worker-compat.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "83f9e18e89dded384c4f160ed7b29f6e78b610bac5a7cf9536d9f9f43b74b814"
+    },
+    "reports/worker-p1/hot-path.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "cd1129a1673eca2511148b0c1b895ff42cb500488c1e1cdac4001c5cbf481273"
+    },
+    "reports/worker-p1/release.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "ced31e438c6827233d27d1d3a81ed2b3fbd672db7f7cb984c5d38948405dece8"
+    },
+    "reports/worker-p1/security.json": {
+      "kind": "prior-local-receipt",
+      "sha256": "698b5ae847e4348fef7e0c512c4b0fcd9a475847f2b170f36be1a18a5600b3cf"
+    }
+  }
+}
