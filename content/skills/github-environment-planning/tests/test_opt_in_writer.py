@@ -1,4 +1,7 @@
 import dataclasses
+import ast
+import contextlib
+import sqlite3
 from pathlib import Path
 import sys
 import tempfile
@@ -12,8 +15,20 @@ sys.path.insert(0, str(ASSETS))
 import app_host
 import opt_in_writer
 import writer_sequencer
+import test_token_lifecycle_authority
+import test_app_host
+from test_release_protection import FakeAdmission
 
 RealGitHubClient = app_host.GitHubClient
+
+
+class PermissiveAuthority:
+    """Contract stub for unrelated tests; provides no actual exclusion."""
+    def __call__(self, target):
+        return contextlib.nullcontext(self)
+
+    def confirm(self, target):
+        return True
 
 
 class FakeGitHub:
@@ -86,13 +101,182 @@ class OptInWriterTests(unittest.TestCase):
         self.cfg = opt_in_writer.WriterConfig('acme', 'project', 101, 'REPO_INIT_RELEASE_ENABLED',
                                               22, 23, 24, 25, 26, 27)
         self.github = FakeGitHub()
-        self.writer = opt_in_writer.OptInWriter(self.cfg, '/protected/writer-key.pem', self.sequencer)
+        self.writer = opt_in_writer.OptInWriter(self.cfg, '/protected/writer-key.pem', self.sequencer,
+                                                token_authority=PermissiveAuthority())
         self.patcher = mock.patch.object(app_host, 'GitHubClient', side_effect=self.github.client)
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
         self.jwt = mock.patch.object(app_host, 'app_jwt', return_value='fake-app-jwt')
         self.jwt.start()
         self.addCleanup(self.jwt.stop)
+
+    def test_missing_authority_does_not_issue_or_reserve(self):
+        self.writer.token_authority = None
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.github.calls, [])
+        self.assertIsNone(self.sequencer.unresolved())
+
+    def test_lost_authority_acquisition_response_blocks_issuance(self):
+        authority = test_token_lifecycle_authority.FixtureAuthority(
+            str(Path(self.temp.name) / 'authority.sqlite'))
+        def unavailable(target):
+            lease = authority(target)
+            class LostAfterReserve:
+                def __enter__(self):
+                    lease.__enter__()
+                    raise OSError('reservation response lost')
+                def __exit__(self, *args):
+                    return False
+            return LostAfterReserve()
+        self.writer.token_authority = unavailable
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.github.calls, [])
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        self.assertTrue(authority.blocked())
+
+    def test_authority_covers_issuance_patch_and_revocation(self):
+        authority = test_token_lifecycle_authority.FixtureAuthority(
+            str(Path(self.temp.name) / 'authority.sqlite'))
+        self.writer.token_authority = authority
+        original_post, original_patch = FakeGitHub.App.post, FakeGitHub.Repo.patch_variable
+        def check_post(client, path, body):
+            self.assertTrue(authority.blocked())
+            return original_post(client, path, body)
+        def check_patch(client, path, body):
+            self.assertTrue(authority.blocked())
+            return original_patch(client, path, body)
+        self.github.revoke_hook = lambda: self.assertTrue(authority.blocked())
+        with mock.patch.object(FakeGitHub.App, 'post', check_post), \
+                mock.patch.object(FakeGitHub.Repo, 'patch_variable', check_patch):
+            self.writer.set_enabled(True)
+        self.assertTrue(authority.blocked())
+        with contextlib.closing(sqlite3.connect(authority.path)) as db:
+            target = db.execute('SELECT target FROM intents WHERE repository=101').fetchone()[0]
+        target = ast.literal_eval(target)
+        self.assertEqual(target[:-1], (101, 'repository_variable', 22, 23, 'acme', 'project',
+                                       'REPO_INIT_RELEASE_ENABLED', 'true', 'https://api.github.com'))
+        self.assertRegex(target[-1], r'^[0-9a-f]{32}$')
+
+    def test_repeated_identical_updates_use_distinct_authority_targets(self):
+        leases = []
+        authority = test_token_lifecycle_authority.FixtureAuthority(
+            str(Path(self.temp.name) / 'authority.sqlite'))
+        def capture(target):
+            lease = authority(target)
+            leases.append((target, lease))
+            return lease
+        self.writer.token_authority = capture
+        with mock.patch.object(opt_in_writer.secrets, 'token_hex', side_effect=['a' * 32, 'b' * 32]) as nonce:
+            self.writer.set_enabled(True)
+            operation_id, _, _ = self.sequencer.unresolved()
+            self.sequencer.reconcile(operation_id, 'applied')
+            # Test-only simulated settlement; the real authority requires an
+            # independent verifier and may not clear a reservation this way.
+            with contextlib.closing(sqlite3.connect(authority.path)) as db, db:
+                db.execute('DELETE FROM intents WHERE repository=101')
+            self.writer.set_enabled(True)
+        self.assertEqual(nonce.call_args_list, [mock.call(16), mock.call(16)])
+        first, second = leases
+        self.assertEqual(first[0][:-1], second[0][:-1])
+        self.assertNotEqual(first[0], second[0])
+        self.assertFalse(first[1].confirm(first[0]))
+        self.assertFalse(first[1].confirm(second[0]))
+        self.assertTrue(second[1].confirm(second[0]))
+
+    def test_authority_failures_quarantine_and_stop_at_each_boundary(self):
+        for failed in range(1, 7):
+            with self.subTest(failed=failed), tempfile.TemporaryDirectory() as directory:
+                seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                    str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
+                class Authority:
+                    def __init__(self):
+                        self.calls = 0
+                    def __call__(self, target):
+                        return contextlib.nullcontext(self)
+                    def confirm(self, target):
+                        self.calls += 1
+                        return False if self.calls == failed else True
+                github = FakeGitHub()
+                writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=Authority())
+                with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
+                    with self.assertRaises(opt_in_writer.OptInWriterError):
+                        writer.set_enabled(True)
+                self.assertEqual(seq.unresolved()[1:], ('mutation', 'uncertain'))
+                self.assertEqual(any(c[0] == 'POST' for c in github.calls), failed > 2)
+                self.assertEqual(any(c[0] == 'PATCH' for c in github.calls), failed > 4)
+                self.assertEqual(any(c[0] == 'REVOKE' for c in github.calls), failed > 2)
+
+    def test_authority_suppression_and_nonliteral_confirmation_fail_closed(self):
+        class Suppressing:
+            def __call__(self, target):
+                return self
+            def __enter__(self):
+                return self
+            def confirm(self, target):
+                return True
+            def __exit__(self, *args):
+                return True
+        self.writer.token_authority = Suppressing()
+        self.github.patch_failure = OSError('possibly sent')
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
+        with tempfile.TemporaryDirectory() as directory:
+            seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
+            authority = PermissiveAuthority()
+            authority.confirm = lambda target: 1
+            writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=authority)
+            before = list(self.github.calls)
+            with self.assertRaises(opt_in_writer.OptInWriterError):
+                writer.set_enabled(True)
+            self.assertEqual(self.github.calls, before)
+
+    def test_ambiguous_revocation_retains_shared_barrier_and_blocks_other_writers(self):
+        authority = test_token_lifecycle_authority.FixtureAuthority(
+            str(Path(self.temp.name) / 'authority.sqlite'))
+        self.writer.token_authority = authority
+        self.github.revoke_failure = OSError('revocation response lost')
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+        self.assertTrue(authority.blocked())
+        self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
+        self.assertEqual(len([c for c in self.github.calls if c[0] == 'PATCH']), 1)
+
+    def test_host_and_optin_writer_compete_for_same_repository_barrier(self):
+        for first in ('writer', 'callback'):
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as directory:
+                authority = test_token_lifecycle_authority.FixtureAuthority(str(Path(directory) / 'authority.sqlite'))
+                fixture = test_app_host.AppHostTests()
+                fixture.setUp()
+                try:
+                    host = fixture.host(lambda *_: True, lambda snapshot, _: contextlib.nullcontext(FakeAdmission(snapshot)))
+                    host.token_authority = authority
+                    seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                        str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
+                    github = FakeGitHub()
+                    writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=authority)
+                    with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
+                        if first == 'writer':
+                            writer.set_enabled(True)
+                            fixture.send(host)
+                            host.process_one()
+                            self.assertEqual(fixture.github.posts, [])
+                            self.assertEqual(fixture.state(), [('needs_reconciliation',)])
+                        else:
+                            fixture.send(host)
+                            host.process_one()
+                            self.assertEqual(len(fixture.github.posts), 1)
+                            with self.assertRaises(opt_in_writer.OptInWriterError):
+                                writer.set_enabled(True)
+                            self.assertEqual(github.calls, [])
+                    self.assertTrue(authority.blocked())
+                finally:
+                    fixture.doCleanups()
 
     def test_exact_scoped_enable_and_disable_with_no_persisted_token(self):
         self.writer.set_enabled(True)
@@ -136,7 +320,7 @@ class OptInWriterTests(unittest.TestCase):
         self.github.token['repositories'] = [{'id': 999}]
         self.github.revoke_failure = OSError('provider-token-must-not-escape')
         with self.assertRaisesRegex(opt_in_writer.OptInWriterError, 'Writer token scope unavailable'):
-            self.writer._installation_client()
+            self.writer._installation_client(PermissiveAuthority(), ())
         self.assertEqual(self.github.calls.count(('REVOKE',)), 1)
         self.assertFalse(any(c[0] == 'PATCH' for c in self.github.calls))
 
@@ -208,7 +392,7 @@ class OptInWriterTests(unittest.TestCase):
                     db = str(Path(directory) / 'seq.sqlite')
                     seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
                         db, operator_attests_new_and_reviewed=True)
-                    writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq)
+                    writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=PermissiveAuthority())
                     with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
                         with self.assertRaises(opt_in_writer.OptInWriterError) as error:
                             writer.set_enabled(True)

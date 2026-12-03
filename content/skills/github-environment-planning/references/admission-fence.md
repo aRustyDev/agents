@@ -47,6 +47,28 @@ An independently qualified mechanism may use a different design, but must
 preserve the selected environment-secret custody and enforce the exact pending
 request throughout the callback.
 
+## Candidate: workflow execution protections
+
+GitHub Actions policies can restrict the actors and events allowed to start
+selected workflow files. A protected controller could use such a policy as one
+part of a rerun restriction, with retries issued as new runs. This is not yet
+an admission fence: GitHub documents exceptions for built-in processes, and its
+policy documentation does not specify which actor is evaluated for a rerun.
+The policy can also be changed by administrators and does not bind a callback
+to an attempt or drain requests already accepted. Review effective inherited
+policies and their administrators at skill runtime; do not assume that a
+repository-level policy is the only applicable policy.
+
+Before relying on this candidate, test every allowed rerun route with both
+allowed and disallowed triggering actors, including reruns of runs originally
+started by an allowed actor. Independently establish how policy changes,
+administrator bypass, exempt platform actors, and already accepted requests are
+controlled throughout the approval interval. Keep activation blocked if the
+result does not provide an enforceable attempt binding.
+
+See [Governing execution of GitHub Actions workflows](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)
+and the [Actions policies API](https://docs.github.com/en/rest/actions/policies).
+
 ## Disposable qualification
 
 Use a repository and App dedicated to testing. A disposable canary environment

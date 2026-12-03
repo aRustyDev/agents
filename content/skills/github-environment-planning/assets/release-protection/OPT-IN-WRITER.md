@@ -19,8 +19,28 @@ Independently restrict who can mint other tokens for the writer App; narrowing
 this client's token does not restrict other tokens or independently exclude
 other writers.
 
-`OptInWriter.set_enabled(True)` and `set_enabled(False)` run inside the provided
-`WriterSequencer` mutation reservation. After checking App and installation
+`OptInWriter.set_enabled(True)` and `set_enabled(False)` require an injected
+`token_authority` as well as the provided `WriterSequencer` mutation reservation.
+The authority must reserve the same independently protected, repository-wide
+barrier used by the host's policy-token lifecycle. Its immutable target is
+`(repository_id, 'repository_variable', writer_app_id, writer_installation_id,
+owner, repo, variable_name, requested_value, api_origin, operation_nonce)`, where
+the operation nonce is a fresh 128-bit value in hexadecimal for each update.
+The authority must bind and confirm the entire target so a reservation from an
+earlier identical update cannot authorize a later one. The first tuple field
+is the same repository key as the host's callback target. The provider must pin
+the GitHub API origin in its protected configuration because numeric repository
+IDs alone do not identify a GitHub instance. A real provider must make these
+target kinds compete, and preserve a reservation until independent
+settlement has established both outcome and request/token drainage. There is no
+qualified provider in this starter. The reservation starts before the writer
+token is minted and covers the patch and token revocation. Literal `True`
+confirmation is required before issuance and the patch, after issuance and
+revocation, and after context exit. These sampled checks cannot restore a lost
+barrier or prove that it remained enforced between checks. The previous variable
+value is observed after reservation; it is not part of the initial target and
+must be bound by any future authority or recovery scheme that needs it. A missing
+or failed authority blocks the write. After checking App and installation
 identity, the writer requests an installation token narrowed to the configured
 repository ID and Variables write. It rejects any token response that does not
 confirm precisely that repository and Variables write plus Metadata read. It
@@ -38,7 +58,9 @@ reconcile it before another cooperating action can start.
 `OptInWriter.run_callback(action)` can order a cooperating synchronous callback
 against these mutations on the same sequencer. The action must establish a
 final outcome before returning and must raise on any uncertainty. This wrapper
-is **not** connected to `policy.approve` and does not prove that a callback
+does not acquire the shared token authority and is **not** connected to
+`policy.approve`; callers must not use it as an authorization control. It does
+not prove that a callback
 targets a particular job or attempt. Its successful return also requires
 explicit operator reconciliation. Read [WRITER-SEQUENCER.md](WRITER-SEQUENCER.md)
 for single-host storage, process lifetime, recovery and reconciliation

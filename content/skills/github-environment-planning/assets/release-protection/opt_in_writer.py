@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import os
 import re
+import secrets
 from urllib.parse import urlsplit
 
 import app_host
@@ -54,7 +55,7 @@ class OptInWriter:
     This does not constrain other GitHub writers. The sequencer and App key are
     trusted operator configuration, not data supplied by a workflow or webhook.
     """
-    def __init__(self, config, private_key_path, sequencer):
+    def __init__(self, config, private_key_path, sequencer, *, token_authority=None):
         _validate(config)
         if not isinstance(sequencer, writer_sequencer.WriterSequencer):
             raise OptInWriterError('A cooperating writer sequencer is required')
@@ -67,8 +68,9 @@ class OptInWriter:
         self.config = config
         self.key_path = key_path
         self.sequencer = sequencer
+        self.token_authority = token_authority
 
-    def _installation_client(self):
+    def _installation_client(self, authority, target):
         cfg = self.config
         app = app_host.GitHubClient(cfg.api_origin, app_host.app_jwt(str(cfg.writer_app_id), self.key_path))
         identity = app.get('/app')
@@ -78,6 +80,8 @@ class OptInWriter:
                 or type(installation.get('id')) is not int or installation['id'] != cfg.writer_installation_id
                 or type(installation.get('app_id')) is not int or installation['app_id'] != cfg.writer_app_id):
             raise OptInWriterError('Writer App identity unavailable')
+        if authority.confirm(target) is not True:
+            raise OptInWriterError('Writer authority lost before token issuance')
         token = app.post(f'/app/installations/{cfg.writer_installation_id}/access_tokens',
                          {'repository_ids': [cfg.repository_id], 'permissions': {'actions_variables': 'write'}})
         if not isinstance(token, dict):
@@ -104,22 +108,44 @@ class OptInWriter:
         if type(enabled) is not bool:
             raise OptInWriterError('Expected a Boolean opt-in value')
         cfg = self.config
+        if not callable(self.token_authority):
+            raise OptInWriterError('Repository-wide token authority is required')
         value = 'true' if enabled else 'false'
         prefix = f'/repos/{cfg.owner}/{cfg.repo}'
         path = f'{prefix}/actions/variables/{cfg.variable_name}'
+        # The first field is the repository-wide serialization key, as in
+        # WebhookHost's callback target. The authority must treat both target
+        # kinds as competing operations in the same durable barrier.
+        target = (cfg.repository_id, 'repository_variable', cfg.writer_app_id,
+                  cfg.writer_installation_id, cfg.owner, cfg.repo, cfg.variable_name,
+                  value, cfg.api_origin, secrets.token_hex(16))
         def action():
-            client = self._installation_client()
-            with app_host.installation_token_lease(client):
-                self._repository(client, prefix)
-                previous = client.get(path)
-                if (not isinstance(previous, dict) or previous.get('name') != cfg.variable_name
-                        or previous.get('value') not in ('true', 'false')):
-                    raise OptInWriterError('Existing opt-in variable unavailable')
-                client.patch_variable(path, {'value': value})
-                self._repository(client, prefix)
-                current = client.get(path)
-                if not isinstance(current, dict) or current.get('name') != cfg.variable_name or current.get('value') != value:
-                    raise OptInWriterError('Opt-in update could not be confirmed')
+            state = {'error': False}
+            with self.token_authority(target) as authority, app_host.policy._record_errors(state):
+                if authority.confirm(target) is not True:
+                    raise OptInWriterError('Writer authority unavailable')
+                client = self._installation_client(authority, target)
+                with app_host.installation_token_lease(client):
+                    if authority.confirm(target) is not True:
+                        raise OptInWriterError('Writer authority lost after token issuance')
+                    self._repository(client, prefix)
+                    previous = client.get(path)
+                    if (not isinstance(previous, dict) or previous.get('name') != cfg.variable_name
+                            or previous.get('value') not in ('true', 'false')):
+                        raise OptInWriterError('Existing opt-in variable unavailable')
+                    if authority.confirm(target) is not True:
+                        raise OptInWriterError('Writer authority lost before variable update')
+                    client.patch_variable(path, {'value': value})
+                    self._repository(client, prefix)
+                    current = client.get(path)
+                    if not isinstance(current, dict) or current.get('name') != cfg.variable_name or current.get('value') != value:
+                        raise OptInWriterError('Opt-in update could not be confirmed')
+                if authority.confirm(target) is not True:
+                    raise OptInWriterError('Writer authority lost after token revocation')
+            if state['error']:
+                raise OptInWriterError('Writer authority suppressed a failure')
+            if authority.confirm(target) is not True:
+                raise OptInWriterError('Writer authority lost after exit')
         try:
             self.sequencer.run('mutation', action)
         except Exception:
