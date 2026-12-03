@@ -122,6 +122,8 @@ class OptInWriter:
         def action():
             state = {'error': False}
             with self.token_authority(target) as authority, app_host.policy._record_errors(state):
+                if not all(callable(getattr(authority, name, None)) for name in ('bind_before', 'confirm_before')):
+                    raise OptInWriterError('Writer authority cannot bind the previous value')
                 if authority.confirm(target) is not True:
                     raise OptInWriterError('Writer authority unavailable')
                 client = self._installation_client(authority, target)
@@ -133,18 +135,23 @@ class OptInWriter:
                     if (not isinstance(previous, dict) or previous.get('name') != cfg.variable_name
                             or previous.get('value') not in ('true', 'false')):
                         raise OptInWriterError('Existing opt-in variable unavailable')
-                    if authority.confirm(target) is not True:
+                    before = previous['value']
+                    # A committed-but-unacknowledged binding remains quarantined.
+                    # Never patch after an ambiguous or nonliteral response.
+                    if authority.bind_before(target, before) is not True:
+                        raise OptInWriterError('Writer precondition binding unavailable')
+                    if authority.confirm(target) is not True or authority.confirm_before(target, before) is not True:
                         raise OptInWriterError('Writer authority lost before variable update')
                     client.patch_variable(path, {'value': value})
                     self._repository(client, prefix)
                     current = client.get(path)
                     if not isinstance(current, dict) or current.get('name') != cfg.variable_name or current.get('value') != value:
                         raise OptInWriterError('Opt-in update could not be confirmed')
-                if authority.confirm(target) is not True:
+                if authority.confirm(target) is not True or authority.confirm_before(target, before) is not True:
                     raise OptInWriterError('Writer authority lost after token revocation')
             if state['error']:
                 raise OptInWriterError('Writer authority suppressed a failure')
-            if authority.confirm(target) is not True:
+            if authority.confirm(target) is not True or authority.confirm_before(target, before) is not True:
                 raise OptInWriterError('Writer authority lost after exit')
         try:
             self.sequencer.run('mutation', action)

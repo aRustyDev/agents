@@ -38,10 +38,19 @@ token is minted and covers the patch and token revocation. Literal `True`
 confirmation is required before issuance and the patch, after issuance and
 revocation, and after context exit. These sampled checks cannot restore a lost
 barrier or prove that it remained enforced between checks. The previous variable
-value is observed after reservation; it is not part of the initial target and
-must be bound by any future authority or recovery scheme that needs it. A missing
-or failed authority blocks the write. After checking App and installation
-identity, the writer requests an installation token narrowed to the configured
+value is observed after reservation. Before patching, the writer requires
+`bind_before(target, value)` and then `confirm_before(target, value)` to return
+literal `True`; it checks that binding again after token revocation and context
+exit. A conforming provider must atomically and durably bind exactly one observed
+`true` or `false` value to the entire unique target while that reservation remains
+held, reject a different target or value, and retain the binding through recovery.
+An unavailable, ambiguous, conflicting, or lost binding prevents the patch or
+leaves the completed operation uncertain, as appropriate. An older provider
+without these methods fails before token issuance. These checks cannot establish
+that an independent observer authenticated the prior value or that GitHub writers
+were excluded; a qualified recovery verifier still needs to establish those facts
+and request drainage. No provider or recovery verifier is supplied. After checking
+App and installation identity, the writer requests an installation token narrowed to the configured
 repository ID and Variables write. It rejects any token response that does not
 confirm precisely that repository and Variables write plus Metadata read. It
 reads the repository identity and existing variable, patches the fixed variable

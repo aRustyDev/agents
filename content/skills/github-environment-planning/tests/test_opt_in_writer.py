@@ -30,6 +30,54 @@ class PermissiveAuthority:
     def confirm(self, target):
         return True
 
+    def bind_before(self, target, value):
+        return True
+
+    def confirm_before(self, target, value):
+        return True
+
+
+class BoundFixtureAuthority(test_token_lifecycle_authority.FixtureAuthority):
+    """SQLite contract double; it is not an independently protected authority."""
+    def __init__(self, path):
+        super().__init__(path)
+        with contextlib.closing(sqlite3.connect(path)) as db, db:
+            db.execute('CREATE TABLE IF NOT EXISTS before_bindings '
+                       '(target TEXT PRIMARY KEY, value TEXT NOT NULL)')
+
+    def __call__(self, target):
+        parent = super().__call__(target)
+        owner = self
+        class Lease:
+            def __enter__(self):
+                parent.__enter__()
+                return self
+
+            def __exit__(self, *args):
+                return parent.__exit__(*args)
+
+            def confirm(self, observed):
+                return parent.confirm(observed)
+
+            def bind_before(self, observed, value):
+                if owner.lost or observed != target or value not in ('true', 'false'):
+                    return False
+                with contextlib.closing(sqlite3.connect(owner.path)) as db, db:
+                    result = db.execute('INSERT INTO before_bindings SELECT ?, ? WHERE EXISTS '
+                                        '(SELECT 1 FROM intents WHERE repository=? AND target=?)',
+                                        (repr(observed), value, target[0], repr(target)))
+                    return result.rowcount == 1
+
+            def confirm_before(self, observed, value):
+                if owner.lost or observed != target:
+                    return False
+                with contextlib.closing(sqlite3.connect(owner.path)) as db:
+                    row = db.execute('SELECT b.value FROM before_bindings b JOIN intents i '
+                                     'ON b.target=i.target WHERE i.repository=? AND b.target=?',
+                                     (target[0], repr(observed))).fetchone()
+                return row == (value,)
+        return Lease()
+
 
 class FakeGitHub:
     def __init__(self):
@@ -117,8 +165,135 @@ class OptInWriterTests(unittest.TestCase):
         self.assertEqual(self.github.calls, [])
         self.assertIsNone(self.sequencer.unresolved())
 
+    def test_missing_before_binding_api_denies_before_token_issuance(self):
+        class LegacyAuthority:
+            def __call__(self, target):
+                return contextlib.nullcontext(self)
+            def confirm(self, target):
+                return True
+        self.writer.token_authority = LegacyAuthority()
+        with self.assertRaises(opt_in_writer.OptInWriterError):
+            self.writer.set_enabled(True)
+        self.assertEqual(self.github.calls, [])
+        self.assertEqual(self.sequencer.unresolved()[1:], ('mutation', 'uncertain'))
+
+    def test_prior_value_is_bound_before_patch_and_survives_reopening(self):
+        authority = BoundFixtureAuthority(str(Path(self.temp.name) / 'authority.sqlite'))
+        self.writer.token_authority = authority
+        original_patch = FakeGitHub.Repo.patch_variable
+        def patch_with_binding(client, path, body):
+            with contextlib.closing(sqlite3.connect(authority.path)) as db:
+                intent = db.execute('SELECT target FROM intents WHERE repository=101').fetchone()
+                binding = db.execute('SELECT value FROM before_bindings WHERE target=?', intent).fetchone()
+            self.assertEqual(binding, ('false',))
+            return original_patch(client, path, body)
+        with mock.patch.object(FakeGitHub.Repo, 'patch_variable', patch_with_binding):
+            self.writer.set_enabled(True)
+        with contextlib.closing(sqlite3.connect(authority.path)) as db:
+            self.assertEqual(db.execute('SELECT value FROM before_bindings').fetchall(), [('false',)])
+        self.assertTrue(BoundFixtureAuthority(authority.path).blocked())
+
+    def test_binding_failure_or_lost_response_denies_patch_and_quarantines(self):
+        for result in (False, None, 1, 'lost'):
+            with self.subTest(result=result), tempfile.TemporaryDirectory() as directory:
+                authority = BoundFixtureAuthority(str(Path(directory) / 'authority.sqlite'))
+                seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                    str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
+                def wrapping(target):
+                    lease = authority(target)
+                    class Fault:
+                        def __enter__(self):
+                            lease.__enter__()
+                            return self
+                        def __exit__(self, *args):
+                            return lease.__exit__(*args)
+                        def confirm(self, observed):
+                            return lease.confirm(observed)
+                        def bind_before(self, observed, value):
+                            if result == 'lost':
+                                self.assert_bound = lease.bind_before(observed, value)
+                                raise OSError('binding response lost')
+                            return result
+                        def confirm_before(self, observed, value):
+                            return lease.confirm_before(observed, value)
+                    return Fault()
+                github = FakeGitHub()
+                writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=wrapping)
+                with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
+                    with self.assertRaises(opt_in_writer.OptInWriterError):
+                        writer.set_enabled(True)
+                self.assertFalse(any(c[0] == 'PATCH' for c in github.calls))
+                self.assertEqual(github.calls.count(('REVOKE',)), 1)
+                self.assertEqual(seq.unresolved()[1:], ('mutation', 'uncertain'))
+                self.assertTrue(authority.blocked())
+                if result == 'lost':
+                    with contextlib.closing(sqlite3.connect(authority.path)) as db:
+                        self.assertEqual(db.execute('SELECT value FROM before_bindings').fetchall(), [('false',)])
+
+    def test_changed_binding_or_target_denies_patch(self):
+        for tamper in ('value', 'target'):
+            with self.subTest(tamper=tamper), tempfile.TemporaryDirectory() as directory:
+                authority = BoundFixtureAuthority(str(Path(directory) / 'authority.sqlite'))
+                seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                    str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
+                def wrapping(target):
+                    lease = authority(target)
+                    class Changed:
+                        def __enter__(self):
+                            lease.__enter__()
+                            return self
+                        def __exit__(self, *args):
+                            return lease.__exit__(*args)
+                        def confirm(self, observed):
+                            return lease.confirm(observed)
+                        def bind_before(self, observed, value):
+                            lease.bind_before(observed, value)
+                            with contextlib.closing(sqlite3.connect(authority.path)) as db, db:
+                                if tamper == 'value':
+                                    db.execute('UPDATE before_bindings SET value=?', ('true',))
+                                else:
+                                    db.execute('UPDATE before_bindings SET target=?', ('other operation',))
+                            return True
+                        def confirm_before(self, observed, value):
+                            return lease.confirm_before(observed, value)
+                    return Changed()
+                github = FakeGitHub()
+                writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=wrapping)
+                with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
+                    with self.assertRaises(opt_in_writer.OptInWriterError):
+                        writer.set_enabled(True)
+                self.assertFalse(any(c[0] == 'PATCH' for c in github.calls))
+                self.assertEqual(github.calls.count(('REVOKE',)), 1)
+                self.assertTrue(authority.blocked())
+                self.assertEqual(seq.unresolved()[1:], ('mutation', 'uncertain'))
+
+    def test_binding_confirmation_failure_at_each_boundary_is_uncertain(self):
+        for failure in (1, 2, 3):
+            for answer in (False, None, 1, OSError('confirmation lost')):
+                with self.subTest(failure=failure, answer=answer), tempfile.TemporaryDirectory() as directory:
+                    seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
+                        str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
+                    class Fault(PermissiveAuthority):
+                        def __init__(self):
+                            self.calls = 0
+                        def confirm_before(self, target, value):
+                            self.calls += 1
+                            if self.calls != failure:
+                                return True
+                            if isinstance(answer, Exception):
+                                raise answer
+                            return answer
+                    github = FakeGitHub()
+                    writer = opt_in_writer.OptInWriter(self.cfg, 'key', seq, token_authority=Fault())
+                    with mock.patch.object(app_host, 'GitHubClient', side_effect=github.client):
+                        with self.assertRaises(opt_in_writer.OptInWriterError):
+                            writer.set_enabled(True)
+                    self.assertEqual(any(c[0] == 'PATCH' for c in github.calls), failure > 1)
+                    self.assertEqual(github.calls.count(('REVOKE',)), 1)
+                    self.assertEqual(seq.unresolved()[1:], ('mutation', 'uncertain'))
+
     def test_lost_authority_acquisition_response_blocks_issuance(self):
-        authority = test_token_lifecycle_authority.FixtureAuthority(
+        authority = BoundFixtureAuthority(
             str(Path(self.temp.name) / 'authority.sqlite'))
         def unavailable(target):
             lease = authority(target)
@@ -137,7 +312,7 @@ class OptInWriterTests(unittest.TestCase):
         self.assertTrue(authority.blocked())
 
     def test_authority_covers_issuance_patch_and_revocation(self):
-        authority = test_token_lifecycle_authority.FixtureAuthority(
+        authority = BoundFixtureAuthority(
             str(Path(self.temp.name) / 'authority.sqlite'))
         self.writer.token_authority = authority
         original_post, original_patch = FakeGitHub.App.post, FakeGitHub.Repo.patch_variable
@@ -161,7 +336,7 @@ class OptInWriterTests(unittest.TestCase):
 
     def test_repeated_identical_updates_use_distinct_authority_targets(self):
         leases = []
-        authority = test_token_lifecycle_authority.FixtureAuthority(
+        authority = BoundFixtureAuthority(
             str(Path(self.temp.name) / 'authority.sqlite'))
         def capture(target):
             lease = authority(target)
@@ -190,7 +365,7 @@ class OptInWriterTests(unittest.TestCase):
             with self.subTest(failed=failed), tempfile.TemporaryDirectory() as directory:
                 seq = writer_sequencer.WriterSequencer.initialize_fresh_offline(
                     str(Path(directory) / 'seq.sqlite'), operator_attests_new_and_reviewed=True)
-                class Authority:
+                class Authority(PermissiveAuthority):
                     def __init__(self):
                         self.calls = 0
                     def __call__(self, target):
@@ -209,7 +384,7 @@ class OptInWriterTests(unittest.TestCase):
                 self.assertEqual(any(c[0] == 'REVOKE' for c in github.calls), failed > 2)
 
     def test_authority_suppression_and_nonliteral_confirmation_fail_closed(self):
-        class Suppressing:
+        class Suppressing(PermissiveAuthority):
             def __call__(self, target):
                 return self
             def __enter__(self):
@@ -236,7 +411,7 @@ class OptInWriterTests(unittest.TestCase):
             self.assertEqual(self.github.calls, before)
 
     def test_ambiguous_revocation_retains_shared_barrier_and_blocks_other_writers(self):
-        authority = test_token_lifecycle_authority.FixtureAuthority(
+        authority = BoundFixtureAuthority(
             str(Path(self.temp.name) / 'authority.sqlite'))
         self.writer.token_authority = authority
         self.github.revoke_failure = OSError('revocation response lost')
@@ -250,7 +425,7 @@ class OptInWriterTests(unittest.TestCase):
     def test_host_and_optin_writer_compete_for_same_repository_barrier(self):
         for first in ('writer', 'callback'):
             with self.subTest(first=first), tempfile.TemporaryDirectory() as directory:
-                authority = test_token_lifecycle_authority.FixtureAuthority(str(Path(directory) / 'authority.sqlite'))
+                authority = BoundFixtureAuthority(str(Path(directory) / 'authority.sqlite'))
                 fixture = test_app_host.AppHostTests()
                 fixture.setUp()
                 try:
