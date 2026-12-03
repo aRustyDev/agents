@@ -28,7 +28,10 @@ class ControllerEventCaptureTests(unittest.TestCase):
     def setUp(self):
         self.f = fixture.ControllerEventWitnessTests('test_signed_capture_and_link_require_separate_authorities')
         self.f.setUp()
-        self.directory = tempfile.TemporaryDirectory(prefix='event-capture-test-', dir='/private/tmp')
+        # macOS often exposes /tmp as a symlink, while Linux uses /tmp itself.
+        # The capture intentionally rejects symlinked path components.
+        temp_root = os.path.realpath(tempfile.gettempdir())
+        self.directory = tempfile.TemporaryDirectory(prefix='event-capture-test-', dir=temp_root)
         self.addCleanup(self.directory.cleanup)
         self.path = os.path.join(self.directory.name, 'event.json')
         Path(self.path).write_bytes(self.f.raw)
