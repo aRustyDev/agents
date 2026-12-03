@@ -1,0 +1,45 @@
+{
+  "files": 4,
+  "inferred_neighbors": null,
+  "model_revision": "0f741b5a6585bd53aeb15cd1372c56f2a0f65e12",
+  "model_sha256": "b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63",
+  "qmd": "qmd 2.9.0 (aa247d0)",
+  "queries": [
+    {
+      "expected": "wasm/binary.md",
+      "lexical": [
+        {
+          "file": "wasm/binary.md",
+          "score": 0
+        },
+        {
+          "file": "cloudflare/host.md",
+          "score": 0
+        },
+        {
+          "file": "wasm/index.md",
+          "score": 0
+        }
+      ],
+      "lexical_query": "binary format",
+      "lexical_rank": 1,
+      "retrieved": true,
+      "semantic_query": "how are binary format and imports related",
+      "semantic_rank": 1,
+      "vector": [
+        {
+          "file": "wasm/binary.md",
+          "score": 0.47
+        },
+        {
+          "file": "wasm/index.md",
+          "score": 0.4
+        },
+        {
+          "file": "cloudflare/host.md",
+          "score": 0.37
+        }
+      ]
+    }
+  ]
+}

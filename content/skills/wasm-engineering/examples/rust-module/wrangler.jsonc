@@ -1,0 +1,9 @@
+{
+  "name": "wasm-engineering-rust-module",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm run build",
+    "watch_dir": "src"
+  }
+}

@@ -1,0 +1,18 @@
+# Coverage and evidence review
+
+A workflow with a pinned executable receipt has direct evidence for that specific runtime, target, and host. A workflow supported by upstream documentation has evidence for the documented interface and version boundary. The capture inventory includes surveys and historical sources for discovery.
+
+| Area | Search and evidence | Coverage |
+| --- | --- | --- |
+| Go and TinyGo exports in Workers | Confirmational search for `go:wasmexport`, `wasm_exec`, and TinyGo reactor mode in the Go release notes, TinyGo manual, and Worker loader guide. Separate local receipts exercise Go's runtime callback and TinyGo's reactor startup. | Pinned builds, import tables, glue, bundle, HTTP tests, and lifecycle diagnosis. |
+| Rust export in a TypeScript Worker | Confirmational search for wasm-bindgen web output, module initialization, and Wrangler's Wasm handling. The fixture checks matched crate and CLI 0.2.130, generated output, separate bundled Wasm, and runtime behavior. | Pinned build, imports and exports, generated ESM, and HTTP tests. |
+| Complete Rust Worker | Bibliographic search for workers-rs 0.9.0 release and worker-build source phase import guidance. A fresh build and recovered request follow a missing entry point reproduction. | Pinned build, custom entry generation, HTTP tests, and diagnostics. |
+| Binary and host mismatch | Confirmational search for `wasm-tools validate print`, Rust target distinctions, and Node.js WASI API. The Node.js diagnostics fixture exercises a valid module, an incorrect import object, a WASI Preview 1 import, and a malformed binary. | Versioned CLI and Node results. Worker-specific behavior is scoped to the documented compiled-module interface. |
+| Optimization | Confirmational search for Binaryen transforms and Workers timer semantics. The benchmark compares JavaScript, raw Wasm, and optimized Wasm with identical checksums. | Artifact and bundle size, fresh-process first request, warm throughput, and correctness under local workerd. Broader workloads and hosted performance remain open. |
+| Browser, Node.js, Deno, Bun | Bibliographic search for host-specific source and instance phase imports, browser isolation, and the Node.js and Deno Wasm APIs. Node.js and Deno have probe results. | Browser and Bun guides have upstream scope. A version-pinned browser and Bun smoke test remain open. |
+| WASI and components/WIT | Bibliographic search for Rust 1.78/1.82 target changes, WASI versions, Wasmtime execution, and Component Model docs. Node.js observes Preview 1 command behavior. | Wasmtime execution, Preview 2 and component instantiation, and hosted Workers WASI adapters remain open. |
+| Other toolchains and applications | Exploratory searches of Emscripten, Zig, AssemblyScript, Pyodide, and .NET release or build docs, plus host-specific sources for browser ML, persistence, media, plugins, and desktop. | Route and evidence requirements are documented. Portability and performance beyond the tested examples remain workload-dependent. |
+
+The independent topic review checked the four primary fixture receipts against their workflow docs, including TinyGo's shim-provided WASI-namespaced imports, the Rust module's glue, and the complete Rust Worker's host dispatch. The source manifest retains inaccessible links and historical references, including archived Lucet and its successor Wasmtime.
+
+Review follow-ups group Go/TinyGo and Rust integration around the shared Workers loading contract while retaining separate workflows for their lifecycle and glue. Keep explicit graph edges for confirmed relationships. Retain possible links from QMD as evidence suggestions in the retrieval report.
