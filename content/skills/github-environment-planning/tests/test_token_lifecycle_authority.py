@@ -147,6 +147,67 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(self.f.state(), [('needs_reconciliation',)])
         self.assertTrue(self.authority.blocked())
 
+    def test_authority_dropping_barrier_at_exit_cannot_report_success(self):
+        original = self.authority
+        def defective(target):
+            lease = original(target)
+            class ClearsOnExit:
+                def __enter__(self):
+                    lease.__enter__()
+                    return self
+                def confirm(self, observed):
+                    return lease.confirm(observed)
+                def __exit__(self, *args):
+                    with contextlib.closing(sqlite3.connect(original.path)) as db, db:
+                        db.execute('DELETE FROM intents WHERE repository=?', (target[0],))
+                    return False
+            return ClearsOnExit()
+        host = self.host()
+        host.token_authority = defective
+        self.f.send(host)
+        self.assertTrue(host.process_one())
+        self.assertEqual(len(self.f.github.posts), 1)
+        self.assertEqual(self.f.github.revocations, 1)
+        self.assertEqual(self.f.state(), [('needs_reconciliation',)])
+        # Detecting this defect cannot restore a reservation that an
+        # untrustworthy authority already dropped.
+
+    def test_post_exit_confirmation_must_return_literal_true(self):
+        for answer in (False, None, 1, RuntimeError('confirmation unavailable')):
+            with self.subTest(answer=answer):
+                f = test_app_host.AppHostTests()
+                f.setUp()
+                try:
+                    authority = FixtureAuthority(str(Path(f.temp.name) / 'authority.sqlite'))
+                    def wrapper(target):
+                        lease = authority(target)
+                        class PostExit:
+                            exited = False
+                            def __enter__(self):
+                                lease.__enter__()
+                                return self
+                            def confirm(self, observed):
+                                if not self.exited:
+                                    return lease.confirm(observed)
+                                if isinstance(answer, Exception):
+                                    raise answer
+                                return answer
+                            def __exit__(self, *args):
+                                self.exited = True
+                                return False
+                        return PostExit()
+                    host = f.host(lambda *_: True,
+                                  lambda s, _: contextlib.nullcontext(FakeAdmission(s)))
+                    host.token_authority = wrapper
+                    f.send(host)
+                    self.assertTrue(host.process_one())
+                    self.assertEqual(len(f.github.posts), 1)
+                    self.assertEqual(f.github.revocations, 1)
+                    self.assertEqual(f.state(), [('needs_reconciliation',)])
+                    self.assertTrue(authority.blocked())
+                finally:
+                    f.doCleanups()
+
     def test_lost_mint_or_revoke_and_suppression_remain_quarantined(self):
         for failure in ('mint', 'policy', 'callback', 'revoke'):
             with self.subTest(failure=failure):

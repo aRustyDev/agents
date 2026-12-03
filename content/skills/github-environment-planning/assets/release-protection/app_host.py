@@ -618,6 +618,8 @@ class WebhookHost:
                         raise HostError('Token authority lost after revocation')
                 if state['error']:
                     raise HostError('Token authority suppressed a failure')
+                if authority.confirm(target) is not True:
+                    raise HostError('Token authority lost after exit')
                 return result
             if self.cooperating_sequencer is None:
                 authorize_and_callback()

@@ -99,8 +99,11 @@ deliveries for the same repository must share the barrier; target identity is
 not a per-delivery lock. The context yields an object whose `confirm(target)`
 returns literal `True` only while that exact reservation is still held. The
 host checks it before issuance, before policy processing, immediately before
-each POST through the guarded client, and after revocation. These are samples,
-not an atomic GitHub fence. The provider must durably reserve before returning
+each POST through the guarded client, after revocation and after context exit.
+The authority must support confirming the still-quarantined reservation after
+exit. These are samples, not an atomic GitHub fence; a post-exit check cannot
+prevent a broken provider releasing the barrier before that check. The provider
+must durably reserve before returning
 from `__enter__`, quarantine ambiguous acquisition and issuance (including a
 token issued but its response lost), and preserve the barrier on errors,
 suppression, exit or process loss. A lost or uncertain handle cannot become
