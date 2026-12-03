@@ -3,6 +3,11 @@ use worker::{Request, Response, Result, RouteContext, console_error};
 
 fn identity(context: &RouteContext<()>) -> Option<(String, String)> {
     let release = context.var("REHEARSAL_RELEASE").ok()?.to_string();
+    if let Some(compiled) = option_env!("WASM_REHEARSAL_BUILD") {
+        if release != compiled {
+            return None;
+        }
+    }
     let hash = context.var("REHEARSAL_WASM_SHA256").ok()?.to_string();
     ((release == "A" || release == "B") && hash.len() == 64).then_some((release, hash))
 }

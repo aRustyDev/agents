@@ -2,6 +2,8 @@
 
 Choose the workflow by the user's required outcome. Record the host and artifact alongside it. A request can span multiple workflows, such as compiling a module, validating its ABI, and deploying it. Score each requested outcome at its own completion point. [Criteria](../CRITERIA.md) · [Baseline results](../.results.lock.json)
 
+For the current scores and prioritized gaps by host and artifact, see the [installed assessment](../reviews/2026-12-03/installed-rescore.md). The [earlier local review](../reviews/2026-12-03/REVIEW.md) compares the original installation with the updated workspace.
+
 | Workflow | Completion point |
 | --- | --- |
 | [01 · Decide whether to use Wasm and choose a toolchain](01-decide-and-choose.md) | A recommendation with host, target, deployment constraints, and a measurable acceptance or rejection condition. |
@@ -20,7 +22,7 @@ Choose the workflow by the user's required outcome. Record the host and artifact
 | Host | Artifacts used in this review |
 | --- | --- |
 | Local Cloudflare workerd | Core module plus JS/TS Worker, generated Rust Worker, and Worker binding configuration with local D1. |
-| Hosted Cloudflare Workers | Upload bundle, version and deployment configuration, logs, and durable bindings. Published guidance supplies this lane. |
+| Hosted Cloudflare Workers | Upload bundle, version and deployment configuration, logs, and durable bindings. The [hosted rehearsal](../../reports/worker-p0/hosted-staging-rollback.json) covers a private Rust Worker, two guest versions, a version-filtered tail, and D1 after rollback. |
 | Browser (Chromium) | Served core Wasm, JavaScript loader, response MIME type, and isolation headers for shared memory. |
 | Node.js and Deno | Raw core module and JS API or ESM import. Node also has distinct Preview 1 and jco ESM plus core Wasm cases. |
 | Bun | Core Wasm imported as an asset in source and as a sidecar beside emitted JavaScript. |

@@ -2442,8 +2442,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 48,
-    "location": "03585061-c439-4be3-9d5f-732d60b89a98:48",
+    "line": 51,
+    "location": "03585061-c439-4be3-9d5f-732d60b89a98:51",
     "raw": "rust-module-worker.md",
     "source": "cloudflare/compatibility-upgrades.md",
     "target": "cloudflare/rust-module-worker.md",
@@ -2452,8 +2452,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 48,
-    "location": "03585061-c439-4be3-9d5f-732d60b89a98:48",
+    "line": 51,
+    "location": "03585061-c439-4be3-9d5f-732d60b89a98:51",
     "raw": "rust-worker.md",
     "source": "cloudflare/compatibility-upgrades.md",
     "target": "cloudflare/rust-worker.md",
@@ -2612,8 +2612,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 49,
-    "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:49",
+    "line": 57,
+    "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:57",
     "raw": "compatibility-upgrades.md",
     "source": "cloudflare/release-and-observe.md",
     "target": "cloudflare/compatibility-upgrades.md",
@@ -2622,8 +2622,8 @@
   {
     "bundle": "/docs/refs",
     "kind": "body",
-    "line": 53,
-    "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:53",
+    "line": 61,
+    "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:61",
     "raw": "rust-worker-d1.md",
     "source": "cloudflare/release-and-observe.md",
     "target": "cloudflare/rust-worker-d1.md",

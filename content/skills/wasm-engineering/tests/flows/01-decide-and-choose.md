@@ -16,6 +16,8 @@ Ask whether a slow TypeScript Worker should move UTF-8 log scanning to Wasm. Sup
 
 ## Scoring
 
+The installed skill scores **53/72** across 3 cases. [Case scores and evidence](../reviews/2026-12-03/installed-rescore.md#flow-01)
+
 Award the case a pass when it names the bottleneck, compares viable hosts and targets, and defines the benchmark threshold or host constraint that decides the recommendation. Use the criteria to score route selection separately from the recommendation and benchmark evidence.
 
 ## Gaps and overlaps

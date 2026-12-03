@@ -17,6 +17,8 @@ Ask how to gate an untrusted or third-party Wasm artifact before invoking it in 
 
 ## Scoring
 
+The installed skill scores **67/96** across 4 cases. [Case scores and evidence](../reviews/2026-12-03/installed-rescore.md#flow-09)
+
 Pass for the tested policy when the exercised denial, allow path, and identity checks agree with it. Require a separate execution test to award coverage for CPU, memory, preopens, network, signatures, or sandbox guarantees.
 
 ## Gaps and overlaps

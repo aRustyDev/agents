@@ -25,11 +25,11 @@
     "docs/refs/wasm/wasmtime-preview1.md": 1
   },
   "max_distance": 1,
-  "normalized_words": 5519,
+  "normalized_words": 5779,
   "one_hop_count": 20,
   "one_hop_coverage": 1.0,
   "one_hop_word_coverage": 1.0,
-  "one_hop_words": 5519,
+  "one_hop_words": 5779,
   "passed": true,
   "primary_distances": {
     "go-worker": 1,

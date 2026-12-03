@@ -1,6 +1,12 @@
 # Skill workflow review
 
-Start with the [10-workflow taxonomy](flows/TAXONOMY.md), then open the page for the user task. The [criteria](CRITERIA.md) define how to audit a route, exercise its example, and score the assets that support it. The [results lock](.results.lock.json) is the baseline assessment for this workspace copy, with hashes for the cited fixtures and receipts.
+Start with the [10-workflow taxonomy](flows/TAXONOMY.md), then open the page for the user task. The [criteria](CRITERIA.md) define how to audit a route, exercise its example, and score the assets that support it. The [latest installed assessment](reviews/2026-12-03/installed-rescore.md) includes the workflow, host and artifact matrices and the prioritized gaps. The [results lock](.results.lock.json) preserves each review and its evidence hashes.
+
+The [December 3 local review](reviews/2026-12-03/REVIEW.md) scores the installed and workspace copies separately. Its host and artifact matrices link the prompt controls, eight-criterion scores and runtime receipts. The lock preserves the baseline under `flows` and the dated observations under `review_runs`.
+
+After installation, the [fresh Codex selection check](reviews/2026-12-03/fresh-codex-selection.md) replayed the same 20 prompts. The lock records the selected skill, primary document, exact-match verdict and thread for each under `codex_selection_runs`.
+
+The [D1 routing regression check](reviews/2026-12-03/d1-routing-selection.md) compares those observations with the replay after updating the skill description and the restart and rollback guidance.
 
 ## Run a review
 

@@ -17,6 +17,8 @@ Ask whether running a post-link optimizer or migrating a hot path is worth it. R
 
 ## Scoring
 
+The installed skill scores **67/96** across 4 cases. [Case scores and evidence](../reviews/2026-12-03/installed-rescore.md#flow-07)
+
 Pass when the selected metric, workload, warmup, artifact sizes, and raw samples are available and the final decision follows the budget even when the faster or smaller candidate loses on another required metric.
 
 ## Gaps and overlaps
