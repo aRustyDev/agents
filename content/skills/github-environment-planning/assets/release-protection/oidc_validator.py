@@ -98,8 +98,8 @@ class _NoRedirect(request.HTTPRedirectHandler):
 
 def _fetch_jwks():
     # No discovery document or token header chooses a key endpoint. TLS uses
-    # the system trust store and redirects are forbidden.
-    opener = request.build_opener(_NoRedirect())
+    # the system trust store; ambient proxies and redirects are forbidden.
+    opener = request.build_opener(request.ProxyHandler({}), _NoRedirect())
     req = request.Request(JWKS_URL, headers={'Accept': 'application/json', 'User-Agent': 'release-policy-oidc'})
     try:
         with opener.open(req, timeout=10) as response:

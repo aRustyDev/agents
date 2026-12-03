@@ -2,10 +2,12 @@ import base64
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 path = Path(__file__).parents[1] / 'assets/release-protection/oidc_validator.py'
 spec = importlib.util.spec_from_file_location('oidc_validator', path)
@@ -134,6 +136,26 @@ class OIDCValidatorTests(unittest.TestCase):
     def test_no_redirect_handler_rejects_redirects(self):
         with self.assertRaises(module.OIDCDenied):
             module._NoRedirect().redirect_request(None, None, None, None, None, None)
+
+    def test_default_jwks_fetch_ignores_proxy_environment_and_uses_fixed_url(self):
+        seen = []
+
+        def open_without_network(opener, req, timeout):
+            seen.append((req.full_url, timeout))
+            proxies = [h.proxies for h in opener.handlers
+                       if isinstance(h, module.request.ProxyHandler)]
+            self.assertFalse(any(proxies), 'JWKS fetch must not inherit ambient proxies')
+            response = mock.MagicMock()
+            response.__enter__.return_value.status = 200
+            response.__enter__.return_value.read.return_value = b'{"keys":[]}'
+            return response
+
+        with mock.patch.dict(os.environ, {'https_proxy': 'http://127.0.0.1:31234',
+                                         'no_proxy': ''}, clear=True), \
+             mock.patch.object(module.request.OpenerDirector, 'open', autospec=True,
+                               side_effect=open_without_network):
+            self.assertEqual(module._fetch_jwks(), b'{"keys":[]}')
+        self.assertEqual(seen, [('https://token.actions.githubusercontent.com/.well-known/jwks', 10)])
 
 
 if __name__ == '__main__':

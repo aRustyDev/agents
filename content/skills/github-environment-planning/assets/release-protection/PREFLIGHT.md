@@ -118,8 +118,10 @@ outputs, or repository variables. Configure every ingress, proxy, WSGI server,
 error reporter and trace collector to omit request bodies, authorization headers
 and query strings; the supplied runner suppresses request-line logs. Use private
 ingress where practical. A TLS terminator must securely set the WSGI scheme and
-prevent direct backend access, just as for `/webhook`. The JWT validator fetches
-only the fixed GitHub issuer's JWKS and requires system TLS and OpenSSL.
+prevent direct backend access, just as for `/webhook`. The default JWT validator
+fetches only the fixed GitHub issuer's JWKS, disables ambient HTTP proxies and
+rejects redirects. It requires independently trusted TLS configuration and
+OpenSSL; proxy exclusion does not protect a compromised trust store or runtime.
 
 The endpoint validates the signed JWT and then independently checks exact job
 membership and reviewed immutable workflow bytes. It stores only bound identity
