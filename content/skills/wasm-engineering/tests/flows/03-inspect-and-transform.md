@@ -17,6 +17,8 @@ Give the reviewer an unlabeled binary and one altered fixture. Run [binary diagn
 
 ## Scoring
 
+The installed skill scores **78/96** across 4 cases. [Case scores and evidence](../reviews/2026-12-03/installed-rescore.md#flow-03)
+
 Pass the inspection when artifact kind, import names, and observed validation outcome agree with tool output. Pass a transform only with a stated invariant, a validated result, and a behavior test through the affected entry point.
 
 ## Gaps and overlaps

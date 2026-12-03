@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "tested_at": "2026-12-03T11:00:08-05:00",
+  "host": {
+    "runtime": "local workerd",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "architecture": "arm64"
+  },
+  "toolchain": {
+    "node": "v26.14.0",
+    "python": "3.9.6",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "wasm_tools": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)",
+    "wasm_opt": "wasm-opt version 133 (version_133)"
+  },
+  "worker": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "target": "WebAssembly core module, i32 arithmetic, no host imports",
+  "workload": {
+    "iterations": 1000000,
+    "expected": 2721050389
+  },
+  "artifact_bytes": {
+    "raw": 95,
+    "optimized": 90
+  },
+  "emitted_bundle_bytes": {
+    "js": 729,
+    "raw": 737,
+    "optimized": 768
+  },
+  "optimizer_flags": [
+    "-O3"
+  ],
+  "http_smoke": {
+    "status": 200,
+    "body": "2721050389"
+  },
+  "trial_count": 3,
+  "warmup_requests_per_trial": 10,
+  "measured_requests_per_trial": 100,
+  "trials": {
+    "js": [
+      {
+        "startup_to_ready_ms": 884.5570829999998,
+        "first_request_ms": 35.13408300000043,
+        "warm_requests_per_second": 133.28166447473862
+      },
+      {
+        "startup_to_ready_ms": 837.7512080000002,
+        "first_request_ms": 14.604500000000797,
+        "warm_requests_per_second": 142.75784131848098
+      },
+      {
+        "startup_to_ready_ms": 845.7194169999998,
+        "first_request_ms": 16.184750000000747,
+        "warm_requests_per_second": 139.29923308723647
+      }
+    ],
+    "raw": [
+      {
+        "startup_to_ready_ms": 859.2967499999995,
+        "first_request_ms": 12.117292000000113,
+        "warm_requests_per_second": 301.63815974407675
+      },
+      {
+        "startup_to_ready_ms": 822.3785000000001,
+        "first_request_ms": 9.456416999999995,
+        "warm_requests_per_second": 326.39579079988204
+      },
+      {
+        "startup_to_ready_ms": 818.2783750000002,
+        "first_request_ms": 9.310457999999855,
+        "warm_requests_per_second": 324.9058622628258
+      }
+    ],
+    "optimized": [
+      {
+        "startup_to_ready_ms": 803.4186669999999,
+        "first_request_ms": 10.943832999999792,
+        "warm_requests_per_second": 317.0687204788812
+      },
+      {
+        "startup_to_ready_ms": 927.917625000001,
+        "first_request_ms": 10.626624999998668,
+        "warm_requests_per_second": 285.3627799185931
+      },
+      {
+        "startup_to_ready_ms": 824.1528749999993,
+        "first_request_ms": 9.306166000000005,
+        "warm_requests_per_second": 301.33200044145207
+      }
+    ]
+  },
+  "medians": {
+    "js": {
+      "startup_to_ready_ms": 845.7194169999998,
+      "first_request_ms": 16.184750000000747,
+      "warm_requests_per_second": 139.29923308723647
+    },
+    "raw": {
+      "startup_to_ready_ms": 822.3785000000001,
+      "first_request_ms": 9.456416999999995,
+      "warm_requests_per_second": 324.9058622628258
+    },
+    "optimized": {
+      "startup_to_ready_ms": 824.1528749999993,
+      "first_request_ms": 10.626624999998668,
+      "warm_requests_per_second": 301.33200044145207
+    }
+  }
+}

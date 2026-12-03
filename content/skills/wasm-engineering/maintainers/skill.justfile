@@ -29,3 +29,11 @@ diagnose:
 # Measure JavaScript, raw Wasm, and optimized Wasm across fresh local processes.
 benchmark:
     python3 tools/examples.py benchmark .cache/receipts
+
+# Exercise the pinned Go and TinyGo compiler/glue/Wrangler matrix on loopback.
+go-upgrades:
+    python3 tools/go_upgrades.py .cache/go-upgrades.json
+
+# Prepare two distinct Rust releases and test their D1 rollback locally.
+rollback-preflight package_dir:
+    python3 tools/staging_rollback.py local '{{package_dir}}' '{{package_dir}}/local-receipt.json'

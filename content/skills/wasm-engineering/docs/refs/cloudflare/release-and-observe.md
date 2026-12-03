@@ -19,6 +19,10 @@ sources:
   id: logs
 - resource: https://developers.cloudflare.com/workers/observability/dev-tools/cpu-usage/
   id: profile
+- resource: urn:wasm-engineering:receipts:staging-rollback-local
+  id: local
+- resource: urn:wasm-engineering:receipts:hosted-staging-rollback
+  id: hosted
 generated:
   by: codex/wasm-engineering
   at: '2026-12-03T15:27:40+00:00'
@@ -27,9 +31,13 @@ x-wasm-needs: []
 verified:
 - by: process:worker-p1-release-local-workerd
   at: '2026-12-03T15:33:29+00:00'
+- by: process:staging-rollback-local
+  at: '2026-12-03T17:13:54+00:00'
+- by: process:hosted-staging-rollback
+  at: '2026-12-03T18:07:12+00:00'
 x-wasm-id: 34f59b53-c97a-4d1d-b768-80f81f63c3f7
 id: 34f59b53-c97a-4d1d-b768-80f81f63c3f7
-x-wasm-word-count: 329
+x-wasm-word-count: 507
 x-wasm-outbound-links:
 - https://developers.cloudflare.com/workers/versions-and-deployments/
 - https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/
@@ -63,6 +71,16 @@ A serves a healthy workload. B emits a synthetic Rust guest error and logs the r
 
 The acceptance receipt covers local workerd, loopback HTTP, logs, and local D1. The hosted procedure follows Cloudflare's documented version and traffic controls.
 
+## Test a rollback across a D1 migration
+
+Use the two-build procedure in `examples/worker-release/README.md`. Run `tools/staging_rollback.py local` first. A and B have distinct Wasm digests. B adds a nullable column and writes a marked row. Restoring A must recover the workload and read B's row while a direct D1 query still finds the marker. See `reports/worker-p0/staging-rollback-local.json` for the local observations. [^local]
+
+Before staging, obtain approval for the named Worker, private service binding or protected hostname, D1 database, maintenance window and final active version. The staging command records actual version IDs, binding and traffic settings, a version-filtered tail event and the recovered row. Stop for a database recovery decision before any incompatible migration. Check the active deployment and the retained record independently after the final traffic switch. [^versions] [^rollback]
+
+The December 3, 2026 staging run used a private service binding. Both releases used the same D1 binding and compatibility date. The version-filtered tail identified B’s failing request. Restored A returned HTTP 200 and read the row written by B. The subsequent deployment and SQL queries confirmed A at 100%, both migrations present, and the row marked with B as its writer. [^hosted]
+
+[^hosted]: Hosted run at `reports/worker-p0/hosted-staging-rollback.json` and independent readback at `reports/worker-p0/staging-provision.json`.
+[^local]: Local execution receipt at `reports/worker-p0/staging-rollback-local.json`.
 [^versions]: [Workers versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
 [^rollback]: [Workers rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 [^logs]: [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)

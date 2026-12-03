@@ -1,5 +1,7 @@
 # Coverage and evidence review
 
+The [installed workflow assessment](../tests/reviews/2026-12-03/installed-rescore.md) contains the current host and artifact matrices and the prioritized evidence gaps.
+
 A workflow with a pinned executable receipt has direct evidence for that specific runtime, target, and host. A workflow supported by upstream documentation has evidence for the documented interface and version boundary. The capture inventory includes surveys and historical sources for discovery.
 
 | Area | Search and evidence | Coverage |

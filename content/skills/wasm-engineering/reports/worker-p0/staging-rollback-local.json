@@ -1,0 +1,93 @@
+{
+  "binding": "DB",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "correlated_event": {
+    "error_code": "fixture_parse_error",
+    "event": "wasm_guest_error",
+    "release": "B",
+    "request_id": "candidate-25666658ec6f41d3bae4",
+    "stage": "guest_execution",
+    "wasm_sha256": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14"
+  },
+  "d1_after_rollback": {
+    "key": "25666658ec6f41d3bae4",
+    "value": "written-25666658ec6f41d3bae4",
+    "writer": "B"
+  },
+  "dry_run_payloads": {
+    "A": {
+      "93ae63b41ee081baffee61ac634e1d1ca0b35500-index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+      "index.js": "3e76d733e817baa62775d29ba0a227a9db4ff1e5599c79c555e90127c12ab757"
+    },
+    "B": {
+      "973541b2d325e71b4cfd4aea2cd655ad70f8a66f-index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+      "index.js": "d867b2d5afc6dcc466573cf26d31ce5e8850f0b7cff64b0944a29cbcf6636bb3"
+    }
+  },
+  "host": "local workerd with local D1",
+  "hosted_status": "awaiting approval; no staging operations executed",
+  "inputs": {
+    "A": {
+      "index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+      "index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+      "migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834"
+    },
+    "B": {
+      "index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+      "index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+      "migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+      "migrations/0002_record_writer.sql": "36b3f394f981c650e80bf4d68420b4a1eea59a768c2fc817ed4599071f5b2875"
+    }
+  },
+  "observations": [
+    {
+      "identity": {
+        "release": "A",
+        "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+      },
+      "record": null,
+      "request_id": "initial-25666658ec6f41d3bae4",
+      "status": 200,
+      "step": "initial"
+    },
+    {
+      "identity": {
+        "release": "B",
+        "wasm_sha256": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14"
+      },
+      "record": {
+        "value": "written-25666658ec6f41d3bae4"
+      },
+      "request_id": "candidate-25666658ec6f41d3bae4",
+      "status": 500,
+      "step": "candidate"
+    },
+    {
+      "identity": {
+        "release": "A",
+        "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+      },
+      "record": {
+        "value": "written-25666658ec6f41d3bae4"
+      },
+      "request_id": "restored-25666658ec6f41d3bae4",
+      "status": 200,
+      "step": "restored"
+    }
+  ],
+  "passed": true,
+  "recorded_at": "2026-12-03T17:14:29+00:00",
+  "scenario": "staging-rollback-local",
+  "schema": 1,
+  "staging_config_dry_runs_matched": true,
+  "target": "wasm32-unknown-unknown",
+  "toolchain": {
+    "node": "v26.14.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "wasm-bindgen": "wasm-bindgen 0.2.130",
+    "worker-build": "0.9.0",
+    "workerd": "1.20261129.1",
+    "wrangler": "4.170.0"
+  }
+}

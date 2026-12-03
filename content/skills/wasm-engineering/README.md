@@ -32,3 +32,5 @@ just corpus::check
 Use the [workflow review suite](tests/README.md) to assess skill coverage by workflow, host, and artifact.
 
 Set `LORE_OKF_ROOT` to a `lore_okf` checkout matching [the recorded source and lockfile fingerprints](maintainers/lore-okf-lock.json). Set `LORE_OKF_PYTHON` to use a separately synchronized environment there. The recorded graph used Python 3.14.7. [Maintainer setup and recipes](maintainers/README.md)
+
+For compiler or runtime upgrades, run the [Go/TinyGo and Wrangler matrix](examples/worker-compat/README.md#go-and-tinygo-compiler-upgrades). For the Rust Worker with D1, [prepare the A/B packages and test rollback locally](examples/worker-release/README.md#rehearse-two-different-guest-builds) before requesting staging approval.

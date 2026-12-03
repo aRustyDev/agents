@@ -1,0 +1,722 @@
+{
+  "compiler_deltas": {
+    "go": {
+      "exports": {
+        "added": [],
+        "removed": []
+      },
+      "glue_changed": false,
+      "imports": {
+        "added": [],
+        "removed": []
+      },
+      "packaged_by_wrangler": {
+        "4.169.0": {
+          "javascript_changed": true,
+          "wasm_changed": true
+        },
+        "4.170.0": {
+          "javascript_changed": true,
+          "wasm_changed": true
+        }
+      },
+      "wasm_changed": true
+    },
+    "tinygo": {
+      "exports": {
+        "added": [],
+        "removed": []
+      },
+      "glue_changed": true,
+      "imports": {
+        "added": [],
+        "removed": []
+      },
+      "packaged_by_wrangler": {
+        "4.169.0": {
+          "javascript_changed": true,
+          "wasm_changed": true
+        },
+        "4.170.0": {
+          "javascript_changed": true,
+          "wasm_changed": true
+        }
+      },
+      "wasm_changed": true
+    }
+  },
+  "host": "local workerd",
+  "passed": true,
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "recorded_at": "2026-12-03T17:13:57+00:00",
+  "rows": {
+    "go": [
+      {
+        "artifact": {
+          "exports": [
+            {
+              "kind": "function",
+              "name": "run"
+            },
+            {
+              "kind": "function",
+              "name": "resume"
+            },
+            {
+              "kind": "function",
+              "name": "getsp"
+            },
+            {
+              "kind": "function",
+              "name": "add"
+            },
+            {
+              "kind": "memory",
+              "name": "mem"
+            }
+          ],
+          "imports": [
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.scheduleTimeoutEvent"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.clearTimeoutEvent"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.resetMemoryDataView"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.wasmWrite"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.getRandomData"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.nanotime1"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.wasmExit"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.walltime"
+            },
+            {
+              "kind": "function",
+              "module": "fixture",
+              "name": "invoke"
+            }
+          ],
+          "sha256": "976a20f91375808ecfac332757c0da6b02d71dcd1c4bc5fddb25b4bc1bae6bbe"
+        },
+        "compatibility_date": "2026-12-01",
+        "compiler": "go version go1.26.10 darwin/arm64",
+        "flags": [],
+        "glue_path": "lib/wasm/wasm_exec.js",
+        "glue_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+        "go_frontend": "go1.26.10",
+        "target": "GOOS=js GOARCH=wasm",
+        "wrangler_cases": [
+          {
+            "payload": {
+              "4cf1e5e4671274748dcf1424b8b12ff5efd19cd5-main.wasm": "976a20f91375808ecfac332757c0da6b02d71dcd1c4bc5fddb25b4bc1bae6bbe",
+              "index.js": "d25853f1ee9f0e6e67aa4f9a4792dfbc828575668e96313c53258656faa14b0e"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261127.1",
+              "wrangler": "4.169.0"
+            }
+          },
+          {
+            "payload": {
+              "4cf1e5e4671274748dcf1424b8b12ff5efd19cd5-main.wasm": "976a20f91375808ecfac332757c0da6b02d71dcd1c4bc5fddb25b4bc1bae6bbe",
+              "index.js": "d25853f1ee9f0e6e67aa4f9a4792dfbc828575668e96313c53258656faa14b0e"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261129.1",
+              "wrangler": "4.170.0"
+            }
+          }
+        ],
+        "wrangler_payload_delta": {
+          "javascript_changed": false,
+          "wasm_changed": false
+        }
+      },
+      {
+        "artifact": {
+          "exports": [
+            {
+              "kind": "function",
+              "name": "run"
+            },
+            {
+              "kind": "function",
+              "name": "resume"
+            },
+            {
+              "kind": "function",
+              "name": "getsp"
+            },
+            {
+              "kind": "function",
+              "name": "add"
+            },
+            {
+              "kind": "memory",
+              "name": "mem"
+            }
+          ],
+          "imports": [
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.scheduleTimeoutEvent"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.clearTimeoutEvent"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.resetMemoryDataView"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.wasmWrite"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.getRandomData"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.nanotime1"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.wasmExit"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.walltime"
+            },
+            {
+              "kind": "function",
+              "module": "fixture",
+              "name": "invoke"
+            }
+          ],
+          "sha256": "66ea3d1fb8cbd4bcaac2a229841a28192032ddc5318da0c834bb9e5e7c96336b"
+        },
+        "compatibility_date": "2026-12-01",
+        "compiler": "go version go1.27.4 darwin/arm64",
+        "flags": [],
+        "glue_path": "lib/wasm/wasm_exec.js",
+        "glue_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+        "go_frontend": "go1.27.4",
+        "target": "GOOS=js GOARCH=wasm",
+        "wrangler_cases": [
+          {
+            "payload": {
+              "c56efa7ad1906c6ca2460f3a6e1b6a6deb4c7253-main.wasm": "66ea3d1fb8cbd4bcaac2a229841a28192032ddc5318da0c834bb9e5e7c96336b",
+              "index.js": "5bbd8c50ce6b297f858d96ea0a6be2b77b57ad3f3529125830ef7f60b6ab2bbb"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261127.1",
+              "wrangler": "4.169.0"
+            }
+          },
+          {
+            "payload": {
+              "c56efa7ad1906c6ca2460f3a6e1b6a6deb4c7253-main.wasm": "66ea3d1fb8cbd4bcaac2a229841a28192032ddc5318da0c834bb9e5e7c96336b",
+              "index.js": "5bbd8c50ce6b297f858d96ea0a6be2b77b57ad3f3529125830ef7f60b6ab2bbb"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261129.1",
+              "wrangler": "4.170.0"
+            }
+          }
+        ],
+        "wrangler_payload_delta": {
+          "javascript_changed": false,
+          "wasm_changed": false
+        }
+      }
+    ],
+    "tinygo": [
+      {
+        "artifact": {
+          "exports": [
+            {
+              "kind": "memory",
+              "name": "memory"
+            },
+            {
+              "kind": "function",
+              "name": "malloc"
+            },
+            {
+              "kind": "function",
+              "name": "free"
+            },
+            {
+              "kind": "function",
+              "name": "calloc"
+            },
+            {
+              "kind": "function",
+              "name": "realloc"
+            },
+            {
+              "kind": "function",
+              "name": "fminimum"
+            },
+            {
+              "kind": "function",
+              "name": "fminimumf"
+            },
+            {
+              "kind": "function",
+              "name": "fmaximum"
+            },
+            {
+              "kind": "function",
+              "name": "fmaximumf"
+            },
+            {
+              "kind": "function",
+              "name": "resume"
+            },
+            {
+              "kind": "function",
+              "name": "go_scheduler"
+            },
+            {
+              "kind": "function",
+              "name": "_initialize"
+            },
+            {
+              "kind": "function",
+              "name": "add"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_start_unwind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_stop_unwind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_start_rewind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_stop_rewind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_get_state"
+            }
+          ],
+          "imports": [
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.sleepTicks"
+            },
+            {
+              "kind": "function",
+              "module": "wasi_snapshot_preview1",
+              "name": "fd_write"
+            },
+            {
+              "kind": "function",
+              "module": "wasi_snapshot_preview1",
+              "name": "random_get"
+            }
+          ],
+          "sha256": "5cddfd7368cadbcbd4fe034ddceef29dea16684ad4b6df86c3df64702961dd4d"
+        },
+        "compatibility_date": "2026-12-01",
+        "compiler": "tinygo version 0.44.0 darwin/arm64 (using go version go1.26.10 and LLVM version 22.1.4)",
+        "flags": [],
+        "glue_path": "targets/wasm_exec.js",
+        "glue_sha256": "e911c4760cabadaa8f669760d42d25830783a134739101467e2bdc11370ed37c",
+        "go_frontend": "go1.26.10",
+        "target": "wasm -buildmode=c-shared",
+        "wrangler_cases": [
+          {
+            "payload": {
+              "d9619ff77d6b028f2e5aa228be9feb46d7725dd9-main.wasm": "5cddfd7368cadbcbd4fe034ddceef29dea16684ad4b6df86c3df64702961dd4d",
+              "index.js": "2c41fa6c669c214e871bbb7bda084781b4d4cd39d7376564a2297eac32df6c35"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261127.1",
+              "wrangler": "4.169.0"
+            }
+          },
+          {
+            "payload": {
+              "d9619ff77d6b028f2e5aa228be9feb46d7725dd9-main.wasm": "5cddfd7368cadbcbd4fe034ddceef29dea16684ad4b6df86c3df64702961dd4d",
+              "index.js": "2c41fa6c669c214e871bbb7bda084781b4d4cd39d7376564a2297eac32df6c35"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261129.1",
+              "wrangler": "4.170.0"
+            }
+          }
+        ],
+        "wrangler_payload_delta": {
+          "javascript_changed": false,
+          "wasm_changed": false
+        }
+      },
+      {
+        "artifact": {
+          "exports": [
+            {
+              "kind": "memory",
+              "name": "memory"
+            },
+            {
+              "kind": "function",
+              "name": "malloc"
+            },
+            {
+              "kind": "function",
+              "name": "free"
+            },
+            {
+              "kind": "function",
+              "name": "calloc"
+            },
+            {
+              "kind": "function",
+              "name": "realloc"
+            },
+            {
+              "kind": "function",
+              "name": "fminimum"
+            },
+            {
+              "kind": "function",
+              "name": "fminimumf"
+            },
+            {
+              "kind": "function",
+              "name": "fmaximum"
+            },
+            {
+              "kind": "function",
+              "name": "fmaximumf"
+            },
+            {
+              "kind": "function",
+              "name": "resume"
+            },
+            {
+              "kind": "function",
+              "name": "go_scheduler"
+            },
+            {
+              "kind": "function",
+              "name": "_initialize"
+            },
+            {
+              "kind": "function",
+              "name": "add"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_start_unwind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_stop_unwind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_start_rewind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_stop_rewind"
+            },
+            {
+              "kind": "function",
+              "name": "asyncify_get_state"
+            }
+          ],
+          "imports": [
+            {
+              "kind": "function",
+              "module": "wasi_snapshot_preview1",
+              "name": "fd_write"
+            },
+            {
+              "kind": "function",
+              "module": "gojs",
+              "name": "runtime.sleepTicks"
+            },
+            {
+              "kind": "function",
+              "module": "wasi_snapshot_preview1",
+              "name": "random_get"
+            }
+          ],
+          "sha256": "c6cdd6dfaeccc7196db349b7cbf94a34545966af53ea6ed5b65c52f9eecbd486"
+        },
+        "compatibility_date": "2026-12-01",
+        "compiler": "tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)",
+        "flags": [],
+        "glue_path": "targets/wasm_exec.js",
+        "glue_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "go_frontend": "go1.27.4",
+        "target": "wasm -buildmode=c-shared",
+        "wrangler_cases": [
+          {
+            "payload": {
+              "93f7354fd70000461a383396f26d583d7e20ffd1-main.wasm": "c6cdd6dfaeccc7196db349b7cbf94a34545966af53ea6ed5b65c52f9eecbd486",
+              "index.js": "556c51bdb5ccd40ca4067f7c9857e6c496bead2055bd88183f92ebbef4c748b4"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261127.1",
+              "wrangler": "4.169.0"
+            }
+          },
+          {
+            "payload": {
+              "93f7354fd70000461a383396f26d583d7e20ffd1-main.wasm": "c6cdd6dfaeccc7196db349b7cbf94a34545966af53ea6ed5b65c52f9eecbd486",
+              "index.js": "556c51bdb5ccd40ca4067f7c9857e6c496bead2055bd88183f92ebbef4c748b4"
+            },
+            "requests": [
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              },
+              {
+                "body": "42",
+                "status": 200
+              }
+            ],
+            "toolchain": {
+              "node": "v26.14.0",
+              "workerd": "1.20261129.1",
+              "wrangler": "4.170.0"
+            }
+          }
+        ],
+        "wrangler_payload_delta": {
+          "javascript_changed": false,
+          "wasm_changed": false
+        }
+      }
+    ]
+  },
+  "scenario": "go-upgrades",
+  "schema": 1,
+  "wrong_family_controls": {
+    "go": {
+      "kind": "LinkError",
+      "message": "WebAssembly.instantiate(): Import #0 \"gojs\" \"runtime.scheduleTimeoutEvent\": function import requires a callable",
+      "missing": [
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.scheduleTimeoutEvent"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.clearTimeoutEvent"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.resetMemoryDataView"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.wasmWrite"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.nanotime1"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.wasmExit"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.walltime"
+        }
+      ],
+      "phase": "instantiate",
+      "status": 422,
+      "wrong_glue_sha256": "e911c4760cabadaa8f669760d42d25830783a134739101467e2bdc11370ed37c"
+    },
+    "tinygo": {
+      "kind": "TypeError",
+      "message": "WebAssembly.instantiate(): Import #0 \"wasi_snapshot_preview1\": module is not an object or function",
+      "missing": [
+        {
+          "kind": "function",
+          "module": "wasi_snapshot_preview1",
+          "name": "fd_write"
+        },
+        {
+          "kind": "function",
+          "module": "gojs",
+          "name": "runtime.sleepTicks"
+        },
+        {
+          "kind": "function",
+          "module": "wasi_snapshot_preview1",
+          "name": "random_get"
+        }
+      ],
+      "phase": "instantiate",
+      "status": 422,
+      "wrong_glue_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
+    }
+  }
+}

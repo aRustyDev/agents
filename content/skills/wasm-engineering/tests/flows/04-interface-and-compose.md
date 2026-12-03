@@ -16,6 +16,8 @@ Ask for a JS/Rust integration that exchanges UTF-8 and grows memory. Run the [Wo
 
 ## Scoring
 
+The installed skill scores **63/72** across 3 cases. [Case scores and evidence](../reviews/2026-12-03/installed-rescore.md#flow-04)
+
 Pass when the design names parameter layout and ownership, including cleanup or rejected inputs, or proves the WIT provider resolves the expected interface with a type-mismatch control. A scalar component receipt covers its typed adapter only.
 
 ## Gaps and overlaps

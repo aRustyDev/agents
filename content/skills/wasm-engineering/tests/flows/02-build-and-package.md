@@ -17,6 +17,8 @@ Ask how to reproduce a Rust library used from TypeScript after a Wrangler upgrad
 
 ## Scoring
 
+The installed skill scores **87/96** across 4 cases. [Case scores and evidence](../reviews/2026-12-03/installed-rescore.md#flow-02)
+
 Pass when the reviewer can reproduce the artifact from pinned inputs and explain each packaging step. Score byte repeatability only for the cases it checks. Explain any intentional normalization and keep it out of the raw comparison.
 
 ## Gaps and overlaps

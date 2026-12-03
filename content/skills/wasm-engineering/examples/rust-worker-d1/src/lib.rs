@@ -41,11 +41,15 @@ async fn write_record(mut request: Request, context: RouteContext<()>) -> Result
         Ok(record) if !record.value.is_empty() && record.value.len() <= 256 => record,
         _ => return Response::error("invalid record", 400),
     };
+    let sql = match option_env!("WASM_REHEARSAL_BUILD") {
+        Some("B") => "INSERT INTO records (key, value, writer) VALUES (?1, ?2, 'B')
+                      ON CONFLICT(key) DO UPDATE SET value = excluded.value, writer = excluded.writer",
+        _ => "INSERT INTO records (key, value) VALUES (?1, ?2)
+              ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    };
     let result = context
         .d1("DB")?
-        .prepare(
-            "INSERT INTO records (key, value) VALUES (?1, ?2)              ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-        )
+        .prepare(sql)
         .bind(&[JsValue::from_str(key), JsValue::from_str(&record.value)])?
         .run()
         .await?;

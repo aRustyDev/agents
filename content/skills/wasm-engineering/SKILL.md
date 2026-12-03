@@ -1,6 +1,6 @@
 ---
 name: wasm-engineering
-description: Build, integrate, inspect, debug, or benchmark WebAssembly for Cloudflare Workers, including Go or TinyGo and Rust modules called from JavaScript or TypeScript, and complete Rust Workers. Also use for Wasm targets, ABI, imports, glue, WASI, and component/WIT on browser, Node.js, Deno, Bun, and Wasmtime.
+description: Engineer WebAssembly for Cloudflare Workers, including Rust Worker restarts with persistent D1 records and release rollback after D1 writes. Build, integrate, inspect, debug, or benchmark complete Rust Workers and Go, TinyGo, or Rust modules called from JavaScript or TypeScript Workers. Also use for Wasm targets, ABI, imports, glue, WASI, and component/WIT on browser, Node.js, Deno, Bun, and Wasmtime.
 ---
 
 # WASM Engineering
@@ -13,9 +13,11 @@ Identify the compiler and version, target, binary format, host, and task first. 
 - For TinyGo called from a Worker, use the [TinyGo module workflow](docs/refs/cloudflare/tinygo-worker.md). Choose command or reactor startup based on how the Worker calls the export.
 - For a Rust library called from TypeScript, use the [Rust module workflow](docs/refs/cloudflare/rust-module-worker.md). Match the Rust binding generator to the crate, inspect the generated loader, and pass Wrangler's compiled module to it.
 - For a Worker whose handler is in Rust, use the [complete Rust Worker workflow](docs/refs/cloudflare/rust-worker.md). Check the generated worker-build entry point and Wrangler's custom build.
-- For a Rust Worker that stores and reopens records, use the [local D1 persistence workflow](docs/refs/cloudflare/rust-worker-d1.md).
 - Before changing Wrangler or module registry settings, use the [compatibility regression workflow](docs/refs/cloudflare/compatibility-upgrades.md).
-- When shipping or recovering a Wasm Worker, use the [release, rollback, and observability workflow](docs/refs/cloudflare/release-and-observe.md).
+- When the Worker version stays fixed, use the [Rust Worker D1 persistence workflow](docs/refs/cloudflare/rust-worker-d1.md) to write a record, restart the local Worker with the same state directory, and read it back.
+- When shipping, diagnosing, or rolling back a Wasm Worker release, use the [release, rollback, and observability workflow](docs/refs/cloudflare/release-and-observe.md). For a generated Rust Worker whose newer release wrote to D1, the local rehearsal restores the earlier Worker and checks that it can read the newer record.
+
+Both D1 guides include runnable Rust Worker fixtures with Wrangler configuration for a rehearsal in an empty workspace.
 
 Build a minimal export or handler first. Inspect actual imports and exports, verify the generated bundle, and make a request against the pinned local runtime. Keep the compiled Wasm module, its host import object, and its initialized instance distinct when diagnosing startup or repeated requests.
 

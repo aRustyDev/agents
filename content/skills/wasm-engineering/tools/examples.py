@@ -20,8 +20,8 @@ WORKERS = {"go": ("go",), "tinygo": ("tinygo", "wasm-opt"),
 
 
 @contextmanager
-def worker(command, directory, env, log):
-    process = subprocess.Popen(command, cwd=directory, env=env, stdout=log, stderr=log,
+def worker(command, directory, env, log, *, stderr=None):
+    process = subprocess.Popen(command, cwd=directory, env=env, stdout=log, stderr=log if stderr is None else stderr,
                                start_new_session=True)
     try:
         yield process
