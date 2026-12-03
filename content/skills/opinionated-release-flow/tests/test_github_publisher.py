@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import traceback
 import types
 import unittest
 from unittest import mock
@@ -131,6 +132,7 @@ class PublishTests(unittest.TestCase):
                                      final_head_sha=self.squash['final_head_sha'],
                                      squash_sha=self.squash['source_sha'],
                                      inventory_digest=self.squash['inventory_digest'],
+                                     release_notes_digest=self.squash['release_notes_digest'],
                                      assets=tuple(sorted(assets.items())))
 
     def run_publish(self, **override):
@@ -381,6 +383,199 @@ class PublishTests(unittest.TestCase):
         with self.assertRaises(publisher.PublishError):
             self.run_publish(verify_publication=verify)
         self.assertIn('publish', self.api.writes)
+
+    def test_revoked_authorization_during_final_verification_cannot_report_success(self):
+        eligible = [True]
+        def verify(_pair, _rid):
+            eligible[0] = False
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(authorize=lambda _effect, _pair: eligible[0], verify_publication=verify)
+        self.assertIn('publish', self.api.writes)
+
+    def test_error_from_post_verification_authorization_is_redacted(self):
+        verified = [False]
+        def verify(_pair, _rid):
+            verified[0] = True
+            return True
+        def authorize(_effect, _pair):
+            if verified[0]:
+                raise ValueError('synthetic-sensitive-callback-detail')
+            return True
+        with self.assertRaises(publisher.PublishError) as raised:
+            self.run_publish(authorize=authorize, verify_publication=verify)
+        rendered = ''.join(traceback.format_exception(type(raised.exception), raised.exception,
+                                                       raised.exception.__traceback__))
+        self.assertNotIn('synthetic-sensitive-callback-detail', rendered)
+        self.assertIn('publish', self.api.writes)
+
+    def test_publish_errors_from_controls_are_redacted_before_and_after_publish(self):
+        for target in ('pair', 'authorize', 'verify', 'post-authorize'):
+            with self.subTest(control=target):
+                self.setUp()
+                verified = [False]
+                def fail():
+                    raise publisher.PublishError('synthetic-sensitive-publish-error')
+                def pair(candidate, squash, assets):
+                    return fail() if target == 'pair' else self.verified(candidate, squash, assets)
+                def authorize(_effect, _pair):
+                    if target == 'authorize' or (target == 'post-authorize' and verified[0]):
+                        return fail()
+                    return True
+                def verify(_pair, _rid):
+                    if target == 'verify':
+                        return fail()
+                    verified[0] = True
+                    return True
+                with self.assertRaises(publisher.PublishError) as raised:
+                    self.run_publish(pair_verifier=pair, authorize=authorize, verify_publication=verify)
+                rendered = ''.join(traceback.format_exception(type(raised.exception), raised.exception,
+                                                               raised.exception.__traceback__))
+                self.assertNotIn('synthetic-sensitive-publish-error', rendered)
+                self.assertNotIn('synthetic-sensitive-publish-error', str(raised.exception))
+                self.assertIsNone(raised.exception.__context__)
+                self.assertIsNone(raised.exception.__cause__)
+                self.assertEqual('publish' in self.api.writes, target in ('verify', 'post-authorize'))
+
+    def test_write_uncertain_type_and_redaction_are_preserved(self):
+        def authorize(_effect, _pair):
+            raise publisher.WriteUncertain('synthetic-sensitive-uncertain-error')
+        with self.assertRaises(publisher.WriteUncertain) as raised:
+            self.run_publish(authorize=authorize)
+        rendered = ''.join(traceback.format_exception(type(raised.exception), raised.exception,
+                                                       raised.exception.__traceback__))
+        self.assertNotIn('synthetic-sensitive-uncertain-error', rendered)
+        self.assertNotIn('synthetic-sensitive-uncertain-error', str(raised.exception))
+        self.assertIsNone(raised.exception.__context__)
+        self.assertIsNone(raised.exception.__cause__)
+
+    def test_external_guard_witness_and_pair_errors_are_redacted(self):
+        for target in ('guard-factory', 'guard-enter', 'guard-confirm', 'guard-exit',
+                       'tag-read', 'tag-reserve', 'tag-seal', 'release-read', 'release-reserve',
+                       'pair-field'):
+            for error_type in (publisher.PublishError, publisher.WriteUncertain):
+                with self.subTest(target=target, error_type=error_type.__name__):
+                    self.setUp()
+                    def fail(*_args):
+                        raise error_type('synthetic-sensitive-external-control')
+                    class Guard:
+                        def __enter__(self):
+                            if target == 'guard-enter':
+                                return fail()
+                            return fail if target == 'guard-confirm' else lambda: True
+                        def __exit__(self, *_args):
+                            if target == 'guard-exit':
+                                return fail()
+                            return False
+                    class Pair:
+                        @property
+                        def candidate_receipt(self):
+                            return fail()
+                    overrides = {'writer_guard': fail if target == 'guard-factory' else Guard}
+                    if target == 'pair-field':
+                        overrides['pair_verifier'] = lambda *_args: Pair()
+                    for prefix, witness in (('tag', self.witness), ('release', self.release_witness)):
+                        for method in ('read', 'reserve', 'seal'):
+                            if target == prefix + '-' + method:
+                                setattr(witness, method, fail)
+                    with self.assertRaises(error_type) as raised:
+                        self.run_publish(**overrides)
+                    rendered = ''.join(traceback.format_exception(type(raised.exception), raised.exception,
+                                                                   raised.exception.__traceback__))
+                    self.assertNotIn('synthetic-sensitive-external-control', rendered)
+                    self.assertNotIn('synthetic-sensitive-external-control', str(raised.exception))
+
+    def test_witness_interface_lookup_error_is_redacted(self):
+        class BadWitness:
+            @property
+            def read(self):
+                raise publisher.PublishError('synthetic-sensitive-interface')
+        with self.assertRaises(publisher.PublishError) as raised:
+            self.run_publish(tag_witness=BadWitness())
+        self.assertNotIn('synthetic-sensitive-interface', str(raised.exception))
+        self.assertIsNone(raised.exception.__context__)
+        self.assertEqual(self.api.writes, [])
+
+    def test_guard_cannot_suppress_body_errors(self):
+        for uncertain in (False, True):
+            with self.subTest(uncertain=uncertain):
+                self.setUp()
+                seen = []
+                class Guard:
+                    def __enter__(self):
+                        return lambda: True
+                    def __exit__(self, error_type, error, _tb):
+                        seen.append((error_type, error))
+                        return True
+                if uncertain:
+                    self.api.uncertain = 'upload-asset'
+                    expected = publisher.WriteUncertain
+                    options = {}
+                else:
+                    expected = publisher.PublishError
+                    options = {'authorize': lambda _effect, _pair: False}
+                with self.assertRaises(expected):
+                    self.run_publish(writer_guard=Guard, **options)
+                self.assertIs(seen[0][0], expected)
+                self.assertIsInstance(seen[0][1], expected)
+
+    def test_guard_exit_error_does_not_mask_uncertain_write(self):
+        self.api.uncertain = 'upload-asset'
+        class Guard:
+            def __enter__(self):
+                return lambda: True
+            def __exit__(self, _error_type, _error, _tb):
+                raise publisher.PublishError('synthetic-sensitive-cleanup-error')
+        with self.assertRaises(publisher.WriteUncertain) as raised:
+            self.run_publish(writer_guard=Guard)
+        rendered = ''.join(traceback.format_exception(type(raised.exception), raised.exception,
+                                                       raised.exception.__traceback__))
+        self.assertNotIn('synthetic-sensitive-cleanup-error', rendered)
+        self.assertNotIn('synthetic-sensitive-cleanup-error', str(raised.exception))
+        self.assertIn('upload-asset', self.api.writes)
+
+    def test_invalidated_pair_during_final_verification_cannot_report_success(self):
+        valid = [True]
+        def verify(_pair, _rid):
+            valid[0] = False
+            return True
+        def pair(candidate, squash, assets):
+            return self.verified(candidate, squash, assets) if valid[0] else None
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(pair_verifier=pair, verify_publication=verify)
+        self.assertIn('publish', self.api.writes)
+
+    def test_pair_mutated_by_final_verifier_cannot_report_success(self):
+        def verify(pair, _rid):
+            pair.release_notes_digest = 'sha256:' + '0' * 64
+            return True
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(verify_publication=verify)
+        self.assertIn('publish', self.api.writes)
+
+    def test_pair_notes_digest_must_match_the_reviewed_receipt(self):
+        def pair(candidate, squash, assets):
+            result = self.verified(candidate, squash, assets)
+            result.release_notes_digest = 'sha256:' + '0' * 64
+            return result
+        with self.assertRaises(publisher.PublishError):
+            self.run_publish(pair_verifier=pair)
+        self.assertEqual(self.api.writes, [])
+
+    def test_authorization_cannot_mutate_checked_pair(self):
+        for target in ('create-tag-ref', 'verify-publication'):
+            with self.subTest(effect=target):
+                self.setUp()
+                def authorize(effect, pair):
+                    if effect == target:
+                        pair.release_notes_digest = 'sha256:' + '0' * 64
+                    return True
+                with self.assertRaises(publisher.PublishError):
+                    self.run_publish(authorize=authorize)
+                if target == 'create-tag-ref':
+                    self.assertNotIn('create-tag-ref', self.api.writes)
+                else:
+                    self.assertIn('publish', self.api.writes)
 
     def test_release_witness_bool_id_is_not_equal_to_integer_id(self):
         with self.assertRaises(publisher.PublishError):
