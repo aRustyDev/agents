@@ -105,6 +105,14 @@ observer-to-controller link. A signed projection is not proof that the job
 captured its actual event. Synthetic tests do not qualify the reader credential,
 GitHub PR claims, execution graph, anti-replay custody or writer fence.
 
+`dynamodb_witness_nonce.py` provides conditional reservation and consumption
+with permanent binding and nonce tombstones. It requires a separately protected
+durable quarantine gate that records the exact write intent before submission
+and blocks uncertain outcomes until independently reconciled and drained. The
+adapter does not provide that gate, protected table or administrator custody,
+anti-rollback, trusted time, recovery or an admission fence. Tests use synthetic
+DynamoDB and gate implementations; no live AWS qualification is claimed.
+
 `pr_observer_completed.py` verifies the pinned signed witness against fresh
 latest and exact completed-success attempt data, requires all observed jobs
 to succeed in the same attempt, and rechecks after the event and history
