@@ -26,8 +26,10 @@ validate the returned jobs and signed evidence as described in OPERATIONS.md.
 `host_runner.py` is a runnable TLS WSGI and worker entrypoint for fixtures and
 controlled single-host installations. It requires an operator-installed Python
 module whose `build_controls(policy_config)` returns the qualified operation
-verifier, independently enforced admission-fence factory, and independently
-enforced authorization-change-control factory, in that order. There is no
+verifier, independently enforced admission-fence factory, independently
+enforced authorization-change-control factory, and independently protected
+token-lifecycle authority factory, in that order. Existing three-control
+bundles fail closed and must migrate. There is no
 default control module. A missing module or missing callable prevents startup.
 The standard-library WSGI server is intended for fixtures; use a qualified
 production WSGI server for a production deployment.
@@ -86,14 +88,34 @@ occurs while the delivery is claimed and, when configured, while the cooperating
 sequencer is reserved. A usable returned token is also revoked when its returned
 scope fails validation. Failed or ambiguous revocation prevents completion and
 requires reconciliation; an earlier policy failure remains the primary error.
-When `policy.approve` enters its admission and authorization fence contexts,
-they exit before the outer token lease attempts revocation. A failed
-or ambiguous revocation can therefore be discovered only after those external
-fences have exited, even though the delivery and cooperating sequencer remain
-blocked locally. This ordering does not establish token-invalidation ordering
-inside either independent fence. A qualified solution must have the appropriate
-independent fence own token settlement and any required in-flight request drain,
-and preserve its control through uncertain outcomes and recovery.
+The admission and authorization fence contexts exit before token revocation.
+The mandatory outer `token_authority(target)` must therefore reserve a durable,
+independently protected repository-wide barrier **before** the factory can
+issue a token and retain it through those contexts, token revocation, lost
+responses, process crashes, and subsequent independently verified settlement.
+The immutable target tuple is `(repository_id, installation_id, environment_id,
+run_id, delivery_id, sha256_of_webhook_body)`. Different installations and
+deliveries for the same repository must share the barrier; target identity is
+not a per-delivery lock. The context yields an object whose `confirm(target)`
+returns literal `True` only while that exact reservation is still held. The
+host checks it before issuance, before policy processing, immediately before
+each POST through the guarded client, and after revocation. These are samples,
+not an atomic GitHub fence. The provider must durably reserve before returning
+from `__enter__`, quarantine ambiguous acquisition and issuance (including a
+token issued but its response lost), and preserve the barrier on errors,
+suppression, exit or process loss. A lost or uncertain handle cannot become
+valid again; replacing or replaying it requires separately authorized recovery.
+Successful exit and HTTP 204 do not prove token or request drainage and must
+not clear the reservation. Only separately authorized recovery with proof of
+settlement and writer/request drainage may release it. An unqualified callback
+that claims `True`, a local lock, or the optional cooperating sequencer is not
+such an authority. No authority implementation is supplied or qualified here.
+This interface does not establish attempt binding or exclude direct writers.
+The operator's trusted verifier and controls must not bypass the guarded client
+or issue their own effects. Calling the lower-level `policy.approve` directly
+does not acquire this lifecycle authority and cannot establish this ordering.
+The separate preflight reader token is not covered by this authority and still
+requires independently durable quarantine and settlement before activation.
 If issuance fails or its response is lost or malformed, the host may not have a
 usable token to revoke even though GitHub may have issued one. A crash can also
 prevent revocation. Such cases require investigation and remain blocked; never

@@ -461,7 +461,7 @@ class RunnerIntegrationTests(unittest.TestCase):
             def operation(snapshot, github):
                 calls.append(snapshot['run_id'])
                 return True
-            return operation, lambda *_: None, lambda *_: None
+            return operation, lambda *_: None, lambda *_: None, lambda *_: None
         with tempfile.TemporaryDirectory() as temp:
             settings['preflight']['reader'] = {
                 'app_id': 24, 'installation_id': 21,

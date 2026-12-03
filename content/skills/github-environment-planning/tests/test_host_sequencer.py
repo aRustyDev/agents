@@ -25,7 +25,8 @@ class HostSequencerTests(unittest.TestCase):
     def host(self, verifier=None, fence=None, authorization=fake_authorization):
         f = self.fixture
         return app_host.WebhookHost(f.config, f.secret, f.store, lambda: f.github,
-                                    verifier, fence, authorization, self.seq)
+                                    verifier, fence, authorization, self.seq,
+                                    token_authority=test_app_host.fake_token_authority)
 
     def test_both_verifications_and_callback_hold_cooperating_sequencer(self):
         f = self.fixture
@@ -216,7 +217,7 @@ class HostSequencerTests(unittest.TestCase):
                     'policy_app_id': 22, 'release_app_id': 23, 'release_installation_id': 20,
                     'permissions': {'deployments': 'write', 'actions': 'read', 'actions_variables': 'read'},
                     'cooperating_sequencer': {'database_path': self.path}}
-        control = lambda cfg: (lambda *_: True, lambda *_: None, lambda *_: None)
+        control = lambda cfg: (lambda *_: True, lambda *_: None, lambda *_: None, lambda *_: None)
         host = host_runner.build_host(settings, b'secret', '/private/tmp/test-only-key', f.db, control)
         self.assertIsInstance(host.cooperating_sequencer, writer_sequencer.WriterSequencer)
         self.assertEqual(host.cooperating_sequencer.path, self.path)

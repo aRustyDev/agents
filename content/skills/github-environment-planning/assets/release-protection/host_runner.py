@@ -141,17 +141,18 @@ def build_host(settings, secret, private_key_path, database_path, controls):
         except (TypeError, ValueError, KeyError, OSError, oidc_validator.OIDCDenied) as exc:
             raise app_host.HostError('Invalid preflight configuration') from exc
     try:
-        operation, fence, authorization_fence = controls(config, evidence) if evidence is not None else controls(config)
+        operation, fence, authorization_fence, token_authority = (
+            controls(config, evidence) if evidence is not None else controls(config))
     except (TypeError, ValueError) as exc:
-        raise app_host.HostError('Qualified verifier and both fences are required') from exc
-    if not all(callable(value) for value in (operation, fence, authorization_fence)):
-        raise app_host.HostError('Qualified verifier and both fences are required')
+        raise app_host.HostError('Qualified verifier, fences and token authority are required') from exc
+    if not all(callable(value) for value in (operation, fence, authorization_fence, token_authority)):
+        raise app_host.HostError('Qualified verifier, fences and token authority are required')
     if evidence is not None:
         operator_operation = operation
         def operation(snapshot, github):
             return evidence.matches(snapshot) and operator_operation(snapshot, github) is True
     host = app_host.WebhookHost(config, secret, app_host.Store(database_path), factory, operation, fence,
-                                authorization_fence, sequencer)
+                                authorization_fence, sequencer, token_authority=token_authority)
     return preflight_evidence.PreflightIngress(host, evidence) if evidence is not None else host
 
 

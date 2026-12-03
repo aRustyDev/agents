@@ -167,6 +167,20 @@ def installation_token_lease(client, *, revoke_on_success=True):
             revoke()
 
 
+class _AuthorityClient:
+    """Check the independently held lifecycle reservation at each POST."""
+    def __init__(self, client, authority, target):
+        self._client, self._authority, self._target = client, authority, target
+
+    def __getattr__(self, name):
+        return getattr(self._client, name)
+
+    def post(self, path, body):
+        if self._authority.confirm(self._target) is not True:
+            raise HostError('Token authority lost before callback')
+        return self._client.post(path, body)
+
+
 def validate_installation_permissions(permissions):
     """Validate reviewed repository-scoped App permission configuration."""
     if not isinstance(permissions, dict) or permissions.get("deployments") != "write":
@@ -516,7 +530,7 @@ class Store:
 
 class WebhookHost:
     def __init__(self, config, webhook_secret, store, client_factory, operation_verifier=None, fence=None,
-                 authorization_fence=None, cooperating_sequencer=None):
+                 authorization_fence=None, cooperating_sequencer=None, *, token_authority=None):
         policy._valid_config(config)
         if not isinstance(webhook_secret, bytes) or not webhook_secret:
             raise HostError("Missing webhook secret")
@@ -527,6 +541,7 @@ class WebhookHost:
         self.operation_verifier = operation_verifier
         self.fence = fence
         self.authorization_fence = authorization_fence
+        self.token_authority = token_authority
         if cooperating_sequencer is not None and not isinstance(cooperating_sequencer, writer_sequencer.WriterSequencer):
             raise HostError('Invalid cooperating sequencer')
         self.cooperating_sequencer = cooperating_sequencer
@@ -574,14 +589,36 @@ class WebhookHost:
             return False
         delivery, raw, signature, event = item
         try:
-            if not all(callable(value) for value in (self.operation_verifier, self.fence, self.authorization_fence)):
-                raise HostError("Qualified operation verifier and both independent fences are required")
+            if not all(callable(value) for value in (self.operation_verifier, self.fence,
+                                                     self.authorization_fence, self.token_authority)):
+                raise HostError("Qualified operation verifier, fences and token authority are required")
             def authorize_and_callback():
-                client = self.client_factory()
-                with installation_token_lease(client):
-                    return policy.approve(self.config, raw, signature, event, self.secret, client,
-                                          self.operation_verifier, self.store.callback_lock, self.fence,
-                                          self.authorization_fence)
+                # The authority must reserve this immutable operation target
+                # durably before token issuance and retain its barrier until an
+                # independent settlement establishes token/request drainage.
+                parsed = policy._parse_request(self.config, raw, signature, event, self.secret)
+                target = (self.config.repository_id, self.config.installation_id,
+                          self.config.environment_id, parsed['run_id'], delivery,
+                          hashlib.sha256(raw).hexdigest())
+                state = {'error': False}
+                # Record body errors even if a defective external __exit__
+                # suppresses them; never report a suppressed failure as success.
+                with self.token_authority(target) as authority, policy._record_errors(state):
+                    if authority.confirm(target) is not True:
+                        raise HostError('Token authority unavailable')
+                    client = self.client_factory()
+                    with installation_token_lease(client):
+                        if authority.confirm(target) is not True:
+                            raise HostError('Token authority lost after issuance')
+                        guarded_client = _AuthorityClient(client, authority, target)
+                        result = policy.approve(self.config, raw, signature, event, self.secret, guarded_client,
+                                                self.operation_verifier, self.store.callback_lock, self.fence,
+                                                self.authorization_fence)
+                    if authority.confirm(target) is not True:
+                        raise HostError('Token authority lost after revocation')
+                if state['error']:
+                    raise HostError('Token authority suppressed a failure')
+                return result
             if self.cooperating_sequencer is None:
                 authorize_and_callback()
             else:

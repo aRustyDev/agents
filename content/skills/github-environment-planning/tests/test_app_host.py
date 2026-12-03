@@ -25,6 +25,11 @@ import policy
 from test_release_protection import GitHubFixture, FakeAdmission, fake_authorization
 
 
+def fake_token_authority(target):
+    # Synthetic control only; no durable reservation or writer exclusion.
+    return contextlib.nullcontext(SimpleNamespace(confirm=lambda observed: observed == target))
+
+
 class AppHostTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -57,10 +62,10 @@ class AppHostTests(unittest.TestCase):
 
     def host(self, verifier=None, fence=None):
         return app_host.WebhookHost(self.config, self.secret, self.store, lambda: self.github, verifier, fence,
-                                    fake_authorization)
+                                    fake_authorization, token_authority=fake_token_authority)
 
     def state(self):
-        with sqlite3.connect(self.db) as db:
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
             return db.execute('SELECT status FROM deliveries').fetchall()
 
     def test_webhook_rejects_invalid_tls_signature_and_oversize_before_enqueue(self):
@@ -481,15 +486,19 @@ with app_host.installation_token_lease(FakeIssuedToken()):
         with self.assertRaises(app_host.HostError):
             host_runner.build_host(settings, self.secret, 'key', runner_db,
                                    lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(), None))
+        with self.assertRaises(app_host.HostError):
+            host_runner.build_host(settings, self.secret, 'key', runner_db,
+                                   lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(),
+                                                fake_authorization))
         host = host_runner.build_host(settings, self.secret, 'key', runner_db,
                                       lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(),
-                                                   fake_authorization))
+                                                   fake_authorization, fake_token_authority))
         self.assertIsInstance(host, app_host.WebhookHost)
         settings['release_app_id'] = settings['policy_app_id']
         with self.assertRaises(app_host.HostError):
             host_runner.build_host(settings, self.secret, 'key', runner_db,
                                    lambda cfg: (lambda *_: True, lambda *_: contextlib.nullcontext(),
-                                                fake_authorization))
+                                                fake_authorization, fake_token_authority))
 
     def test_runner_reports_worker_failure(self):
         config = Path(self.temp.name) / 'config.json'

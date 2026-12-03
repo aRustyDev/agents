@@ -12,7 +12,9 @@ The host must receive the untouched webhook bytes and the GitHub event and
 `X-Hub-Signature-256` headers over HTTPS. Call `approve(config, raw_body,
 signature, event, secret, github, verify_operation, lock, fence,
 authorization_fence)` with a secret read
-from the host's protected configuration, never a request parameter. The core
+from the host's protected configuration, never a request parameter. This
+lower-level function does not acquire the host's mandatory token-lifecycle
+authority; calling it alone cannot qualify a release. The core
 checks HMAC before parsing, pins the configured repository and installation,
 accepts only a `requested` event for the configured environment and protected
 default ref, and validates the callback URL against the configured HTTPS API
@@ -77,6 +79,13 @@ only while that independently enforced control applies. A Boolean assertion,
 local lock, or fake is not a qualified control; the external mechanism must
 constrain every relevant writer and preserve uncertainty through reconciliation.
 The core ships no production authorization-change control.
+
+The host additionally requires an independently protected repository-wide
+token-lifecycle authority, acquired before issuing the policy App token and
+retained through revocation and independently verified recovery. See
+[HOST.md](HOST.md) for its binding, uncertainty and drainage contract. The
+repository supplies no qualified implementation; the interface and local
+sequencer do not exclude direct GitHub writers or qualify an admission fence.
 
 Opt-in, branch and PR state, release evidence, and
 protections can change after the final read. A host-local lock cannot constrain
