@@ -1,0 +1,21 @@
+{
+  "stats": [
+    {
+      "artifacts": 0,
+      "bundle": "/docs/refs",
+      "concept_pairs": 1,
+      "concepts": 2,
+      "density": 0.5,
+      "edge_counts": {
+        "attester": 0,
+        "body": 1,
+        "computation": 0,
+        "executor": 0,
+        "source": 0
+      },
+      "isolated": 0,
+      "max_backlinks": 1,
+      "orphans": 1
+    }
+  ]
+}

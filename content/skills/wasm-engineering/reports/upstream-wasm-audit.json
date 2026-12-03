@@ -1,0 +1,33 @@
+{
+  "beyond_two": [],
+  "bundle": "/bundle",
+  "concept_count": 20,
+  "distances": {
+    "concepts/binary-format.md": 1,
+    "concepts/components.md": 1,
+    "concepts/control-flow.md": 1,
+    "concepts/exports.md": 1,
+    "concepts/function.md": 1,
+    "concepts/globals.md": 1,
+    "concepts/host.md": 1,
+    "concepts/imports.md": 1,
+    "concepts/instantiation.md": 1,
+    "concepts/instructions.md": 1,
+    "concepts/linear-memory.md": 1,
+    "concepts/memory-pages.md": 1,
+    "concepts/module.md": 1,
+    "concepts/reference-types.md": 2,
+    "concepts/tables.md": 1,
+    "concepts/text-format.md": 1,
+    "concepts/traps.md": 1,
+    "concepts/validation.md": 1,
+    "concepts/value-types.md": 1,
+    "concepts/wasi.md": 1
+  },
+  "max_distance": 2,
+  "one_hop_count": 19,
+  "one_hop_coverage": 0.95,
+  "passed": true,
+  "reason": null,
+  "unreachable": []
+}

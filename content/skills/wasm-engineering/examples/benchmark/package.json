@@ -1,0 +1,10 @@
+{
+  "name": "wasm-engineering-benchmark",
+  "private": true,
+  "scripts": {
+    "benchmark": "python3 benchmark.py"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

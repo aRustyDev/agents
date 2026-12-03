@@ -1,0 +1,42 @@
+{
+  "backlinks": [
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 11,
+      "location": "92935ef1-0938-4ca3-9f4a-6ca72d34e59c:11",
+      "raw": "../wasm/binary.md",
+      "source": "cloudflare/host.md",
+      "target": "wasm/binary.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 12,
+      "location": "92935ef1-0938-4ca3-9f4a-6ca72d34e59c:12",
+      "raw": "../wasm/binary.md",
+      "source": "cloudflare/host.md",
+      "target": "wasm/binary.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 3,
+      "location": null,
+      "raw": "binary.md",
+      "source": "wasm/index.md",
+      "target": "wasm/binary.md",
+      "target_kind": "concept"
+    }
+  ],
+  "diagnostics": [
+    {
+      "bundle": "/docs/refs",
+      "message": "missing UUIDv4 id",
+      "path": "wasm/index.md",
+      "rule": "missing_uuid"
+    }
+  ]
+}

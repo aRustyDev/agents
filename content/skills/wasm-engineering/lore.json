@@ -1,0 +1,12 @@
+{
+  "allow_keyless": false,
+  "unknown_identity": "deny",
+  "roles": {"wasm-reader": {}},
+  "docsets": {
+    "references": {
+      "paths": ["/docs/refs"],
+      "access": {"allow": {"wasm-reader": "ro"}}
+    }
+  },
+  "identities": []
+}
