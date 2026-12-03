@@ -72,6 +72,7 @@ class SuiteTests(unittest.TestCase):
         data = json.loads(result.integration_bytes)
         self.assertEqual(data['observation_digest'], 'sha256:' + digest(result.observation_bytes))
         self.assertEqual(data['cases'], [dict(name=case.name, result='success', executed_version='42',
+                                               request_sha256=case.request_sha256,
                                                response_sha256=case.response_sha256) for case in CASES])
         self.assertNotIn(b'health-ok', result.integration_bytes)
         value = sample()
@@ -82,10 +83,22 @@ class SuiteTests(unittest.TestCase):
         pins = target_history.Pins('sha256:' + digest(raw), value['repository_id'], value['pull_request'],
             value['mode'], value['source_sha'], value['stage_workflow_id'], value['stage_run_id'],
             value['stage_attempt'], value['stage_job_id'], value['stage_check_run_id'], value['target'],
-            '42', 'alias-42', 'config-42', DIGEST, tuple(c.name for c in CASES))
+            '42', 'alias-42', 'config-42', DIGEST,
+            tuple((c.name, c.request_sha256, c.response_sha256) for c in CASES))
         record = target_history.HistoryRecord(b'', result.observation_bytes, result.integration_bytes)
         self.assertEqual(target_history._validate(raw, record, pins)['receipt_digest'], 'sha256:' + digest(raw))
         self.assertEqual(len(self.client.calls), 2, 'history serialization must not invoke again')
+
+    def test_changed_reviewed_request_changes_retained_suite_evidence(self):
+        original = self.observe()
+        changed_payload = b'other-nonsecret-health-request'
+        changed_cases = (suite.Case(CASES[0].name, changed_payload, digest(changed_payload),
+                                    CASES[0].response_sha256), CASES[1])
+        changed = suite.observe_suite(POLICY, FakeLambda(), changed_cases,
+                                      verify_configuration=lambda *_: True)
+        self.assertNotEqual(original.integration_bytes, changed.integration_bytes)
+        self.assertEqual(json.loads(changed.integration_bytes)['cases'][0]['request_sha256'],
+                         digest(changed_payload))
 
     def test_invalid_case_pins_and_order_deny_before_any_aws_call(self):
         invalid = [(), list(CASES), CASES[::-1], (CASES[0], CASES[0]),

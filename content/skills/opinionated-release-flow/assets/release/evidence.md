@@ -224,7 +224,10 @@ control their sensitive state and any traceback-local collection.
 `lambda_integration.py` connects that observer to a bounded, ordered suite of
 real synchronous invocations through a host-supplied AWS client. Each reviewed
 case pins its exact nonsecret request bytes and request digest, as well as the
-expected digest of a nonsecret response. Every successful invocation must report the
+expected digest of a nonsecret response. The v2 integration record includes both
+digests, and `target_history.py` requires independently configured exact
+`(name, request_sha256, response_sha256)` pins for every ordered case. It rejects
+v1 or name-only evidence; a fresh v2 run and signature are required. Every successful invocation must report the
 pinned executed version. One execution produces both the observer's
 `IntegrationResult` and the canonical named-case bytes expected by
 `target_history.py`; it does not rerun the suite or emit request or response
@@ -234,7 +237,7 @@ target configuration and executed workflow graph, exclude unauthorized
 writers, and sign and durably retain the history. The adapter's elapsed-time
 checks cannot interrupt an already-blocked SDK request. It does not establish
 the source revision, independent custody, admission or #868 qualification.
-Response digests must not be used for secret or low-entropy sensitive values.
+Request or response digests must not be used for secret or low-entropy sensitive values.
 Caller-owned clients, callbacks and cases can remain in traceback frames; a
 separate exception active in the caller can also become ambient context.
 

@@ -4,8 +4,8 @@ The supplied AWS client, network timeouts, fixture ownership, test definitions,
 response pins and configuration verifier are host trust boundaries. This does
 not authenticate the client, exclude other writers, establish the executed
 workflow graph, sign evidence, or provide durable anti-rollback history. The
-response hashes are retained: use only reviewed, nonsecret test requests and
-responses. Caller-owned clients, callbacks, and case objects can remain
+request and response hashes are retained: use only reviewed, nonsecret test
+requests and responses. Caller-owned clients, callbacks, and case objects can remain
 reachable from traceback frames.
 No release App key is needed.
 """
@@ -68,8 +68,8 @@ def observe_suite(policy, client, cases, *, verify_configuration):
 
     Return the observed target and canonical history-schema bytes from those
     same calls. A response must be a reviewed nonsecret byte sequence whose
-    SHA-256 is pinned in the case; the adapter emits its digest, never payloads
-    or responses. A suite timeout is checked between operations, but cannot
+    SHA-256 is pinned in the case; the adapter emits both request and response
+    digests, never payloads or responses. A suite timeout is checked between operations, but cannot
     interrupt an already-blocked SDK request: configure bounded SDK connect and
     read timeouts and retries independently. Results alone do not authenticate
     source provenance, suite honesty, witness custody or historical retention.
@@ -110,7 +110,8 @@ def observe_suite(policy, client, cases, *, verify_configuration):
                         digest.update(chunk)
                     _require(digest.hexdigest() == case.response_sha256)
                     results.append({'name': case.name, 'result': 'success',
-                                    'executed_version': version, 'response_sha256': digest.hexdigest()})
+                                    'executed_version': version, 'request_sha256': case.request_sha256,
+                                    'response_sha256': digest.hexdigest()})
                 finally:
                     if callable(getattr(stream, 'close', None)):
                         stream.close()
@@ -122,7 +123,7 @@ def observe_suite(policy, client, cases, *, verify_configuration):
         _require(time.monotonic() < deadline and len(results) == len(cases)
                  and observed.invocation_count == len(cases))
         observation = target_history.observation_bytes(policy, observed)
-        suite = json.dumps({'schema': 'repo-init.target-integration.v1',
+        suite = json.dumps({'schema': 'repo-init.target-integration.v2',
                             'observation_digest': 'sha256:' + hashlib.sha256(observation).hexdigest(),
                             'cases': results}, sort_keys=True, separators=(',', ':'),
                            ensure_ascii=True, allow_nan=False).encode('ascii')

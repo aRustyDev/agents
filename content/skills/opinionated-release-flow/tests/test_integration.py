@@ -371,9 +371,10 @@ class IntegratedFixture(unittest.TestCase):
                 2, 'config-' + version, None)
             target_bytes = target_history.observation_bytes(target_policy, observation)
             target_digest = 'sha256:' + hashlib.sha256(target_bytes).hexdigest()
-            suite = witness._canonical({'schema': 'repo-init.target-integration.v1',
+            suite = witness._canonical({'schema': 'repo-init.target-integration.v2',
                 'observation_digest': target_digest,
                 'cases': [{'name': name, 'result': 'success', 'executed_version': version,
+                           'request_sha256': hashlib.sha256((name + '-request').encode()).hexdigest(),
                            'response_sha256': hashlib.sha256(name.encode()).hexdigest()}
                           for name in ('health', 'identity')]})
             item['target_observation_digest'] = target_digest
@@ -386,7 +387,9 @@ class IntegratedFixture(unittest.TestCase):
             tp = target_history.Pins(raw_digest, 100, 23, mode, item['source_sha'],
                 item['stage_workflow_id'], item['stage_run_id'], item['stage_attempt'],
                 item['stage_job_id'], item['stage_check_run_id'], TARGET, version,
-                'alias-' + version, 'config-' + version, item['bundle_sha256'], ('health', 'identity'))
+                'alias-' + version, 'config-' + version, item['bundle_sha256'],
+                tuple((name, hashlib.sha256((name + '-request').encode()).hexdigest(),
+                       hashlib.sha256(name.encode()).hexdigest()) for name in ('health', 'identity')))
             target_envelope = target_history.sign_record(raw, target_bytes, suite, tp, self.signer,
                 verify_observation=lambda *_: True, verify_integration=lambda *_: True)
             target_pins.append(tp)

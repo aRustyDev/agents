@@ -22,7 +22,12 @@ class HistoryDenied(ValueError):
 
 @dataclass(frozen=True)
 class Pins:
-    """Independently configured exact receipt and target/suite identity."""
+    """Independently configured exact receipt and target/suite identity.
+
+    ``expected_tests`` contains ordered ``(name, request SHA-256, response
+    SHA-256)`` tuples for independently reviewed, nonsecret cases. These pins
+    must not be taken from the receipt or retained integration evidence.
+    """
     receipt_digest: str
     repository_id: int
     pull_request: int
@@ -110,8 +115,13 @@ def _validate_pins(pins):
              and type(pins.configuration_revision) is str and _REV.fullmatch(pins.configuration_revision)
              and type(pins.bundle_sha256) is str and _HEX.fullmatch(pins.bundle_sha256)
              and type(pins.expected_tests) is tuple and 0 < len(pins.expected_tests) <= 100
-             and all(type(name) is str and _NAME.fullmatch(name) for name in pins.expected_tests)
-             and tuple(sorted(set(pins.expected_tests))) == pins.expected_tests)
+             and all(type(test) is tuple and len(test) == 3
+                     and type(test[0]) is str and _NAME.fullmatch(test[0])
+                     and type(test[1]) is str and _HEX.fullmatch(test[1])
+                     and type(test[2]) is str and _HEX.fullmatch(test[2])
+                     for test in pins.expected_tests))
+    names = tuple(test[0] for test in pins.expected_tests)
+    _require(names == tuple(sorted(set(names))))
 
 
 def observation_bytes(policy, observation):
@@ -174,16 +184,17 @@ def _validate(raw_receipt, record, pins):
         observation['function_arn'], alias, pins.target_version, pins.bundle_sha256))
     suite = _parse(record.integration)
     _require(set(suite) == {'schema', 'observation_digest', 'cases'}
-             and suite['schema'] == 'repo-init.target-integration.v1'
+             and suite['schema'] == 'repo-init.target-integration.v2'
              and suite['observation_digest'] == _hash(record.observation)
              and type(suite['cases']) is list and len(suite['cases']) == len(pins.expected_tests)
              and observation['invocation_count'] == len(suite['cases']))
-    for case, name in zip(suite['cases'], pins.expected_tests):
-        _require(type(case) is dict and set(case) == {'name', 'result', 'executed_version', 'response_sha256'}
+    for case, (name, request_digest, response_digest) in zip(suite['cases'], pins.expected_tests):
+        _require(type(case) is dict and set(case) == {'name', 'result', 'executed_version', 'request_sha256', 'response_sha256'}
                  and case['name'] == name and case['result'] == 'success'
                  and case['executed_version'] == pins.target_version
-                 and type(case['response_sha256']) is str and _HEX.fullmatch(case['response_sha256']))
-    return {'schema': 'repo-init.target-history.v1', 'pins': asdict(pins),
+                 and type(case['request_sha256']) is str and case['request_sha256'] == request_digest
+                 and type(case['response_sha256']) is str and case['response_sha256'] == response_digest)
+    return {'schema': 'repo-init.target-history.v2', 'pins': asdict(pins),
             'receipt_digest': _hash(raw_receipt), 'observation_digest': _hash(record.observation),
             'integration_digest': _hash(record.integration)}
 
@@ -221,7 +232,10 @@ class HistoryVerifier:
     Separate provenance must bind source SHA to the observed ZIP digest.
     The evidence contract requires exactly one version-confirmed invocation
     per pinned named case. A separate trusted suite adapter must capture the
-    case names and response digests; `IntegrationResult` alone cannot do so.
+    case names and request/response digests; `IntegrationResult` alone cannot
+    do so. The host independently pins every named case's request and expected
+    response digest. The v2 schema rejects v1/name-only evidence: fresh v2
+    evidence and signatures are required, not a rewrite of a signed v1 record.
     """
     def __init__(self, pins, public_key, *, key_sha256, load_record, verify_history,
                  openssl='/usr/bin/openssl'):
