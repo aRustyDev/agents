@@ -4,6 +4,7 @@ import contextlib
 import copy
 from dataclasses import asdict, replace
 import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -27,6 +28,7 @@ import operation_stage_adapter
 import release_pair
 import github_publisher as publisher
 import lambda_target
+import lambda_integration
 import target_history
 import producer_history
 import producer_provenance
@@ -48,9 +50,11 @@ STABLE_ASSETS = {'stable.tar': b'synthetic stable asset'}
 
 
 class FakeLambda:
-    def __init__(self, version, digest, extra_config=None):
+    def __init__(self, version, digest, extra_config=None, invoke_override=None):
         self.version, self.digest = version, digest
         self.extra_config = extra_config or {}
+        self.invoke_override = invoke_override or {}
+        self.invocations = []
 
     def get_alias(self, **kwargs):
         assert kwargs == {'FunctionName': ARN, 'Name': 'stage'}
@@ -69,6 +73,15 @@ class FakeLambda:
                 'VpcConfig': {'SubnetIds': [], 'SecurityGroupIds': []}}
         config.update(self.extra_config)
         return config
+
+    def invoke(self, **kwargs):
+        assert kwargs['FunctionName'] == TARGET and kwargs['InvocationType'] == 'RequestResponse'
+        payload = kwargs['Payload']
+        assert payload in (b'health-request', b'identity-request')
+        self.invocations.append(kwargs)
+        version, response = self.invoke_override.get(
+            payload, (self.version, payload.removesuffix(b'-request')))
+        return {'StatusCode': 200, 'ExecutedVersion': version, 'Payload': io.BytesIO(response)}
 
 
 class IntegratedFixture(unittest.TestCase):
@@ -358,6 +371,11 @@ class IntegratedFixture(unittest.TestCase):
                               squash_producer_workflow=workflow)
         producer_pins, producer_records = [], {}
         target_pins, target_records = [], {}
+        cases = tuple(lambda_integration.Case(name, payload, hashlib.sha256(payload).hexdigest(),
+                                             hashlib.sha256(response).hexdigest())
+                      for name, payload, response in (
+                          ('health', b'health-request', b'health'),
+                          ('identity', b'identity-request', b'identity')))
         for mode, initial in (('candidate', self.candidate), ('squash', self.squash)):
             item = receipt.parse_receipt(initial)
             item['producer_workflow'] = workflow
@@ -366,17 +384,16 @@ class IntegratedFixture(unittest.TestCase):
             item['producer_run_sha'] = 'b' * 40 if mode == 'candidate' else '9' * 40
             version = item['target_version']
             target_policy = lambda_target.TargetPolicy(ARN, 'stage', version, item['bundle_sha256'])
-            observation = lambda_target.TargetObservation(
-                ARN, TARGET, 'alias-' + version, version, item['bundle_sha256'],
-                2, 'config-' + version, None)
-            target_bytes = target_history.observation_bytes(target_policy, observation)
+            client = FakeLambda(version, item['bundle_sha256'])
+            approved = client.get_function_configuration(FunctionName=ARN, Qualifier=version)
+            result = lambda_integration.observe_suite(
+                target_policy, client, cases,
+                verify_configuration=lambda policy, config: policy == target_policy and config == approved)
+            self.assertEqual(client.invocations, [
+                {'FunctionName': TARGET, 'InvocationType': 'RequestResponse', 'Payload': case.payload}
+                for case in cases])
+            target_bytes, suite = result.observation_bytes, result.integration_bytes
             target_digest = 'sha256:' + hashlib.sha256(target_bytes).hexdigest()
-            suite = witness._canonical({'schema': 'repo-init.target-integration.v2',
-                'observation_digest': target_digest,
-                'cases': [{'name': name, 'result': 'success', 'executed_version': version,
-                           'request_sha256': hashlib.sha256((name + '-request').encode()).hexdigest(),
-                           'response_sha256': hashlib.sha256(name.encode()).hexdigest()}
-                          for name in ('health', 'identity')]})
             item['target_observation_digest'] = target_digest
             item['integration_evidence_digest'] = 'sha256:' + hashlib.sha256(suite).hexdigest()
             raw = receipt.encode_receipt(item)
@@ -387,9 +404,8 @@ class IntegratedFixture(unittest.TestCase):
             tp = target_history.Pins(raw_digest, 100, 23, mode, item['source_sha'],
                 item['stage_workflow_id'], item['stage_run_id'], item['stage_attempt'],
                 item['stage_job_id'], item['stage_check_run_id'], TARGET, version,
-                'alias-' + version, 'config-' + version, item['bundle_sha256'],
-                tuple((name, hashlib.sha256((name + '-request').encode()).hexdigest(),
-                       hashlib.sha256(name.encode()).hexdigest()) for name in ('health', 'identity')))
+                'fixture-revision-' + version, 'fixture-config-' + version, item['bundle_sha256'],
+                tuple((case.name, case.request_sha256, case.response_sha256) for case in cases))
             target_envelope = target_history.sign_record(raw, target_bytes, suite, tp, self.signer,
                 verify_observation=lambda *_: True, verify_integration=lambda *_: True)
             target_pins.append(tp)
@@ -467,6 +483,27 @@ class IntegratedFixture(unittest.TestCase):
             self.assertEqual(self.api.writes, [])
             self.assertEqual(self.tag_witness.values, {})
             self.assertEqual(self.release_witness.values, {})
+
+        # A failed squash suite cannot yield a trusted S history record. Model
+        # that missing record at the publisher boundary; authorities remain fake.
+        squash_digest = target_pins[1].receipt_digest
+        saved_squash_history = target_records[squash_digest]
+        squash = receipt.parse_receipt(self.squash)
+        squash_policy = lambda_target.TargetPolicy(ARN, 'stage', squash['target_version'], squash['bundle_sha256'])
+        for override in ({b'health-request': ('999', b'health')},
+                         {b'health-request': (squash['target_version'], b'wrong-response')}):
+            with self.subTest(override=override):
+                client = FakeLambda(squash['target_version'], squash['bundle_sha256'], invoke_override=override)
+                approved = client.get_function_configuration(FunctionName=ARN, Qualifier=squash['target_version'])
+                with self.assertRaises(lambda_integration.IntegrationDenied):
+                    lambda_integration.observe_suite(
+                        squash_policy, client, cases,
+                        verify_configuration=lambda policy, config: policy == squash_policy and config == approved)
+                del target_records[squash_digest]
+                with self.assertRaises(publisher.PublishError):
+                    self.publish()
+                assert_no_writes()
+                target_records[squash_digest] = saved_squash_history
 
         h, s = (p.receipt_digest for p in target_pins)
         original_target = target_records[h]
