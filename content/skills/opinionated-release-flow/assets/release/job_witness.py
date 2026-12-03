@@ -174,19 +174,25 @@ def _verify_attempt(observation, expected):
 class JobWitness:
     """Host-side challenge/issuance; all constructor dependencies are trusted.
 
-    nonce_store.reserve(nonce, binding, expires_at) and consume(nonce, binding,
-    now) must be atomic, durable and return literal True only for a new valid
-    reservation/first valid consumption. A nonce must never be reserved again,
+    nonce_store.reserve(nonce, binding, expires_at), consume(nonce, binding,
+    now) and check_consumed(nonce, binding, now) must be independently
+    protected, atomic, durable and return literal True only for the exact new
+    reservation, first valid consumption, or unexpired consumed binding,
+    respectively. A nonce must never be reserved again,
     including after consumption. Any uncertain result denies signing.
     A consumed nonce stays consumed even if signing fails. No store is included.
     validator_factory(audience) must return a configured GitHubOIDCValidator;
-    job_lookup(expected) must fetch exact run-attempt metadata and every job
-    page independently on each request and return an AttemptObservation.
+    job_lookup(expected) must independently establish that the exact attempt
+    is latest, fetch its run metadata and every job page on each request, and
+    return an AttemptObservation. Observations are sampled, not an atomic fence.
+    The signer must keep signature bytes private until all host checks pass;
+    withholding this function's return cannot retract an earlier disclosure.
     """
     def __init__(self, expected, nonce_store, validator_factory, job_lookup, signer,
                  *, clock=_clock, nonce_factory=secrets.token_hex, ttl=120):
         if (not isinstance(expected, ExpectedJob) or not callable(getattr(nonce_store, 'reserve', None))
-                or not callable(getattr(nonce_store, 'consume', None)) or not callable(validator_factory)
+                or not callable(getattr(nonce_store, 'consume', None))
+                or not callable(getattr(nonce_store, 'check_consumed', None)) or not callable(validator_factory)
                 or not callable(job_lookup) or not callable(signer) or not callable(clock)
                 or not callable(nonce_factory) or type(ttl) is not int or not 1 <= ttl <= 300):
             _deny()
@@ -228,7 +234,12 @@ class JobWitness:
             validator = self.validator_factory(aud)
             if not callable(validator):
                 _deny()
-            claims = validator(token, ISSUER, aud)
+            validated = validator(token, ISSUER, aud)
+            if not isinstance(validated, dict):
+                _deny()
+            # Preserve the validated scalar claims across later host callbacks;
+            # the validator's original dictionary may be aliased elsewhere.
+            claims = dict(validated)
             _claims_match(claims, self.expected, aud, now)
             _verify_attempt(self.job_lookup(self.expected), self.expected)
             # Job pagination may be slow. Recheck the JWT and challenge time
@@ -239,12 +250,36 @@ class JobWitness:
             _claims_match(claims, self.expected, aud, settled_at)
             if self.nonce_store.consume(nonce, binding, settled_at) is not True:
                 _deny()
+            # A consumed challenge is not enough if the job or its token went
+            # stale while the durable write was in flight.
+            _verify_attempt(self.job_lookup(self.expected), self.expected)
+            before_sign = self._now()
+            if before_sign < settled_at:
+                _deny()
+            _claims_match(claims, self.expected, aud, before_sign)
+            if self.nonce_store.check_consumed(nonce, binding, before_sign) is not True:
+                _deny()
+            # A slow consumed-state read cannot attest freshness at a time
+            # later than the timestamp it was asked to check.
+            if self._now() != before_sign:
+                _deny()
             # Consumption precedes signing. An ambiguous signer response requires
             # independent reconciliation; retrying this nonce is forbidden.
             payload = {'type': WITNESS_TYPE, 'version': 1, 'receipt_digest': digest, 'identity': asdict(self.expected),
-                       'nonce': nonce, 'issued_at': settled_at}
+                       'nonce': nonce, 'issued_at': before_sign}
             signature = self.signer(_canonical(payload))
             if not isinstance(signature, bytes) or len(signature) != 64:
+                _deny()
+            # Withhold the envelope if the exact job, token, or consumed
+            # challenge no longer passes after the signer returns.
+            _verify_attempt(self.job_lookup(self.expected), self.expected)
+            finished = self._now()
+            if finished < before_sign:
+                _deny()
+            _claims_match(claims, self.expected, aud, finished)
+            if self.nonce_store.check_consumed(nonce, binding, finished) is not True:
+                _deny()
+            if self._now() != finished:
                 _deny()
             return {'payload': payload, 'signature': base64.b64encode(signature).decode('ascii')}
         except WitnessDenied:

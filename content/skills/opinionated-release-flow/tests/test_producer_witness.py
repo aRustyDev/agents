@@ -264,7 +264,8 @@ class ProducerWitnessTests(unittest.TestCase):
         with self.assertRaises(witness.ProducerWitnessDenied):
             self.service.challenge('sha256:' + '0' * 64)
         with self.assertRaises(witness.ProducerWitnessDenied):
-            witness.ProducerWitness(self.policy, FakeDurableStore(), self.validator, self.lookup,
+            witness.ProducerWitness(self.policy, SimpleNamespace(reserve=lambda *_: True, consume=lambda *_: True),
+                                    self.validator, self.lookup,
                                     self.graph, self.real_signer, openssl=self.openssl)
         with self.assertRaises(witness.ProducerWitnessDenied):
             witness.ProducerWitness(self.policy, self.store, self.validator, self.lookup,

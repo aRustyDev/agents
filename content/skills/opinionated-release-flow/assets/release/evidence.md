@@ -34,7 +34,17 @@ deployed `record-evidence` adapter.
 The host supplies the expected repository, workflow revision, run, attempt,
 job and check-run identity, obtains a one-time challenge, validates the GitHub
 OIDC token for the digest-bound audience, independently reads the complete job
-listing, and consumes the challenge before signing. The verifier independently
+listing, and consumes the challenge before signing. The signer requires a
+durable consumed-state check and samples the job, token and challenge again
+before returning an envelope. These samples are not an atomic fence. Existing
+hosts without `check_consumed` fail closed and must migrate their independently
+qualified nonce store before issuing new witnesses. Their job lookup must also
+independently check the latest attempt; reading only the requested attempt does
+not establish freshness. The supplied integer-clock check denies if a
+consumed-state read crosses a one-second boundary; this conservative freshness
+condition can cause intermittent denial and depends on a trustworthy clock. The
+signer must keep signature bytes private until the host's checks complete;
+withholding the envelope cannot retract an earlier disclosure. The verifier independently
 pins the SHA-256 fingerprint of the Ed25519 public key's SubjectPublicKeyInfo
 DER and the expected job identity, checks the signature against a captured key
 matching that pin, and separately checks that the exact job completed

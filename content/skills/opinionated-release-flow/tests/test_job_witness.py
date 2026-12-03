@@ -49,6 +49,12 @@ class FakeDurableStore:
             self.entries[nonce] = (binding, record[1], 'consumed')
             return True
 
+    def check_consumed(self, nonce, binding, now):
+        with self.lock:
+            record = self.entries.get(nonce)
+            return bool(record and len(record) == 3 and record[0] == binding
+                        and record[2] == 'consumed' and now < record[1])
+
 
 class JobWitnessTests(unittest.TestCase):
     @classmethod
@@ -268,9 +274,12 @@ class JobWitnessTests(unittest.TestCase):
     def test_atomic_consumption_allows_only_one_concurrent_signer(self):
         challenge, token = self.start()
         barrier = threading.Barrier(2, timeout=5)
+        local = threading.local()
         def simultaneous(expected):
             listing = self.listing(expected)
-            barrier.wait()
+            if not getattr(local, 'observed', False):
+                local.observed = True
+                barrier.wait()
             return listing
         self.service.job_lookup = simultaneous
         results = []
@@ -391,6 +400,145 @@ class JobWitnessTests(unittest.TestCase):
                 with self.assertRaises(witness.WitnessDenied):
                     self.service.sign(self.digest, challenge['nonce'], token)
                 self.assertEqual(self.sign_calls, [])
+
+    def test_job_or_attempt_drift_during_signing_withholds_signature(self):
+        for drift in ('job', 'attempt', 'missing-listing'):
+            with self.subTest(drift=drift):
+                self.setUp()
+                challenge, token = self.start()
+                real_signer = self.service.signer
+                def signer(data):
+                    signature = real_signer(data)
+                    if drift == 'job':
+                        self.jobs[0]['status'] = 'completed'
+                        self.jobs[0]['conclusion'] = 'cancelled'
+                    elif drift == 'attempt':
+                        self.run_data['run_attempt'] = 3
+                    else:
+                        self.complete = False
+                    return signature
+                self.service.signer = signer
+                with self.assertRaises(witness.WitnessDenied):
+                    self.service.sign(self.digest, challenge['nonce'], token)
+                self.assertEqual(len(self.sign_calls), 1)
+                self.assertEqual(self.store.entries[challenge['nonce']][2], 'consumed')
+                with self.assertRaises(witness.WitnessDenied):
+                    self.service.sign(self.digest, challenge['nonce'], token)
+                self.assertEqual(len(self.sign_calls), 1)
+
+    def test_expiry_or_rollback_during_signing_withholds_signature(self):
+        for drift in ('jwt-expiry', 'challenge-expiry', 'clock-rollback'):
+            with self.subTest(drift=drift):
+                self.setUp()
+                if drift == 'challenge-expiry':
+                    self.service.ttl = 2
+                challenge, token = self.start()
+                real_signer = self.service.signer
+                def signer(data):
+                    signature = real_signer(data)
+                    self.now = {'jwt-expiry': 110, 'challenge-expiry': 102,
+                                'clock-rollback': 99}[drift]
+                    return signature
+                self.service.signer = signer
+                with self.assertRaises(witness.WitnessDenied):
+                    self.service.sign(self.digest, challenge['nonce'], token)
+                self.assertEqual(len(self.sign_calls), 1)
+                self.assertEqual(self.store.entries[challenge['nonce']][2], 'consumed')
+
+    def test_validator_claim_mutation_cannot_extend_token_lifetime(self):
+        challenge, token = self.start()
+        original_factory, returned = self.service.validator_factory, []
+        def factory(audience):
+            validate = original_factory(audience)
+            def capture(*args):
+                value = validate(*args)
+                returned.append(value)
+                return value
+            return capture
+        self.service.validator_factory = factory
+        real_signer = self.service.signer
+        def signer(data):
+            signature = real_signer(data)
+            returned[0]['exp'] = 200
+            self.now = 110
+            return signature
+        self.service.signer = signer
+        with self.assertRaises(witness.WitnessDenied):
+            self.service.sign(self.digest, challenge['nonce'], token)
+        self.assertEqual(len(self.sign_calls), 1)
+        self.assertEqual(self.store.entries[challenge['nonce']][2], 'consumed')
+
+    def test_lookup_rejects_newer_attempt_even_when_exact_attempt_is_unchanged(self):
+        challenge, token = self.start()
+        latest = [self.expected.run_attempt]
+        def lookup(expected):
+            # A real host must independently query and compare the latest run;
+            # the exact-attempt observation alone cannot prove this condition.
+            if latest[0] != expected.run_attempt:
+                raise RuntimeError('exact attempt is no longer latest')
+            return self.listing(expected)
+        self.service.job_lookup = lookup
+        real_signer = self.service.signer
+        def signer(data):
+            signature = real_signer(data)
+            latest[0] += 1
+            return signature
+        self.service.signer = signer
+        with self.assertRaises(witness.WitnessDenied):
+            self.service.sign(self.digest, challenge['nonce'], token)
+        self.assertEqual(self.run_data['run_attempt'], self.expected.run_attempt)
+        self.assertEqual(len(self.sign_calls), 1)
+        self.assertEqual(self.store.entries[challenge['nonce']][2], 'consumed')
+
+    def test_job_drift_during_consumption_prevents_signing(self):
+        challenge, token = self.start()
+        consume = self.store.consume
+        def consume_and_cancel(*args):
+            result = consume(*args)
+            self.jobs[0].update(status='completed', conclusion='cancelled')
+            return result
+        self.store.consume = consume_and_cancel
+        with self.assertRaises(witness.WitnessDenied):
+            self.service.sign(self.digest, challenge['nonce'], token)
+        self.assertEqual(self.sign_calls, [])
+        self.assertEqual(self.store.entries[challenge['nonce']][2], 'consumed')
+
+    def test_consumed_state_must_remain_valid_before_and_after_signing(self):
+        for failure_at in (1, 2):
+            with self.subTest(check=failure_at):
+                self.setUp()
+                challenge, token = self.start()
+                check, calls = self.store.check_consumed, []
+                def deny_at(*args):
+                    calls.append(None)
+                    return False if len(calls) == failure_at else check(*args)
+                self.store.check_consumed = deny_at
+                with self.assertRaises(witness.WitnessDenied):
+                    self.service.sign(self.digest, challenge['nonce'], token)
+                self.assertEqual(len(self.sign_calls), failure_at - 1)
+                self.assertEqual(self.store.entries[challenge['nonce']][2], 'consumed')
+
+    def test_slow_consumed_read_denies_stale_time_before_return(self):
+        for failure_at in (1, 2):
+            with self.subTest(check=failure_at):
+                self.setUp()
+                challenge, token = self.start()
+                check, calls = self.store.check_consumed, []
+                def slow(*args):
+                    calls.append(None)
+                    result = check(*args)
+                    if len(calls) == failure_at:
+                        self.now += 1
+                    return result
+                self.store.check_consumed = slow
+                with self.assertRaises(witness.WitnessDenied):
+                    self.service.sign(self.digest, challenge['nonce'], token)
+                self.assertEqual(len(self.sign_calls), failure_at - 1)
+
+    def test_legacy_nonce_store_without_consumed_read_fails_closed(self):
+        legacy = SimpleNamespace(reserve=lambda *_: True, consume=lambda *_: True)
+        with self.assertRaises(witness.WitnessDenied):
+            witness.JobWitness(self.expected, legacy, self.validator, self.listing, self.signer)
 
 
 if __name__ == '__main__':
