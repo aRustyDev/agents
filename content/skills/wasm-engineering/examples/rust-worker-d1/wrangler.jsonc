@@ -1,0 +1,17 @@
+{
+  "name": "wasm-engineering-rust-worker-d1",
+  "main": "build/index.js",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm run build",
+    "watch_dir": "src"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wasm-engineering-local",
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "remote": false
+    }
+  ]
+}

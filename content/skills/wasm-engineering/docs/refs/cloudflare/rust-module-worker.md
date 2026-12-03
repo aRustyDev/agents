@@ -38,6 +38,9 @@ x-wasm-outbound-links:
 - https://developers.cloudflare.com/workers/wrangler/bundling/
 - https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html
 x-wasm-backlinks:
+- source: cloudflare/compatibility-upgrades.md
+  id: 03585061-c439-4be3-9d5f-732d60b89a98
+  line: 4
 - source: cloudflare/index.md
   id: null
   line: 5

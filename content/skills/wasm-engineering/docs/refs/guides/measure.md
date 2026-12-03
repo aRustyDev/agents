@@ -31,13 +31,16 @@ generated:
   at: '2026-12-03T14:22:08+00:00'
 x-wasm-review-state: approved
 x-wasm-needs: []
-x-wasm-word-count: 219
+x-wasm-word-count: 244
 x-wasm-outbound-links:
 - https://developers.cloudflare.com/workers/runtime-apis/performance/
 - https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/
 - https://github.com/WebAssembly/binaryen/releases/tag/version_133
 - https://github.com/bytecodealliance/wasm-tools/releases/tag/v1.264.0
 x-wasm-backlinks:
+- source: cloudflare/hot-path-port.md
+  id: c5413e9a-b9f1-4102-8079-f282e008ad25
+  line: 8
 - source: guides/index.md
   id: null
   line: 4
@@ -58,6 +61,8 @@ Use the same workload and verify the output before comparing JavaScript with Was
 3. Under deployed Workers, `performance.now()` and `Date.now()` advance after I/O, so pure compute timed between calls can appear to take zero. Use local workerd timers or a client monotonic clock for local measurements and Workers CPU profiling for a deployed CPU profile. [^s1]
 
 Run `npm ci` and `npm run benchmark` in `examples/benchmark/` with `wasm-tools` 1.264.0 and Binaryen 133. `benchmark-receipt.json` records the macOS arm64 run on Node.js 26.14.0, Wrangler 4.170.0, and workerd 1.20261129.1 with compatibility date `2026-12-01`. It includes emitted bundle sizes, first-request times, and warm local HTTP throughput. Use these observations for this workload and host configuration. [^s1] [^s3] [^s4]
+
+Use the [Workers hot-path workflow](../cloudflare/hot-path-port.md) to start from a sampled JavaScript profile and assess the end-to-end port, including guest initialization, copies, and the emitted bundle.
 
 [^s1]: [Workers performance and timers](https://developers.cloudflare.com/workers/runtime-apis/performance/)
 [^s2]: [Wasm in JavaScript Workers](https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/)

@@ -3,18 +3,18 @@
     {
       "artifacts": 0,
       "bundle": "/docs/refs",
-      "concept_pairs": 50,
-      "concepts": 261,
-      "density": 0.0007368110816386678,
+      "concept_pairs": 69,
+      "concepts": 270,
+      "density": 0.0009500206526228831,
       "edge_counts": {
         "attester": 0,
-        "body": 50,
+        "body": 69,
         "computation": 0,
         "executor": 0,
         "source": 0
       },
       "isolated": 233,
-      "max_backlinks": 7,
+      "max_backlinks": 8,
       "orphans": 238
     }
   ]

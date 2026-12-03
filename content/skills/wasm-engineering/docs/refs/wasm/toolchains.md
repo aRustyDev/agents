@@ -71,7 +71,7 @@ x-wasm-backlinks:
   line: 18
 - source: wasm/index.md
   id: null
-  line: 4
+  line: 7
 ---
 
 # Choose a secondary WebAssembly toolchain

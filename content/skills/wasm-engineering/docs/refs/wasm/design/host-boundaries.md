@@ -54,7 +54,7 @@ generated:
 x-wasm-review-state: approved
 x-wasm-needs:
 - verification
-x-wasm-word-count: 410
+x-wasm-word-count: 435
 x-wasm-outbound-links:
 - https://webassembly.org/docs/security/
 - https://developers.cloudflare.com/workers/runtime-apis/webassembly/
@@ -67,9 +67,12 @@ x-wasm-outbound-links:
 - https://raw.githubusercontent.com/bytecodealliance/wasmtime/v51.0.0/crates/wasmtime/src/runtime/component/linker.rs
 - https://www.electronjs.org/docs/latest/tutorial/security
 x-wasm-backlinks:
+- source: cloudflare/guest-capabilities.md
+  id: c465ab14-f832-4652-b4db-d79f2a1da6d7
+  line: 6
 - source: cloudflare/index.md
   id: null
-  line: 7
+  line: 13
 - source: guides/glossary.md
   id: 09469505-22c4-4175-953c-259f269aa528
   line: 9
@@ -81,10 +84,10 @@ x-wasm-backlinks:
   line: 25
 - source: wasm/hosts.md
   id: 24a30603-c474-4586-a010-d3c6f5e6b610
-  line: 25
+  line: 26
 - source: wasm/index.md
   id: null
-  line: 6
+  line: 9
 - source: wasm/toolchains.md
   id: 50073bc8-8aba-4ffc-b336-9adddbc9aee0
   line: 16
@@ -101,6 +104,8 @@ A WebAssembly sandbox constrains guest memory and execution. The embedding host 
 - **Standalone embedding:** Select proposal features and host limits explicitly. For example, Wasmtime 51.0.0 exposes store resource limiting, fuel, and epoch deadlines. Verify both the success path and stopping behavior with the configured version and limits. [^s5]
 
 Use [host selection](../hosts.md) when the binary itself targets WASI or a component host. Use [ABI and memory ownership](abi-memory.md) to review the imported interface.
+
+The [Workers guest capability workflow](../../cloudflare/guest-capabilities.md) shows an import allowlist, a bounded input check, and verification of the packaged Wasm and loader against a trusted manifest.
 
 ## Check the workload's surrounding APIs
 

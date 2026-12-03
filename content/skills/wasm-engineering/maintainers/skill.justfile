@@ -10,6 +10,18 @@ check validator:
 workers:
     python3 tools/examples.py workers .cache/receipts
 
+# Verify the ABI, compatibility matrix, and D1 persistence on local workerd.
+workers-p0:
+    python3 tools/worker_scenarios.py all .cache/p0-receipts
+
+# Rehearse a release, check guest policy and provenance, and profile a hot path.
+workers-p1:
+    python3 tools/worker_p1.py all .cache/p1-receipts
+
+# Smoke-test Chromium, Bun, Wasmtime Preview 1, and WIT composition in Wasmtime and Node.
+secondary-hosts:
+    python3 tools/secondary_hosts.py all .cache/secondary-host-receipts
+
 # Diagnose missing imports, WASI imports, and a truncated module.
 diagnose:
     python3 tools/examples.py diagnose .cache/receipts

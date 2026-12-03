@@ -43,6 +43,9 @@ x-wasm-outbound-links:
 - https://developers.cloudflare.com/workers/runtime-apis/webassembly/
 - https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/
 x-wasm-backlinks:
+- source: cloudflare/worker-abi.md
+  id: d2574835-4933-4ebf-87c3-233eb1e7df98
+  line: 13
 - source: guides/index.md
   id: null
   line: 3
