@@ -8,7 +8,11 @@ from urllib.parse import unquote, urlsplit
 
 
 ANCHOR = re.compile(r"<a\s+id=[\"']([a-z0-9-]+)[\"']\s*></a>")
-MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(\s*(?:<([^>]+)>|([^\s)]+))")
+DESTINATION = r"(?:<(?P<angle>[^>\n]+)>|(?P<path>[^\s)]+))"
+MARKDOWN_LINK = re.compile(
+    rf"(?<!!)\[(?P<label>[^\]\n]+)\](?:\(\s*{DESTINATION}|\[(?P<reference>[^\]\n]*)\])"
+)
+MARKDOWN_REFERENCE = re.compile(rf"^[ \t]{{0,3}}\[(?P<label>[^\]\n]+)\]:[ \t]*{DESTINATION}", re.M)
 
 
 def check(condition, message):
@@ -42,8 +46,18 @@ def local_target(index, url):
 
 
 def links(index, text):
-    for angled, bare in MARKDOWN_LINK.findall(text):
-        path, fragment = local_target(index, angled or bare)
+    # A record can use a reference that is defined elsewhere in the full index.
+    references = {}
+    for match in MARKDOWN_REFERENCE.finditer(index.read_text(encoding="utf-8")):
+        label = " ".join(match["label"].casefold().split())
+        references.setdefault(label, match["angle"] or match["path"])
+    for match in MARKDOWN_LINK.finditer(text):
+        destination = match["angle"] or match["path"]
+        if match["reference"] is not None:
+            label = " ".join((match["reference"] or match["label"]).casefold().split())
+            destination = references.get(label)
+            check(destination is not None, f"{index}: missing link definition for {label!r}")
+        path, fragment = local_target(index, destination)
         if path and fragment:
             target = path.read_text(encoding="utf-8")
             ids = set(re.findall(r"\bid=[\"']([^\"']+)[\"']", target))
