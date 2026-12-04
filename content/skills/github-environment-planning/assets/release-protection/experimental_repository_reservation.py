@@ -103,6 +103,9 @@ class ReservationService:
 
     def _state(self):
         revision, events = self._read_events()
+        return revision, events, self._replay_reservation(events)
+
+    def _replay_reservation(self, events):
         reservation = None
         for event in events:
             payload = event['payload']
@@ -112,7 +115,7 @@ class ReservationService:
                     or payload['role_id'] not in self._reservers):
                 raise ReservationError('Invalid journal transition')
             reservation = payload
-        return revision, events, reservation
+        return reservation
 
     def status(self, principal):
         self._authorize(principal, self._readers)
