@@ -7,6 +7,7 @@ import test_shared_fixture_journal as fixture
 import experimental_aws_ingress as gateway
 import fixture_runtime
 import fixture_runtime_ingress as ingress
+import test_shared_fixture_settlement as settlement
 
 API, ACCOUNT, STAGE = 'abcdefghij', '123456789012', 'fixture'
 
@@ -26,7 +27,8 @@ class TestIngress(unittest.TestCase):
         self.runtime = object.__new__(fixture_runtime.FixtureRuntime)
         self.runtime.intake = SimpleNamespace(preflight=lambda *a: self.calls.append(('preflight', a)),
             webhook=lambda *a: self.calls.append(('webhook', a)))
-        self.runtime._journal = SimpleNamespace(status=lambda principal: {'revision': 3, 'reservation': None})
+        self.runtime._journal = SimpleNamespace(_authorize=lambda *args: None, _readers=frozenset({fixture.ROLE}),
+            _genesis=b'genesis', _shared_state=lambda: (3, (), None, None, None, {}, None))
         self.runtime.set_opt_in = lambda *a: self.calls.append(('opt', a))
         self.runtime.reject = lambda *a: self.calls.append(('reject', a))
         self.handler = ingress.RuntimeIngress(gateway.IngressConfig(API, ACCOUNT, STAGE, frozenset({fixture.ROLE})), self.runtime)
@@ -50,7 +52,9 @@ class TestIngress(unittest.TestCase):
 
     def test_private_auth_strict_bodies_and_no_secret_response(self):
         e = event('/v1/status', method='GET')
-        self.assertEqual(json.loads(self.handler.handle(e)['body']), {'held': False, 'revision': 3})
+        status = json.loads(self.handler.handle(e)['body'])
+        self.assertEqual((status['held'], status['revision'], status['unresolved']), (False, 3, False))
+        self.assertEqual(len(status['head']), 64)
         e['requestContext']['identity']['caller'] = 'AROAABCDEFGHIJKLMNOP:other'
         self.assertEqual(self.handler.handle(e)['statusCode'], 503)
         body = gateway._json({'request_id': fixture.OPERATION, 'expected_revision': 3, 'enabled': True})
@@ -90,6 +94,43 @@ class TestIngress(unittest.TestCase):
         self.assertEqual(result['statusCode'], 503)
         self.assertNotIn('secret', result['body'])
         self.assertEqual(len(self.calls), 1)
+
+    def test_settlement_authorization_stale_and_known(self):
+        case = settlement.SettlementTests()
+        case.setUp()
+        scope = case.fixture()
+        self.runtime._journal = case.journal
+        self.runtime.intake._now = lambda: 4
+        self.handler = ingress.RuntimeIngress(gateway.IngressConfig(API, ACCOUNT, STAGE,
+            frozenset({fixture.ROLE, settlement.RECOVERY})), self.runtime)
+        revision, head = case.head(case.journal)
+        body = {'expected_revision': revision, 'expected_head': head, 'operation_id': scope.operation_id,
+                'generation': scope.generation, 'kind': 'park'}
+        e = event('/v1/settle', gateway._json(body))
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        e['requestContext']['identity']['caller'] = settlement.RECOVERY + ':session'
+        body['expected_head'] = '0' * 64
+        e['body'] = gateway._json(body)
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        body['expected_head'] = head
+        e['body'] = gateway._json(body)
+        self.assertEqual(self.handler.handle(e)['statusCode'], 202)
+        self.assertIsNone(case.make_verified()._shared_state()[2])
+
+    def test_unresolved_effect_cannot_settle(self):
+        case = settlement.SettlementTests()
+        case.setUp()
+        scope = case.fixture(revoke=False)
+        self.runtime._journal = case.journal
+        self.runtime.intake._now = lambda: 4
+        self.handler = ingress.RuntimeIngress(gateway.IngressConfig(API, ACCOUNT, STAGE,
+            frozenset({settlement.RECOVERY})), self.runtime)
+        revision, head = case.head(case.journal)
+        e = event('/v1/settle', gateway._json({'expected_revision': revision, 'expected_head': head,
+            'operation_id': scope.operation_id, 'generation': scope.generation, 'kind': 'park'}))
+        e['requestContext']['identity']['caller'] = settlement.RECOVERY + ':session'
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        self.assertIsNotNone(case.make_verified()._shared_state()[2])
 
 
 if __name__ == '__main__':

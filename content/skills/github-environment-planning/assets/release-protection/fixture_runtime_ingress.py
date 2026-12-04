@@ -8,6 +8,7 @@ import re
 import experimental_aws_ingress as gateway
 import experimental_repository_reservation as reservations
 import fixture_runtime
+import inbox_transitions as inbox
 
 
 class RuntimeIngress:
@@ -23,7 +24,7 @@ class RuntimeIngress:
         method, path = event.get('httpMethod'), event.get('path')
         if (type(method) is not str or type(path) is not str or (method, path) not in {
                 ('POST', '/preflight'), ('POST', '/webhook'), ('GET', '/v1/status'),
-                ('POST', '/v1/opt-in'), ('POST', '/v1/reject')}):
+                ('POST', '/v1/opt-in'), ('POST', '/v1/reject'), ('POST', '/v1/settle')}):
             raise gateway.IngressError('Invalid route')
         ctx = event.get('requestContext')
         if (type(ctx) is not dict or event.get('resource') != path or ctx.get('resourcePath') != path
@@ -114,9 +115,13 @@ class RuntimeIngress:
                 principal = self._principal(event)
                 if path == '/v1/status':
                     self._body(event, 1, empty=True)
-                    state = self._runtime._journal.status(principal)
-                    return gateway._response(200, gateway._json({'revision': state['revision'],
-                                                               'held': state['reservation'] is not None}))
+                    journal = self._runtime._journal
+                    journal._authorize(principal, journal._readers)
+                    revision, events, reservation, _, _, _, unresolved = journal._shared_state()
+                    raw = journal._genesis if not events else reservations._json(events[-1]).encode('ascii')
+                    return gateway._response(200, gateway._json({'revision': revision,
+                        'head': hashlib.sha256(raw).hexdigest(), 'held': reservation is not None,
+                        'unresolved': unresolved is not None}))
                 value = self._json_body(event)
                 if path == '/v1/opt-in':
                     if (set(value) != {'request_id', 'expected_revision', 'enabled'}
@@ -126,13 +131,40 @@ class RuntimeIngress:
                         raise gateway.IngressError('Invalid opt-in request')
                     self._runtime.set_opt_in(principal, reservations.ReserveRequest(value['request_id'],
                                                  value['expected_revision']), value['enabled'])
-                else:
+                elif path == '/v1/reject':
                     if (set(value) != {'operation_id', 'delivery_id'}
                             or not reservations._request_id(value['operation_id'])
                             or type(value['delivery_id']) is not str
                             or not re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', value['delivery_id'])):
                         raise gateway.IngressError('Invalid reject request')
                     self._runtime.reject(principal, value['operation_id'], value['delivery_id'])
+                else:
+                    if (set(value) != {'expected_revision', 'expected_head', 'operation_id', 'generation', 'kind'}
+                            or type(value['expected_revision']) is not int or value['expected_revision'] < 1
+                            or type(value['generation']) is not int or value['generation'] < 1
+                            or type(value['expected_head']) is not str
+                            or not re.fullmatch(r'[0-9a-f]{64}', value['expected_head'])
+                            or not reservations._request_id(value['operation_id'])
+                            or value['kind'] not in ('park', 'resolve', 'writer')):
+                        raise gateway.IngressError('Invalid settlement request')
+                    journal = self._runtime._journal
+                    journal._authorize(principal, journal._recovery_roles)
+                    if journal._settlement_verifier is None:
+                        raise gateway.IngressError('Settlement disabled')
+                    _, _, reservation, slot, projection, _, _ = journal._shared_state()
+                    now = self._runtime.intake._now()
+                    if value['kind'] in ('park', 'resolve'):
+                        if slot != 'release' or projection.active is None:
+                            raise gateway.IngressError('No release reservation')
+                        event = inbox.Event(value['kind'], projection.active, now,
+                            reader_settled=value['kind'] == 'park', expected_epoch=projection.epoch)
+                    else:
+                        if slot != 'writer' or reservation is None:
+                            raise gateway.IngressError('No writer reservation')
+                        event = inbox.Event('writer_update', inbox.RunKey(journal.repository_id, 1), now,
+                            expected_authorization_epoch=projection.authorization_epoch)
+                    if journal.settle(principal, **value, event=event) is not True:
+                        raise gateway.IngressError('Settlement unavailable')
             return gateway._response(202, '{"accepted":true}')
         except Exception:
             # Includes ambiguous journal outcomes. No caller-visible secrets or retries.
