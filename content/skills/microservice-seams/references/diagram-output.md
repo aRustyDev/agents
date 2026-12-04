@@ -18,6 +18,21 @@ Resolve the destination **before writing any bundle content**. An explicit outpu
 
 Link from each page to the index and related views with relative URLs. Show stable IDs on relevant nodes, handoffs, or nearby page text. Put explicit matching anchors on the HTML for deep links from the inventory. If a service appears repeatedly in one SVG, give the HTML anchor to its first occurrence only. When serving Markdown as a raw file, the HTML link to the inventory still works and its visible IDs allow lookup. Keep the detailed record in the inventory and show material unknowns in the affected view. If a known contract lacks a confirmed schema or transport detail that matters to the seam, add a visible label or an adjacent note keyed to the interaction ID, for example `int-accepted · payload schema unknown`. A link to the inventory by itself does not convey the gap.
 
+## Publish the v1 manifest
+
+After writing the index, building the operating criteria, and checking the pages, run the [publisher](../scripts/finish_bundle.py). For example, from a workspace with `application.md` alongside `bundle/`:
+
+```sh
+python3 <skill-directory>/scripts/finish_bundle.py bundle \
+  --application-id app-document-search --environment production \
+  --input ../application.md --page deployment.html --page boundaries.html \
+  --page blocks.html --page blueprint-index-document.html
+```
+
+Use the actual application ID and environment. Repeat `--input` for each raw or upstream source and `--page` for each generated page linked from the index, including blueprint and other detail pages. The helper adds `index.md` and publishes the manifest after validating all listed files. Confirm the index links and manifest list agree. In a staged skill, run `python3 <skill-directory>/scripts/validate_bundle.py <bundle>` to check the result.
+
+On an explicit refresh, preflight any existing `bundle.json` as well as the index and pages. If the manifest is present, confirm it validates as a seams bundle for the same application and environment. Treat an invalid or conflicting manifest as a collision. For an in-place v1 refresh, pass `--refresh` to the publisher after updating the pages and index. For an in-place pre-v1 refresh, keep the existing index-and-pages format. Use the fresh v1 workflow when reserving a new destination.
+
 <a id="build-readiness-text-from-the-inventory"></a>
 ## Build operating criteria from the inventory
 
@@ -30,7 +45,7 @@ Use the short display cell of each Healthy and Ready row as its shared text. In 
 | Ready <!-- seam:svc-indexer.ready deployment.html blueprint-index-document.html --> | Poll when `SEARCH_INDEX_WRITE` is usable and the broker subscription and index store are reachable. Pause on loss and resume after recovery. | Design line 11. In-flight behavior is unknown. |
 ```
 
-In each listed page, put a separate span at each visible point of use. Place the health span inside the service's Healthy value or its blueprint progress note. Place the readiness span inside the Ready value or polling rule. Use a wrapping HTML card, table cell or paragraph so the text can grow. Keep the labels, links and independent notes outside their spans.
+In each listed page, put a separate span at each visible point of use. Place the health span in the service's Healthy value or its blueprint progress note. Place the readiness span in the Ready value or polling rule. Use a wrapping container so the text can grow. Keep labels, links, and independent notes outside their spans. Begin a summary with the behavior, such as “Accept uploads when the document store and outbox are usable.” When using inline code for an identifier, put it between words, as in the Ready example. This keeps punctuation with nearby prose when reading the rendered text across inline elements.
 
 ```html
 <p><strong>Healthy</strong> · <span data-seam-field="svc-indexer.healthy"></span></p>
@@ -47,9 +62,28 @@ To add Healthy to an existing Ready-bound bundle, annotate its Healthy row, wrap
 
 Title the view “Projected <environment> deployment.” Use the Deployment reference when placements are known or projected. Show deployable artifacts or runtimes, their service ownership, environment and placement zones, managed dependencies, ingress and egress, and runtime links with relevant protocol, transport, port, or TLS termination labels. Include replicas or regions where material and known. When placement is unknown, keep the deployment page and show intended units or constraints with explicit unknown placement, following Architecture layout for the logical arrangement.
 
-For **every proposed service**, place a compact, visible **Healthy / Ready** pair on or beside its deployment node. A keyed HTML table immediately below the diagram works for dense views. Show the progress signal and admission behavior in plain language and link to the service record in the inventory. Match the template’s short criteria and reuse the service anchor for the link back. For example, an indexer can report “Healthy — loop heartbeat advances” and “Ready — poll after the write credential, subscription, and index store are available.” Label an unknown criterion and its missing evidence directly on the page. Use the selected environment’s facts or explicitly proposed checks.
-
 Consult a pattern only when it changes what the view depicts. For ingress routing, see [API Gateway](https://microservices.io/patterns/apigateway.html). For endpoint lookup or registration, see [client-side discovery](https://microservices.io/patterns/client-side-discovery.html), [server-side discovery](https://microservices.io/patterns/server-side-discovery.html), or [self-registration](https://microservices.io/patterns/self-registration.html). When existing shared platform code constrains placement, privileges, or releases, consult [Microservice Chassis](https://microservices.io/patterns/microservice-chassis.html) or [Service Template](https://microservices.io/patterns/service-template.html). These describe implementation choices. [Hodgson’s comparison](https://blog.thepete.net/blog/2020/09/25/service-templates-service-chassis/)
+
+#### Deployment operating criteria
+
+Put the visible operating criteria in a service-keyed HTML table next to or just below the deployment SVG. Use one row per proposed service, with a link to its inventory record and one bound value under each of the exact **Healthy** and **Ready** column headings. The table gives each value an explicit label and service association even when it wraps. Keep the service name visible on the corresponding SVG node as well.
+
+```html
+<table aria-label="Service operating criteria">
+  <thead>
+    <tr><th scope="col">Service</th><th scope="col">Healthy</th><th scope="col">Ready</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row"><a href="index.md#svc-indexer">Indexer</a></th>
+      <td><span data-seam-field="svc-indexer.healthy"></span></td>
+      <td><span data-seam-field="svc-indexer.ready"></span></td>
+    </tr>
+  </tbody>
+</table>
+```
+
+Place the table outside the SVG's horizontal scroller. Let cells grow vertically and wrap long values and code identifiers. Keep the column headings and all three cells readable at desktop and narrow widths. Use the inventory's progress signal and admission rule for the selected environment. When a criterion is unknown, state the missing evidence in its bound summary.
 
 ### Architecture — Containment and Boundaries
 

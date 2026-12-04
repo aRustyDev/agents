@@ -1,0 +1,163 @@
+"""Check record IDs and relative links in the generated architecture handoff fixtures."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+from urllib.parse import unquote, urlsplit
+
+
+ANCHOR = re.compile(r"<a\s+id=[\"']([a-z0-9-]+)[\"']\s*></a>")
+DESTINATION = r"(?:<(?P<angle>[^>\n]+)>|(?P<path>[^\s)]+))"
+MARKDOWN_LINK = re.compile(
+    rf"(?<!!)\[(?P<label>[^\]\n]+)\](?:\(\s*{DESTINATION}|\[(?P<reference>[^\]\n]*)\])"
+)
+MARKDOWN_REFERENCE = re.compile(rf"^[ \t]{{0,3}}\[(?P<label>[^\]\n]+)\]:[ \t]*{DESTINATION}", re.M)
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def anchors(text):
+    return set(ANCHOR.findall(text))
+
+
+def manifest(index, kind, app, mode=None):
+    data = json.loads(index.with_name("bundle.json").read_text(encoding="utf-8"))
+    check(data["kind"] == kind and data.get("mode") == mode,
+          f"{index}: expected {kind} / {mode}")
+    check(data["application_id"] == app, f"{index}: expected application ID {app}")
+    check(app in anchors(index.read_text(encoding="utf-8")), f"{index}: application anchor missing")
+    return data
+
+
+def local_target(index, url):
+    parts = urlsplit(url)
+    check(parts.scheme != "file", f"{index}: expected a relative local link, got {url!r}")
+    if parts.scheme or parts.netloc:
+        return None, None
+    relative = Path(unquote(parts.path))
+    check(not relative.is_absolute(), f"{index}: absolute local link {url!r}")
+    path = (index.parent / relative).resolve() if parts.path else index
+    check(path.exists(), f"{index}: link or input does not resolve: {url!r}")
+    return path, unquote(parts.fragment)
+
+
+def links(index, text):
+    # A record can use a reference that is defined elsewhere in the full index.
+    references = {}
+    for match in MARKDOWN_REFERENCE.finditer(index.read_text(encoding="utf-8")):
+        label = " ".join(match["label"].casefold().split())
+        references.setdefault(label, match["angle"] or match["path"])
+    for match in MARKDOWN_LINK.finditer(text):
+        destination = match["angle"] or match["path"]
+        if match["reference"] is not None:
+            label = " ".join((match["reference"] or match["label"]).casefold().split())
+            destination = references.get(label)
+            check(destination is not None, f"{index}: missing link definition for {label!r}")
+        path, fragment = local_target(index, destination)
+        if path and fragment:
+            target = path.read_text(encoding="utf-8")
+            ids = set(re.findall(r"\bid=[\"']([^\"']+)[\"']", target))
+            if path.suffix == ".md":
+                headings = re.findall(r"^#{1,6}\s+(.+?)\s*$", target, re.M)
+                ids.update(re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
+                           for heading in headings)
+            check(fragment in ids, f"{index}: no anchor #{fragment} in {path}")
+        yield path, fragment
+
+
+def records(text, prefix):
+    markers = list(ANCHOR.finditer(text))
+    for position, marker in enumerate(markers):
+        if marker[1].startswith(prefix):
+            end = markers[position + 1].start() if position + 1 < len(markers) else len(text)
+            yield text[marker.start():end]
+
+
+def linked_records(index, prefix, upstream):
+    text = index.read_text(encoding="utf-8")
+    upstream_ids = anchors(upstream.read_text(encoding="utf-8"))
+    return {fragment for record in records(text, prefix) for path, fragment in links(index, record)
+            if path == upstream and fragment in upstream_ids}
+
+
+def check_baseline(index, data, baseline, record_prefix=None):
+    inputs = {local_target(index, item)[0] for item in data["inputs"]}
+    check(baseline in inputs, f"{index}: baseline missing from manifest inputs")
+    text = index.read_text(encoding="utf-8")
+    check(any(path == baseline for path, _ in links(index, text)),
+          f"{index}: missing Markdown link to baseline")
+    if record_prefix:
+        upstream_ids = linked_records(index, record_prefix, baseline)
+        for prefix in ("svc-", "int-", "dec-"):
+            check(any(anchor.startswith(prefix) for anchor in upstream_ids),
+                  f"{index}: no upstream {prefix} link in {record_prefix} records")
+
+
+def check_surviving_ids(index, baseline):
+    carried = anchors(index.read_text(encoding="utf-8")) & anchors(baseline.read_text(encoding="utf-8"))
+    for prefix in ("svc-", "int-", "dec-"):
+        check(any(anchor.startswith(prefix) for anchor in carried),
+              f"{index}: no {prefix} ID carried forward from {baseline}")
+
+
+def main(args):
+    v1 = args.seams / "index.md"
+    legacy = args.legacy / "index.md"
+    document_search = "app-document-search"
+    manifest(v1, "seams", document_search)
+    check(not legacy.with_name("bundle.json").exists(), f"{legacy}: expected an envelope-free source")
+    check("<!-- Generated by microservice-seams -->" in legacy.read_text(encoding="utf-8"),
+          f"{legacy}: legacy seam marker missing")
+
+    evaluation = args.evaluate / "index.md"
+    refactor = args.refactor / "index.md"
+    current = args.current_state / "index.md"
+    greenfield = args.greenfield / "index.md"
+    plan = args.plan / "index.md"
+    for index in (evaluation, refactor, current, greenfield, plan):
+        list(links(index, index.read_text(encoding="utf-8")))
+
+    check_baseline(evaluation, manifest(evaluation, "evaluation", document_search), v1, "finding-")
+    check_baseline(refactor, manifest(refactor, "architecture", document_search, "refactor"), v1, "dec-")
+    check_surviving_ids(refactor, v1)
+    print("PASS v1 seams to evaluate and refactor, including linked finding and decision evidence")
+
+    check_baseline(current, manifest(current, "architecture", document_search, "current-state"), legacy)
+    check_surviving_ids(current, legacy)
+    print("PASS legacy seams to current-state, including retained record IDs")
+
+    check_baseline(greenfield, manifest(greenfield, "architecture", "app-field-reports", "greenfield"),
+                   args.requirements)
+    print("PASS requirements-only greenfield input and output")
+
+    score_report = evaluation
+    if args.sparse_evaluate:
+        score_report = args.sparse_evaluate / "index.md"
+        data = manifest(score_report, "evaluation", "app-feedback-delivery")
+        check_baseline(score_report, data, args.sparse_evaluate.parent / "design.md")
+    scores = score_report.read_text(encoding="utf-8")
+    check(re.search(r"(?im)^.*independent deploy.*\binsufficient evidence\b.*$", scores),
+          f"{score_report}: expected independent deployment to be unscored")
+    print("PASS independent deployment reported as insufficient evidence")
+
+    check_baseline(plan, manifest(plan, "plan", document_search), refactor)
+    for prefix in ("task-", "gate-"):
+        targets = linked_records(plan, prefix, refactor)
+        check(any(anchor.startswith(("req-", "dec-")) for anchor in targets),
+              f"{plan}: no {prefix} record links to a requirement or decision in {refactor}")
+    print("PASS refactor to plan, including task and gate links")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("seams", "legacy", "evaluate", "refactor", "current-state", "greenfield", "requirements", "plan"):
+        parser.add_argument(f"--{name}", required=True, type=lambda path: Path(path).resolve())
+    parser.add_argument("--sparse-evaluate", type=lambda path: Path(path).resolve())
+    try:
+        main(parser.parse_args())
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"FAIL {error}\n")
