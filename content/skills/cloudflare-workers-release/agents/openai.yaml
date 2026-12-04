@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cloudflare Workers Release Flow"
+  short_description: "Design flag-driven Cloudflare Workers releases"
