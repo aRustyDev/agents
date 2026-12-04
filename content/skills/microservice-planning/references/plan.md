@@ -22,13 +22,13 @@ Use acceptance checks that follow the actual contract. For example, when a worke
 
 ## Gate records and release work
 
-Make provisional decisions and material evidence gaps visible. Use a discovery task if someone can gather evidence or narrow options. Use a gate when the resulting decision or proof must exist before dependent work or a release can proceed. Link the gate to the upstream record and any evidence-producing tasks, and link the blocked work back to the gate. Give the evidence or pass condition, the decision owner if known, and what stays blocked while the gate is open. Record completion only with source evidence.
+Make provisional decisions and material evidence gaps visible. Use a discovery task if someone can gather evidence or narrow options. Use a gate when the resulting decision or proof must exist before dependent work or a release can proceed. Every gate's **Sources** must directly link to at least one governing upstream `req-` or `dec-` anchor. If the relevant source has no explicit requirement or decision anchor, link the section that states it or link the file and name the specific section or lines. Supplement that citation with contracts, operations, or deployment evidence where useful. Link the evidence-producing tasks and the work the gate blocks. Give the pass condition, decision owner if known, and what stays blocked while the gate is open. Record completion only with source evidence.
 
 ```markdown
 <a id="gate-<slug>"></a>
 ### <Decision or verification gate>
 
-- **Sources** — <links to upstream records or source sections>
+- **Sources** — [Release requirement](../design/index.md#req-independent-releases)
 - **Depends on** — <linked evidence-producing tasks or gates, or None>
 - **Evidence to proceed** — <test result, decision, or approval and its pass condition>
 - **Blocks** — <linked tasks or release step>

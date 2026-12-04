@@ -110,6 +110,18 @@ def check(bundle, sources):
             if not any(path in sources for path, _ in local_links(section, page)):
                 raise ValueError(f"{name} omits an upstream record or source citation")
         print(f"PASS source citations for {len(tasks)} tasks")
+        requirement_ids = {
+            source: {anchor for anchor in ANCHOR.findall(source.read_text(encoding="utf-8"))
+                     if anchor.startswith(("req-", "dec-"))}
+            for source in sources
+        }
+        gates = record_sections(markdown, {"gate"})
+        for name, section in gates.items():
+            if not any(path in requirement_ids
+                       and (not requirement_ids[path] or fragment in requirement_ids[path])
+                       for path, fragment in local_links(section, page)):
+                raise ValueError(f"{name} omits a direct upstream requirement or decision citation")
+        print(f"PASS direct requirement or decision citations for {len(gates)} gates")
     elif manifest["kind"] == "roadmap":
         milestones = record_sections(markdown, {"mil"})
         if not milestones:
