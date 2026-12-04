@@ -1,0 +1,4 @@
+readiness 0
+redelivery 0
+premature-ack 1
+integrated-recovery 0
