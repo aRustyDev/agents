@@ -59,6 +59,9 @@ to an attempt or drain requests already accepted. Review effective inherited
 policies and their administrators at skill runtime; do not assume that a
 repository-level policy is the only applicable policy.
 
+Use the [actor-policy qualification fixture](actor-policy-qualification.md) to
+record the controls and the provider result.
+
 Before relying on this candidate, test every allowed rerun route with both
 allowed and disallowed triggering actors, including reruns of runs originally
 started by an allowed actor. Independently establish how policy changes,
