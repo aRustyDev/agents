@@ -188,7 +188,8 @@ class SharedFixtureJournal(effects.EffectJournal):
 
         The verifier receives immutable serialized evidence and must return a
         nonempty bytes report only after independently verifying the outcome and
-        drainage. Unknown results and all exceptions leave the slot held.
+        drainage and retaining the report independently. Inspect the journal
+        if a verified settlement append returns an uncertain outcome.
         """
         self._authorize(principal, self._recovery_roles)
         if self._settlement_verifier is None:
