@@ -1,0 +1,74 @@
+import pathlib
+import sys
+import unittest
+from dataclasses import replace
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'assets' / 'release-protection'))
+import inbox_transitions as inbox
+
+
+class InboxTransitionsTest(unittest.TestCase):
+    def setUp(self):
+        self.key = inbox.RunKey(10, 1)
+        self.other = inbox.RunKey(11, 1)
+        self.identity = inbox.Identity(3, '.github/workflows/run.yml', 'abc', 'refs/heads/main', 'push', 7, 8, 100)
+        self.binding = inbox.Binding(9, 10, 11)
+        self.state = inbox.State()
+
+    def event(self, kind, key=None, now=10, **kw):
+        return inbox.Event(kind, key or self.key, now, **kw)
+
+    def apply(self, kind, **kw):
+        self.state = inbox.apply(self.state, self.event(kind, **kw))
+
+    def test_ingress_order_duplicate_and_binding(self):
+        self.apply('reserve')
+        self.apply('preflight', identity=self.identity)
+        self.apply('preflight', identity=self.identity, now=20)
+        self.assertEqual(self.state.runs[0].identity.expires, 100)
+        with self.assertRaises(inbox.Denied):
+            self.apply('preflight', identity=replace(self.identity, expires=200))
+        self.apply('bind', binding=self.binding)
+        self.apply('bind', binding=self.binding)
+        with self.assertRaises(inbox.Denied):
+            self.apply('bind', binding=replace(self.binding, deployment_id=12))
+
+    def test_slot_settlement_epochs_and_tombstone(self):
+        self.apply('reserve')
+        with self.assertRaises(inbox.Denied):
+            self.apply('reserve', key=self.other)
+        with self.assertRaises(inbox.Denied):
+            self.apply('park')
+        self.apply('park', reader_settled=True)
+        self.apply('reserve', key=self.other)
+        self.apply('resolve', key=self.other)
+        with self.assertRaises(inbox.Denied):
+            self.apply('reserve', key=self.other)
+        self.apply('reserve')
+        self.assertEqual(self.state.epoch, 5)
+
+    def test_expiry_and_clock_rollback(self):
+        self.apply('reserve')
+        self.apply('preflight', identity=self.identity)
+        self.apply('reserve', now=101)
+        self.assertTrue(self.state.runs[0].expired)
+        with self.assertRaises(inbox.Denied):
+            self.apply('preflight', now=1, identity=self.identity)
+        with self.assertRaises(inbox.Denied):
+            self.apply('bind', now=1, binding=self.binding)
+
+    def test_replay_is_deterministic(self):
+        events = [self.event('reserve'), self.event('preflight', identity=self.identity),
+                  self.event('park', reader_settled=True), self.event('reserve', now=20),
+                  self.event('bind', binding=self.binding), self.event('resolve')]
+        def replay():
+            state = inbox.State()
+            for event in events:
+                state = inbox.apply(state, event)
+            return state
+        self.assertEqual(replay(), replay())
+        self.assertTrue(replay().runs[0].tombstone)
+
+
+if __name__ == '__main__':
+    unittest.main()
