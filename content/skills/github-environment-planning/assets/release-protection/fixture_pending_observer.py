@@ -101,7 +101,9 @@ class PublicFixtureObserver:
             if (type(run) is not dict or type(run.get('id')) is not int or run['id'] != run_id
                     or type(run.get('run_attempt')) is not int or run['run_attempt'] != 1
                     or type(run.get('workflow_id')) is not int or run['workflow_id'] != cfg.workflow_id
-                    or run.get('path') not in (cfg.workflow_path, cfg.workflow_path + '@refs/heads/' + cfg.default_branch) or run.get('event') != cfg.event
+                    or run.get('path') not in (cfg.workflow_path, cfg.workflow_path + '@' + cfg.default_branch,
+                                               cfg.workflow_path + '@refs/heads/' + cfg.default_branch)
+                    or run.get('event') != cfg.event
                     or run.get('head_branch') != cfg.default_branch or run.get('head_sha') != sha
                     or run.get('status') not in ('waiting', 'in_progress') or run.get('conclusion') is not None
                     or type(run.get('repository')) is not dict or type(run['repository'].get('id')) is not int

@@ -43,7 +43,7 @@ class ObserverTests(unittest.TestCase):
         self.assertEqual(self.tool.verify_pending(self.pending), self.pending)
 
     def test_exact_workflow_suffix_and_waiting_run(self):
-        for suffix in ('', '@refs/heads/main'):
+        for suffix in ('', '@main', '@refs/heads/main'):
             for path in ('/actions/runs/7', '/actions/runs/7/attempts/1'):
                 self.entries[self.prefix + path]['path'] = self.cfg.workflow_path + suffix
                 self.entries[self.prefix + path]['status'] = 'waiting'
@@ -53,7 +53,8 @@ class ObserverTests(unittest.TestCase):
         run = self.entries[self.prefix + '/actions/runs/7']
         job = self.entries[self.prefix + '/actions/runs/7/attempts/1/jobs?per_page=100']['jobs'][0]
         original_run, original_job = copy.deepcopy(run), copy.deepcopy(job)
-        for path in (self.cfg.workflow_path + '@refs/heads/other', self.cfg.workflow_path + '@main', self.cfg.workflow_path + '@refs/heads/main-extra'):
+        for path in (self.cfg.workflow_path + '@refs/heads/other', self.cfg.workflow_path + '@other',
+                     self.cfg.workflow_path + '@refs/heads/main-extra'):
             run['path'] = path
             with self.assertRaises(observer.ObservationError): self.tool.verify_pending(self.pending)
         run.clear(); run.update(original_run)
