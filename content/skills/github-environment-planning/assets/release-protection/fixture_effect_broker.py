@@ -170,7 +170,8 @@ class GitHubTransport:
 class FixtureEffectBroker:
     """Derive requests from reviewed fixture and App configuration."""
 
-    def __init__(self, repository, apps, authority: Authority, *, transport=None):
+    def __init__(self, repository, apps, authority: Authority, *, transport=None,
+                 drop_opt_in_response_for_operation=None):
         self._repo = binding._repository(repository)
         self._apps = tuple(apps)
         if (len(self._apps) != len(_GRANTS)
@@ -180,6 +181,11 @@ class FixtureEffectBroker:
                 or len({app.app_id for app in self._apps}) != len(_GRANTS)
                 or len({app.installation_id for app in self._apps}) != len(_GRANTS)):
             raise EffectError('Distinct fixture Apps and installations are required')
+        if drop_opt_in_response_for_operation is not None and (
+                type(drop_opt_in_response_for_operation) is not str
+                or not re.fullmatch(r'[A-Za-z0-9_-]{16,128}', drop_opt_in_response_for_operation)):
+            raise EffectError('Invalid qualification operation')
+        self._drop_opt_in_response_for_operation = drop_opt_in_response_for_operation
         self._authority = authority
         self._transport = transport if transport is not None else GitHubTransport()
         self._leases: dict[str, tuple[Lease, str]] = {}
@@ -203,6 +209,10 @@ class FixtureEffectBroker:
             if type(status) is not int or status != request.status or type(data) is not bytes:
                 raise EffectError('GitHub response needs reconciliation')
             result = validate(data)
+            # Qualification only. Keep the started effect durable after the
+            # exact disposable write succeeded but before observing its reply.
+            if kind == 'variable_patch' and reservation.operation_id == self._drop_opt_in_response_for_operation:
+                raise EffectError('Qualification discarded the opt-in response')
             if self._authority.observe(effect, status) is not True:
                 raise EffectError('Effect observation needs reconciliation')
         except Exception:

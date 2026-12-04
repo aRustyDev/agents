@@ -3,6 +3,8 @@
 All inputs originate from a protected runtime, never request fields. This
 module does not implement witness, verifier, credential or invocation fencing.
 """
+from __future__ import annotations
+
 from dataclasses import dataclass
 import re
 
@@ -46,6 +48,7 @@ class FixtureDependencies:
     settlement_verifier: object
     app_jwt: object
     webhook_secret: bytes
+    drop_opt_in_response_for_operation: str | None = None
 
 
 class CompositionError(RuntimeError):
@@ -105,7 +108,9 @@ def compose(config, dependencies):
             settlement_verifier=dependencies.settlement_verifier)
         # Read complete enrolled and witnessed history; never create a genesis.
         journal._shared_state()
-        effect_broker = broker.FixtureEffectBroker(repo, config.apps, journal)
+        effect_broker = broker.FixtureEffectBroker(
+            repo, config.apps, journal,
+            drop_opt_in_response_for_operation=dependencies.drop_opt_in_response_for_operation)
         rule = config.graph
         observation = observer.PublicFixtureObserver(observer.ObserverConfig(config.policy.api_origin,
             repo.owner, repo.name, repo.repository_id, config.policy.default_branch, rule.run_workflow_id,
