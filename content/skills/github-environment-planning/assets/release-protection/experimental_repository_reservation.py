@@ -32,8 +32,8 @@ def _origin(value):
     if type(value) is not str or len(value) > 253:
         raise ReservationError('Invalid origin')
     url = urlsplit(value)
-    if (url.scheme != 'https' or not url.hostname or url.netloc != url.hostname
-            or url.path or url.query or url.fragment or not re.fullmatch(r'[a-z0-9.-]+', url.hostname)
+    if (not url.hostname or value != f'https://{url.hostname}'
+            or not re.fullmatch(r'[a-z0-9.-]+', url.hostname)
             or any(not p or p.startswith('-') or p.endswith('-') for p in url.hostname.split('.'))):
         raise ReservationError('Invalid origin')
     return value

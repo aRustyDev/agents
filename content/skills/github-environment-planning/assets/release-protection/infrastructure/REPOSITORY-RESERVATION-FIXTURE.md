@@ -52,6 +52,8 @@ POST accepts canonical JSON with exactly `request_id` (16–128 ASCII letters,
 digits, underscores or hyphens) and integer `expected_revision`. GET accepts
 no body or query. Both return origin, repository ID, revision and reservation;
 POST also returns `reserved`. A replay must use the same stable role ID, request
-ID and original expected revision. A conflicting request returns `reserved:
-false`; provider failures return a sanitized 503 and may have committed, so
-read or explicitly replay to investigate. SDK retries are disabled.
+ID and original expected revision. A request that observes an existing
+conflicting reservation returns `reserved: false`. An overlapping transaction
+or an uncertain provider result returns a sanitized 503. Use status or replay
+the exact original request to determine whether it committed. SDK retries are
+disabled.

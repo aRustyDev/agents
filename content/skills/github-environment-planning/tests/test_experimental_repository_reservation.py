@@ -51,19 +51,41 @@ class ReservationTests(unittest.TestCase):
         self.assertEqual(self.client.write_calls, 1)
 
     def test_two_processes_one_winner(self):
-        barrier = threading.Barrier(2)
+        barrier = threading.Barrier(2, timeout=5)
         outcomes = []
+
+        class ContendingService(reservation.ReservationService):
+            def _append_event(self, *args):
+                barrier.wait()
+                return super()._append_event(*args)
+
+        config = dict(origin=ORIGIN, allowed_origins=frozenset({ORIGIN}),
+                      repository_id=101, incarnation=INCARNATION,
+                      readers=frozenset({ROLE, OTHER}), reservers=frozenset({ROLE}))
+
         def run(n):
-            barrier.wait()
             try:
-                outcomes.append(self.new_service().reserve(self.principal, reservation.ReserveRequest(f'request_{n:010}', 1))['reserved'])
+                reply = ContendingService(self.journal, **config).reserve(
+                    self.principal, reservation.ReserveRequest(f'request_{n:010}', 1))
+                outcomes.append((n, reply['reserved']))
             except dynamo.JournalError:
-                outcomes.append(False)
+                outcomes.append((n, None))
+
         threads = [threading.Thread(target=run, args=(n,)) for n in range(2)]
         for t in threads: t.start()
         for t in threads: t.join()
-        self.assertCountEqual(outcomes, [True, False])
+        self.assertCountEqual([result for _, result in outcomes], [True, None])
         self.assertEqual(self.client.revision, 2)
+        loser = next(n for n, result in outcomes if result is None)
+        reply = self.new_service().reserve(self.principal, reservation.ReserveRequest(f'request_{loser:010}', 1))
+        self.assertFalse(reply['reserved'])
+
+    def test_origin_aliases_cannot_select_a_second_partition(self):
+        for alias in ('HTTPS://api.github.com', 'https://api.github.com?',
+                      'https://api.github.com#', 'https://a\tpi.github.com',
+                      'https://API.github.com', 'https://api.github.com:443'):
+            with self.subTest(alias=alias), self.assertRaises(reservation.ReservationError):
+                reservation.domain_for_origin(alias)
 
     def test_authorization_and_genesis_pin(self):
         with self.assertRaises(reservation.ReservationError):
