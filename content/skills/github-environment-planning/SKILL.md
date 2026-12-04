@@ -7,17 +7,20 @@ description: Plan GitHub Actions deployment environments, protected identities, 
 
 Prepare an environment matrix and reviewable contributions from the repository
 brief. Direct invocation and selection through `repo-init` use the same brief,
-inputs, decision rules, and contribution records. Read the
-[control reference](references/environment-controls.md) before choosing a role
+decision rules, and contribution records. When `repo-init` supplies the brief,
+preserve its input sources and confirmed decisions. Return the specialist
+contributions to the caller before it groups edits by destination and owner.
+
+Read the [control reference](references/environment-controls.md) before choosing a role
 or declaring its activation ready. Use [the matrix starter](assets/environment-matrix.md)
 for the review output and offer a repository documentation destination only if
 selected by the maintainer.
 
-Use the [verification scripts](assets/scripts/README.md) for repository opt-in
-and signed artifact evidence. Apply the [release protection policy](assets/release-protection/README.md)
-only with its separately provisioned and qualified App, admission fence, and
-owner verifiers. Review the [admission-fence qualification](references/admission-fence.md)
-before enabling release-key access.
+Use the [verification scripts](assets/scripts/README.md) as a reference for
+repository opt-in and signed artifact evidence. Use the
+[release protection policy](assets/release-protection/README.md) and
+[admission-fence qualification](references/admission-fence.md) to inform
+handoffs to the control owners. This skill produces a read-only plan.
 
 ## Plan
 
@@ -32,7 +35,8 @@ before enabling release-key access.
    When release is selected, ask the target maintainer to choose and confirm
    the trust, writer and authority arrangements described in the control
    reference, using already supplied decisions without asking again. Do this
-   for direct invocation and `repo-init` alike; do not assume the current
+   for direct invocation and `repo-init` alike; do not assume production or any
+   writer category has already been reviewed. Do not assume the current
    operator's accounts or a particular cloud provider will be used.
 2. Match each selected role to an existing equivalent environment and target.
    Reuse a unique compatible name such as `staging`; report drift as a scoped
@@ -70,3 +74,7 @@ directory. For remote settings name the repository and setting. Classify each
 item as `create`, `reuse`, `edit`, or `blocked`. A blocked item identifies its
 missing decision or evidence, the owner who can resolve it, and dependent
 edits. Use this same record for the standalone and guided paths.
+
+Writer, admission and recovery evidence gathering is defensive, read-only planning.
+This skill does not change remote permissions or settings; approved settings work
+is a handoff to the repository configuration owner.

@@ -51,6 +51,26 @@ nonsecret identities or categories, the source and reviewer, and whether each
 is reviewed or unknown. Never request or record credential values. A reviewed
 empty category is different from an unavailable or unknown category.
 
+Use the [local matrix](../assets/environment-matrix.md) writer rows to inventory every
+actor class, including administrator and break-glass powers, and the effective
+identity and scope through which each can act. For each actor or category
+consider effects on tags, release PRs, drafts, release assets and publication,
+including direct creation or modification of a draft or assets and publishing a
+release using an existing tag. Record the actual control, explicit residual
+trust, evidence source and review date, unknowns, responsible owner and next
+qualification step. Record independently qualified controls separately from
+maintainer assertions. Mark a category reviewed empty only after an authorized
+review establishes it has no actors; an unavailable inventory is unknown, not
+empty or independently qualified. Assess inherited authority and active sessions
+as well as direct grants. Never infer production review from release selection.
+
+Inventory and admission, session-drainage and recovery evidence collection are
+defensive, read-only planning. Do not change remote permissions or settings in
+this skill. Propose a scoped handoff to the configuration owner. Qualification
+requires independent evidence of enforcement for the selected scope. Local
+mocks, sampled checks, signed assertions and successful callbacks provide only
+the observations they record.
+
 In the matrix distinguish the maintainer's selected trust assumptions from
 evidence independently establishing the control, writer exclusion, session and
 request drainage, recovery and exact-attempt admission. Link each unverified
@@ -126,8 +146,8 @@ enforced authorization-change controls remain required.
 ## Release-key protection rule
 
 The policy App must verify GitHub's signed protection request, resolve the
-repository, deployment, workflow ID and path, event, ref, run ID and current
-attempt through GitHub, and map the exact trusted workflow identity to one
+repository, deployment, workflow ID and path, event, ref, run ID, attempt and
+key-bearing job through GitHub, and map the exact trusted workflow identity to one
 operation from its approved allowlist. It must re-read the pending deployment,
 run attempt and environment immediately before its approval callback. The
 allowlist maps one key-bearing job per run and three dedicated workflow
@@ -193,6 +213,25 @@ adapters remain explicit prerequisites; describing their interfaces does not
 make the handoff deployable.
 
 ## Verification scenarios
+
+Plan three independent release qualification handoffs with the target
+maintainer. Use synthetic evidence and the designated disposable fixture during
+its assigned test window. The human operator owns GitHub writes.
+
+- **Exact-attempt admission.** The protection owner verifies that only the
+  intended run, attempt, deployment and job can receive the canary across
+  cancellation, reruns and delayed, duplicate or uncertain callbacks. A prior
+  callback returned HTTP 204 and the newer attempt ran in a [disposable
+  fixture](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46232603783).
+  Use that observation to record the unresolved binding requirement.
+- **Competing-writer exclusion.** The authorization owner verifies allowed and
+  denied principals across direct ref, draft, asset and publication operations.
+  Include releases against an existing tag and administrator or delegated
+  policy changes while authorization is pending.
+- **Recovery and drainage.** The recovery owner verifies that uncertain
+  callbacks, old grants, active sessions and in-flight requests are settled
+  before reopening. Require independent continuity evidence after restart or
+  restore and confirm that a prior request cannot authorize a new write.
 
 Run skill and matrix validation and verify standalone and guided contributions
 are equivalent. In greenfield and existing fixtures, ensure dry runs leave
