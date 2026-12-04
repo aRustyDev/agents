@@ -2,6 +2,7 @@
 
 - [Wasm reference evidence](wasm-reference/README.md) contains lookup receipts, the Codex discovery cases, and a synthetic handoff adapter.
 - [Indexer snapshot](indexer/fixtures.json) maps names to the relative paths of the preserved Document Search fixtures. The [SHA-256 manifest](indexer/SHA256SUMS) covers all 50 files. The [generation receipt](indexer/receipts/generation.json) and [relocated checker receipts](indexer/receipts/relocated-layout/checks.json) retain the original commands and paths for provenance.
+- The [Wasm prompt pack](wasm-skill-prompts/README.md) includes the run guide and all eleven prompts. [Download the ZIP](wasm-skill-prompts.zip).
 
 ## Verify from a checkout
 
