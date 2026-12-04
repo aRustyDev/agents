@@ -1,0 +1,4 @@
+interface:
+  display_name: "Microservice Planning"
+  short_description: "Build implementation plans and delivery roadmaps"
+  default_prompt: "Use $microservice-planning to turn this design into an implementation plan or combine these plans into a delivery roadmap."
