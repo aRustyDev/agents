@@ -117,11 +117,28 @@ class RuntimeIngress:
                     self._body(event, 1, empty=True)
                     journal = self._runtime._journal
                     journal._authorize(principal, journal._readers)
-                    revision, events, reservation, _, _, _, unresolved = journal._shared_state()
+                    revision, events, reservation, slot, projection, _, unresolved = journal._shared_state()
                     raw = journal._genesis if not events else reservations._json(events[-1]).encode('ascii')
-                    return gateway._response(200, gateway._json({'revision': revision,
+                    detail = None
+                    if reservation is not None:
+                        if slot not in ('release', 'writer'):
+                            raise gateway.IngressError('Invalid reservation slot')
+                        detail = {'operation_id': reservation['request_id'],
+                                  'generation': reservation['expected_revision'], 'slot': slot, 'run': None}
+                        if slot == 'release':
+                            run = next((r for r in projection.runs if r.key == projection.active), None)
+                            if run is None:
+                                raise gateway.IngressError('Missing reserved run')
+                            detail['run'] = {'run_id': run.key.run_id, 'attempt': run.key.attempt,
+                                             'delivery_ids': [item.delivery_id for item in run.webhooks]}
+                    body = gateway._json({'revision': revision,
                         'head': hashlib.sha256(raw).hexdigest(), 'held': reservation is not None,
-                        'unresolved': unresolved is not None}))
+                        'unresolved': unresolved is not None, 'reservation': detail})
+                    # The underlying journal limits complete histories to at most
+                    # 100,000 entries; reject rather than truncate if exceeded.
+                    if len(body.encode('ascii')) > 4 * 1024 * 1024:
+                        raise gateway.IngressError('Status exceeds bound')
+                    return gateway._response(200, body)
                 value = self._json_body(event)
                 if path == '/v1/opt-in':
                     if (set(value) != {'request_id', 'expected_revision', 'enabled'}

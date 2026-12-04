@@ -55,6 +55,7 @@ class TestIngress(unittest.TestCase):
         e = event('/v1/status', method='GET')
         status = json.loads(self.handler.handle(e)['body'])
         self.assertEqual((status['held'], status['revision'], status['unresolved']), (False, 3, False))
+        self.assertIsNone(status['reservation'])
         self.assertEqual(len(status['head']), 64)
         e['requestContext']['identity']['caller'] = 'AROAABCDEFGHIJKLMNOP:other'
         self.assertEqual(self.handler.handle(e)['statusCode'], 503)
@@ -66,6 +67,34 @@ class TestIngress(unittest.TestCase):
         e = event('/v1/reject', gateway._json({'operation_id': fixture.OPERATION,
                             'delivery_id': '12345678-1234-1234-1234-123456789abc'}))
         self.assertEqual(self.handler.handle(e)['statusCode'], 202)
+
+    def test_status_reports_only_active_release_reservation(self):
+        case = fixture.SharedJournalTests()
+        case.setUp()
+        scope = case.release()
+        self.runtime._journal = case.journal
+        e = event('/v1/status', method='GET')
+        result = self.handler.handle(e)
+        self.assertEqual(result['statusCode'], 200)
+        status = json.loads(result['body'])
+        self.assertEqual(status['reservation'], {'operation_id': scope.operation_id,
+            'generation': scope.generation, 'slot': 'release',
+            'run': {'run_id': case.key.run_id, 'attempt': case.key.attempt,
+                    'delivery_ids': [case.webhook.delivery_id]}})
+        self.assertNotIn(case.webhook.payload_digest, result['body'])
+        e['requestContext']['identity']['userArn'] = f'arn:aws:sts::{ACCOUNT}:assumed-role/operator/other'
+        denied = self.handler.handle(e)
+        self.assertEqual(denied['statusCode'], 503)
+        self.assertNotIn(scope.operation_id, denied['body'])
+
+    def test_status_writer_reservation_has_no_run(self):
+        case = fixture.SharedJournalTests()
+        case.setUp()
+        scope = case.journal.reserve_writer(case.principal, fixture.reservations.ReserveRequest(fixture.OPERATION, 1))
+        self.runtime._journal = case.journal
+        result = json.loads(self.handler.handle(event('/v1/status', method='GET'))['body'])
+        self.assertEqual(result['reservation'], {'operation_id': scope.operation_id,
+                         'generation': scope.generation, 'slot': 'writer', 'run': None})
 
     def test_context_and_body_fail_closed(self):
         for key, value in (('apiId', 'other'), ('accountId', '000000000000'), ('path', '/fixture/other'),
