@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import io
 import json
@@ -54,6 +55,31 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(self.client.calls[0]['InvocationType'], 'RequestResponse')
         self.assertEqual(len(self.client.calls), 1)
         self.assertTrue(streams[0].closed)
+
+    def test_managed_runtime_base64_preserves_exact_receipt_bytes(self):
+        receipts = []
+
+        def managed(result):
+            with result['Payload'] as stream:
+                receipts.append(stream.read())
+            result['Payload'] = io.BytesIO(verifier._json(base64.b64encode(receipts[0]).decode('ascii')))
+
+        self.client.override = managed
+        receipt = self.adapter(b'fixture evidence')
+        self.assertEqual(receipt, receipts[0])
+        self.assertEqual(self.retained[0][-1], receipt)
+        self.assertEqual(len(self.client.calls), 1)
+
+    def test_managed_runtime_requires_canonical_inner_receipt(self):
+        def managed(result):
+            with result['Payload'] as stream:
+                raw = b' ' + stream.read()
+            result['Payload'] = io.BytesIO(verifier._json(base64.b64encode(raw).decode('ascii')))
+
+        self.client.override = managed
+        with self.assertRaises(verifier.SettlementVerifierError):
+            self.adapter(b'fixture evidence')
+        self.assertFalse(self.retained)
 
     def test_alias_latest_and_same_account_are_rejected(self):
         for arn in (ARN.rsplit(':', 1)[0] + ':$LATEST', ARN.rsplit(':', 1)[0] + ':prod',
