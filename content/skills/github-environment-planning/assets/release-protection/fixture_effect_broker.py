@@ -325,10 +325,19 @@ class _BrokerGraphReader(graph_github.GitHubGraphReader):
             raise EffectError('Invalid pinned workflow')
         if type(max_jobs) is not int or not 1 <= max_jobs <= graph_github.PAGE_SIZE * graph_github.MAX_PAGES:
             raise EffectError('Invalid graph job limit')
-        self.prefix = f'/repos/{broker._repo.owner}/{broker._repo.name}'
-        self.repository_id, self.max_jobs = broker._repo.repository_id, max_jobs
+        self._job_limit = max_jobs
         self._broker, self._reservation, self._workflow_path = broker, reservation, workflow_path
         self._lease = None
+
+    @property
+    def max_jobs(self):
+        return self._job_limit
+
+    def _repository(self):
+        repository = self._get('')
+        if (type(repository) is not dict or type(repository.get('id')) is not int
+                or repository['id'] != self._broker._repo.repository_id):
+            raise EffectError('Repository identity differs from fixture')
 
     def _check(self):
         if self._lease is None or self._broker._authority.verify_lease(self._lease) is not True:
@@ -359,7 +368,9 @@ class _BrokerGraphReader(graph_github.GitHubGraphReader):
                 raise EffectError('Graph query denied')
         try:
             token = self._broker._token(self._lease)
-            status, data = self._broker._transport.request(Request('GET', self.prefix + path + suffix, None, 200), token)
+            repo = self._broker._repo
+            prefix = f'/repos/{repo.owner}/{repo.name}'
+            status, data = self._broker._transport.request(Request('GET', prefix + path + suffix, None, 200), token)
             if type(status) is not int or status != 200 or type(data) is not bytes or len(data) > graph_github.MAX_JSON:
                 raise EffectError('Graph read failed')
             self._check()

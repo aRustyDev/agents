@@ -81,6 +81,17 @@ class GraphReaderTests(unittest.TestCase):
         with self.assertRaises(broker.EffectError):
             self.broker.list_attempt_jobs(lease, 12, 1)
 
+    def test_mutable_inherited_attributes_cannot_retarget(self):
+        with self.broker.graph_reader(self.scope, 'app-jwt', '.github/workflows/test.yml', max_jobs=1) as reader:
+            reader.prefix = '/repos/attacker/other'
+            reader.repository_id = 999
+            reader.origin = 'https://attacker.invalid'
+            with self.assertRaises(AttributeError):
+                reader.max_jobs = 10000
+            self.assertEqual(reader.list_jobs(12, 1).total_count, 1)
+            self.assertTrue(all(path.startswith('/repos/owner/disposable-fixture')
+                                for method, path, _ in self.transport.calls if method == 'GET'))
+
 
 if __name__ == '__main__':
     unittest.main()
