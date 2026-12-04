@@ -14,12 +14,14 @@ boundary held through reservation and the effect. Fetching a fresh head and
 calling ``reserve`` alone can accept an old local database after rollback.
 """
 import json
+import hashlib
 import re
 import ssl
 import urllib.request
 
 import experimental_blob_authority as blob
 import experimental_checkpoint as checkpoint
+import experimental_history_authority as history
 
 
 class ClientError(Exception):
@@ -143,6 +145,30 @@ class JournalApiClient:
             return record
         except Exception:
             raise ClientError('Journal head rejected') from None
+
+    def history(self):
+        """Reconstruct canonical v2 bytes from the bounded history projection."""
+        response = self._call('GET', '/v1/history')
+        try:
+            entries = response['entries']
+            if set(response) != {'entries'} or type(entries) is not list or not 1 <= len(entries) <= 10000:
+                raise ValueError('invalid history')
+            result, previous = [], '0' * 64
+            for sequence, item in enumerate(entries):
+                if type(item) is not dict or set(item) != {'record', 'recovery'} or type(item['record']) is not dict:
+                    raise ValueError('invalid projection')
+                record = blob._decode(_canonical(item['record']))
+                if (record.generation != sequence or record.domain != self._domain
+                        or (record.phase == 'intent' and record.target.repository_id != self._repository_id)):
+                    raise ValueError('wrong history context')
+                raw = history._entry(sequence, previous, record, item['recovery'])
+                if len(raw) > 2048:
+                    raise ValueError('history entry too large')
+                result.append(raw)
+                previous = hashlib.sha256(raw).hexdigest()
+            return tuple(result)
+        except Exception:
+            raise ClientError('Journal history rejected') from None
 
     def reserve(self, expected, target):
         """Return a validated server-created intent, or fail without an effect.
