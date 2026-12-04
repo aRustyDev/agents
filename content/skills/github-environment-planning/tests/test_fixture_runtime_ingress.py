@@ -7,6 +7,7 @@ import test_shared_fixture_journal as fixture
 import experimental_aws_ingress as gateway
 import fixture_runtime
 import fixture_runtime_ingress as ingress
+import fixture_effect_broker as broker
 import test_shared_fixture_settlement as settlement
 
 API, ACCOUNT, STAGE = 'abcdefghij', '123456789012', 'fixture'
@@ -121,6 +122,11 @@ class TestIngress(unittest.TestCase):
         case = settlement.SettlementTests()
         case.setUp()
         scope = case.fixture(revoke=False)
+        app = settlement.GRAPH
+        revoke = broker.Effect(scope, '3' * 32, 'token_revoke', broker._request_digest(
+            scope, 'token_revoke', app, broker._REVOKE, '1' * 32, None), app, '1' * 32)
+        case.journal.prepare(revoke)
+        case.journal.start(revoke)
         self.runtime._journal = case.journal
         self.runtime.intake._now = lambda: 4
         self.handler = ingress.RuntimeIngress(gateway.IngressConfig(API, ACCOUNT, STAGE,
@@ -129,6 +135,33 @@ class TestIngress(unittest.TestCase):
         e = event('/v1/settle', gateway._json({'expected_revision': revision, 'expected_head': head,
             'operation_id': scope.operation_id, 'generation': scope.generation, 'kind': 'park'}))
         e['requestContext']['identity']['caller'] = settlement.RECOVERY + ':session'
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        self.assertIsNotNone(case.make_verified()._shared_state()[2])
+        self.assertEqual(case.make_verified()._shared_state()[-1], revoke.effect_id)
+
+    def test_expiry_observed_before_rejection_survives_rollback(self):
+        case = settlement.SettlementTests()
+        case.setUp()
+        scope = case.fixture()
+        self.runtime._journal = case.journal
+        self.runtime.intake._now = lambda: case.identity.expires
+        self.handler = ingress.RuntimeIngress(gateway.IngressConfig(API, ACCOUNT, STAGE,
+            frozenset({fixture.ROLE, settlement.RECOVERY})), self.runtime)
+        revision, head = case.head(case.journal)
+        body = {'expected_revision': revision, 'expected_head': head, 'operation_id': scope.operation_id,
+                'generation': scope.generation, 'kind': 'park'}
+        e = event('/v1/settle', gateway._json(body))
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        self.assertEqual(case.head(case.journal), (revision, head))
+        e['requestContext']['identity']['caller'] = settlement.RECOVERY + ':session'
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        new_revision, new_head = case.head(case.journal)
+        self.assertEqual(new_revision, revision + 1)
+        self.assertTrue(case.make_verified()._shared_state()[4].runs[0].expired)
+        self.runtime.intake._now = lambda: 1
+        self.assertEqual(self.handler.handle(e)['statusCode'], 503)
+        body.update(expected_revision=new_revision, expected_head=new_head)
+        e['body'] = gateway._json(body)
         self.assertEqual(self.handler.handle(e)['statusCode'], 503)
         self.assertIsNotNone(case.make_verified()._shared_state()[2])
 
