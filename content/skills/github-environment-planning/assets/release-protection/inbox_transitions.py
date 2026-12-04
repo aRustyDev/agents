@@ -5,7 +5,7 @@ these events with the *same* authoritative slot as all external effects, and
 commit reservation and intake atomically before changing queue/evidence state.
 """
 from __future__ import annotations
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 
 
 class Denied(ValueError):
@@ -79,6 +79,58 @@ class Event:
     identity: Identity | None = None
     binding: Binding | None = None
     reader_settled: bool = False
+    expected_epoch: int | None = None
+
+
+def encode_event(event):
+    """Return a strict, JSON-compatible journal kind and payload."""
+    if not isinstance(event, Event) or not isinstance(event.key, RunKey):
+        raise Denied('Invalid event')
+    if type(event.now) is not int or event.now < 0:
+        raise Denied('Invalid observation')
+    payload = {'run_id': event.key.run_id, 'attempt': event.key.attempt, 'now': event.now}
+    if event.kind == 'preflight' and isinstance(event.identity, Identity):
+        payload['identity'] = asdict(event.identity)
+    elif event.kind == 'bind' and isinstance(event.binding, Binding):
+        payload['binding'] = asdict(event.binding)
+    elif event.kind in ('park', 'resolve') and positive(event.expected_epoch):
+        payload['expected_epoch'] = event.expected_epoch
+        if event.kind == 'park' and event.reader_settled is True:
+            payload['reader_settled'] = True
+        elif event.kind == 'park':
+            raise Denied('Reader has not settled')
+    elif event.kind not in ('observe', 'reserve'):
+        raise Denied('Invalid event')
+    # Disallow silent loss of fields: one event has exactly one canonical shape.
+    if (event.identity is not None) != (event.kind == 'preflight') or (event.binding is not None) != (event.kind == 'bind'):
+        raise Denied('Unexpected event field')
+    if (event.expected_epoch is not None) != (event.kind in ('park', 'resolve')):
+        raise Denied('Unexpected epoch')
+    if type(event.reader_settled) is not bool or event.reader_settled != (event.kind == 'park'):
+        raise Denied('Unexpected settlement')
+    return event.kind, payload
+
+
+def decode_event(kind, payload):
+    """Decode only canonical typed events; reject unknown or extra fields."""
+    if not isinstance(payload, dict):
+        raise Denied('Invalid payload')
+    expected = {'run_id', 'attempt', 'now'}
+    expected |= {'preflight': {'identity'}, 'bind': {'binding'},
+                 'park': {'expected_epoch', 'reader_settled'},
+                 'resolve': {'expected_epoch'}}.get(kind, set())
+    if kind not in ('observe', 'reserve', 'preflight', 'bind', 'park', 'resolve') or set(payload) != expected:
+        raise Denied('Invalid event schema')
+    try:
+        identity = Identity(**payload['identity']) if kind == 'preflight' else None
+        binding = Binding(**payload['binding']) if kind == 'bind' else None
+        event = Event(kind, RunKey(payload['run_id'], payload['attempt']), payload['now'], identity, binding,
+                      payload.get('reader_settled', False), payload.get('expected_epoch'))
+        if encode_event(event) != (kind, payload):
+            raise Denied('Noncanonical event')
+        return event
+    except (TypeError, KeyError) as exc:
+        raise Denied('Invalid event payload') from exc
 
 
 def apply(state, event):
@@ -93,6 +145,7 @@ def apply(state, event):
         raise Denied('Invalid event')
     if type(event.now) is not int or event.now < 0 or type(event.reader_settled) is not bool:
         raise Denied('Invalid observation')
+    encode_event(event)
     watermark = max(state.watermark, event.now)
     runs = tuple(replace(r, expired=True) if r.identity and r.identity.expires <= watermark else r for r in state.runs)
     state = replace(state, watermark=watermark, runs=runs)
@@ -102,7 +155,7 @@ def apply(state, event):
     def put(item):
         return replace(state, runs=tuple(r for r in state.runs if r.key != item.key) + (item,))
     if event.kind == 'reserve':
-        if run and run.tombstone:
+        if any(r.key.run_id == event.key.run_id and r.tombstone for r in runs):
             raise Denied('Run resolved')
         if state.active is not None and state.active != event.key:
             raise Denied('Scope occupied')
@@ -112,6 +165,8 @@ def apply(state, event):
     if run is None or state.active != event.key or run.tombstone:
         raise Denied('No active reservation')
     if event.kind == 'preflight':
+        if event.key.attempt != 1:
+            raise Denied('Preflight requires first attempt')
         if not isinstance(event.identity, Identity):
             raise Denied('Invalid identity')
         if run.identity is not None:
@@ -128,9 +183,11 @@ def apply(state, event):
             raise Denied('Conflicting binding')
         return put(replace(run, binding=event.binding))
     if event.kind == 'park':
-        if not event.reader_settled:
+        if not event.reader_settled or event.expected_epoch != state.epoch:
             raise Denied('Reader has not settled')
         return replace(state, active=None, epoch=state.epoch + 1)
     if event.kind == 'resolve':
+        if event.expected_epoch != state.epoch:
+            raise Denied('Stale reservation')
         return replace(put(replace(run, tombstone=True)), active=None, epoch=state.epoch + 1)
     raise Denied('Unknown event')
