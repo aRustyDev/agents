@@ -1,0 +1,6 @@
+interface:
+  display_name: "Microservice Observability"
+  short_description: "Design, review, and implement service observability"
+  default_prompt: >-
+    Use $microservice-observability to turn this service design into an observability plan with
+    measurable outcomes and operator actions.
