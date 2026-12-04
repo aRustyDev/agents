@@ -35,6 +35,11 @@ def _digest(value):
     return type(value) is str and re.fullmatch(r'[0-9a-f]{64}', value) is not None
 
 
+def _parse(raw):
+    return json.loads(raw.decode('ascii'), object_pairs_hook=_unique,
+                      parse_constant=lambda _: (_ for _ in ()).throw(ValueError('constant')))
+
+
 def _single_attempt(client):
     retries = getattr(getattr(getattr(client, 'meta', None), 'config', None), 'retries', None)
     return (type(retries) is dict and type(retries.get('total_max_attempts')) is int
@@ -97,8 +102,14 @@ class LambdaSettlementVerifier:
                              'evidence_sha256': digest})
             response = self._client.invoke(FunctionName=self._arn, InvocationType='RequestResponse', Payload=request)
             raw = _response_bytes(response, self._version)
-            value = json.loads(raw.decode('ascii'), object_pairs_hook=_unique,
-                               parse_constant=lambda _: (_ for _ in ()).throw(ValueError('constant')))
+            value = _parse(raw)
+            if type(value) is str:
+                # The managed Lambda runtime serializes its Python return to
+                # JSON. Wrap the receipt so its exact canonical bytes survive.
+                raw = base64.b64decode(value, validate=True)
+                if not raw or base64.b64encode(raw).decode('ascii') != value:
+                    raise ValueError('invalid receipt encoding')
+                value = _parse(raw)
             if (type(value) is not dict or set(value) != {'version', 'result', 'evidence_sha256', 'report_sha256', 'report_ref'}
                     or type(value['version']) is not int or value['version'] != 1 or value['result'] != 'verified'
                     or value['evidence_sha256'] != digest or not _digest(value['report_sha256'])
