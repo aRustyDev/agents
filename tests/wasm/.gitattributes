@@ -2,3 +2,5 @@
 indexer/** -text
 # Preserve raw command output and receipts as captured.
 wasm-reference/receipts/** -text
+# Keep the Markdown prompt files byte-identical to the packaged ZIP.
+wasm-skill-prompts/** -text
