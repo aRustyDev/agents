@@ -6,12 +6,15 @@ import hashlib
 import http.client
 import json
 import re
+import secrets
 import ssl
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from typing import Protocol
 
 import experimental_checkpoint as checkpoint
 import experimental_request_binding as binding
+import graph_github
 
 
 class EffectError(RuntimeError):
@@ -138,9 +141,12 @@ class GitHubTransport:
     """One verified TLS request with no redirect, proxy, or retry handling."""
 
     def request(self, request, credential):
+        path, separator, query = request.path.partition('?')
         if (request.method not in ('GET', 'POST', 'PATCH', 'DELETE')
-                or not re.fullmatch(r'/[A-Za-z0-9_./-]+', request.path)
-                or any(part in ('', '.', '..') for part in request.path[1:].split('/'))):
+                or not re.fullmatch(r'/[A-Za-z0-9_./-]+', path)
+                or any(part in ('', '.', '..') for part in path[1:].split('/'))
+                or (separator and (request.method != 'GET' or not re.fullmatch(
+                    r'(?:per_page=100&page=[1-9][0-9]{0,2}|ref=[0-9a-f]{40})', query)))):
             raise EffectError('Invalid fixture request')
         conn = http.client.HTTPSConnection('api.github.com', timeout=10,
                                            context=ssl.create_default_context())
@@ -272,6 +278,30 @@ class FixtureEffectBroker:
         return self._send(lease.reservation, effect_id, 'token_revoke', lease.app, _REVOKE, token,
                           mint_effect_id=lease.mint_effect_id, validate=_empty_response)
 
+    @contextmanager
+    def graph_reader(self, reservation, app_jwt, workflow_path, *, max_jobs=10000):
+        """Yield a run-bound reader; retain credentials only inside the broker."""
+        app = next(app for app in self._apps if app.role == 'graph_reader')
+        reader = _BrokerGraphReader(self, reservation, workflow_path, max_jobs)
+        lease = self.mint(reservation, secrets.token_hex(16), app, app_jwt)
+        reader._lease = lease
+        try:
+            reader._check()
+            yield reader
+        finally:
+            try:
+                self.revoke(lease, secrets.token_hex(16))
+            finally:
+                reader._lease = None
+
+    def list_attempt_jobs(self, lease, run_id, attempt, *, max_jobs=10000):
+        """List the active run under an existing policy App lease."""
+        if type(lease) is not Lease or lease.app.role != 'policy':
+            raise EffectError('Policy lease required')
+        reader = _BrokerGraphReader(self, lease.reservation, '.github/workflows/placeholder.yml', max_jobs)
+        reader._lease = lease
+        return reader.list_jobs(run_id, attempt)
+
     def write(self, lease, effect_id, target):
         """Reject the bound fixture deployment or update its opt-in variable."""
         token = self._token(lease)
@@ -284,3 +314,67 @@ class FixtureEffectBroker:
 def _empty_response(data):
     if data:
         raise EffectError('Expected an empty GitHub response')
+
+
+class _BrokerGraphReader(graph_github.GitHubGraphReader):
+    """Reuse graph parsing while all transport and credentials remain broker-owned."""
+
+    def __init__(self, broker, reservation, workflow_path, max_jobs):
+        if (type(workflow_path) is not str or
+                not re.fullmatch(r'\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml', workflow_path)):
+            raise EffectError('Invalid pinned workflow')
+        if type(max_jobs) is not int or not 1 <= max_jobs <= graph_github.PAGE_SIZE * graph_github.MAX_PAGES:
+            raise EffectError('Invalid graph job limit')
+        self.prefix = f'/repos/{broker._repo.owner}/{broker._repo.name}'
+        self.repository_id, self.max_jobs = broker._repo.repository_id, max_jobs
+        self._broker, self._reservation, self._workflow_path = broker, reservation, workflow_path
+        self._lease = None
+
+    def _check(self):
+        if self._lease is None or self._broker._authority.verify_lease(self._lease) is not True:
+            raise EffectError('Graph lease unavailable')
+        _, _, current, slot, projection, _, _ = self._broker._authority._shared_state()
+        if (slot != 'release' or current is None or projection.active is None
+                or current['request_id'] != self._reservation.operation_id
+                or current['expected_revision'] != self._reservation.generation):
+            raise EffectError('Graph reservation unavailable')
+        return projection.active
+
+    def _get(self, path, params=None):
+        key = self._check()
+        jobs_path = f'/actions/runs/{key.run_id}/attempts/{key.attempt}/jobs'
+        workflow_path = '/contents/' + self._workflow_path
+        if (path == '' and params is not None or path == jobs_path and (not params or set(params) != {'per_page', 'page'})
+                or path == workflow_path and (not params or set(params) != {'ref'})
+                or path not in ('', jobs_path, workflow_path)
+                or path == workflow_path and self._lease.app.role != 'graph_reader'):
+            raise EffectError('Graph path denied')
+        suffix = ''
+        if params:
+            if set(params) == {'per_page', 'page'} and params['per_page'] == 100 and type(params['page']) is int and 1 <= params['page'] <= 100:
+                suffix = f'?per_page=100&page={params["page"]}'
+            elif set(params) == {'ref'} and type(params['ref']) is str and re.fullmatch(r'[0-9a-f]{40}', params['ref']):
+                suffix = '?ref=' + params['ref']
+            else:
+                raise EffectError('Graph query denied')
+        try:
+            token = self._broker._token(self._lease)
+            status, data = self._broker._transport.request(Request('GET', self.prefix + path + suffix, None, 200), token)
+            if type(status) is not int or status != 200 or type(data) is not bytes or len(data) > graph_github.MAX_JSON:
+                raise EffectError('Graph read failed')
+            self._check()
+            return json.loads(data)
+        except Exception:
+            raise EffectError('Graph read unavailable') from None
+
+    def list_jobs(self, run_id, attempt):
+        key = self._check()
+        if (type(run_id) is not int or type(attempt) is not int
+                or (run_id, attempt) != (key.run_id, key.attempt)):
+            raise EffectError('Graph run differs from reservation')
+        return super().list_jobs(run_id, attempt)
+
+    def read_workflow(self, path, sha):
+        if path != self._workflow_path:
+            raise EffectError('Workflow differs from pin')
+        return super().read_workflow(path, sha)
