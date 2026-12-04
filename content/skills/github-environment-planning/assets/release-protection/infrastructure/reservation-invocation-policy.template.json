@@ -1,0 +1,58 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyDirectIamInvocations",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "lambda:InvokeFunction",
+      "Resource": [
+        "${FUNCTION_ARN}",
+        "${FUNCTION_ARN}:*"
+      ],
+      "Condition": {
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "DenyOtherServiceInvocations",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "lambda:InvokeFunction",
+      "Resource": [
+        "${FUNCTION_ARN}",
+        "${FUNCTION_ARN}:*"
+      ],
+      "Condition": {
+        "Bool": {
+          "aws:PrincipalIsAWSService": "true"
+        },
+        "StringNotEquals": {
+          "aws:PrincipalServiceName": "apigateway.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "AllowOnlyFixtureApiRoutes",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "apigateway.amazonaws.com"
+      },
+      "Action": "lambda:InvokeFunction",
+      "Resource": "${FUNCTION_ARN}",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "${AWS_ACCOUNT_ID}"
+        },
+        "ArnLike": {
+          "aws:SourceArn": [
+            "arn:${AWS_PARTITION}:execute-api:${AWS_REGION}:${AWS_ACCOUNT_ID}:${API_ID}/fixture/POST/v1/reservations",
+            "arn:${AWS_PARTITION}:execute-api:${AWS_REGION}:${AWS_ACCOUNT_ID}:${API_ID}/fixture/GET/v1/reservations/status"
+          ]
+        }
+      }
+    }
+  ]
+}

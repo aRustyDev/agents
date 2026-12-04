@@ -213,6 +213,21 @@ class SharedFixtureJournal(effects.EffectJournal):
         if type(expected_revision) is not int or revision != expected_revision or expected_head != head:
             raise reservations.ReservationError('Stale settlement')
         event_kind, event_payload = inbox.encode_event(event)
+        # A matching recovery request that observes expiry must durably advance
+        # the clock before denial, without granting recovery roles general
+        # permission to append arbitrary inbox events.
+        run = next((r for r in projection.runs if r.key == projection.active), None)
+        if (kind == 'park' and event_kind == 'park' and slot == 'release' and reservation is not None
+                and reservation['request_id'] == operation_id and type(generation) is int
+                and reservation['expected_revision'] == generation and event.key == projection.active
+                and event.expected_epoch == projection.epoch and run is not None and run.identity is not None
+                and max(projection.watermark, event.now) >= run.identity.expires):
+            observation = inbox.Event('observe', event.key, event.now)
+            observed = inbox.apply(projection, observation)
+            if observed != projection:
+                _, payload = inbox.encode_event(observation)
+                self._append_event(revision, events, 'inbox_observe', payload)
+            raise reservations.ReservationError('Preflight expired')
         payload = {'kind': kind, 'operation_id': operation_id, 'generation': generation,
                    'revision': revision, 'head': head, 'recovery_role': principal.role_id,
                    'report_digest': '0' * 64, 'inbox': {'kind': event_kind, 'payload': event_payload}}
