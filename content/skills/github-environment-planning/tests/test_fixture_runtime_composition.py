@@ -92,7 +92,14 @@ class CompositionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'runtime.zip'
             path.write_bytes(data)
-            command = 'import sys; sys.path.insert(0, sys.argv[1]); import fixture_runtime_composition as c; assert c.lambda_handler({}, None)["statusCode"] == 503'
+            command = (
+                'import sys\n'
+                'sys.path.insert(0, sys.argv[1])\n'
+                'import fixture_dynamo_witness\n'
+                'import fixture_lambda_settlement_verifier\n'
+                'import fixture_runtime_composition as composition\n'
+                'assert composition.lambda_handler({}, None)["statusCode"] == 503\n'
+            )
             subprocess.run([sys.executable, '-I', '-c', command, str(path)], check=True)
 
 
