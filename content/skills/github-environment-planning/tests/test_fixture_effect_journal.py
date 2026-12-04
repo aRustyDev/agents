@@ -9,6 +9,7 @@ import experimental_dynamodb_journal as dynamo
 import experimental_repository_reservation as reservations
 import fixture_effect_broker as broker
 import fixture_effect_journal as journal
+import fixture_opt_in_writer as opt_in
 from test_experimental_dynamodb_journal import FakeClient, ARN, TABLE_ID
 
 
@@ -154,6 +155,64 @@ class TestEffectJournal(unittest.TestCase):
         with self.assertRaises(broker.EffectError):
             self.new_authority().start(effect)
         self.assertEqual(self.new_authority()._effect_state()[-2][effect.effect_id][0], 'effect_unsent')
+
+    def fixture_writer(self, *, wrong_repository=False, wrong_variable=False, lose_patch=False, update=True):
+        variable = 'false'
+        default_request = self.request
+
+        def request(bound, credential):
+            nonlocal variable
+            if bound.method == 'GET':
+                self.requests.append((bound, credential))
+                if bound.path == '/repos/owner/disposable-fixture':
+                    value = {'id': 102 if wrong_repository else 101, 'full_name': 'owner/disposable-fixture'}
+                else:
+                    value = {'name': 'OTHER' if wrong_variable else 'OPT_IN', 'value': variable}
+                return 200, json.dumps(value).encode()
+            if bound.method == 'PATCH':
+                if update:
+                    variable = json.loads(bound.body)['value']
+                if lose_patch:
+                    self.requests.append((bound, credential))
+                    raise TimeoutError('fixture patch response lost')
+            return default_request(bound, credential)
+
+        self.request = request
+        return opt_in.FixtureOptInWriter(self.executor, WRITER)
+
+    def apply_fixture_writer(self, writer):
+        return writer.set_enabled(self.scope, True, 'synthetic-app-jwt',
+                                  mint_id='1' * 32, write_id='2' * 32, revoke_id='3' * 32)
+
+    def test_writer_observes_before_and_after_and_records_bound_value(self):
+        writer = self.fixture_writer()
+        self.assertEqual(self.apply_fixture_writer(writer), opt_in.OptInObservation('false', 'true'))
+        self.assertEqual([req.method for req, _ in self.requests], ['POST', 'GET', 'GET', 'PATCH', 'GET', 'GET', 'DELETE'])
+        self.assertEqual(self.new_authority()._effect_state()[-2]['2' * 32][1].target.before, 'false')
+        self.assertIsNotNone(self.new_authority().status(self.principal)['reservation'])
+
+    def test_writer_wrong_repository_or_variable_cannot_patch(self):
+        for options in ({'wrong_repository': True}, {'wrong_variable': True}):
+            with self.subTest(options=options):
+                self.setUp()
+                writer = self.fixture_writer(**options)
+                with self.assertRaises(broker.EffectError):
+                    self.apply_fixture_writer(writer)
+                self.assertNotIn('PATCH', [request.method for request, _ in self.requests])
+
+    def test_writer_lost_patch_response_stays_held_and_blocks_retry(self):
+        writer = self.fixture_writer(lose_patch=True)
+        for _ in range(2):
+            with self.assertRaises(broker.EffectError):
+                self.apply_fixture_writer(writer)
+        self.assertEqual([req.method for req, _ in self.requests], ['POST', 'GET', 'GET', 'PATCH'])
+        self.assertEqual(self.new_authority()._effect_state()[-1], '2' * 32)
+
+    def test_writer_rejects_mismatched_readback(self):
+        writer = self.fixture_writer(update=False)
+        with self.assertRaises(broker.EffectError):
+            self.apply_fixture_writer(writer)
+        self.assertIsNotNone(self.new_authority().status(self.principal)['reservation'])
 
 
 if __name__ == '__main__':
