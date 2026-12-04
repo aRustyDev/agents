@@ -61,9 +61,20 @@ class SettlementTests(SharedJournalTests):
         self.assertIsNone(reservation)
         self.assertIsNone(projection.active)
         self.assertEqual(events[-1]['payload']['report_digest'], hashlib.sha256(b'independent mock report').hexdigest())
+        with self.assertRaises(reservations.ReservationError):
+            restarted.reserve_release(self.principal, reservations.ReserveRequest(OPERATION, revision),
+                                      inbox.Event('reserve', self.key, 5))
         resumed = restarted.reserve_release(self.principal, reservations.ReserveRequest('resume_1234567890', revision),
                                             inbox.Event('reserve', self.key, 5))
         self.assertEqual(restarted._shared_state()[4].epoch, resumed.generation)
+
+    def test_park_rejects_expiry_at_settlement_time(self):
+        scope = self.fixture()
+        with self.assertRaises(reservations.ReservationError):
+            self.settle(self.journal, scope,
+                        event=inbox.Event('park', self.key, self.identity.expires,
+                                          reader_settled=True, expected_epoch=scope.generation))
+        self.assertIsNotNone(self.make_verified()._shared_state()[2])
 
     def test_denials_and_unrevoked_mint(self):
         scope = self.fixture(revoke=False)

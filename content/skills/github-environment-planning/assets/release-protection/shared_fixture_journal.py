@@ -49,7 +49,8 @@ class SharedFixtureJournal(effects.EffectJournal):
         run = next((r for r in projection.runs if r.key == projection.active), None)
         if kind == 'park':
             if (slot != 'release' or event.kind != 'park' or run is None or run.identity is None
-                    or run.expired or run.identity_authorization_epoch != projection.authorization_epoch
+                    or run.expired or max(projection.watermark, event.now) >= run.identity.expires
+                    or run.identity_authorization_epoch != projection.authorization_epoch
                     or not any(m.app.role == 'graph_reader' for m in mints)
                     or any(x.kind in ('callback_reject', 'variable_patch') for x in completed)):
                 raise reservations.ReservationError('Preflight not settled')
@@ -95,6 +96,7 @@ class SharedFixtureJournal(effects.EffectJournal):
         revision, events = self._read_events()
         projection, reservation, slot = inbox.State(), None, None
         state, unresolved = {}, None
+        used_request_ids = set()
         for entry in events:
             kind, payload = entry['kind'], entry['payload']
             if kind == 'shared_reserve':
@@ -105,6 +107,9 @@ class SharedFixtureJournal(effects.EffectJournal):
                 candidate = payload['reservation']
                 reservation = self._replay_reservation(({'kind': 'reservation', 'payload': candidate,
                                                           'sequence': entry['sequence']},))
+                if reservation['request_id'] in used_request_ids:
+                    raise reservations.ReservationError('Reservation request reused')
+                used_request_ids.add(reservation['request_id'])
                 slot = payload['slot']
                 if slot == 'release':
                     if type(payload['inbox']) is not dict or set(payload['inbox']) != {'kind', 'payload'}:
@@ -155,6 +160,9 @@ class SharedFixtureJournal(effects.EffectJournal):
         revision, events, reservation, _, projection, _, _ = self._shared_state()
         if reservation is not None or revision != request.expected_revision:
             raise reservations.ReservationError('Shared slot occupied or revision changed')
+        if any(entry['kind'] == 'shared_reserve' and entry['payload']['reservation']['request_id'] == request.request_id
+               for entry in events):
+            raise reservations.ReservationError('Reservation request reused')
         encoded = None
         if slot == 'release':
             kind, payload = inbox.encode_event(event)
