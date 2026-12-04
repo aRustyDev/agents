@@ -180,10 +180,62 @@ class PreflightEvidence:
 
 
 
+class PreflightEvidenceByWorkflow:
+    """Route authenticated preflight claims and authoritative policy snapshots."""
+    def __init__(self, entries):
+        if not 1 <= len(entries) <= 3 or not all(isinstance(item, PreflightEvidence) for item in entries):
+            raise ValueError('Invalid workflow preflight entries')
+        self._by_run = {
+            (item.config.run_workflow_id, item.config.workflow_path, item.config.event): item for item in entries
+        }
+        signed_identities = {(item.config.workflow_ref, item.config.event) for item in entries}
+        if len(self._by_run) != len(entries) or len(signed_identities) != len(entries):
+            raise ValueError('Ambiguous workflow preflight identities')
+        if len({item.config.repository_id for item in entries}) != 1:
+            raise ValueError('Workflow preflight entries must share a repository')
+        self._inflight = threading.BoundedSemaphore(8)
+
+    def submit(self, token):
+        if (not isinstance(token, str) or not 0 < len(token) <= 32768
+                or not self._inflight.acquire(blocking=False)):
+            return False
+        try:
+            return self._submit(token)
+        finally:
+            self._inflight.release()
+
+    def _submit(self, token):
+        verified = {}
+        for item in self._by_run.values():
+            cfg = item.config
+            if cfg.audience not in verified:
+                try:
+                    verified[cfg.audience] = item.validator(token, oidc_validator.ISSUER, cfg.audience)
+                except oidc_validator.OIDCDenied:
+                    verified[cfg.audience] = None
+            claims = verified[cfg.audience]
+            if (isinstance(claims, dict) and claims.get('workflow_ref') == cfg.workflow_ref
+                    and claims.get('event_name') == cfg.event
+                    and claims.get('repository_id') == str(cfg.repository_id)
+                    and claims.get('ref') == cfg.default_ref and claims.get('ref_type') == 'branch'
+                    and claims.get('run_attempt') == '1'):
+                return item.submit(token)
+        return False
+
+    def matches(self, snapshot):
+        if (not isinstance(snapshot, dict) or type(snapshot.get('workflow_id')) is not int
+                or not isinstance(snapshot.get('workflow_path'), str)
+                or not isinstance(snapshot.get('event'), str)):
+            return False
+        identity = (snapshot['workflow_id'], snapshot['workflow_path'], snapshot['event'])
+        evidence = self._by_run.get(identity)
+        return evidence is not None and evidence.matches(snapshot)
+
+
 class PreflightIngress:
     """Compose a protected preflight endpoint with the unchanged webhook app."""
     def __init__(self, webhook, evidence):
-        if not callable(webhook) or not isinstance(evidence, PreflightEvidence):
+        if not callable(webhook) or not isinstance(evidence, (PreflightEvidence, PreflightEvidenceByWorkflow)):
             raise ValueError('Invalid preflight ingress')
         self.webhook = webhook
         self.evidence = evidence
