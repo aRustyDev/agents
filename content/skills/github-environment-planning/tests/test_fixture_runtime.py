@@ -22,9 +22,9 @@ class RuntimeTests(unittest.TestCase):
         self.check_pending = lambda expected: expected
         self.service = self.make_runtime()
 
-    def make_runtime(self):
+    def make_runtime(self, *, drop_opt_in_response_for_operation=None):
         effect_broker = broker.FixtureEffectBroker(fixture.REPOSITORY, fixture.APPS,
-                                                 self.journal, transport=self)
+            self.journal, transport=self, drop_opt_in_response_for_operation=drop_opt_in_response_for_operation)
         source = self.source
         return runtime.FixtureRuntime(self.journal, effect_broker,
             intake_principal=self.role, policy_config=source.config,
@@ -107,6 +107,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(any(method == 'PATCH' for method, _, _ in self.requests))
 
     def test_writer_checks_role_and_uses_same_reservation(self):
+        self.service = self.make_runtime(drop_opt_in_response_for_operation='another_operation_12345')
         request = reservations.ReserveRequest(fixture.OPERATION, 1)
         with self.assertRaises(runtime.FixtureRuntimeError):
             self.service.set_opt_in(reservations.Principal('unauthorized'), request, True)
@@ -114,6 +115,20 @@ class RuntimeTests(unittest.TestCase):
         scope, observation = self.service.set_opt_in(self.role, request, True)
         self.assertEqual((observation.previous, observation.current), ('false', 'true'))
         self.assertEqual(self.journal.status(self.role)['reservation']['request_id'], scope.operation_id)
+
+    def test_qualification_discards_only_the_selected_writer_reply(self):
+        self.service = self.make_runtime(drop_opt_in_response_for_operation=fixture.OPERATION)
+        with self.assertRaises(runtime.FixtureRuntimeError):
+            self.service.set_opt_in(self.role, reservations.ReserveRequest(fixture.OPERATION, 1), True)
+        self.assertEqual(self.value, 'true')
+        self.journal = self.source.fixture.make()
+        revision, _, held, state, unresolved = self.journal._effect_state()
+        self.assertEqual(held['request_id'], fixture.OPERATION)
+        self.assertEqual(state[unresolved][0], 'effect_started')
+        self.assertEqual(state[unresolved][1].kind, 'variable_patch')
+        with self.assertRaises(runtime.FixtureRuntimeError):
+            self.make_runtime().set_opt_in(self.role, reservations.ReserveRequest('another_operation_12345', revision), False)
+        self.assertEqual(len([request for request in self.requests if request[0] == 'PATCH']), 1)
 
 
 if __name__ == '__main__':
