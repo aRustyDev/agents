@@ -127,7 +127,30 @@ have only the intended execute-api permissions, no direct invocation, policy,
 code, role or table administration, and that no other event sources or function
 URLs exist. If any check is inconclusive, keep the default-disabled stack.
 Only after this independent review, change `EnableFixture` to `true` in the
-parameter file and redeploy the runtime stack with the command above. Run signed
+parameter file and redeploy the runtime stack with the command above. Wait for
+the stack update to complete, then explicitly create a new deployment of the
+`fixture` stage using the API ID from the runtime stack output:
+
+```sh
+aws apigateway create-deployment --region "$FIXTURE_REGION" \
+  --rest-api-id "$FIXTURE_API_ID" --stage-name fixture
+```
+
+The stage redeployment is required: changing `DisableExecuteApiEndpoint` alone
+does not immediately apply the endpoint setting. Confirm the stage points to the
+new deployment and that a signed request reaches the intended handler. Run signed
 AWS_IAM requests to the two exact routes and verify denied direct invocation and
 unauthorized routes again. The reservation remains held until a separately
 qualified settlement mechanism exists.
+
+
+To disable the fixture, set `EnableFixture=false` and redeploy the runtime
+stack first; wait for the update to complete and verify that the handler is
+hard-deny and reserved concurrency is zero. Then run the same
+`aws apigateway create-deployment` command above for the `fixture` stage to
+apply the disabled execute-api endpoint setting. Verify that the stage points
+to the new deployment and requests to the default endpoint receive 403. If
+redeployment or verification fails, keep the hard-deny handler and zero
+concurrency in place and treat endpoint disablement as unconfirmed. Repeat the
+stage redeployment after every change to `EnableFixture`. AWS documents this
+stage-update requirement in [Disable the default endpoint for REST APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-disable-default-endpoint.html).

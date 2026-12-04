@@ -42,6 +42,14 @@ class ReservationDeploymentTests(unittest.TestCase):
         self.args['origin'] = 'http://api.github.com'
         with self.assertRaises(Exception): enrollment.prepare(**self.args)
 
+    def test_runbook_redeploys_stage_for_activation_and_disable(self):
+        doc = (ASSETS / 'infrastructure/REPOSITORY-RESERVATION-FIXTURE.md').read_text()
+        self.assertIn('aws apigateway create-deployment', doc)
+        self.assertIn('--stage-name fixture', doc)
+        self.assertIn('To disable the fixture', doc)
+        self.assertIn('after every change to `EnableFixture`', doc)
+        self.assertIn('reserved concurrency is zero', doc)
+
     def test_template_defaults_denied_and_two_iam_routes(self):
         t = json.loads((ASSETS / 'infrastructure/reservation-runtime.json').read_text())
         self.assertEqual(t['Parameters']['EnableFixture']['Default'], 'false')
