@@ -1,4 +1,5 @@
 from dataclasses import replace
+import base64
 import json
 import unittest
 
@@ -6,7 +7,6 @@ import test_fixture_release_intake as intake_fixture
 import test_shared_fixture_journal as fixture
 import experimental_repository_reservation as reservations
 import fixture_effect_broker as broker
-import fixture_release_intake as intake
 import fixture_runtime as runtime
 
 
@@ -26,11 +26,11 @@ class RuntimeTests(unittest.TestCase):
         effect_broker = broker.FixtureEffectBroker(fixture.REPOSITORY, fixture.APPS,
                                                  self.journal, transport=self)
         source = self.source
-        receiver = intake.FixtureIntake(self.journal, self.role, source.config, source.cfg, source.secret,
-            verify_webhook_attempt=source.verify, open_graph_reader=source.reader, oidc=source.oidc,
-            clock=lambda: 100)
-        return runtime.FixtureRuntime(receiver, effect_broker,
+        return runtime.FixtureRuntime(self.journal, effect_broker,
+            intake_principal=self.role, policy_config=source.config,
+            graph_config=source.cfg, webhook_secret=source.secret,
             operators=frozenset({fixture.ROLE}), app_jwt=lambda app: 'synthetic-app-jwt',
+            verify_webhook_attempt=source.verify, oidc=source.oidc, clock=lambda: 100,
             verify_pending=lambda expected: self.check_pending(expected))
 
     def request(self, request, credential):
@@ -49,6 +49,10 @@ class RuntimeTests(unittest.TestCase):
                            'status': 'waiting', 'conclusion': None}
                 data = {'jobs': [{**preflight, 'status': 'completed', 'conclusion': 'success'}, waiting],
                         'total_count': 2}
+            elif '/contents/' in request.path:
+                data = {'type': 'file', 'path': self.source.cfg.workflow_path, 'encoding': 'base64',
+                        'size': len(self.source.contents),
+                        'content': base64.b64encode(self.source.contents).decode('ascii')}
             else:
                 data = {'id': 101, 'full_name': 'owner/disposable-fixture'}
             return 200, json.dumps(data).encode()
@@ -59,8 +63,12 @@ class RuntimeTests(unittest.TestCase):
         return 204, b''
 
     def prepare_rejection(self):
-        self.source.preflight()
-        self.source.webhook()
+        self.service.intake.preflight('synthetic-oidc-token', fixture.OPERATION)
+        self.service.intake.webhook(self.source.delivery, self.source.body,
+                                    self.source.signature, 'deployment_protection_rule')
+        _, _, _, state, _ = self.journal._effect_state()
+        self.assertEqual({effect.kind for phase, effect in state.values() if phase == 'effect_observed'
+                          and effect.app.role == 'graph_reader'}, {'token_mint', 'token_revoke'})
 
     def rejection_requests(self):
         return [request for request in self.requests if request[1].endswith('/deployment_protection_rule')]

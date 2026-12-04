@@ -40,20 +40,28 @@ def effect_id(reservation, purpose):
 class FixtureRuntime:
     """Execute only fixture rejection and opt-in under authenticated roles."""
 
-    def __init__(self, intake, broker, *, operators, app_jwt, verify_pending):
-        if (type(intake) is not fixture_release_intake.FixtureIntake
-                or type(broker) is not effects.FixtureEffectBroker
-                or intake._journal is not broker._authority
-                or intake._journal._repo != broker._repo
-                or intake._journal._apps != frozenset(broker._apps)
+    def __init__(self, journal, broker, *, intake_principal, policy_config, graph_config, webhook_secret,
+                 operators, app_jwt, verify_webhook_attempt, verify_pending, **intake_options):
+        if (type(broker) is not effects.FixtureEffectBroker
+                or journal is not broker._authority
+                or journal._repo != broker._repo
+                or journal._apps != frozenset(broker._apps)
                 or type(operators) is not frozenset or not operators
-                or not operators <= intake._journal._reservers
+                or not operators <= journal._reservers
                 or not callable(app_jwt) or not callable(verify_pending)):
             raise FixtureRuntimeError('Invalid fixture runtime configuration')
-        self.intake = intake
-        self._journal, self._broker, self._operators = intake._journal, broker, operators
+        journal._authorize(intake_principal, journal._reservers)
+        self._journal, self._broker, self._operators = journal, broker, operators
         self._app_jwt, self._verify_pending = app_jwt, verify_pending
         self._apps = {app.role: app for app in broker._apps}
+
+        def graph_reader(reservation):
+            return broker.graph_reader(reservation, app_jwt(self._apps['graph_reader']),
+                graph_config.workflow_path, max_jobs=len(graph_config.expected_job_names))
+
+        self.intake = fixture_release_intake.FixtureIntake(journal, intake_principal, policy_config,
+            graph_config, webhook_secret, verify_webhook_attempt=verify_webhook_attempt,
+            open_graph_reader=graph_reader, **intake_options)
 
     def set_opt_in(self, principal, request, enabled):
         try:
