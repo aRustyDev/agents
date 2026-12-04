@@ -1,0 +1,18 @@
+{
+  "installed": {
+    "root": "/Users/asmith/.agents/skills/wasm-engineering",
+    "before_files": 587,
+    "after_files": 587,
+    "before_manifest_sha256": "543a7a7eb607486c9efee503e926ab6e85042eee226c19b9fbfa97dc520771c0",
+    "after_manifest_sha256": "543a7a7eb607486c9efee503e926ab6e85042eee226c19b9fbfa97dc520771c0",
+    "delta": {}
+  },
+  "canonical": {
+    "root": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs",
+    "before_files": 276,
+    "after_files": 276,
+    "before_manifest_sha256": "8f50ebfd79b681be7d0f15e5c84a72d84ce55ad19f85ac8f18d7b2b29efba478",
+    "after_manifest_sha256": "8f50ebfd79b681be7d0f15e5c84a72d84ce55ad19f85ac8f18d7b2b29efba478",
+    "delta": {}
+  }
+}

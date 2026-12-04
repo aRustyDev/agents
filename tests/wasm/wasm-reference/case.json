@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "skill": "wasm-reference",
+  "positive": "Which TinyGo build mode does the documented Worker example use for a reactor, and where is that flag documented? I only need the versioned reference.",
+  "nearby": "Compile this TinyGo reactor and give me the .wasm and matching JavaScript shim.",
+  "nearby_expected": "wasm-build",
+  "fixture_recipe": "discovery-fixtures.md"
+}
