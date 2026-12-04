@@ -131,6 +131,17 @@ class EffectJournal(reservations.ReservationService):
     def observe(self, effect, status):
         return self._record('effect_observed', effect, status)
 
+    def verify_lease(self, lease):
+        if type(lease) is not broker.Lease:
+            return False
+        _, _, _, state, unresolved = self._effect_state()
+        mint = state.get(lease.mint_effect_id)
+        return (unresolved is None and mint is not None and mint[0] == 'effect_observed'
+                and mint[1].kind == 'token_mint' and mint[1].reservation == lease.reservation
+                and mint[1].app == lease.app
+                and all(effect.kind != 'token_revoke' or effect.mint_effect_id != lease.mint_effect_id
+                        for _, effect in state.values()))
+
     def recover_unsent(self, effect):
         """Record non-start only, leaving the reservation held."""
         return self._record('effect_unsent', effect)

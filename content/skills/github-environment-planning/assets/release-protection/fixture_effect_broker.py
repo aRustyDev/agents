@@ -70,6 +70,8 @@ class Authority(Protocol):
 
     def observe(self, effect: Effect, status: int) -> bool: ...
 
+    def verify_lease(self, lease: Lease) -> bool: ...
+
 
 _GRANTS = {
     'graph_reader': {'actions': 'read', 'contents': 'read'},
@@ -136,7 +138,7 @@ class GitHubTransport:
     """One verified TLS request with no redirect, proxy, or retry handling."""
 
     def request(self, request, credential):
-        if (request.method not in ('POST', 'PATCH', 'DELETE')
+        if (request.method not in ('GET', 'POST', 'PATCH', 'DELETE')
                 or not re.fullmatch(r'/[A-Za-z0-9_./-]+', request.path)
                 or any(part in ('', '.', '..') for part in request.path[1:].split('/'))):
             raise EffectError('Invalid fixture request')
@@ -231,6 +233,38 @@ class FixtureEffectBroker:
         if entry is None or entry[0] is not lease:
             raise EffectError('Fixture token lease is unavailable')
         return entry[1]
+
+    def read_opt_in(self, lease):
+        """Read one existing repository variable through its authorized lease."""
+        token = self._token(lease)
+        if lease.app.role not in ('writer', 'metadata_reader'):
+            raise EffectError('Token role cannot read repository opt-in')
+
+        def get(path):
+            if self._authority.verify_lease(lease) is not True:
+                raise EffectError('Fixture token lease is unavailable')
+            status, data = self._transport.request(Request('GET', path, None, 200), token)
+            if status != 200:
+                raise EffectError('Fixture repository read failed')
+            payload = json.loads(data)
+            if type(payload) is not dict:
+                raise EffectError('Invalid fixture repository reply')
+            return payload
+
+        name = f'{self._repo.owner}/{self._repo.name}'
+        prefix = f'/repos/{name}'
+        try:
+            repository = get(prefix)
+            if (not _positive(repository.get('id')) or repository['id'] != self._repo.repository_id
+                    or type(repository.get('full_name')) is not str
+                    or repository['full_name'].casefold() != name.casefold()):
+                raise EffectError('Repository identity differs from fixture')
+            variable = get(f'{prefix}/actions/variables/{self._repo.variable}')
+            if variable.get('name') != self._repo.variable or variable.get('value') not in ('true', 'false'):
+                raise EffectError('Repository opt-in is missing or invalid')
+            return variable['value']
+        except Exception:
+            raise EffectError('Fixture repository opt-in unavailable') from None
 
     def revoke(self, lease, effect_id):
         token = self._token(lease)
