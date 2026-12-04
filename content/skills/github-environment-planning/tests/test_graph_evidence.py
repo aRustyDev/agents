@@ -1,15 +1,11 @@
 import dataclasses
 import hashlib
-import importlib.util
 from pathlib import Path
 import sys
 import unittest
 
-path = Path(__file__).parents[1] / 'assets/release-protection/graph_evidence.py'
-spec = importlib.util.spec_from_file_location('graph_evidence', path)
-module = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = module
-spec.loader.exec_module(module)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release-protection'))
+import graph_evidence as module
 
 
 class GraphEvidenceTests(unittest.TestCase):
