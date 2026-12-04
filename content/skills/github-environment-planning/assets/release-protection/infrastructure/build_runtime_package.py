@@ -15,7 +15,7 @@ SOURCES = tuple(name + '.py' for name in (
     'app_host', 'experimental_aws_ingress', 'experimental_blob_authority', 'experimental_checkpoint',
     'experimental_checkpoint_lock', 'experimental_dynamodb_journal', 'experimental_history_authority',
     'experimental_journal_service', 'experimental_repository_reservation', 'experimental_request_binding',
-    'fixture_effect_broker', 'fixture_effect_journal', 'fixture_opt_in_writer', 'fixture_pending_observer',
+    'fixture_dynamo_witness', 'fixture_effect_broker', 'fixture_effect_journal', 'fixture_opt_in_writer', 'fixture_pending_observer',
     'fixture_release_intake', 'fixture_runtime', 'fixture_runtime_composition', 'fixture_runtime_ingress',
     'fixture_witnessed_journal', 'graph_evidence', 'graph_github', 'inbox_transitions', 'oidc_validator',
     'policy', 'shared_fixture_journal', 'writer_sequencer',
