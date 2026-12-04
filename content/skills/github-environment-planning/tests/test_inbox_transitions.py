@@ -11,7 +11,8 @@ class InboxTransitionsTest(unittest.TestCase):
     def setUp(self):
         self.key = inbox.RunKey(10, 1)
         self.other = inbox.RunKey(11, 1)
-        self.identity = inbox.Identity(3, '.github/workflows/run.yml', 'abc', 'refs/heads/main', 'push', 7, 8, 100)
+        self.identity = inbox.Identity(3, '.github/workflows/run.yml', 'abc', 'refs/heads/main', 'push', 7, 8, 100, 'a' * 64)
+        self.webhook = inbox.Webhook('12345678-1234-1234-1234-123456789abc', 'b' * 64, 11)
         self.binding = inbox.Binding(9, 10, 11)
         self.state = inbox.State()
 
@@ -23,6 +24,7 @@ class InboxTransitionsTest(unittest.TestCase):
 
     def test_ingress_order_duplicate_and_binding(self):
         self.apply('reserve')
+        self.apply('webhook', webhook=self.webhook)
         self.apply('preflight', identity=self.identity)
         self.apply('preflight', identity=self.identity, now=20)
         self.assertEqual(self.state.runs[0].identity.expires, 100)
@@ -58,7 +60,7 @@ class InboxTransitionsTest(unittest.TestCase):
             self.apply('bind', now=1, binding=self.binding)
 
     def test_replay_is_deterministic(self):
-        events = [self.event('reserve'), self.event('preflight', identity=self.identity),
+        events = [self.event('reserve'), self.event('webhook', webhook=self.webhook), self.event('preflight', identity=self.identity),
                   self.event('park', reader_settled=True, expected_epoch=1), self.event('reserve', now=20),
                   self.event('bind', binding=self.binding), self.event('resolve', expected_epoch=3)]
         def replay():
@@ -89,9 +91,9 @@ class InboxTransitionsTest(unittest.TestCase):
 
     def test_event_codec_strict_roundtrip(self):
         events = [self.event('observe'), self.event('reserve'),
-                  self.event('preflight', identity=self.identity), self.event('bind', binding=self.binding),
+                  self.event('preflight', identity=self.identity), self.event('webhook', webhook=self.webhook), self.event('bind', binding=self.binding),
                   self.event('park', reader_settled=True, expected_epoch=1),
-                  self.event('resolve', expected_epoch=3)]
+                  self.event('resolve', expected_epoch=3), self.event('writer_update', expected_authorization_epoch=0)]
         for event in events:
             kind, payload = inbox.encode_event(event)
             self.assertEqual(inbox.decode_event(kind, payload), event)
@@ -100,6 +102,39 @@ class InboxTransitionsTest(unittest.TestCase):
         with self.assertRaises(inbox.Denied):
             inbox.decode_event('park', {'run_id': 10, 'attempt': 1, 'now': 10,
                                         'expected_epoch': True, 'reader_settled': True})
+
+    def test_webhook_conflicts_and_signed_deployment(self):
+        self.apply('reserve')
+        self.apply('preflight', identity=self.identity)
+        self.apply('webhook', webhook=self.webhook)
+        before = self.state
+        self.apply('webhook', webhook=self.webhook)
+        self.assertEqual(before, self.state)
+        with self.assertRaises(inbox.Denied):
+            self.apply('webhook', webhook=replace(self.webhook, payload_digest='c' * 64))
+        with self.assertRaises(inbox.Denied):
+            self.apply('preflight', identity=replace(self.identity, graph_digest='c' * 64))
+        with self.assertRaises(inbox.Denied):
+            self.apply('bind', binding=replace(self.binding, deployment_id=12))
+        self.apply('bind', binding=self.binding)
+        self.apply('park', reader_settled=True, expected_epoch=1)
+        self.apply('reserve', key=self.other)
+        with self.assertRaises(inbox.Denied):
+            self.apply('webhook', key=self.other, webhook=self.webhook)
+
+    def test_writer_update_invalidates_parked_evidence(self):
+        self.apply('reserve')
+        self.apply('webhook', webhook=self.webhook)
+        self.apply('preflight', identity=self.identity)
+        self.apply('park', reader_settled=True, expected_epoch=1)
+        self.apply('writer_update', expected_authorization_epoch=0)
+        with self.assertRaises(inbox.Denied):
+            self.apply('writer_update', expected_authorization_epoch=0)
+        self.apply('reserve')
+        with self.assertRaises(inbox.Denied):
+            self.apply('preflight', identity=self.identity)
+        with self.assertRaises(inbox.Denied):
+            self.apply('bind', binding=self.binding)
 
 
 if __name__ == '__main__':
