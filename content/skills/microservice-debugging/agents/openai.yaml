@@ -1,0 +1,4 @@
+interface:
+  display_name: "Microservice Debugging"
+  short_description: "Trace service failures and verify a proposed fix"
+  default_prompt: "Use $microservice-debugging to diagnose this cross-service failure from its design and runtime evidence."
