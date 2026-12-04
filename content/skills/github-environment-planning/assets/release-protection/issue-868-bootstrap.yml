@@ -26,11 +26,11 @@ jobs:
           import urllib.parse
           import urllib.request
 
-          # Substitute once before review; this endpoint is part of the reviewed bytes.
+          # Substitute once before review. API Gateway's fixture stage uses /fixture/preflight.
           endpoint = 'https://issue-868-preflight.invalid/preflight'
           parsed = urllib.parse.urlsplit(endpoint)
           if (parsed.scheme != 'https' or not parsed.hostname or parsed.username
-                  or parsed.password or parsed.path != '/preflight'
+                  or parsed.password or parsed.path not in ('/preflight', '/fixture/preflight')
                   or parsed.query or parsed.fragment or parsed.hostname.endswith('.invalid')):
               sys.exit('Invalid fixture preflight endpoint')
 

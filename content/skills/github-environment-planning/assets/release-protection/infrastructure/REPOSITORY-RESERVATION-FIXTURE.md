@@ -205,3 +205,29 @@ redeployment or verification fails, keep the hard-deny handler and zero
 concurrency in place and treat endpoint disablement as unconfirmed. Repeat the
 stage redeployment after every change to `EnableFixture`. AWS documents this
 stage-update requirement in [Disable the default endpoint for REST APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-disable-default-endpoint.html).
+
+## Disposable deployment evidence
+
+On 2026-12-04 the reservation artifact from commit
+`45813b5705c5073114725b434fd4ed16818a4219` was deployed to a fresh fixture
+stack in `us-east-1`. The versioned S3 object and Lambda reported the same
+SHA-256 digest, `aawDGkCpBJfIau012mEm7Qt9KcsfBCcX7xMTIE7BUUY=` in base64.
+Lambda configuration revision `676e4ddb-f1ac-42a5-b941-94d05c23fcaf` used the
+hard-deny handler and zero concurrency. The journal table was active with
+deletion protection, and the API's default endpoint was disabled.
+
+The tester received 204 from the non-executing direct-invocation authorization
+check before replacing the policy. The read-back policy at revision
+`f9c4b62c-e86b-45f7-8321-a81c4ae483cd` matched the reviewed document. The
+same tester then received explicit resource-policy authorization denials for
+the unqualified function and `$LATEST`. There were no published versions,
+aliases, event-source mappings, or function URLs. The disabled Gateway status
+path returned 403. Both caller placeholder roles had deny-only trust.
+
+The fixture remains disabled. These observations cover the tested
+`lambda:InvokeFunction` paths. Activation still requires checking alternative
+invocation actions, including the separately authorized deprecated
+[`InvokeAsync`](https://docs.aws.amazon.com/service-authorization/latest/reference/list_lambda.html),
+and qualifying the independent administrator, witness and recovery boundaries.
+There was no journal enrollment, active reservation, GitHub effect, or live
+recovery in this deployment.
