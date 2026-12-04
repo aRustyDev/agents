@@ -149,7 +149,7 @@ class GraphEvidence:
         except Exception:
             return None
 
-    def _verify(self, token, snapshot):
+    def _verify_claims(self, token, snapshot):
         cfg = self.config
         _require(isinstance(cfg, GraphConfig) and _positive(cfg.repository_id)
                  and _positive(cfg.run_workflow_id)
@@ -201,6 +201,13 @@ class GraphEvidence:
                  or (reusable_claims == (True, True)
                      and claims['job_workflow_ref'] == cfg.workflow_ref
                      and claims['job_workflow_sha'] == workflow_sha))
+        return claims
+
+    def _verify(self, token, snapshot):
+        claims = self._verify_claims(token, snapshot)
+        cfg = self.config
+        run_id, attempt, sha = (snapshot[key] for key in ('run_id', 'attempt', 'sha'))
+        workflow_sha, check_id = (claims[key] for key in ('workflow_sha', 'check_run_id'))
         listing = self.list_jobs(run_id, attempt)
         verify_listing(cfg, listing, run_id, attempt, check_id, sha, require_all=False)
         contents = self.read_workflow(cfg.workflow_path, workflow_sha)
