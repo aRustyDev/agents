@@ -1,0 +1,4 @@
+interface:
+  display_name: "Microservice Decomposition"
+  short_description: "Define and diagram evidence-based service boundaries"
+  default_prompt: "Use $microservice-decomposition to propose and diagram the service boundaries for this application."
