@@ -1,0 +1,259 @@
+{
+  "environment": "local in-memory simulation",
+  "evidence": "simulated",
+  "fixture_sha256": "b4ce0a5d76759ca74b4d90f6c2c2c4b5da9e6817396e2683e0004a26527e0ca7",
+  "event": {
+    "event_id": "event-17",
+    "tenant_id": "tenant-fixture",
+    "document_id": "document-42",
+    "document_version": 3,
+    "correlation_id": "correlation-17"
+  },
+  "checks": {
+    "baseline_poll_succeeded": true,
+    "only_credential_lost": true,
+    "heartbeat_advanced_and_no_poll_issued_during_pause": true,
+    "poll_and_delivery_resumed_after_restore": true,
+    "failed_write_left_pending_delivery_without_ack": true,
+    "redelivery_committed_before_ack": true,
+    "modeled_projection_visible_for_expected_tenant_and_version_after_ack": true,
+    "replay_kept_one_correct_projection": true
+  },
+  "trace": [
+    {
+      "sequence": 1,
+      "action": "heartbeat",
+      "tick": 1
+    },
+    {
+      "sequence": 2,
+      "action": "poll"
+    },
+    {
+      "sequence": 3,
+      "action": "prerequisite_lost",
+      "prerequisite": "credential",
+      "ready": {
+        "credential": false,
+        "subscription": true,
+        "index_store": true
+      }
+    },
+    {
+      "sequence": 4,
+      "action": "fixture_event_queued",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17"
+    },
+    {
+      "sequence": 5,
+      "action": "heartbeat",
+      "tick": 2
+    },
+    {
+      "sequence": 6,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 7,
+      "action": "heartbeat",
+      "tick": 3
+    },
+    {
+      "sequence": 8,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 9,
+      "action": "prerequisite_restored",
+      "prerequisite": "credential",
+      "ready": {
+        "credential": true,
+        "subscription": true,
+        "index_store": true
+      }
+    },
+    {
+      "sequence": 10,
+      "action": "heartbeat",
+      "tick": 4
+    },
+    {
+      "sequence": 11,
+      "action": "poll"
+    },
+    {
+      "sequence": 12,
+      "action": "delivered",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-1"
+    },
+    {
+      "sequence": 13,
+      "action": "bytes_read",
+      "actor": "indexer-reader",
+      "byte_count": 16,
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-1"
+    },
+    {
+      "sequence": 14,
+      "action": "write_failed",
+      "actor": "index-writer",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-1"
+    },
+    {
+      "sequence": 15,
+      "action": "heartbeat",
+      "tick": 5
+    },
+    {
+      "sequence": 16,
+      "action": "poll"
+    },
+    {
+      "sequence": 17,
+      "action": "delivered",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 18,
+      "action": "bytes_read",
+      "actor": "indexer-reader",
+      "byte_count": 16,
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 19,
+      "action": "write_committed",
+      "actor": "index-writer",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 20,
+      "action": "acknowledged",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 21,
+      "action": "modeled_projection_lookup",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "record": {
+        "event_id": "event-17",
+        "byte_count": 16
+      }
+    },
+    {
+      "sequence": 22,
+      "action": "modeled_projection_lookup",
+      "tenant_id": "another-tenant",
+      "record": null
+    },
+    {
+      "sequence": 23,
+      "action": "fixture_event_replayed",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17"
+    },
+    {
+      "sequence": 24,
+      "action": "heartbeat",
+      "tick": 6
+    },
+    {
+      "sequence": 25,
+      "action": "poll"
+    },
+    {
+      "sequence": 26,
+      "action": "delivered",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-3"
+    },
+    {
+      "sequence": 27,
+      "action": "bytes_read",
+      "actor": "indexer-reader",
+      "byte_count": 16,
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-3"
+    },
+    {
+      "sequence": 28,
+      "action": "write_committed",
+      "actor": "index-writer",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-3"
+    },
+    {
+      "sequence": 29,
+      "action": "acknowledged",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-3"
+    }
+  ],
+  "tenant_search_endpoint": "not exercised",
+  "staging_gate": "open"
+}

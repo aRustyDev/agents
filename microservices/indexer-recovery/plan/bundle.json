@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "application_id": "app-document-search",
+  "environment": "production",
+  "inputs": [
+    "../seams/index.md",
+    "../diagnosis/index.md"
+  ],
+  "artifacts": [
+    "index.md",
+    "evidence/indexer-simulation/evidence.md",
+    "evidence/indexer-simulation/recovery-trace.json",
+    "evidence/indexer-simulation/control-exits.txt",
+    "evidence/indexer-simulation/fixture.sha256",
+    "evidence/indexer-simulation/readiness.json",
+    "evidence/indexer-simulation/redelivery.json",
+    "evidence/indexer-simulation/premature-ack.json",
+    "evidence/indexer-simulation/run_recovery_simulation.py"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": "production",
+  "inputs": [
+    "../seams/index.md",
+    "../incident.md"
+  ],
+  "artifacts": [
+    "index.md"
+  ]
+}
