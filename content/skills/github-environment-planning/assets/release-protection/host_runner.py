@@ -25,6 +25,35 @@ import preflight_evidence
 import writer_sequencer
 
 
+def _graph_config(data, config, permissions):
+    if not isinstance(data, dict):
+        raise ValueError('Invalid workflow preflight settings')
+    data = dict(data)
+    if not isinstance(data.get('reviewed_sha256'), list):
+        raise ValueError('Missing reviewed graph digests')
+    if not isinstance(data.get('expected_job_names'), list):
+        raise ValueError('Missing expected job names')
+    data['reviewed_sha256'] = tuple(data['reviewed_sha256'])
+    data['expected_job_names'] = tuple(data['expected_job_names'])
+    graph_config = graph_evidence.GraphConfig(**data)
+    matching = [rule for rule in config.rules if rule.workflow_id == graph_config.run_workflow_id
+                and rule.path == graph_config.workflow_path and rule.event == graph_config.event]
+    if (len(matching) != 1 or type(graph_config.run_workflow_id) is not int
+            or type(graph_config.repository_id) is not int or graph_config.repository_id != config.repository_id
+            or not isinstance(graph_config.preflight_job_name, str) or not graph_config.preflight_job_name
+            or not graph_evidence.valid_job_names(graph_config)
+            or not 1 <= len(graph_config.reviewed_sha256) <= 64
+            or any(not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
+                   for digest in graph_config.reviewed_sha256)
+            or len(set(graph_config.reviewed_sha256)) != len(graph_config.reviewed_sha256)
+            or graph_config.default_ref != f'refs/heads/{config.default_branch}'
+            or graph_config.api_origin != config.api_origin
+            or graph_config.workflow_ref != f'{config.owner}/{config.repo}/{graph_config.workflow_path}@{graph_config.default_ref}'
+            or not isinstance(permissions, dict) or permissions.get('contents') != 'read'):
+        raise ValueError('Preflight identity or content permission mismatch')
+    return graph_config
+
+
 def build_host(settings, secret, private_key_path, database_path, controls):
     """Construct a host; `controls` is trusted operator-installed Python code."""
     if not isinstance(settings, dict) or not isinstance(settings.get('policy'), dict):
@@ -102,29 +131,15 @@ def build_host(settings, secret, private_key_path, database_path, controls):
                     or (os.path.exists(reader_key) and os.path.exists(policy_key)
                         and os.path.samefile(reader_key, policy_key))):
                 raise ValueError('Reader and policy key paths must be separate')
-            if not isinstance(data.get('reviewed_sha256'), list):
-                raise ValueError('Missing reviewed graph digests')
-            if not isinstance(data.get('expected_job_names'), list):
-                raise ValueError('Missing expected job names')
-            data['reviewed_sha256'] = tuple(data['reviewed_sha256'])
-            data['expected_job_names'] = tuple(data['expected_job_names'])
-            graph_config = graph_evidence.GraphConfig(**data)
-            matching = [rule for rule in config.rules if rule.workflow_id == graph_config.run_workflow_id
-                        and rule.path == graph_config.workflow_path and rule.event == graph_config.event]
-            if (len(matching) != 1 or type(graph_config.run_workflow_id) is not int
-                    or type(graph_config.repository_id) is not int or graph_config.repository_id != config.repository_id
-                    or not isinstance(graph_config.preflight_job_name, str) or not graph_config.preflight_job_name
-                    or not graph_evidence.valid_job_names(graph_config)
-                    or not 1 <= len(graph_config.reviewed_sha256) <= 64
-                    or any(not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
-                           for digest in graph_config.reviewed_sha256)
-                    or len(set(graph_config.reviewed_sha256)) != len(graph_config.reviewed_sha256)
-                    or graph_config.default_ref != f'refs/heads/{config.default_branch}'
-                    or graph_config.api_origin != config.api_origin
-                    or graph_config.workflow_ref != f'{config.owner}/{config.repo}/{graph_config.workflow_path}@{graph_config.default_ref}'
-                    or not isinstance(permissions, dict) or permissions.get('contents') != 'read'):
-                raise ValueError('Preflight identity or content permission mismatch')
-            validator = oidc_validator.GitHubOIDCValidator(graph_config.audience)
+            multiple = 'workflows' in data
+            if multiple:
+                workflows = data['workflows']
+                if set(data) != {'workflows'} or not isinstance(workflows, list) or not 1 <= len(workflows) <= 3:
+                    raise ValueError('Expected one to three exclusive workflow preflight settings')
+            else:
+                workflows = [data]
+            graph_configs = [_graph_config(item, config, permissions) for item in workflows]
+
             @contextmanager
             def reader_factory():
                 client = app_host.graph_installation_client(
@@ -134,10 +149,15 @@ def build_host(settings, secret, private_key_path, database_path, controls):
                 with app_host.installation_token_lease(client):
                     reader = graph_github.GitHubGraphReader(config.api_origin, config.owner, config.repo,
                                                            config.repository_id, client.token,
-                                                           max_jobs=len(graph_config.expected_job_names))
+                                                           max_jobs=2)
                     reader.opener = client.opener
                     yield reader
-            evidence = preflight_evidence.PreflightEvidence(graph_config, validator, reader_factory)
+            entries = [
+                preflight_evidence.PreflightEvidence(
+                    graph_config, oidc_validator.GitHubOIDCValidator(graph_config.audience), reader_factory)
+                for graph_config in graph_configs
+            ]
+            evidence = preflight_evidence.PreflightEvidenceByWorkflow(entries) if multiple else entries[0]
         except (TypeError, ValueError, KeyError, OSError, oidc_validator.OIDCDenied) as exc:
             raise app_host.HostError('Invalid preflight configuration') from exc
     try:

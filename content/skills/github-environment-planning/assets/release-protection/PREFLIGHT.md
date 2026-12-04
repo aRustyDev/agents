@@ -12,7 +12,13 @@ fields of `graph_evidence.GraphConfig`: `repository_id`, `run_workflow_id`,
 display names), and `reviewed_sha256` (an array of independently reviewed
 lowercase SHA-256 workflow-byte digests). The names array is now required;
 previous opt-in settings without it fail closed at startup.
-The object must also include a separate reader App configuration:
+For several workflows, put one to three exact graph configuration objects in
+`preflight.workflows` and put the shared reader in `preflight.reader`. Each
+graph configuration must match one policy rule on its numeric workflow ID,
+path, and event. Duplicate IDs with the same path and event, and duplicate
+signed workflow references with the same event, fail startup. The original
+single-workflow form remains available. In either form, include the separate
+reader App configuration:
 
 ```json
 "reader": {
@@ -69,9 +75,13 @@ The identity and
 event must match one
 configured policy rule, the ref must name that repository's default branch, and
 the policy App needs Contents read as well as its other required permissions.
-Read [GRAPH.md](GRAPH.md) before selecting or reviewing a digest. This version
-supports exactly one workflow configuration: all other policy workflows fail
-the preflight check. Omit the object to retain the existing host interface.
+Read [GRAPH.md](GRAPH.md) before selecting or reviewing a digest. An omitted
+workflow fails the preflight check when another workflow opts in. The host
+selects the ingress configuration from authenticated workflow claims and selects
+the policy check from the authoritative workflow ID, path, and event. Each
+workflow has a separate evidence store. The production verifier and independent
+controls still apply to every operation. Omit the object to retain the existing
+host interface.
 
 In a [disposable fixture run](https://github.com/aRustyDev/issue-868-protection-fixture/actions/runs/46332905161),
 the preflight ingress used the GitHub OIDC validator and a test App's scoped

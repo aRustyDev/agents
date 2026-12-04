@@ -524,5 +524,99 @@ class RunnerIntegrationTests(unittest.TestCase):
 
 
 
+class WorkflowSelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.graph = test_graph_evidence.GraphEvidenceTests()
+        self.graph.setUp()
+        self.workflow_inputs = [
+            (7, "release.yml", "push", "bootstrap"),
+            (9, "candidate.yml", "workflow_run", "rc_update"),
+            (13, "publish.yml", "push", "stable_publish"),
+        ]
+        self.configs = []
+        for workflow_id, name, event, _ in self.workflow_inputs:
+            path = f".github/workflows/{name}"
+            self.configs.append(dataclasses.replace(
+                self.graph.cfg, run_workflow_id=workflow_id, event=event, workflow_path=path,
+                workflow_ref=f"acme/project/{path}@refs/heads/main",
+            ))
+
+    def test_authenticated_route_and_exact_authoritative_snapshot(self):
+        def validate(token, issuer, audience):
+            if token == "unsigned":
+                raise preflight_evidence.oidc_validator.OIDCDenied("fixture")
+            return claims
+
+        entries = [
+            preflight_evidence.PreflightEvidence(
+                config, validate, lambda: contextlib.nullcontext(self.graph), clock=lambda: 100,
+            )
+            for config in self.configs
+        ]
+        router = preflight_evidence.PreflightEvidenceByWorkflow(entries)
+        self.graph.read_workflow = lambda path, sha: self.graph.contents
+        for index, config in enumerate(self.configs):
+            with self.subTest(workflow=config.workflow_path):
+                claims = {**self.graph.claims, "workflow_ref": config.workflow_ref, "event_name": config.event}
+                self.assertFalse(router.submit("unsigned"))
+                self.assertTrue(router.submit("authenticated"))
+                snapshot = {**self.graph.snapshot, "workflow_id": config.run_workflow_id,
+                            "workflow_path": config.workflow_path, "event": config.event}
+                self.assertTrue(router.matches(snapshot))
+                for other in self.configs[:index] + self.configs[index + 1:]:
+                    self.assertFalse(router.matches({**snapshot, "workflow_id": other.run_workflow_id}))
+                    self.assertFalse(router.matches({**snapshot, "workflow_path": other.workflow_path}))
+                other_event = "workflow_run" if config.event == "push" else "push"
+                self.assertFalse(router.matches({**snapshot, "event": other_event}))
+                self.assertFalse(router.matches({**snapshot, "attempt": 2}))
+                self.assertFalse(router.matches({**snapshot, "repository_id": 999}))
+
+    def test_host_startup_rejects_ambiguous_or_cross_bound_configuration(self):
+        import tempfile
+        import host_runner
+
+        def graph_data(config):
+            data = dataclasses.asdict(config)
+            for name in ("reviewed_sha256", "expected_job_names"):
+                data[name] = list(data[name])
+            return data
+
+        settings = {
+            "policy": {"owner": "acme", "repo": "project", "repository_id": 101,
+                       "installation_id": 19, "default_branch": "main", "environment_name": "release",
+                       "environment_id": 23, "opt_in_name": "REPO_INIT_RELEASE_ENABLED",
+                       "rules": [
+                           {"workflow_id": workflow_id, "path": f".github/workflows/{name}",
+                            "event": event, "operation": operation}
+                           for workflow_id, name, event, operation in self.workflow_inputs
+                       ]},
+            "policy_app_id": 22, "release_app_id": 23, "release_installation_id": 20,
+            "permissions": {"deployments": "write", "actions": "read", "actions_variables": "read",
+                            "contents": "read"},
+        }
+        controls = mock.Mock(return_value=tuple(mock.Mock() for _ in range(4)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve()
+            database = str(path / "db")
+            host_runner.app_host.Store.initialize_fresh_offline(database, operator_attests_new_and_reviewed=True)
+            reader = {"app_id": 24, "installation_id": 21, "private_key_path": str(path / "reader.pem")}
+            graphs = [graph_data(config) for config in self.configs]
+            settings["preflight"] = {"reader": reader, "workflows": graphs}
+            host = host_runner.build_host(settings, b"secret", "key", database, controls)
+            self.assertIsInstance(host.evidence, preflight_evidence.PreflightEvidenceByWorkflow)
+            for config in self.configs:
+                candidate = {**self.graph.snapshot, "workflow_id": config.run_workflow_id,
+                             "workflow_path": config.workflow_path, "event": config.event}
+                self.assertFalse(host.webhook.operation_verifier(candidate, None))
+
+            invalid = [[], [graphs[0], graphs[0]], [{**graphs[1], "event": "push"}],
+                       [{**graphs[0], "run_workflow_id": graphs[1]["run_workflow_id"]}],
+                       [{**graphs[0], "repository_id": 999}]]
+            for workflows in invalid:
+                with self.subTest(workflows=workflows), self.assertRaises(host_runner.app_host.HostError):
+                    settings["preflight"] = {"reader": reader, "workflows": workflows}
+                    host_runner.build_host(settings, b"secret", "key", database, controls)
+
+
 if __name__ == '__main__':
     unittest.main()
