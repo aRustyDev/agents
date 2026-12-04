@@ -1,0 +1,4 @@
+interface:
+  display_name: "Microservice Architecture"
+  short_description: "Document, evaluate, revise, or design service architectures"
+  default_prompt: "Use $microservice-architecture to produce an architecture bundle from the supplied design or requirements."

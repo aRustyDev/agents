@@ -33,7 +33,7 @@ When measured delivery performance informs a boundary claim, link the applicable
 
 ## Write the authoritative inventory
 
-Use `index.md` as both the bundle index and the analysis record. Put scope, environment, diagram links, selected seams, and major unknowns near the top. Use headings or tables with explicit Markdown HTML anchors, for example `<a id="svc-stock"></a>`. Use stable slug IDs across pages and refreshes. Suitable prefixes are `svc-`, `blk-`, `op-`, `int-`, and `dec-`. Give external actors, stores, and systems stable IDs when referenced and disambiguate collisions with their owner or parent. Preserve prior IDs for unchanged entities.
+Use `index.md` as both the bundle index and the analysis record. Put scope, environment, diagram links, selected seams, and major unknowns near the top. Use headings or tables with explicit Markdown HTML anchors, for example `<a id="svc-stock"></a>`. Use stable slug IDs across pages and refreshes, with `app-` for the application and `req-`, `dom-`, `svc-`, `blk-`, `op-`, `int-`, and `dec-` for records. Give external actors, stores, and systems stable IDs when referenced and disambiguate collisions with their owner or parent. Preserve prior IDs for unchanged entities. Link upstream records by relative path and anchor. Cite the raw source path and section when there is no record ID.
 
 Populate the four record types in the [inventory template](../assets/inventory.md). Use one canonical record per entity or contract and reuse its ID. Document separate transport legs, consumers, and grants under a shared contract when their behavior differs. Record grants as principal, action, resource, and scope. Use secret references and their purposes only.
 

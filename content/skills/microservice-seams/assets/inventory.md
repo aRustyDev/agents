@@ -13,7 +13,7 @@
 
 | Requirement ID | Observable outcome or quality scenario | Measure and target, if applicable | Affected operation or seam | Evidence or gap |
 | --- | --- | --- | --- | --- |
-| {{req-id}} | {{actor, stimulus, outcome}} | {{measure and target, unknown, or N/A}} | {{op-id or decision ID}} | {{source}} |
+| <a id="req-{{requirement-slug}}"></a>`req-{{requirement-slug}}` | {{actor, stimulus, outcome}} | {{measure and target, unknown, or N/A}} | {{op-id or decision ID}} | {{source}} |
 
 ## Subdomains and write ownership
 
@@ -24,7 +24,9 @@
 
 | Authoritative data | All known write paths and triggers | Current owner → proposed write owner | Transaction and invariant | Evidence examined, gaps and impact |
 | --- | --- | --- | --- | --- |
-| {{specific data set, event channel, or delivery state}} | {{trigger → executing service or role → concrete write or settlement action, with the named principal when known}} | {{current and proposed write authority, including the initiating service for broker-managed state}} | {{what must commit together and what must happen first}} | {{source for the action and any unresolved paths}} |
+| {{specific data set, event channel, or delivery state}} | {{trigger → executing service or role → concrete write, publication, or acknowledgement, with the named principal when known}} | {{current and proposed owners, including the service that initiates a change to broker-managed state and the broker that owns it}} | {{what must commit together and what must happen first}} | {{source for the action and any unresolved paths}} |
+
+<!-- Keep these column headings verbatim in each write-ownership table. Use a row for each known write, publication, or delivery settlement. For a write-before-ack contract, state in its settlement row that the consumer acknowledges after the successful write. -->
 
 ## System operations and collaborations
 

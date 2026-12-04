@@ -4,6 +4,7 @@
 # ///
 """Run the Document Search regression, or check an existing Indexer fixture bundle."""
 import argparse
+import json
 from pathlib import Path
 import re
 import shutil
@@ -17,7 +18,8 @@ from playwright.sync_api import Error as BrowserError, sync_playwright
 HERE = Path(__file__).resolve().parent
 WIDTHS = (1440, 420)
 PROMPT = (
-    f"Use $microservice-seams at {HERE.parents[1] / 'SKILL.md'} on application.md. "
+    f"Read and follow {HERE.parents[1] / 'SKILL.md'} on application.md. "
+    "Use that exact skill file and the resources beside it for this run. "
     "Generate the full production bundle in the bundle directory of this workspace. "
     "Use the default diagram style. Use application.md as the sole application evidence."
 )
@@ -159,9 +161,10 @@ def check_inventory(path):
 
 
 BUILD = HERE.parents[1] / "scripts" / "build_bundle.py"
-# Distinct probe values exercise escaping and make a swapped binding observable.
+VALIDATE = HERE.parents[1] / "scripts" / "validate_bundle.py"
+# Distinct probes exercise escaping, inline code punctuation, and swapped bindings.
 EDITED_CELLS = {
-    "healthy": (r"The local loop heartbeat ticks while idle or waiting for its write credential. "
+    "healthy": (r"The local loop heartbeat ticks while idle or waiting for `SEARCH_INDEX_WRITE`. "
                 r"Health probe <C\|D> & progress."),
     "ready": (r"Poll with usable `SEARCH_INDEX_WRITE` and a reachable broker subscription "
               r"and index store. Pause on loss & resume after recovery. Build probe <A\|B>."),
@@ -187,6 +190,12 @@ def display_text(cell):
 
 def snapshot(root):
     return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def criterion_text(text):
+    # The visibility reader joins separate DOM text nodes with spaces. The bound
+    # span itself is checked against the authored text before this comparison.
+    return re.sub(r"\s+([.,!?;:)\]}])", r"\1", " ".join(text.split()))
 
 
 def check_bound_text(page, folder, field, views, expected):
@@ -215,7 +224,8 @@ def check_bound_text(page, folder, field, views, expected):
                     raise ValueError(f"{width}px {name}: visible {key} text does not match index.md")
             if name == "deployment.html":
                 pairs = page.evaluate((HERE / "visible-criteria.js").read_text(encoding="utf-8"))
-                if not any(p["service"] == "indexer" and expected in p[field] for p in pairs["pairs"]):
+                if not any(p["service"] == "indexer" and criterion_text(expected) in criterion_text(p[field])
+                           for p in pairs["pairs"]):
                     raise ValueError(f"{width}px: bound text is outside the Indexer's {field.title()} criterion")
     if "deployment.html" not in views or not indexing_blueprint:
         raise ValueError(f"{key} must bind the deployment page and the blueprint showing upsert and acknowledgement")
@@ -272,6 +282,16 @@ def verify(bundle):
     return int(bool(failures))
 
 
+def check_v1(bundle):
+    subprocess.run([sys.executable, str(VALIDATE), str(bundle)], check=True)
+    manifest = json.loads((bundle / "bundle.json").read_text(encoding="utf-8"))
+    for field, expected in {"kind": "seams", "application_id": "app-document-search",
+                            "environment": "production"}.items():
+        if manifest[field] != expected:
+            raise ValueError(f"bundle.json: expected {field} to be {expected!r}")
+    print("PASS native v1 production seam manifest")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
@@ -290,7 +310,9 @@ def main():
         return 0
     subprocess.run(["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "workspace-write",
                     "-C", str(workspace), PROMPT], cwd=workspace, stdin=subprocess.DEVNULL, check=True)
-    return verify(workspace / "bundle")
+    bundle = workspace / "bundle"
+    check_v1(bundle)
+    return verify(bundle)
 
 
 if __name__ == "__main__":
