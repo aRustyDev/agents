@@ -101,9 +101,9 @@ class PublicFixtureObserver:
             if (type(run) is not dict or type(run.get('id')) is not int or run['id'] != run_id
                     or type(run.get('run_attempt')) is not int or run['run_attempt'] != 1
                     or type(run.get('workflow_id')) is not int or run['workflow_id'] != cfg.workflow_id
-                    or run.get('path') != cfg.workflow_path or run.get('event') != cfg.event
+                    or run.get('path') not in (cfg.workflow_path, cfg.workflow_path + '@refs/heads/' + cfg.default_branch) or run.get('event') != cfg.event
                     or run.get('head_branch') != cfg.default_branch or run.get('head_sha') != sha
-                    or run.get('status') != 'in_progress' or run.get('conclusion') is not None
+                    or run.get('status') not in ('waiting', 'in_progress') or run.get('conclusion') is not None
                     or type(run.get('repository')) is not dict or type(run['repository'].get('id')) is not int
                     or run['repository']['id'] != cfg.repository_id
                     or type(run.get('head_repository')) is not dict or type(run['head_repository'].get('id')) is not int
@@ -141,8 +141,9 @@ class PublicFixtureObserver:
             raise ObservationError('Invalid jobs')
         jobs = [j for j in listing['jobs'] if type(j) is dict and type(j.get('id')) is int and j['id'] == found_job]
         check_url = f'https://api.github.com{self._prefix}/check-runs/{check_id}' if check_id is not None else None
-        if (len(jobs) != 1 or jobs[0].get('status') not in ('waiting', 'in_progress')
-                or jobs[0].get('conclusion') is not None
+        if (len(jobs) != 1 or jobs[0].get('status') != 'waiting'
+                or 'conclusion' not in jobs[0] or jobs[0]['conclusion'] is not None
+                or jobs[0].get('head_sha') != sha
                 or type(jobs[0].get('run_id')) is not int or jobs[0]['run_id'] != run_id
                 or type(jobs[0].get('run_attempt')) is not int or jobs[0]['run_attempt'] != 1
                 or (check_url is not None and jobs[0].get('check_run_url') != check_url)):

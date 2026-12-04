@@ -31,7 +31,7 @@ class ObserverTests(unittest.TestCase):
             self.prefix + '/deployments/8': {'id': 8, 'sha': self.sha, 'ref': 'main', 'environment': 'release'},
             self.prefix + '/deployments/8/statuses?per_page=100': [{'state': 'waiting', 'log_url': 'https://github.com/owner/repo/actions/runs/7/job/9'}],
             self.prefix + '/actions/runs/7/attempts/1/jobs?per_page=100': {'total_count': 1, 'jobs': [
-                {'id': 9, 'run_id': 7, 'run_attempt': 1, 'status': 'waiting', 'conclusion': None,
+                {'id': 9, 'run_id': 7, 'run_attempt': 1, 'status': 'waiting', 'conclusion': None, 'head_sha': self.sha,
                  'check_run_url': 'https://api.github.com/repos/owner/repo/check-runs/10'}]},
             self.prefix + '/actions/runs/7/pending_deployments': [{'environment': {'id': 5, 'name': 'release'}}]}
         self.tool = observer.PublicFixtureObserver(self.cfg, transport=Transport(self.entries))
@@ -41,6 +41,27 @@ class ObserverTests(unittest.TestCase):
     def test_matching_evidence(self):
         self.assertEqual(self.tool.verify_webhook_attempt(self.attempt), self.attempt)
         self.assertEqual(self.tool.verify_pending(self.pending), self.pending)
+
+    def test_exact_workflow_suffix_and_waiting_run(self):
+        for suffix in ('', '@refs/heads/main'):
+            for path in ('/actions/runs/7', '/actions/runs/7/attempts/1'):
+                self.entries[self.prefix + path]['path'] = self.cfg.workflow_path + suffix
+                self.entries[self.prefix + path]['status'] = 'waiting'
+            self.assertEqual(self.tool.verify_pending(self.pending), self.pending)
+
+    def test_unreviewed_workflow_suffix_and_job_state_denied(self):
+        run = self.entries[self.prefix + '/actions/runs/7']
+        job = self.entries[self.prefix + '/actions/runs/7/attempts/1/jobs?per_page=100']['jobs'][0]
+        original_run, original_job = copy.deepcopy(run), copy.deepcopy(job)
+        for path in (self.cfg.workflow_path + '@refs/heads/other', self.cfg.workflow_path + '@main', self.cfg.workflow_path + '@refs/heads/main-extra'):
+            run['path'] = path
+            with self.assertRaises(observer.ObservationError): self.tool.verify_pending(self.pending)
+        run.clear(); run.update(original_run)
+        for mutate in (lambda x: x.update(status='in_progress'), lambda x: x.pop('conclusion'),
+                       lambda x: x.update(conclusion='success'), lambda x: x.update(head_sha='b' * 40),
+                       lambda x: x.pop('head_sha')):
+            job.clear(); job.update(copy.deepcopy(original_job)); mutate(job)
+            with self.assertRaises(observer.ObservationError): self.tool.verify_pending(self.pending)
 
     def test_bad_observations_fail_closed(self):
         mutations = [
