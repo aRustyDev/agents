@@ -18,6 +18,8 @@ and signed artifact evidence. Apply the [release protection policy](assets/relea
 only with its separately provisioned and qualified App, admission fence, and
 owner verifiers. Review the [admission-fence qualification](references/admission-fence.md)
 before enabling release-key access.
+For independently runnable local cases and their limits, see the
+[offline fixture qualification](references/offline-fixture-qualification.md).
 
 ## Plan
 
