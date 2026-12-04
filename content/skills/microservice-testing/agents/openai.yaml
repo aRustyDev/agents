@@ -1,0 +1,6 @@
+interface:
+  display_name: "Microservice Testing"
+  short_description: "Plan and run traceable microservice tests"
+  default_prompt: >-
+    Use $microservice-testing to plan contract and resilience tests for this design,
+    run the cases supported by a local fixture, and record the evidence.
