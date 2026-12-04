@@ -35,6 +35,9 @@ class FixtureIntake:
 
     The attempt verifier checks existing observer evidence without issuing
     credentials or modifying GitHub. A reader may mint only after reservation.
+    Pin the same reviewed repository, environment, Apps, and workflow config
+    for the journal incarnation. Configuration changes require new enrollment
+    and independent reconciliation of the old incarnation.
     """
 
     def __init__(self, journal, principal, policy_config, graph_config, webhook_secret, *,

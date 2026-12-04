@@ -9,6 +9,7 @@ import test_shared_fixture_journal as fixture
 import fixture_release_intake as intake
 import graph_evidence
 import policy
+import shared_fixture_journal as shared
 
 
 class TestFixtureIntake(unittest.TestCase):
@@ -123,6 +124,21 @@ class TestFixtureIntake(unittest.TestCase):
                 intake.FixtureIntake(self.journal, self.principal, replace(self.config, **kwargs),
                     self.cfg, self.secret, verify_webhook_attempt=self.verify, open_graph_reader=self.reader)
         self.assertEqual(self.journal.status(self.principal)['revision'], 1)
+
+    def test_signed_webhook_cannot_replay_under_changed_environment(self):
+        self.webhook()
+        changed = shared.SharedFixtureJournal(self.fixture.store,
+            repository=replace(fixture.REPOSITORY, environment='staging'), apps=fixture.APPS,
+            origin=fixture.ORIGIN, allowed_origins=frozenset({fixture.ORIGIN}), repository_id=101,
+            incarnation=fixture.INCARNATION, readers=frozenset({fixture.ROLE}), reservers=frozenset({fixture.ROLE}))
+        service = intake.FixtureIntake(changed, self.principal, replace(self.config, environment_name='staging'),
+            self.cfg, self.secret, verify_webhook_attempt=self.verify, open_graph_reader=self.reader,
+            oidc=self.oidc, clock=lambda: 100)
+        changed_body = self.body.replace(b'"environment": "release"', b'"environment": "staging"')
+        signature = 'sha256=' + hmac.new(self.secret, changed_body, hashlib.sha256).hexdigest()
+        with self.assertRaises(intake.IntakeError):
+            service.webhook(self.delivery, changed_body, signature, 'deployment_protection_rule')
+        self.assertEqual(len(self.fixture.client.entries), 2)
 
     def test_graph_failure_preserves_reservation_without_identity(self):
         self.contents = b'changed bytes'
