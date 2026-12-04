@@ -4,6 +4,7 @@ All inputs originate from a protected runtime, never request fields. This
 module does not implement witness, verifier, credential or invocation fencing.
 """
 from dataclasses import dataclass
+import re
 
 import experimental_aws_ingress as ingress
 import experimental_dynamodb_journal as dynamo
@@ -51,6 +52,24 @@ class CompositionError(RuntimeError):
     pass
 
 
+def _validate_graph(config):
+    """Validate every graph pin before any route can be made available."""
+    if (type(config) is not graph_evidence.GraphConfig
+            or not graph_evidence._positive(config.repository_id)
+            or not graph_evidence._positive(config.run_workflow_id)
+            or type(config.workflow_path) is not str
+            or not re.fullmatch(r'\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml', config.workflow_path)
+            or any(type(v) is not str or not v for v in
+                   (config.workflow_ref, config.default_ref, config.event, config.audience, config.preflight_job_name))
+            or len(config.audience) > 1024 or not config.default_ref.startswith('refs/heads/')
+            or config.event not in ('push', 'workflow_run') or not graph_evidence.valid_job_names(config)
+            or type(config.reviewed_sha256) is not tuple or not config.reviewed_sha256
+            or any(type(v) is not str or not re.fullmatch(r'[0-9a-f]{64}', v) for v in config.reviewed_sha256)
+            or len(set(config.reviewed_sha256)) != len(config.reviewed_sha256)):
+        raise CompositionError('Invalid graph configuration')
+    graph_evidence._check_run_prefix(config)
+
+
 def compose(config, dependencies):
     """Construct a reviewed fixture handler, or fail without mutating state.
 
@@ -64,9 +83,11 @@ def compose(config, dependencies):
                 or type(config.recovery_roles) is not frozenset or not config.recovery_roles
                 or not callable(dependencies.settlement_verifier) or not callable(dependencies.app_jwt)
                 or type(dependencies.webhook_secret) is not bytes or not dependencies.webhook_secret
-                or config.gateway.role_ids != config.readers):
+                or config.gateway.role_ids != config.readers
+                or not callable(getattr(dependencies.dynamo_client, 'transact_write_items', None))):
             raise CompositionError('Missing protected fixture dependencies')
         ingress._config(config.gateway)
+        _validate_graph(config.graph)
         repo = binding._repository(config.repository)
         domain = reservations.domain_for_origin(config.policy.api_origin)
         pins = config.witness_pins

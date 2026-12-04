@@ -58,6 +58,31 @@ class CompositionTests(unittest.TestCase):
             composition.compose(self.config, self.deps)
         self.assertEqual(len(self.case.fixture.client.entries), 1)
 
+    def test_bad_graph_pins_reject_startup_before_writer_routes(self):
+        invalid = (replace(self.config.graph, reviewed_sha256=()),
+                   replace(self.config.graph, reviewed_sha256=('A' * 64,)),
+                   replace(self.config.graph, reviewed_sha256=('a' * 64, 'a' * 64)),
+                   replace(self.config.graph, expected_job_names=('preflight',)),
+                   replace(self.config.graph, audience=''),
+                   replace(self.config.graph, workflow_ref='other/repo/workflow'))
+        for graph in invalid:
+            with self.subTest(graph=graph), self.assertRaises(composition.CompositionError):
+                composition.make_handler(replace(self.config, graph=graph), self.deps)
+        self.assertEqual(len(self.case.fixture.client.entries), 1)
+        self.assertEqual(self.witness.state.phase, 'sealed')
+
+    def test_missing_transaction_capability_denies_before_witness_reservation(self):
+        class ReadOnlyClient:
+            def __getattr__(self, name):
+                if name == 'transact_write_items':
+                    return None
+                return getattr(self_client, name)
+        self_client = self.case.fixture.client
+        with self.assertRaises(composition.CompositionError):
+            composition.make_handler(self.config, replace(self.deps, dynamo_client=ReadOnlyClient()))
+        self.assertEqual(self.witness.state.phase, 'sealed')
+        self.assertEqual(len(self.case.fixture.client.entries), 1)
+
     def test_package_deterministic_and_importable_with_hard_deny(self):
         data = packaging.archive(ROOT)
         self.assertEqual(data, packaging.archive(ROOT))
