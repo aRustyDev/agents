@@ -1,7 +1,7 @@
 """Read-only custom-rule evidence evaluator for the one disposable #868 fixture."""
 import argparse
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import json
 import os
 from pathlib import Path
@@ -109,8 +109,8 @@ def reader_lease(config, reader, scopes):
             or installation.get("account", {}).get("login", "").lower() != OWNER.lower()
             or installation.get("permissions") != {**scopes, "metadata": "read"}):
         raise app_host.HostError("Fixture reader installation or grants changed")
-    client = app_host._scoped_installation_client(config, app, reader.installation_id, scopes)
-    client.opener = _opener()
+    client = app_host._scoped_installation_client(config, app, reader.installation_id, scopes,
+                                                  opener=app.opener)
     with app_host.installation_token_lease(client):
         yield client
 
@@ -137,11 +137,14 @@ class Evaluator(app_host.WebhookHost):
                     or rule.get("enabled") is not True):
                 raise policy.Denied("Fixture rule identity or state changed")
         if (snapshot["attempt"] != 1 or snapshot["operation"] != "bootstrap"
-                or snapshot["sha"] != self.settings.head_sha or not self.evidence.matches(snapshot)):
-            raise policy.Denied("Fixture run or preflight evidence does not match")
-        return snapshot
+                or snapshot["sha"] != self.settings.head_sha):
+            raise policy.Denied("Fixture run does not match")
+        jobs = self.evidence.match_observation(snapshot)
+        if jobs is None:
+            raise policy.Denied("Fixture preflight evidence does not match")
+        return snapshot, jobs
 
-    def _publish(self, snapshot, delivery):
+    def _publish(self, snapshot, jobs, delivery):
         result = {
             "schema": "issue-868-disposable-bootstrap/v1",
             "repository": f"{OWNER}/{REPO}", "repository_id": REPOSITORY_ID,
@@ -152,6 +155,7 @@ class Evaluator(app_host.WebhookHost):
             "workflow_path": WORKFLOW_PATH, "workflow_sha256": self.settings.workflow_sha256,
             "rule_app_id": self.settings.rule_app_id, "rule_installation_id": self.settings.rule_installation_id,
             "protection_rule_id": self.settings.protection_rule_id, "observed_at_unix": int(time.time()),
+            **asdict(jobs),
         }
         with tempfile.NamedTemporaryFile(mode="w", dir=self.result_path.parent, encoding="utf-8") as stream:
             json.dump(result, stream, sort_keys=True)
@@ -178,7 +182,7 @@ class Evaluator(app_host.WebhookHost):
             second = self._read(parsed)
             if first != second:
                 raise policy.Denied("Fixture snapshot changed during evaluation")
-            self._publish(second, delivery)
+            self._publish(*second, delivery)
         except Exception:
             self.store.finish(delivery, "needs_reconciliation")
             print("Fixture evidence unavailable. Inspect the isolated queue.", file=sys.stderr, flush=True)

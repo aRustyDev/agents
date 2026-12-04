@@ -63,7 +63,9 @@ uncertain; investigate and settle it before retrying.
 ## Evaluator configuration and startup
 
 Run the following from this directory, using private, operator-controlled
-paths. Initialize a new, reviewed queue offline before starting the evaluator;
+paths. The human-operated fixture service handles read-token issuance and
+revocation using the provisioned reader keys. Initialize a new, reviewed queue
+offline before starting the evaluator;
 do not reuse a queue or an existing evidence output for another run.
 
 ```sh
@@ -123,7 +125,9 @@ On a successful observation the evaluator writes
 `<database>.bootstrap-evidence.json` with schema
 `issue-868-disposable-bootstrap/v1`. It contains the repository, delivery,
 deployment, run, attempt, head, workflow, environment and rule identities,
-the workflow digest, and `observed_at_unix`. The evaluator takes one queue
+the workflow digest, `observed_at_unix`, and the four IDs from the same validated
+graph observation: `preflight_job_id`, `preflight_check_run_id`,
+`protected_job_id`, and `protected_check_run_id`. The evaluator takes one queue
 claim and checks the live snapshot twice, including fresh graph evidence and
 the exact repository opt-in. **The file alone is not a settled result:** it can
 exist if filesystem or status settlement fails. Inspect the isolated queue and

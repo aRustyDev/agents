@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "assets/release-protection"))
 import app_host
@@ -130,6 +131,11 @@ class FixtureBootstrapTests(unittest.TestCase):
         output = self.evaluator.result_path.read_text()
         evidence = json.loads(output)
         self.assertEqual((evidence["run_id"], evidence["attempt"], evidence["deployment_id"]), (10, 1, 11))
+        self.assertEqual(
+            tuple(evidence[key] for key in ("preflight_job_id", "preflight_check_run_id",
+                                           "protected_job_id", "protected_check_run_id")),
+            (20, 100, 21, 101),
+        )
         self.assertNotIn("synthetic-authenticated-token", output)
         self.assertNotIn(self.secret.decode(), output)
         self.assertEqual(self.reads.count(self.variable_key), 2)
@@ -166,6 +172,25 @@ class FixtureBootstrapTests(unittest.TestCase):
         self.assertTrue(self.ingress.process_one())
         self.assertEqual(self.queue_status(), "needs_reconciliation")
         self.assertFalse(self.evaluator.result_path.exists())
+
+    def test_rejected_installation_token_is_revoked_on_explicit_transport(self):
+        app = mock.Mock()
+        app.post.return_value = {
+            "token": "synthetic-installation-token",
+            "repositories": [{"id": fixture.REPOSITORY_ID}],
+            "permissions": {"actions": "write"},
+        }
+        opener = mock.MagicMock()
+        response = opener.open.return_value.__enter__.return_value
+        response.status = 204
+        response.read.return_value = b""
+        with self.assertRaises(app_host.HostError):
+            app_host._scoped_installation_client(self.settings.policy_config(), app, 7,
+                                                  {"actions": "read"}, opener=opener)
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_method(), "DELETE")
+        self.assertEqual(request.full_url, fixture.API_ORIGIN + "/installation/token")
+        self.assertEqual(request.get_header("Authorization"), "Bearer synthetic-installation-token")
 
 
 if __name__ == "__main__":
