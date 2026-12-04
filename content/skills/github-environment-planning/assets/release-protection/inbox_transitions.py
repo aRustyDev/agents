@@ -216,7 +216,8 @@ def apply(state, event):
         observation = event.webhook
         for existing in runs:
             for old in existing.webhooks:
-                if old.delivery_id == observation.delivery_id:
+                if (old.delivery_id == observation.delivery_id
+                        or old.payload_digest == observation.payload_digest):
                     if existing.key == run.key and old == observation:
                         return state
                     raise Denied('Conflicting delivery')
