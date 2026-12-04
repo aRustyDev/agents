@@ -77,15 +77,19 @@ class WitnessedJournal:
             raise WitnessError('Witness unavailable or not sealed')
         return state
 
-    def _snapshot(self):
-        state = self._sealed()
+    def _read_history(self):
         result = self._journal.read()
         if type(result) is not tuple or len(result) != 2:
             raise WitnessError('Invalid journal result')
         revision, entries = result
-        if (type(revision) is not int or type(entries) is not tuple or revision != len(entries)
-                or revision != state.revision or history_digest(entries) != state.history_digest
-                or self._sealed() != state):
+        if type(revision) is not int or type(entries) is not tuple or revision != len(entries):
+            raise WitnessError('Invalid journal result')
+        return revision, entries, history_digest(entries)
+
+    def _snapshot(self):
+        state = self._sealed()
+        revision, entries, digest = self._read_history()
+        if revision != state.revision or digest != state.history_digest or self._sealed() != state:
             raise WitnessError('Witness and journal differ')
         return state, entries
 
@@ -109,10 +113,10 @@ class WitnessedJournal:
                 raise WitnessError('Witness reservation unavailable')
             if self._journal.append(expected_revision, entry) is not True:
                 raise WitnessError('Journal append unavailable')
-            result = self._journal.read()
-            if result != (expected_revision + 1, entries + (entry,)):
+            revision, committed, digest = self._read_history()
+            if revision != expected_revision + 1 or committed != entries + (entry,):
                 raise WitnessError('Committed history differs')
-            sealed = WitnessState(self._pins, 'sealed', expected_revision + 1, history_digest(entries + (entry,)))
+            sealed = WitnessState(self._pins, 'sealed', revision, digest)
             if self._witness.compare_and_swap(self._pins, pending, sealed) is not True:
                 raise WitnessError('Witness seal unavailable')
             return True

@@ -111,5 +111,17 @@ class TestWitnessedJournal(unittest.TestCase):
         self.assertEqual(self.journal.entries, (b'genesis',))
 
 
+    def test_malformed_post_append_read_cannot_seal(self):
+        for result in ((2.0, (b'genesis', b'entry')), (2, (b'genesis', bytearray(b'entry')))):
+            with self.subTest(result=result):
+                self.setUp()
+                initial = self.journal.entries
+                self.journal.read = lambda: (1, initial) if self.journal.entries == initial else result
+                with self.assertRaises(w.WitnessError):
+                    self.wrapper.append(1, b'entry')
+                self.assertEqual(self.witness.calls, 1)
+                self.assertEqual(self.witness.state.phase, 'pending')
+
+
 if __name__ == '__main__':
     unittest.main()
