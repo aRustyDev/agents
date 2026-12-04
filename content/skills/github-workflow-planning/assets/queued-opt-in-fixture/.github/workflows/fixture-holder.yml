@@ -1,0 +1,20 @@
+name: Synthetic stage queue holder
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-stage
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Hold disposable stage queue slot
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'FIXTURE_HOLDER_ACQUIRED run=%s attempt=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          sleep 600
+          printf 'FIXTURE_HOLDER_RELEASED run=%s attempt=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"

@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+printf "ISSUE868_FIXTURE_DEPLOY run=%s attempt=%s\n" "${GITHUB_RUN_ID:?}" "${GITHUB_RUN_ATTEMPT:?}"

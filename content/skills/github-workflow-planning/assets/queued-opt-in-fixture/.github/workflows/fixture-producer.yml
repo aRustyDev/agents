@@ -1,0 +1,57 @@
+name: Synthetic stage queue producer fixture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build synthetic deployable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, zipfile
+          sha = os.environ['GITHUB_SHA']
+          with zipfile.ZipFile('lambda.zip', 'w', compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr('index.py', f'def handler(event, context):\n    return {{"source_sha": "{sha}"}}\n')
+          PY
+      - name: Upload synthetic ZIP
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: issue865-producer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: lambda.zip
+          retention-days: 1
+          if-no-files-found: error
+      - name: Build attestation predicate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARCHIVE_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .workflow_id)
+          export FIXTURE_WORKFLOW_ID="$workflow_id"
+          python3 - <<'PY'
+          import json, os, re
+          e = os.environ
+          assert re.fullmatch(r'[0-9a-f]{64}', e['ARCHIVE_DIGEST'])
+          predicate = {'repository':e['GITHUB_REPOSITORY'], 'repository_id':e['GITHUB_REPOSITORY_ID'],
+                       'producer_workflow_id':e['FIXTURE_WORKFLOW_ID'], 'producer_run_id':e['GITHUB_RUN_ID'],
+                       'producer_attempt':e['GITHUB_RUN_ATTEMPT'], 'source_sha':e['GITHUB_SHA'],
+                       'artifact_id':e['ARTIFACT_ID'], 'archive_sha256':'sha256:'+e['ARCHIVE_DIGEST']}
+          with open('predicate.json', 'w', encoding='utf-8') as f: json.dump(predicate, f, sort_keys=True)
+          print(json.dumps(predicate, sort_keys=True))
+          PY
+      - name: Attest synthetic ZIP
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: lambda.zip
+          predicate-type: https://example.invalid/issue-868/optin-queue-fixture/v1
+          predicate-path: predicate.json
