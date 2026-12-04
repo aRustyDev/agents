@@ -14,14 +14,14 @@ import inbox_transitions as inbox
 class SharedFixtureJournal(effects.EffectJournal):
     """Replay inbox and effect transitions from the same CAS append history."""
 
-    def _check_slot(self, effect, reservation, slot, projection):
+    def _check_slot(self, event, effect, reservation, slot, projection):
         if slot == 'writer':
             if effect.app.role not in ('writer', 'metadata_reader') or effect.kind == 'callback_reject':
                 raise broker.EffectError('Effect outside writer reservation')
         elif slot == 'release':
             if effect.app.role == 'writer' or effect.kind == 'variable_patch':
                 raise broker.EffectError('Effect outside release reservation')
-            if effect.kind == 'callback_reject':
+            if effect.kind == 'callback_reject' and event in ('effect_prepared', 'effect_started'):
                 run = next((r for r in projection.runs if r.key == projection.active), None)
                 target = effect.target
                 if (run is None or run.tombstone or run.expired or run.identity is None
@@ -70,7 +70,7 @@ class SharedFixtureJournal(effects.EffectJournal):
                 if type(payload) is not dict or set(payload) != {'effect', 'status'}:
                     raise broker.EffectError('Invalid effect entry')
                 effect = effects._decode(payload['effect'])
-                self._check_slot(effect, reservation, slot, projection)
+                self._check_slot(kind, effect, reservation, slot, projection)
                 unresolved = self._transition(state, unresolved, reservation, kind, effect, payload['status'])
             else:
                 raise reservations.ReservationError('Unknown shared event')
@@ -133,7 +133,7 @@ class SharedFixtureJournal(effects.EffectJournal):
 
     def _record(self, event, effect, status=None):
         revision, events, reservation, slot, projection, state, unresolved = self._shared_state()
-        self._check_slot(effect, reservation, slot, projection)
+        self._check_slot(event, effect, reservation, slot, projection)
         self._transition(state, unresolved, reservation, event, effect, status)
         self._append_event(revision, events, event, {'effect': asdict(effect), 'status': status})
         return True

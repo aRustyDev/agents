@@ -68,7 +68,7 @@ class SharedJournalTests(unittest.TestCase):
         with self.assertRaises(broker.EffectError):
             self.make().prepare(self.effect(scope, POLICY, 'token_mint'))
 
-    def test_callback_requires_exact_durable_binding(self):
+    def bound_callback(self):
         scope = self.release()
         self.append(inbox.Event('preflight', self.key, 3, identity=self.identity, expected_epoch=scope.generation, expected_authorization_epoch=0))
         self.append(inbox.Event('bind', self.key, 4, binding=self.binding, expected_epoch=scope.generation, expected_authorization_epoch=0))
@@ -77,6 +77,10 @@ class SharedJournalTests(unittest.TestCase):
         self.journal.start(mint)
         self.journal.observe(mint, 201)
         target = broker.checkpoint.Target('callback', 101, 'release', 'reject', 12, 1, 13, 14)
+        return scope, mint, target
+
+    def test_callback_requires_exact_durable_binding(self):
+        scope, mint, target = self.bound_callback()
         for field in ('run_id', 'attempt', 'deployment_id', 'protected_job_id'):
             bad = replace(target, **{field: getattr(target, field) + 1})
             with self.assertRaises(broker.EffectError):
@@ -85,8 +89,21 @@ class SharedJournalTests(unittest.TestCase):
         self.assertTrue(self.make().prepare(good))
         self.journal.start(good)
         self.append(inbox.Event('observe', self.key, 101))
+        self.assertTrue(self.make().observe(good, 204))
+        self.assertEqual(self.make()._effect_state()[-2][good.effect_id][0], 'effect_observed')
         with self.assertRaises(reservations.ReservationError):
             self.make().reserve_writer(self.principal, reservations.ReserveRequest('different_12345678', self.make()._shared_state()[0]))
+
+    def test_expired_prepared_callback_can_only_record_unsent(self):
+        scope, mint, target = self.bound_callback()
+        effect = self.effect(scope, POLICY, 'callback_reject', target, mint.effect_id)
+        self.journal.prepare(effect)
+        self.append(inbox.Event('observe', self.key, 101))
+        with self.assertRaises(broker.EffectError):
+            self.make().start(effect)
+        self.assertTrue(self.make().recover_unsent(effect))
+        self.assertEqual(self.make()._effect_state()[-2][effect.effect_id][0], 'effect_unsent')
+        self.assertIsNotNone(self.make().status(self.principal)['reservation'])
 
     def test_inactive_intake_and_stale_revision(self):
         event = inbox.Event('webhook', self.key, 1, webhook=self.webhook)
