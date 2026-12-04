@@ -1,0 +1,346 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Disposable issue 868 authority runtime with disabled defaults.
+Parameters:
+  RuntimeRoleName:
+    Type: String
+    AllowedPattern: '[A-Za-z0-9+=,.@_-]{1,64}'
+  FunctionName:
+    Type: String
+    AllowedPattern: '[A-Za-z0-9_-]{1,64}'
+  ArtifactBucket:
+    Type: String
+  ArtifactKey:
+    Type: String
+  ArtifactVersion:
+    Type: String
+    MinLength: 1
+  ActionRoleArn:
+    Type: String
+    AllowedPattern: 'arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+'
+  RecoveryRoleArn:
+    Type: String
+    AllowedPattern: 'arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+'
+  EnableFixture:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+  JournalTableArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(arn:aws:dynamodb:[a-z0-9-]+:[0-9]{12}:table/[A-Za-z0-9_.-]+)?'
+  WitnessTableArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(arn:aws:dynamodb:[a-z0-9-]+:[0-9]{12}:table/[A-Za-z0-9_.-]+)?'
+  VerifierVersionArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(arn:aws:lambda:[a-z0-9-]+:[0-9]{12}:function:[A-Za-z0-9_-]+:[1-9][0-9]*)?'
+  FixtureSecretArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+)?'
+  ReportObjectPrefixArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(arn:aws:s3:::[a-z0-9][a-z0-9.-]+/[A-Za-z0-9_./-]+/)?'
+  FixtureManifest:
+    Type: String
+    Default: ''
+    MaxLength: 4000
+Rules:
+  SeparateCallers:
+    Assertions:
+      - Assert:
+          Fn::Not:
+            - Fn::Equals: [!Ref ActionRoleArn, !Ref RecoveryRoleArn]
+        AssertDescription: Action and recovery caller roles must differ.
+  ActivationInputs:
+    RuleCondition:
+      Fn::Equals: [!Ref EnableFixture, 'true']
+    Assertions:
+      - Assert:
+          Fn::And:
+            - Fn::Not:
+                - Fn::Equals: [!Ref JournalTableArn, '']
+            - Fn::Not:
+                - Fn::Equals: [!Ref WitnessTableArn, '']
+            - Fn::Not:
+                - Fn::Equals: [!Ref JournalTableArn, !Ref WitnessTableArn]
+            - Fn::Not:
+                - Fn::Equals: [!Ref VerifierVersionArn, '']
+            - Fn::Not:
+                - Fn::Equals: [!Ref FixtureSecretArn, '']
+            - Fn::Not:
+                - Fn::Equals: [!Ref ReportObjectPrefixArn, '']
+            - Fn::Not:
+                - Fn::Equals: [!Ref FixtureManifest, '']
+        AssertDescription: Activation requires explicit distinct storage and protected provider pins.
+Conditions:
+  Enabled: !Equals [!Ref EnableFixture, 'true']
+Resources:
+  RuntimeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RuntimeRoleName
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: FixtureLogAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${FunctionName}:*'
+  LiveProviderAccess:
+    Type: AWS::IAM::Policy
+    Condition: Enabled
+    Properties:
+      PolicyName: FixtureProviderAccess
+      Roles: [!Ref RuntimeRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadJournal
+            Effect: Allow
+            Action: [dynamodb:DescribeTable, dynamodb:GetItem, dynamodb:Query]
+            Resource: !Ref JournalTableArn
+            Condition:
+              ArnEquals:
+                lambda:SourceFunctionArn: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'
+          - Sid: AppendJournalTransaction
+            Effect: Allow
+            Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+            Resource: !Ref JournalTableArn
+            Condition:
+              ArnEquals:
+                lambda:SourceFunctionArn: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'
+              ForAnyValue:StringEquals:
+                dynamodb:EnclosingOperation: [TransactWriteItems]
+          - Sid: UseWitnessState
+            Effect: Allow
+            Action: [dynamodb:DescribeTable, dynamodb:GetItem, dynamodb:UpdateItem]
+            Resource: !Ref WitnessTableArn
+            Condition:
+              ArnEquals:
+                lambda:SourceFunctionArn: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'
+          - Sid: ReadDedicatedAppSecret
+            Effect: Allow
+            Action: secretsmanager:GetSecretValue
+            Resource: !Ref FixtureSecretArn
+            Condition:
+              ArnEquals:
+                lambda:SourceFunctionArn: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'
+          - Sid: InvokePublishedVerifier
+            Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: !Ref VerifierVersionArn
+            Condition:
+              ArnEquals:
+                lambda:SourceFunctionArn: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'
+          - Sid: ReadRetainedReportVersion
+            Effect: Allow
+            Action: [s3:GetObjectVersion, s3:GetObjectRetention]
+            Resource: !Sub '${ReportObjectPrefixArn}*'
+            Condition:
+              ArnEquals:
+                lambda:SourceFunctionArn: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}'
+  FunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${FunctionName}'
+      RetentionInDays: 3
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: FunctionLogGroup
+    Properties:
+      FunctionName: !Ref FunctionName
+      Role: !GetAtt RuntimeRole.Arn
+      Runtime: python3.12
+      Handler: !If [Enabled, fixture_runtime_aws_bootstrap.fixture_lambda_handler, fixture_runtime_ingress.lambda_handler]
+      ReservedConcurrentExecutions: !If [Enabled, 1, 0]
+      Timeout: 28
+      MemorySize: 384
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+        S3ObjectVersion: !Ref ArtifactVersion
+      Environment: !If
+        - Enabled
+        - Variables:
+            ISSUE868_FIXTURE_MANIFEST: !Ref FixtureManifest
+        - !Ref AWS::NoValue
+  Api:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub '${AWS::StackName}-api'
+      EndpointConfiguration: {Types: [REGIONAL]}
+      DisableExecuteApiEndpoint: !If [Enabled, false, true]
+      Policy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowPublicSignedIntake
+            Effect: Allow
+            Principal: '*'
+            Action: execute-api:Invoke
+            Resource: ['execute-api:/fixture/POST/preflight', 'execute-api:/fixture/POST/webhook']
+          - Sid: DenyUnreviewedStatusReaders
+            Effect: Deny
+            Principal: '*'
+            Action: execute-api:Invoke
+            Resource: 'execute-api:/fixture/GET/v1/status'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn: [!Ref ActionRoleArn, !Ref RecoveryRoleArn]
+          - Sid: DenyOtherActionCallers
+            Effect: Deny
+            Principal: '*'
+            Action: execute-api:Invoke
+            Resource: ['execute-api:/fixture/POST/v1/opt-in', 'execute-api:/fixture/POST/v1/reject']
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn: !Ref ActionRoleArn
+          - Sid: DenyOtherRecoveryCallers
+            Effect: Deny
+            Principal: '*'
+            Action: execute-api:Invoke
+            Resource: 'execute-api:/fixture/POST/v1/settle'
+            Condition:
+              ArnNotEquals:
+                aws:PrincipalArn: !Ref RecoveryRoleArn
+          - Sid: AllowActionCaller
+            Effect: Allow
+            Principal: {AWS: !Ref ActionRoleArn}
+            Action: execute-api:Invoke
+            Resource: ['execute-api:/fixture/GET/v1/status', 'execute-api:/fixture/POST/v1/opt-in', 'execute-api:/fixture/POST/v1/reject']
+          - Sid: AllowRecoveryCaller
+            Effect: Allow
+            Principal: {AWS: !Ref RecoveryRoleArn}
+            Action: execute-api:Invoke
+            Resource: ['execute-api:/fixture/GET/v1/status', 'execute-api:/fixture/POST/v1/settle']
+  ApiV1:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: v1
+  PreflightRoute:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: preflight
+  PreflightMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref PreflightRoute
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations'
+  WebhookRoute:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: webhook
+  WebhookMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref WebhookRoute
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations'
+  StatusRoute:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !Ref ApiV1
+      PathPart: status
+  StatusMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref StatusRoute
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations'
+  OptInRoute:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !Ref ApiV1
+      PathPart: opt-in
+  OptInMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref OptInRoute
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations'
+  RejectRoute:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !Ref ApiV1
+      PathPart: reject
+  RejectMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref RejectRoute
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations'
+  SettleRoute:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !Ref ApiV1
+      PathPart: settle
+  SettleMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref SettleRoute
+      HttpMethod: POST
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations'
+  InitialDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: [PreflightMethod, WebhookMethod, StatusMethod, OptInMethod, RejectMethod, SettleMethod]
+    Properties:
+      RestApiId: !Ref Api
+      StageName: fixture
+Outputs:
+  ApiId:
+    Value: !Ref Api
+  FunctionArn:
+    Value: !GetAtt Function.Arn
+  RuntimeRoleArn:
+    Value: !GetAtt RuntimeRole.Arn
