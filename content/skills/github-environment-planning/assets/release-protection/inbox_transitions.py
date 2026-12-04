@@ -208,12 +208,11 @@ def apply(state, event):
         if run is None:
             state = put(Run(event.key))
         return replace(state, active=event.key, epoch=state.epoch + 1) if state.active is None else state
-    if run is None or state.active != event.key or run.tombstone:
-        raise Denied('No active reservation')
-    if event.kind in ('preflight', 'bind') and (event.expected_epoch != state.epoch
-                                                 or event.expected_authorization_epoch != state.authorization_epoch):
-        raise Denied('Stale observation generation')
     if event.kind == 'webhook':
+        if any(r.key.run_id == event.key.run_id and r.tombstone for r in runs):
+            raise Denied('Run resolved')
+        if run is None:
+            run = Run(event.key)
         observation = event.webhook
         for existing in runs:
             for old in existing.webhooks:
@@ -224,6 +223,11 @@ def apply(state, event):
         if any(old.deployment_id != observation.deployment_id for old in run.webhooks):
             raise Denied('Conflicting signed deployment')
         return put(replace(run, webhooks=run.webhooks + (observation,)))
+    if run is None or state.active != event.key or run.tombstone:
+        raise Denied('No active reservation')
+    if event.kind in ('preflight', 'bind') and (event.expected_epoch != state.epoch
+                                                 or event.expected_authorization_epoch != state.authorization_epoch):
+        raise Denied('Stale observation generation')
     if event.kind == 'preflight':
         if event.key.attempt != 1:
             raise Denied('Preflight requires first attempt')
