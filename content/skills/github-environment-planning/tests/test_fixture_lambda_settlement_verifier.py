@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets/release-protection'))
 import fixture_lambda_settlement_verifier as verifier
@@ -16,6 +17,7 @@ class Client:
         self.calls = []
         self.override = None
         self.fail = False
+        self.meta = SimpleNamespace(config=SimpleNamespace(retries={'total_max_attempts': 1}))
 
     def invoke(self, **args):
         self.calls.append(args)
@@ -42,6 +44,8 @@ class VerifierTests(unittest.TestCase):
             runtime_account_id='111111111111', confirm_retained=confirm)
 
     def test_exact_version_and_retained_receipt(self):
+        streams = []
+        self.client.override = lambda result: streams.append(result['Payload'])
         raw = self.adapter(b'fixture evidence')
         result = json.loads(raw)
         self.assertEqual(result['evidence_sha256'], hashlib.sha256(b'fixture evidence').hexdigest())
@@ -49,6 +53,7 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(self.client.calls[0]['FunctionName'], ARN)
         self.assertEqual(self.client.calls[0]['InvocationType'], 'RequestResponse')
         self.assertEqual(len(self.client.calls), 1)
+        self.assertTrue(streams[0].closed)
 
     def test_alias_latest_and_same_account_are_rejected(self):
         for arn in (ARN.rsplit(':', 1)[0] + ':$LATEST', ARN.rsplit(':', 1)[0] + ':prod',
@@ -87,6 +92,44 @@ class VerifierTests(unittest.TestCase):
         self.client.override = wrong
         with self.assertRaises(verifier.SettlementVerifierError):
             self.adapter(b'evidence')
+
+    def test_sdk_retry_configuration_is_required_and_rechecked(self):
+        for config in ({}, {'total_max_attempts': 2}, {'total_max_attempts': True},
+                       {'total_max_attempts': 1, 'max_attempts': 1}):
+            self.client.meta.config.retries = config
+            with self.assertRaises(verifier.SettlementVerifierError):
+                self.adapter(b'evidence')
+        self.assertEqual(self.client.calls, [])
+        with self.assertRaises(verifier.SettlementVerifierError):
+            verifier.LambdaSettlementVerifier(self.client, function_arn=ARN,
+                runtime_account_id='111111111111', confirm_retained=lambda *a: True)
+
+    def test_short_read_followed_by_junk_is_rejected_and_closed(self):
+        streams = []
+        class ShortStream(io.BytesIO):
+            def read(self, size=-1):
+                return super().read(min(size, self.first)) if self.first else super().read(size)
+        def mutate(result):
+            raw = result['Payload'].read()
+            stream = ShortStream(raw + b'junk')
+            stream.first = len(raw)
+            streams.append(stream)
+            result['Payload'] = stream
+        self.client.override = mutate
+        with self.assertRaises(verifier.SettlementVerifierError):
+            self.adapter(b'evidence')
+        self.assertTrue(streams[0].closed)
+        self.assertEqual(self.retained, [])
+
+    def test_failure_metadata_still_closes_payload(self):
+        streams = []
+        def mutate(result):
+            streams.append(result['Payload'])
+            result['StatusCode'] = 500
+        self.client.override = mutate
+        with self.assertRaises(verifier.SettlementVerifierError):
+            self.adapter(b'evidence')
+        self.assertTrue(streams[0].closed)
         self.assertEqual(self.retained, [])
         self.client.override = None
         self.adapter._confirm = lambda *args: 1

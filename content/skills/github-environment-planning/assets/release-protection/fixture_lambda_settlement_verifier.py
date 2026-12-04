@@ -35,12 +35,50 @@ def _digest(value):
     return type(value) is str and re.fullmatch(r'[0-9a-f]{64}', value) is not None
 
 
+def _single_attempt(client):
+    retries = getattr(getattr(getattr(client, 'meta', None), 'config', None), 'retries', None)
+    return (type(retries) is dict and type(retries.get('total_max_attempts')) is int
+            and retries['total_max_attempts'] == 1 and 'max_attempts' not in retries)
+
+
+def _response_bytes(response, version):
+    stream = response.get('Payload') if type(response) is dict else None
+    try:
+        if (type(response) is not dict or type(response.get('StatusCode')) is not int
+                or response['StatusCode'] != 200 or response.get('ExecutedVersion') != version
+                or 'FunctionError' in response or type(response.get('ResponseMetadata')) is not dict
+                or type(response['ResponseMetadata'].get('HTTPStatusCode')) is not int
+                or response['ResponseMetadata']['HTTPStatusCode'] != 200
+                or type(response['ResponseMetadata'].get('RetryAttempts')) is not int
+                or response['ResponseMetadata']['RetryAttempts'] != 0
+                or not callable(getattr(stream, 'read', None)) or not callable(getattr(stream, 'close', None))):
+            raise ValueError('unconfirmed invocation')
+        chunks, size = [], 0
+        while True:
+            chunk = stream.read(_MAX_RESPONSE + 1 - size)
+            if type(chunk) is not bytes:
+                raise ValueError('invalid payload')
+            if not chunk:
+                break
+            size += len(chunk)
+            if size > _MAX_RESPONSE:
+                raise ValueError('oversized payload')
+            chunks.append(chunk)
+        if not size:
+            raise ValueError('empty payload')
+        return b''.join(chunks)
+    finally:
+        if callable(getattr(stream, 'close', None)):
+            stream.close()
+
+
 class LambdaSettlementVerifier:
     """One qualified invocation plus independent durable-report confirmation."""
     def __init__(self, client, *, function_arn, runtime_account_id, confirm_retained):
         if (type(function_arn) is not str or type(runtime_account_id) is not str
                 or not re.fullmatch(r'[0-9]{12}', runtime_account_id)
-                or not callable(getattr(client, 'invoke', None)) or not callable(confirm_retained)):
+                or not callable(getattr(client, 'invoke', None)) or not callable(confirm_retained)
+                or not _single_attempt(client)):
             raise SettlementVerifierError('Invalid verifier configuration')
         match = re.fullmatch(r'arn:aws:lambda:[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+:([0-9]{12}):function:'
                              r'[A-Za-z0-9_-]{1,64}:([1-9][0-9]{0,18})', function_arn)
@@ -52,24 +90,13 @@ class LambdaSettlementVerifier:
         try:
             if type(evidence) is not bytes or not 0 < len(evidence) <= _MAX_EVIDENCE:
                 raise ValueError('invalid evidence')
+            if not _single_attempt(self._client):
+                raise ValueError('SDK retries are not disabled')
             digest = hashlib.sha256(evidence).hexdigest()
             request = _json({'version': 1, 'evidence_base64': base64.b64encode(evidence).decode('ascii'),
                              'evidence_sha256': digest})
             response = self._client.invoke(FunctionName=self._arn, InvocationType='RequestResponse', Payload=request)
-            if (type(response) is not dict or type(response.get('StatusCode')) is not int
-                    or response['StatusCode'] != 200 or response.get('ExecutedVersion') != self._version
-                    or 'FunctionError' in response or type(response.get('ResponseMetadata')) is not dict
-                    or type(response['ResponseMetadata'].get('HTTPStatusCode')) is not int
-                    or response['ResponseMetadata']['HTTPStatusCode'] != 200
-                    or type(response['ResponseMetadata'].get('RetryAttempts')) is not int
-                    or response['ResponseMetadata']['RetryAttempts'] != 0):
-                raise ValueError('unconfirmed invocation')
-            stream = response.get('Payload')
-            if not callable(getattr(stream, 'read', None)):
-                raise ValueError('missing payload')
-            raw = stream.read(_MAX_RESPONSE + 1)
-            if type(raw) is not bytes or not 0 < len(raw) <= _MAX_RESPONSE:
-                raise ValueError('invalid payload size')
+            raw = _response_bytes(response, self._version)
             value = json.loads(raw.decode('ascii'), object_pairs_hook=_unique,
                                parse_constant=lambda _: (_ for _ in ()).throw(ValueError('constant')))
             if (type(value) is not dict or set(value) != {'version', 'result', 'evidence_sha256', 'report_sha256', 'report_ref'}
