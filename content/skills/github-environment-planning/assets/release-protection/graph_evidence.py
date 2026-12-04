@@ -154,7 +154,6 @@ def verify_claim_binding(cfg, claims, snapshot, now):
              or (reusable_claims == (True, True)
                  and claims['job_workflow_ref'] == cfg.workflow_ref
                  and claims['job_workflow_sha'] == workflow_sha))
-    return run_id, attempt, sha, workflow_sha, check_id
 
 
 class GraphEvidence:
@@ -184,7 +183,7 @@ class GraphEvidence:
         except Exception:
             return None
 
-    def _verify(self, token, snapshot):
+    def _verify_claims(self, token, snapshot):
         cfg = self.config
         _require(isinstance(cfg, GraphConfig) and _positive(cfg.repository_id)
                  and _positive(cfg.run_workflow_id)
@@ -205,7 +204,14 @@ class GraphEvidence:
                  and callable(self.clock) and isinstance(token, str) and 0 < len(token) <= 32768
                  and isinstance(snapshot, dict))
         claims = self.validate_token(token, 'https://token.actions.githubusercontent.com', cfg.audience)
-        run_id, attempt, sha, workflow_sha, check_id = verify_claim_binding(cfg, claims, snapshot, self.clock())
+        verify_claim_binding(cfg, claims, snapshot, self.clock())
+        return claims
+
+    def _verify(self, token, snapshot):
+        claims = self._verify_claims(token, snapshot)
+        cfg = self.config
+        run_id, attempt, sha = (snapshot[key] for key in ('run_id', 'attempt', 'sha'))
+        workflow_sha, check_id = (claims[key] for key in ('workflow_sha', 'check_run_id'))
         listing = self.list_jobs(run_id, attempt)
         verify_listing(cfg, listing, run_id, attempt, check_id, sha, require_all=False)
         contents = self.read_workflow(cfg.workflow_path, workflow_sha)

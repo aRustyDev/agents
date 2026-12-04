@@ -92,7 +92,7 @@ class PreflightEvidence:
                         'workflow_path': cfg.workflow_path, 'run_id': int(number), 'attempt': 1,
                         'sha': claims.get('sha'), 'ref': cfg.default_ref, 'event': cfg.event}
             # Reject signed but out-of-scope tokens before requesting a reader lease.
-            _, _, _, _, check_id = graph_evidence.verify_claim_binding(cfg, claims, snapshot, self.clock())
+            graph_evidence.verify_claim_binding(cfg, claims, snapshot, self.clock())
             # Do not retain evidence until the reader lease has settled.
             with self.reader_factory() as reader:
                 graph = graph_evidence.GraphEvidence(cfg, self.validator, reader.list_jobs,
@@ -101,7 +101,7 @@ class PreflightEvidence:
             if type(preflight_job_id) is not int or preflight_job_id <= 0:
                 return False
             expires = claims['exp']
-            record = _Record(**snapshot, check_run_id=int(check_id), preflight_job_id=preflight_job_id,
+            record = _Record(**snapshot, check_run_id=int(claims['check_run_id']), preflight_job_id=preflight_job_id,
                              expires=expires)
             key = (record.repository_id, record.run_id, record.attempt)
             with self._lock:
