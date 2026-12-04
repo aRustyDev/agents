@@ -28,6 +28,14 @@ class _Record:
     expired: bool = False
 
 
+@dataclass(frozen=True)
+class JobObservation:
+    preflight_job_id: int
+    preflight_check_run_id: int
+    protected_job_id: int
+    protected_check_run_id: int
+
+
 class PreflightEvidence:
     """Verify OIDC and graph with trusted host adapters, retain no JWT.
 
@@ -83,6 +91,8 @@ class PreflightEvidence:
             snapshot = {'repository_id': cfg.repository_id, 'workflow_id': cfg.run_workflow_id,
                         'workflow_path': cfg.workflow_path, 'run_id': int(number), 'attempt': 1,
                         'sha': claims.get('sha'), 'ref': cfg.default_ref, 'event': cfg.event}
+            # Reject signed but out-of-scope tokens before requesting a reader lease.
+            graph_evidence.verify_claim_binding(cfg, claims, snapshot, self.clock())
             # Do not retain evidence until the reader lease has settled.
             with self.reader_factory() as reader:
                 graph = graph_evidence.GraphEvidence(cfg, self.validator, reader.list_jobs,
@@ -90,13 +100,8 @@ class PreflightEvidence:
                 preflight_job_id = graph.verify_preflight_job(token, snapshot)
             if type(preflight_job_id) is not int or preflight_job_id <= 0:
                 return False
-            expires = claims.get('exp')
-            if type(expires) is not int:
-                return False
-            check_id = claims.get('check_run_id')
-            if not isinstance(check_id, str) or not re.fullmatch(r'[1-9][0-9]{0,19}', check_id):
-                return False
-            record = _Record(**snapshot, check_run_id=int(check_id), preflight_job_id=preflight_job_id,
+            expires = claims['exp']
+            record = _Record(**snapshot, check_run_id=int(claims['check_run_id']), preflight_job_id=preflight_job_id,
                              expires=expires)
             key = (record.repository_id, record.run_id, record.attempt)
             with self._lock:
@@ -129,25 +134,29 @@ class PreflightEvidence:
             self._inflight.release()
 
     def matches(self, snapshot):
+        return self.match_observation(snapshot) is not None
+
+    def match_observation(self, snapshot):
+        """Return IDs from the fresh, matching graph observation, or None."""
         try:
             if not isinstance(snapshot, dict):
-                return False
+                return None
             key = (snapshot.get('repository_id'), snapshot.get('run_id'), snapshot.get('attempt'))
             if any(type(v) is not int or v <= 0 for v in key):
-                return False
+                return None
             fields = ('repository_id', 'workflow_id', 'workflow_path', 'run_id',
                       'attempt', 'sha', 'ref', 'event')
             with self._lock:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):
-                    return False
+                    return None
                 self._expire_locked(now)
                 record = self._records.get(key)
                 if record is None or record.expired:
-                    return False
+                    return None
                 if not all(type(snapshot.get(name)) is type(getattr(record, name))
                            and snapshot[name] == getattr(record, name) for name in fields):
-                    return False
+                    return None
             # Jobs can be scheduled after the preflight list was read. Refresh
             # the complete attempt listing at each policy verification. This is
             # still a snapshot, not a fence against later GitHub changes.
@@ -162,21 +171,24 @@ class PreflightEvidence:
             with self._lock:
                 now = self.clock()
                 if type(now) not in (int, float) or not math.isfinite(now):
-                    return False
+                    return None
                 self._expire_locked(now)
                 current = self._records.get(key)
                 if (current is None or current.expired or now >= current.expires
                         or replace(current, protected_job_id=None, protected_check_run_id=None)
                            != replace(record, protected_job_id=None, protected_check_run_id=None)
                         or type(protected_id) is not int or protected_id <= 0 or protected_check_id <= 0):
-                    return False
+                    return None
                 if current.protected_job_id is None:
                     self._records[key] = replace(current, protected_job_id=protected_id,
                                                  protected_check_run_id=protected_check_id)
-                    return True
-                return current.protected_job_id == protected_id and current.protected_check_run_id == protected_check_id
+                elif (current.protected_job_id != protected_id
+                      or current.protected_check_run_id != protected_check_id):
+                    return None
+                return JobObservation(current.preflight_job_id, current.check_run_id,
+                                      protected_id, protected_check_id)
         except Exception:
-            return False
+            return None
 
 
 

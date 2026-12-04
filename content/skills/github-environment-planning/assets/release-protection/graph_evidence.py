@@ -122,6 +122,40 @@ def verify_listing(config, listing, run_id, attempt, check_id, head_sha, *, requ
     return protected[0]['id'] if len(protected) == 1 else None
 
 
+def verify_claim_binding(cfg, claims, snapshot, now):
+    """Bind already verified claims before reading the GitHub job graph."""
+    run_id = snapshot.get('run_id')
+    attempt = snapshot.get('attempt')
+    sha = snapshot.get('sha')
+    _require(_positive(run_id) and type(attempt) is int and attempt == 1
+             and type(snapshot.get('repository_id')) is int and snapshot['repository_id'] == cfg.repository_id
+             and type(snapshot.get('workflow_id')) is int and snapshot['workflow_id'] == cfg.run_workflow_id
+             and snapshot.get('workflow_path') == cfg.workflow_path
+             and snapshot.get('ref') == cfg.default_ref and snapshot.get('event') == cfg.event
+             and isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha))
+    _require(isinstance(claims, dict)
+             and claims.get('iss') == 'https://token.actions.githubusercontent.com'
+             and claims.get('aud') == cfg.audience
+             and claims.get('repository_id') == str(cfg.repository_id)
+             and claims.get('run_id') == str(run_id)
+             and claims.get('run_attempt') == str(attempt)
+             and claims.get('workflow_ref') == cfg.workflow_ref
+             and claims.get('ref') == cfg.default_ref and claims.get('ref_type') == 'branch'
+             and claims.get('event_name') == cfg.event and claims.get('sha') == sha)
+    _require(type(now) in (int, float) and type(claims.get('exp')) is int
+             and type(claims.get('iat')) is int and claims['iat'] <= now < claims['exp']
+             and (claims.get('nbf') is None or type(claims['nbf']) is int and claims['nbf'] <= now))
+    workflow_sha = claims.get('workflow_sha')
+    check_id = claims.get('check_run_id')
+    _require(isinstance(workflow_sha, str) and re.fullmatch(r'[0-9a-f]{40}', workflow_sha)
+             and isinstance(check_id, str) and re.fullmatch(r'[1-9][0-9]{0,19}', check_id))
+    reusable_claims = ('job_workflow_ref' in claims, 'job_workflow_sha' in claims)
+    _require(reusable_claims == (False, False)
+             or (reusable_claims == (True, True)
+                 and claims['job_workflow_ref'] == cfg.workflow_ref
+                 and claims['job_workflow_sha'] == workflow_sha))
+
+
 class GraphEvidence:
     """Check signed preflight identity and reviewed immutable workflow bytes.
 
@@ -169,38 +203,8 @@ class GraphEvidence:
         _require(callable(self.validate_token) and callable(self.list_jobs) and callable(self.read_workflow)
                  and callable(self.clock) and isinstance(token, str) and 0 < len(token) <= 32768
                  and isinstance(snapshot, dict))
-        run_id = snapshot.get('run_id')
-        attempt = snapshot.get('attempt')
-        sha = snapshot.get('sha')
-        _require(_positive(run_id) and type(attempt) is int and attempt == 1
-                 and type(snapshot.get('repository_id')) is int and snapshot['repository_id'] == cfg.repository_id
-                 and type(snapshot.get('workflow_id')) is int and snapshot['workflow_id'] == cfg.run_workflow_id
-                 and snapshot.get('workflow_path') == cfg.workflow_path
-                 and snapshot.get('ref') == cfg.default_ref and snapshot.get('event') == cfg.event
-                 and isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha))
         claims = self.validate_token(token, 'https://token.actions.githubusercontent.com', cfg.audience)
-        _require(isinstance(claims, dict)
-                 and claims.get('iss') == 'https://token.actions.githubusercontent.com'
-                 and claims.get('aud') == cfg.audience
-                 and claims.get('repository_id') == str(cfg.repository_id)
-                 and claims.get('run_id') == str(run_id)
-                 and claims.get('run_attempt') == str(attempt)
-                 and claims.get('workflow_ref') == cfg.workflow_ref
-                 and claims.get('ref') == cfg.default_ref and claims.get('ref_type') == 'branch'
-                 and claims.get('event_name') == cfg.event and claims.get('sha') == sha)
-        now = self.clock()
-        _require(type(now) in (int, float) and type(claims.get('exp')) is int
-                 and type(claims.get('iat')) is int and claims['iat'] <= now < claims['exp']
-                 and (claims.get('nbf') is None or type(claims['nbf']) is int and claims['nbf'] <= now))
-        workflow_sha = claims.get('workflow_sha')
-        check_id = claims.get('check_run_id')
-        _require(isinstance(workflow_sha, str) and re.fullmatch(r'[0-9a-f]{40}', workflow_sha)
-                 and isinstance(check_id, str) and re.fullmatch(r'[1-9][0-9]*', check_id))
-        reusable_claims = ('job_workflow_ref' in claims, 'job_workflow_sha' in claims)
-        _require(reusable_claims == (False, False)
-                 or (reusable_claims == (True, True)
-                     and claims['job_workflow_ref'] == cfg.workflow_ref
-                     and claims['job_workflow_sha'] == workflow_sha))
+        verify_claim_binding(cfg, claims, snapshot, self.clock())
         return claims
 
     def _verify(self, token, snapshot):

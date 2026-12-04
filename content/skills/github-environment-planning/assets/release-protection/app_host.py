@@ -240,12 +240,14 @@ def graph_installation_client(config, app_id, private_key_path, *, installation_
                                        {"actions": "read", "contents": "read"})
 
 
-def _scoped_installation_client(config, app, installation_id, permissions):
+def _scoped_installation_client(config, app, installation_id, permissions, *, opener=None):
     response = app.post(f"/app/installations/{installation_id}/access_tokens",
                         {"repository_ids": [config.repository_id], "permissions": permissions})
     if not isinstance(response, dict):
         raise HostError("Installation token unavailable")
     client = GitHubClient(config.api_origin, response.get("token", ""))
+    if opener is not None:
+        client.opener = opener
     with installation_token_lease(client, revoke_on_success=False):
         repositories = response.get("repositories")
         returned_permissions = response.get("permissions")
