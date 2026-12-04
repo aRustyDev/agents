@@ -47,7 +47,8 @@ class DeploymentControllerTests(unittest.TestCase):
         return bundle
 
     def test_wrong_controller_checkout_stops_before_owner_or_api_calls(self):
-        steps = ("Verify activation, target, policy and artifact",
+        steps = ("Check repository opt-in", "Verify activation, target, policy and artifact",
+                 "Recheck repository opt-in after approval and queue",
                  "Recheck eligibility after approval and queue", "Deploy verified artifact")
         for role in ("preview", "dev", "prod"):
             workflow = WORKFLOWS / f"deploy-{role}.yml"
@@ -117,40 +118,81 @@ class DeploymentControllerTests(unittest.TestCase):
         for role in ("preview", "dev", "prod"):
             for step in ("Verify activation, target, policy and artifact",
                          "Recheck eligibility after approval and queue"):
-                for drift in (False, True):
-                    with self.subTest(role=role, step=step, drift=drift), tempfile.TemporaryDirectory() as directory:
+                for drift, enabled in ((False, True), (True, True), (False, False)):
+                    with self.subTest(role=role, step=step, drift=drift, enabled=enabled), tempfile.TemporaryDirectory() as directory:
                         root = Path(directory)
                         bindir = root / "bin"
                         bindir.mkdir()
                         (bindir / "git").write_text('#!/bin/sh\ncat "$HEAD_FILE"\n')
                         (bindir / "git").chmod(0o755)
-                        (bindir / "gh").write_text('#!/bin/sh\nprintf "true\\n"\n')
-                        (bindir / "gh").chmod(0o755)
                         scripts = root / ".github" / "scripts"
                         owner = scripts / "repo-init"
                         owner.mkdir(parents=True)
+                        opt_in = scripts / "repo-init-env"
+                        opt_in.mkdir()
+                        (opt_in / "repo-opt-in.py").write_text(
+                            'import os, sys\nfrom pathlib import Path\n'
+                            'assert sys.argv[1:] == ["--role", os.environ["EXPECTED_ROLE"]]\n'
+                            'assert os.environ["GH_TOKEN"] == "reader-token"\n'
+                            'Path(os.environ["OPT_IN_CALLS"]).write_text(sys.argv[2])\n'
+                            'sys.exit(0 if os.environ["OPT_IN_ENABLED"] == "true" else 1)\n')
                         (owner / f"verify-{role}.sh").write_text(
-                            'echo verified >> "$CALLS"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
+                            'set -e\ntest "$GH_TOKEN" = job-token\necho verified >> "$CALLS"\nprintf "%s\\n" "$NEXT_SHA" > "$HEAD_FILE"\n')
                         (scripts / "repo-init-deploy.py").write_text(
                             'import os\nfrom pathlib import Path\n'
                             'Path(os.environ["CALLS"]).open("a").write("guard\\n")\n')
                         head = root / "head"
                         head.write_text("a" * 40 + "\n")
                         calls = root / "calls"
+                        opt_in_calls = root / "opt-in-calls"
                         output = root / "github-output"
                         env = {**os.environ, "PATH": str(bindir) + os.pathsep + os.environ["PATH"],
                                "GITHUB_SHA": "a" * 40, "GITHUB_REPOSITORY": "fixture/repo",
                                "HEAD_FILE": str(head), "NEXT_SHA": ("b" if drift else "a") * 40,
-                               "CALLS": str(calls), "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output)}
-                        result = subprocess.run(["bash", "-c", script_for(WORKFLOWS / f"deploy-{role}.yml", step)],
-                                                cwd=root, env=env, text=True, capture_output=True)
-                        self.assertEqual(result.returncode == 0, not drift, result.stderr)
-                        self.assertEqual(calls.read_text().splitlines(),
-                                         ["verified"] if drift or step.startswith("Verify") else ["verified", "guard"])
+                               "CALLS": str(calls), "RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(output),
+                               "EXPECTED_ROLE": role, "OPT_IN_CALLS": str(opt_in_calls),
+                               "OPT_IN_ENABLED": "true" if enabled else "false"}
+                        workflow = WORKFLOWS / f"deploy-{role}.yml"
+                        reader_step = ("Check repository opt-in" if step.startswith("Verify") else
+                                       "Recheck repository opt-in after approval and queue")
+                        reader = subprocess.run(["bash", "-c", script_for(workflow, reader_step)],
+                                                cwd=root, env={**env, "GH_TOKEN": "reader-token"},
+                                                text=True, capture_output=True)
+                        self.assertEqual(reader.returncode == 0, enabled, reader.stderr)
+                        # GitHub only executes the next step when the preceding step succeeds.
+                        result = (subprocess.run(["bash", "-c", script_for(workflow, step)],
+                                                 cwd=root, env={**env, "GH_TOKEN": "job-token"},
+                                                 text=True, capture_output=True) if enabled else reader)
+                        self.assertEqual(result.returncode == 0, enabled and not drift, result.stderr)
+                        self.assertEqual(opt_in_calls.read_text(), role)
+                        if enabled:
+                            self.assertEqual(calls.read_text().splitlines(),
+                                             ["verified"] if drift or step.startswith("Verify") else ["verified", "guard"])
+                        else:
+                            self.assertFalse(calls.exists())
                         if step.startswith("Verify"):
-                            self.assertEqual(output.exists(), not drift)
-                            if not drift:
+                            self.assertEqual(output.exists(), enabled and not drift)
+                            if enabled and not drift:
                                 self.assertIn("ready=true", output.read_text())
+
+    def test_opt_in_token_is_exclusive_to_reader_steps(self):
+        for role in ("preview", "dev", "prod"):
+            with self.subTest(role=role):
+                workflow = (WORKFLOWS / f"deploy-{role}.yml").read_text()
+                steps = workflow.split("      - name: ")
+                for name in ("Check repository opt-in",
+                             "Recheck repository opt-in after approval and queue"):
+                    section = next(part for part in steps if part.startswith(name + "\n"))
+                    self.assertIn("GH_TOKEN: ${{ steps.reader.outputs.token }}", section)
+                    self.assertIn(f"repo-opt-in.py --role {role}", section)
+                    self.assertNotIn(".github/scripts/repo-init/verify-", section)
+                for name in ("Verify activation, target, policy and artifact",
+                             "Recheck eligibility after approval and queue"):
+                    section = next(part for part in steps if part.startswith(name + "\n"))
+                    self.assertIn("GH_TOKEN: ${{ github.token }}", section)
+                    self.assertNotIn("steps.reader.outputs.token", section)
+                    self.assertNotIn("repo-opt-in.py", section)
+                self.assertEqual(workflow.count("GH_TOKEN: ${{ steps.reader.outputs.token }}"), 2)
 
     def test_deployer_checkout_change_fails_job_after_target_write(self):
         for role in ("preview", "dev", "prod"):
@@ -192,6 +234,8 @@ class TrackedControllerDriftTests(unittest.TestCase):
             bindir.mkdir()
             owner = repo / ".github" / "scripts" / "repo-init"
             owner.mkdir(parents=True)
+            optin = owner.parent / "repo-init-env" / "repo-opt-in.py"
+            optin.parent.mkdir()
             tracked = repo / "controller.txt"
             tracked.write_text("reviewed controller\n")
             gh = bindir / "gh"
@@ -202,9 +246,17 @@ class TrackedControllerDriftTests(unittest.TestCase):
                 mutation = 'printf "changed\\n" > controller.txt\n'
                 if during == "staged":
                     mutation += 'git add -- controller.txt\n'
+            optin_step = step in ("Check repository opt-in", "Recheck repository opt-in after approval and queue")
+            optin_mutation = ''
+            if during and optin_step:
+                optin_mutation = 'Path("controller.txt").write_text("changed\\n")\n'
+                if during == "staged":
+                    optin_mutation += 'subprocess.run(["git", "add", "--", "controller.txt"], check=True)\n'
+            optin.write_text('import os, subprocess\nfrom pathlib import Path\n'
+                             'Path(os.environ["CALLS"]).open("a").write("opt-in\\n")\n' + optin_mutation)
             for action in ("verify", "deploy"):
                 script = owner / f"{action}-{role}.sh"
-                relevant = (action == "verify") == (step != "Deploy verified artifact")
+                relevant = not optin_step and (action == "verify") == (step != "Deploy verified artifact")
                 script.write_text(f'echo {action} >> "$CALLS"\n' + (mutation if relevant else ''))
             (owner.parent / "repo-init-deploy.py").write_text(
                 'import os\nfrom pathlib import Path\n'
@@ -228,7 +280,8 @@ class TrackedControllerDriftTests(unittest.TestCase):
             return result, calls.read_text().splitlines() if calls.exists() else [], output.read_text() if output.exists() else ""
 
     def test_existing_tracked_and_index_drift_blocks_each_step_before_calls(self):
-        steps = ("Verify activation, target, policy and artifact",
+        steps = ("Check repository opt-in", "Recheck repository opt-in after approval and queue",
+                 "Verify activation, target, policy and artifact",
                  "Recheck eligibility after approval and queue", "Deploy verified artifact")
         for role in ("preview", "dev", "prod"):
             for step in steps:
@@ -240,7 +293,8 @@ class TrackedControllerDriftTests(unittest.TestCase):
                         self.assertEqual(output, "")
 
     def test_owner_drift_fails_before_success_or_following_guard(self):
-        steps = ("Verify activation, target, policy and artifact",
+        steps = ("Check repository opt-in", "Recheck repository opt-in after approval and queue",
+                 "Verify activation, target, policy and artifact",
                  "Recheck eligibility after approval and queue", "Deploy verified artifact")
         for role in ("preview", "dev", "prod"):
             for step in steps:
@@ -248,11 +302,13 @@ class TrackedControllerDriftTests(unittest.TestCase):
                     with self.subTest(role=role, step=step, drift=drift):
                         result, calls, output = self.exercise(role, step, during=drift)
                         self.assertEqual(result.returncode == 0, drift is None, result.stderr)
-                        if step.startswith("Verify"):
-                            self.assertEqual(calls, ["github", "verify"])
+                        if "opt-in" in step:
+                            self.assertEqual(calls, ["opt-in"])
+                        elif step.startswith("Verify"):
+                            self.assertEqual(calls, ["verify"])
                             self.assertEqual("ready=true" in output, drift is None)
                         elif step.startswith("Recheck"):
-                            self.assertEqual(calls, ["github", "verify"] + (["guard"] if drift is None else []))
+                            self.assertEqual(calls, ["verify"] + (["guard"] if drift is None else []))
                         else:
                             # The deployer has already run; its write cannot be undone.
                             self.assertEqual(calls, ["guard", "deploy"])

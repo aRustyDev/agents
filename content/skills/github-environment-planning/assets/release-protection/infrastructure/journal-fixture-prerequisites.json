@@ -1,0 +1,248 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Synthetic journal fixture prerequisites. No route access is enabled by default.",
+  "Parameters": {
+    "TrustedOperatorRoleArn": {
+      "Type": "String",
+      "Description": "Exact IAM role ARN authorized to assume these disposable fixture roles; verify its account and trust independently.",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,128}"
+    },
+    "ApiId": {
+      "Type": "String",
+      "Default": "zzzzzzzzzz",
+      "Description": "Pinned fixture REST API ID; unused when route access is disabled.",
+      "AllowedPattern": "[a-z0-9]{10}"
+    },
+    "EnableRoutes": {
+      "Type": "String",
+      "Default": "disabled",
+      "AllowedValues": [
+        "disabled",
+        "enabled"
+      ],
+      "Description": "Keep disabled until API, role identity, and Lambda invocation policy have been independently verified."
+    }
+  },
+  "Conditions": {
+    "RoutesEnabled": {
+      "Fn::Equals": [
+        {
+          "Ref": "EnableRoutes"
+        },
+        "enabled"
+      ]
+    }
+  },
+  "Resources": {
+    "ArtifactBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ActionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "TrustedOperatorRoleArn"
+                }
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "MaxSessionDuration": 3600,
+        "Policies": {
+          "Fn::If": [
+            "RoutesEnabled",
+            [
+              {
+                "PolicyName": "FixtureApiOnly",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "execute-api:Invoke",
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/fixture/GET/v1/head"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/fixture/GET/v1/history"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/fixture/POST/v1/intents"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "RecoveryRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "TrustedOperatorRoleArn"
+                }
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "MaxSessionDuration": 3600,
+        "Policies": {
+          "Fn::If": [
+            "RoutesEnabled",
+            [
+              {
+                "PolicyName": "FixtureApiOnly",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": "execute-api:Invoke",
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/fixture/GET/v1/head"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/fixture/GET/v1/history"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "InitializerRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "TrustedOperatorRoleArn"
+                }
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "MaxSessionDuration": 3600
+      }
+    }
+  },
+  "Outputs": {
+    "ArtifactBucket": {
+      "Value": {
+        "Ref": "ArtifactBucket"
+      }
+    },
+    "ActionRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "ActionRole",
+          "Arn"
+        ]
+      }
+    },
+    "ActionRoleId": {
+      "Value": {
+        "Fn::GetAtt": [
+          "ActionRole",
+          "RoleId"
+        ]
+      }
+    },
+    "RecoveryRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "RecoveryRole",
+          "Arn"
+        ]
+      }
+    },
+    "RecoveryRoleId": {
+      "Value": {
+        "Fn::GetAtt": [
+          "RecoveryRole",
+          "RoleId"
+        ]
+      }
+    },
+    "InitializerRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "InitializerRole",
+          "Arn"
+        ]
+      }
+    },
+    "InitializerRoleId": {
+      "Value": {
+        "Fn::GetAtt": [
+          "InitializerRole",
+          "RoleId"
+        ]
+      }
+    }
+  }
+}

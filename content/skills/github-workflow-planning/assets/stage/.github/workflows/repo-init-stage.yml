@@ -11,6 +11,8 @@ on:
 permissions:
   contents: read
   actions: read
+  attestations: read
+  pull-requests: read
 
 jobs:
   preflight:
@@ -29,6 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -f .github/scripts/repo-init-env/repo-opt-in.py
+          test -f .github/scripts/repo-init-env/verify-artifact.py
+          test -f .github/scripts/repo-init-env/verify-stage-artifact.py
+          test -f .github/repo-init-stage/artifact-policy.json
           for adapter in authorize deploy integrate verify-serving record-evidence; do
             test -x ".github/repo-init-stage/$adapter" || {
               echo "Missing stage owner adapter: $adapter" >&2
@@ -42,23 +48,42 @@ jobs:
           private-key: ${{ secrets.REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
+      - name: Validate controller before preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+      - name: Read stage opt-in before preflight
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
       - name: Resolve live stage eligibility
         id: authorize
         shell: bash
         env:
-          GH_TOKEN: ${{ steps.reader.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           REQUEST_ID: ${{ inputs.request_id }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
           printf '%s' "$REQUEST_ID" > "$RUNNER_TEMP/stage-request"
           python3 .github/scripts/repo-init-stage.py authorize \
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
             --output "$RUNNER_TEMP/stage-authorization.json"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+          python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+            --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-authorization.json" \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
@@ -91,6 +116,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+      attestations: read
+      pull-requests: read
       id-token: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -104,10 +131,24 @@ jobs:
           private-key: ${{ secrets.REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
-      - name: Recheck eligibility after approval and queueing
+      - name: Validate controller after queueing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+      - name: Read stage opt-in after queueing
         shell: bash
         env:
           GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
+      - name: Recheck eligibility after approval and queueing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
           REQUEST_ID: ${{ inputs.request_id }}
           PREVIOUS: ${{ needs.preflight.outputs.authorization }}
         run: |
@@ -115,7 +156,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
           printf '%s' "$REQUEST_ID" > "$RUNNER_TEMP/stage-request"
           printf '%s' "$PREVIOUS" > "$RUNNER_TEMP/stage-previous.json"
           python3 .github/scripts/repo-init-stage.py authorize \
@@ -125,10 +165,16 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
+          python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+            --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-authorization.json" \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
       - name: Download the verified artifact ID and verify its bytes
         shell: bash
         env:
-          GH_TOKEN: ${{ steps.reader.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -139,10 +185,24 @@ jobs:
           python3 .github/scripts/repo-init-stage.py verify-archive \
             --authorization "$RUNNER_TEMP/stage-authorization.json" --archive "$RUNNER_TEMP/stage-artifact.zip" \
             --bundle-output "$RUNNER_TEMP/stage-bundle"
-      - name: Deploy and verify integration under the stage lock
+      - name: Validate controller before target write
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+      - name: Read stage opt-in before target write
         shell: bash
         env:
           GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
+      - name: Deploy and verify integration under the stage lock
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
           STAGE_CHECK_RUN_ID: ${{ job.check_run_id }}
           STAGE_RUN_ID: ${{ github.run_id }}
           STAGE_RUN_ATTEMPT: ${{ github.run_attempt }}
@@ -156,11 +216,16 @@ jobs:
           if ! [[ "$STAGE_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage run attempt' >&2; exit 1; fi
           test "$STAGE_RUN_ID" = "$GITHUB_RUN_ID"
           test "$STAGE_RUN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
           python3 .github/scripts/repo-init-stage.py authorize \
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
             --previous "$RUNNER_TEMP/stage-authorization.json" --output "$RUNNER_TEMP/stage-before-write.json"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+          python3 .github/scripts/repo-init-env/verify-stage-artifact.py \
+            --policy .github/repo-init-stage/artifact-policy.json --authorization "$RUNNER_TEMP/stage-before-write.json" \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$GITHUB_REPOSITORY_ID"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
@@ -178,7 +243,32 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_STAGE_ENABLED" --jq .value)" = true
+      - name: Validate controller before evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+      - name: Read stage opt-in before evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role stage
+      - name: Recheck authorization and record evidence under the stage lock
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE_CHECK_RUN_ID: ${{ job.check_run_id }}
+          STAGE_RUN_ID: ${{ github.run_id }}
+          STAGE_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
           python3 .github/scripts/repo-init-stage.py authorize \
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" --previous "$RUNNER_TEMP/stage-authorization.json" \

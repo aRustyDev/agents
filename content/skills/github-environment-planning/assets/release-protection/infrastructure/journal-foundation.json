@@ -1,0 +1,103 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Experimental issue-868 fixture journal table. No release use. Administrative anti-rollback controls are required.",
+  "Parameters": {
+    "RuntimeRoleName": {
+      "Type": "String",
+      "Description": "Exact, separately protected Lambda execution role name.",
+      "AllowedPattern": "[A-Za-z0-9+=,.@_-]{1,64}"
+    }
+  },
+  "Resources": {
+    "JournalTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "DeletionProtectionEnabled": true,
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "sk",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "sk",
+            "KeyType": "RANGE"
+          }
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        },
+        "ResourcePolicy": {
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "DenyNonServiceDataAccess",
+                "Effect": "Deny",
+                "Principal": "*",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:BatchGetItem",
+                  "dynamodb:Query",
+                  "dynamodb:Scan",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:DeleteItem",
+                  "dynamodb:BatchWriteItem",
+                  "dynamodb:ConditionCheckItem",
+                  "dynamodb:PartiQLSelect",
+                  "dynamodb:PartiQLInsert",
+                  "dynamodb:PartiQLUpdate",
+                  "dynamodb:PartiQLDelete",
+                  "dynamodb:BulkPutItems"
+                ],
+                "Resource": "*",
+                "Condition": {
+                  "ArnNotEquals": {
+                    "aws:PrincipalArn": {
+                      "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${RuntimeRoleName}"
+                    }
+                  }
+                }
+              },
+              {
+                "Sid": "DenyBulkWritesForAllPrincipals",
+                "Effect": "Deny",
+                "Principal": "*",
+                "Action": "dynamodb:BulkPutItems",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "JournalTableArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "JournalTable",
+          "Arn"
+        ]
+      }
+    },
+    "JournalTableName": {
+      "Value": {
+        "Ref": "JournalTable"
+      }
+    }
+  }
+}

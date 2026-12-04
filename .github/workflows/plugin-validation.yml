@@ -54,3 +54,6 @@ jobs:
 
       - name: Test workflow planning assets
         run: python3 -m unittest discover -s content/skills/github-workflow-planning/tests -v
+
+      - name: Test environment planning controls
+        run: python3 -m unittest discover -s content/skills/github-environment-planning/tests -v

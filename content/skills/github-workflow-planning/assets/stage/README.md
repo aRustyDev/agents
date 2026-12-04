@@ -8,6 +8,22 @@ from the environment, testing, and release owners before selecting stage. The
 workflow's preflight fails when those adapters are absent, before any job can
 enter the stage environment. Do not treat this example as evidence that an
 environment, protection, signing key, identity, or deployment target exists.
+Copy the environment-planning skill's `assets/scripts/repo-opt-in.py` to
+`.github/scripts/repo-init-env/repo-opt-in.py`; see that skill's script guide
+for the reader App and other prerequisites. The pinned token action issues a
+token with the App installation's permissions and does not expose a Variables
+permission input. Independently verify that the dedicated App installation is
+restricted to this repository, Variables read, and mandatory metadata read;
+otherwise the reader token may carry additional permissions. Separate opt-in
+steps supply that token only to the reader. This limits step environments; it
+is not isolation from malicious code on the same runner. Artifact verification,
+download, and owner adapters use the separately scoped job token. Private artifact
+and attestation access with these permissions still requires live qualification.
+Also copy `verify-artifact.py` and `verify-stage-artifact.py` from that skill to
+the same script directory. The owner must supply a separately reviewed
+`.github/repo-init-stage/artifact-policy.json` with the repository, producer
+workflow ID and path, signer workflow and revision, predicate type and bundle
+path pins described in the script guide. Missing scripts or policy stop preflight.
 The workflow checks the controller checkout before using its code and after
 each owner adapter returns. A lasting change to `HEAD`, or a staged or unstaged
 tracked-file difference reported by Git, blocks the next adapter or a successful
@@ -19,8 +35,9 @@ The owner adapters and their code remain trusted.
 
 The `request_id` is an untrusted lookup key, never authority. The authorization
 adapter at `.github/repo-init-stage/authorize` receives a file containing that
-key. On every invocation it must fetch and verify current repository opt-in,
-the exact named repository, protected controller identity and event, stage
+key. On every invocation it must independently obtain and verify current
+repository opt-in through a qualified source or credential, and verify the
+exact named repository, protected controller identity and event, stage
 environment and all required protections, authorized target and scoped deploy
 identity, and the eligible release PR and source revision. A candidate must be
 the current exact head of the eligible App-authored PR, with validated refs,
@@ -34,9 +51,13 @@ stage. Missing, ambiguous, stale, revoked, unreadable, or mismatched facts must
 return nonzero and no authorization. In particular, do not merely trust data
 in the request, an unsigned JSON document, a name, or a latest-run lookup.
 These checks belong to #868 and #872 and require their qualified independent
-metadata and protection controls. The adapter must also require that the
-protected deploy, integrate, verify-serving and record-evidence adapters exist
-and have been reviewed and bound to the stage-only identity.
+metadata and protection controls. The adapter receives the job token, which
+is not the metadata App token and need not be able to read repository variables.
+The owner must provide the authorizer a separately qualified current-state
+source or credential; the workflow reader's separate opt-in steps neither
+supply that source nor make authorization atomic. The adapter must also require
+that the protected deploy, integrate, verify-serving and record-evidence
+adapters exist and have been reviewed and bound to the stage-only identity.
 
 On success the adapter writes only a JSON object to stdout. Its provisional
 identity contract must be adopted and independently verified by the #872 owner
@@ -78,12 +99,22 @@ release-owner receipt verifier remain unqualified. Revalidation must reproduce
 the full identity and inventory while independently re-reading all mutable
 eligibility, opt-in and protections. JSON is an output of trusted verification,
 not an attestation.
+The attestation digest pins the `dsse-cert-sha256-v1` identity of the verified
+DSSE envelope and signing certificate described in the environment-planning
+script guide. It is not an independent signature or a complete transparency
+bundle; the verifier must independently check the full attestation each time.
+The owner must qualify and pin the verifier and GitHub CLI, since changes to
+their output can cause otherwise equivalent results to fail closed.
 
 The stage job uses one repository-scoped `deploy-stage` concurrency group with
 `queue: max` and no cancellation. It reauthorizes after approval and queueing,
-downloads the exact artifact ID, verifies its archive and bundle digests, and reauthorizes
-again immediately before the first target write. It rechecks the downloaded
-bundle bytes after reauthorization and before invoking deploy. Trusted deploy and integration
+and the reviewed artifact bridge independently checks the signed predicate in
+preflight, after queueing, and again immediately before the first target write.
+It downloads the exact artifact ID, verifies its archive and bundle digests, and
+reauthorizes again immediately before the first target write. It rechecks the
+downloaded bundle after authorization and artifact verification, before invoking
+deploy. The bridge is a handoff check, not an authorization decision; actual
+signer provenance and the owner controls remain activation prerequisites. Trusted deploy and integration
 adapters consume the verified authorization and archive from runner temp. They
 must not execute candidate-controlled local code with stage credentials. The
 integration adapter verifies the actual serving revision throughout its suite
@@ -123,12 +154,15 @@ installations. See [GitHub's job context reference](https://docs.github.com/en/a
 
 Preflight and the stage job each mint a repository-scoped metadata App token
 using `REPO_INIT_PREFLIGHT_APP_ID` and `REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY`.
-The App needs Variables read and the minimum repository read access needed for
-environment policy, artifact and attestation verification. It has no deploy or
-release write permissions. The stage job mints a fresh token after approval and
-queueing and re-reads `REPO_INIT_STAGE_ENABLED` immediately before target writes
-and before recording evidence. A missing App, unreadable variable, or value
-other than `true` stops the job.
+The dedicated App installation is limited to this repository with Variables
+read and mandatory Metadata read; it has no deploy or release write permissions.
+Artifact verification and owner adapters use the separate job token described
+above. The adapter must obtain its own qualified opt-in evidence; the reader
+step does not pass its App token to the adapter or make authorization checks
+atomic. The stage job mints a fresh reader token after approval and queueing and
+re-reads `REPO_INIT_STAGE_ENABLED` immediately before target writes and before
+recording evidence. A missing App, unreadable variable, or value other than
+`true` stops the job.
 
 The environment owner must verify that the App installation is limited to the
 named repository and to the approved read-only permissions, and must check the

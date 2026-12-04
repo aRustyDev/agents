@@ -24,6 +24,9 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
+  attestations: read
+  pull-requests: read
 jobs:
   preflight:
     if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
@@ -39,6 +42,7 @@ jobs:
       - name: Check owner-supplied prerequisites
         run: |
           test -f .github/scripts/repo-init-deploy.py
+          test -f .github/scripts/repo-init-env/repo-opt-in.py
           test -f .github/scripts/repo-init/verify-dev.sh
           test -f .github/scripts/repo-init/deploy-dev.sh
       - uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4
@@ -48,10 +52,23 @@ jobs:
           private-key: ${{ secrets.REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
+      - name: Check repository opt-in
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role dev
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
       - name: Verify activation, target, policy and artifact
         id: verify
         env:
-          GH_TOKEN: ${{ steps.reader.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           PRODUCER_RUN: ${{ inputs.producer_run }}
           PRODUCER_ATTEMPT: ${{ inputs.producer_attempt }}
           ARTIFACT_ID: ${{ inputs.artifact_id }}
@@ -63,8 +80,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
-          value=$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_DEV_ENABLED" --jq .value)
-          test "$value" = true
           bash .github/scripts/repo-init/verify-dev.sh preflight
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
@@ -94,6 +109,9 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
+      actions: read
+      attestations: read
+      pull-requests: read
       id-token: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -107,9 +125,22 @@ jobs:
           private-key: ${{ secrets.REPO_INIT_PREFLIGHT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
-      - name: Recheck eligibility after approval and queue
+      - name: Recheck repository opt-in after approval and queue
         env:
           GH_TOKEN: ${{ steps.reader.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+          python3 .github/scripts/repo-init-env/repo-opt-in.py --role dev
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --no-ext-diff --quiet --
+          git diff --no-ext-diff --cached --quiet --
+      - name: Recheck eligibility after approval and queue
+        env:
+          GH_TOKEN: ${{ github.token }}
           PRODUCER_RUN: ${{ inputs.producer_run }}
           PRODUCER_ATTEMPT: ${{ inputs.producer_attempt }}
           ARTIFACT_ID: ${{ inputs.artifact_id }}
@@ -121,8 +152,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --no-ext-diff --quiet --
           git diff --no-ext-diff --cached --quiet --
-          value=$(gh api "repos/$GITHUB_REPOSITORY/actions/variables/REPO_INIT_DEV_ENABLED" --jq .value)
-          test "$value" = true
           rm -f "$RUNNER_TEMP/repo-init-deploy-authorization.json" "$RUNNER_TEMP/repo-init-deploy-bundle"
           bash .github/scripts/repo-init/verify-dev.sh recheck
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

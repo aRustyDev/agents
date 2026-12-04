@@ -1,0 +1,278 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Synthetic source-function IAM smoke test; no journal, ingress, or release use.",
+  "Parameters": {
+    "GoodFunctionName": {
+      "Type": "String",
+      "AllowedPattern": "[A-Za-z0-9_-]{1,64}",
+      "Description": "Unique synthetic allowed function name."
+    },
+    "OtherFunctionName": {
+      "Type": "String",
+      "AllowedPattern": "[A-Za-z0-9_-]{1,64}",
+      "Description": "Unique synthetic denied function name."
+    }
+  },
+  "Rules": {
+    "DistinctFunctionNames": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "GoodFunctionName"
+                  },
+                  {
+                    "Ref": "OtherFunctionName"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "The synthetic function names must differ."
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "SmokeTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          }
+        ],
+        "DeletionProtectionEnabled": false,
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false
+        }
+      }
+    },
+    "SmokeRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "SyntheticSourceFunctionOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowPinnedFunctionRead",
+                  "Effect": "Allow",
+                  "Action": "dynamodb:GetItem",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "SmokeTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${GoodFunctionName}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Sid": "AllowPinnedFunctionTransactionalPut",
+                  "Effect": "Allow",
+                  "Action": "dynamodb:PutItem",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "SmokeTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${GoodFunctionName}"
+                      }
+                    },
+                    "ForAnyValue:StringEquals": {
+                      "dynamodb:EnclosingOperation": [
+                        "TransactWriteItems"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Sid": "DenyOtherFunctionRead",
+                  "Effect": "Deny",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "SmokeTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ArnNotEqualsIfExists": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${GoodFunctionName}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${GoodFunctionName}:*"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${OtherFunctionName}:*"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "GoodLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${GoodFunctionName}"
+        },
+        "RetentionInDays": 1
+      }
+    },
+    "OtherLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${OtherFunctionName}"
+        },
+        "RetentionInDays": 1
+      }
+    },
+    "GoodFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "GoodFunctionName"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "SmokeRole",
+            "Arn"
+          ]
+        },
+        "Timeout": 10,
+        "Environment": {
+          "Variables": {
+            "SYNTHETIC_TABLE": {
+              "Ref": "SmokeTable"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "import os\nimport boto3\nfrom botocore.config import Config\n\ndef handler(event, context):\n    try:\n        client = boto3.client('dynamodb', config=Config(retries={'mode': 'standard', 'total_max_attempts': 1}))\n        table = os.environ['SYNTHETIC_TABLE']\n    except Exception:\n        return {'read': 'error', 'transaction': 'error'}\n    result = {}\n    try:\n        client.get_item(TableName=table, Key={'pk': {'S': 'synthetic'}}, ConsistentRead=True)\n        result['read'] = 'allowed'\n    except Exception as exc:\n        response = getattr(exc, 'response', {})\n        error = response.get('Error', {}) if isinstance(response, dict) else {}\n        result['read'] = 'denied' if error.get('Code') == 'AccessDeniedException' else 'error'\n    try:\n        client.transact_write_items(TransactItems=[{'Put': {'TableName': table, 'Item': {'pk': {'S': 'never-write'}}, 'ConditionExpression': 'attribute_exists(#p) AND attribute_not_exists(#p)', 'ExpressionAttributeNames': {'#p': 'pk'}}}])\n        result['transaction'] = 'unexpected_success'\n    except Exception as exc:\n        response = getattr(exc, 'response', {})\n        error = response.get('Error', {}) if isinstance(response, dict) else {}\n        reasons = response.get('CancellationReasons', []) if isinstance(response, dict) else []\n        if error.get('Code') == 'AccessDeniedException':\n            result['transaction'] = 'denied'\n        elif error.get('Code') == 'TransactionCanceledException' and isinstance(reasons, list) and len(reasons) == 1 and isinstance(reasons[0], dict) and reasons[0].get('Code') == 'ConditionalCheckFailed':\n            result['transaction'] = 'condition_failed'\n        else:\n            result['transaction'] = 'indeterminate'\n    return result\n"
+        }
+      }
+    },
+    "OtherFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "OtherFunctionName"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "SmokeRole",
+            "Arn"
+          ]
+        },
+        "Timeout": 10,
+        "Environment": {
+          "Variables": {
+            "SYNTHETIC_TABLE": {
+              "Ref": "SmokeTable"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": "import os\nimport boto3\nfrom botocore.config import Config\n\ndef handler(event, context):\n    try:\n        client = boto3.client('dynamodb', config=Config(retries={'mode': 'standard', 'total_max_attempts': 1}))\n        table = os.environ['SYNTHETIC_TABLE']\n    except Exception:\n        return {'read': 'error', 'transaction': 'error'}\n    result = {}\n    try:\n        client.get_item(TableName=table, Key={'pk': {'S': 'synthetic'}}, ConsistentRead=True)\n        result['read'] = 'allowed'\n    except Exception as exc:\n        response = getattr(exc, 'response', {})\n        error = response.get('Error', {}) if isinstance(response, dict) else {}\n        result['read'] = 'denied' if error.get('Code') == 'AccessDeniedException' else 'error'\n    try:\n        client.transact_write_items(TransactItems=[{'Put': {'TableName': table, 'Item': {'pk': {'S': 'never-write'}}, 'ConditionExpression': 'attribute_exists(#p) AND attribute_not_exists(#p)', 'ExpressionAttributeNames': {'#p': 'pk'}}}])\n        result['transaction'] = 'unexpected_success'\n    except Exception as exc:\n        response = getattr(exc, 'response', {})\n        error = response.get('Error', {}) if isinstance(response, dict) else {}\n        reasons = response.get('CancellationReasons', []) if isinstance(response, dict) else []\n        if error.get('Code') == 'AccessDeniedException':\n            result['transaction'] = 'denied'\n        elif error.get('Code') == 'TransactionCanceledException' and isinstance(reasons, list) and len(reasons) == 1 and isinstance(reasons[0], dict) and reasons[0].get('Code') == 'ConditionalCheckFailed':\n            result['transaction'] = 'condition_failed'\n        else:\n            result['transaction'] = 'indeterminate'\n    return result\n"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "TableName": {
+      "Value": {
+        "Ref": "SmokeTable"
+      }
+    },
+    "TableArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "SmokeTable",
+          "Arn"
+        ]
+      }
+    },
+    "GoodFunctionArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "GoodFunction",
+          "Arn"
+        ]
+      }
+    },
+    "OtherFunctionArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "OtherFunction",
+          "Arn"
+        ]
+      }
+    },
+    "RoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "SmokeRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

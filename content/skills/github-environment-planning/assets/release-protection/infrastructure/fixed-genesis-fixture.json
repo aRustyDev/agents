@@ -1,0 +1,342 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Synthetic fixed-genesis fixture only; disabled by default, not a release authority.",
+  "Parameters": {
+    "FixtureFunctionName": {
+      "Type": "String",
+      "AllowedPattern": "issue-868-[A-Za-z0-9_-]{1,54}"
+    },
+    "FixtureRoleName": {
+      "Type": "String",
+      "AllowedPattern": "issue-868-[A-Za-z0-9+=,.@_-]{1,54}"
+    },
+    "FixtureTableId": {
+      "Type": "String",
+      "AllowedPattern": "[a-f0-9-]{36}",
+      "Description": "Independently verified DescribeTable ID; first deploy disabled with a placeholder."
+    },
+    "CodeBucket": {
+      "Type": "String"
+    },
+    "CodeKey": {
+      "Type": "String"
+    },
+    "CodeVersion": {
+      "Type": "String",
+      "MinLength": 1
+    },
+    "EnableFixture": {
+      "Type": "String",
+      "AllowedValues": [
+        "false",
+        "true"
+      ],
+      "Default": "false"
+    }
+  },
+  "Conditions": {
+    "Enabled": {
+      "Fn::Equals": [
+        {
+          "Ref": "EnableFixture"
+        },
+        "true"
+      ]
+    }
+  },
+  "Resources": {
+    "FixtureTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "DeletionProtectionEnabled": true,
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false
+        },
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "sk",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "sk",
+            "KeyType": "RANGE"
+          }
+        ],
+        "ResourcePolicy": {
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "DenyNonFixtureDataAccess",
+                "Effect": "Deny",
+                "Principal": "*",
+                "Action": [
+                  "dynamodb:GetItem",
+                  "dynamodb:BatchGetItem",
+                  "dynamodb:Query",
+                  "dynamodb:Scan",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:DeleteItem",
+                  "dynamodb:BatchWriteItem",
+                  "dynamodb:ConditionCheckItem",
+                  "dynamodb:PartiQLSelect",
+                  "dynamodb:PartiQLInsert",
+                  "dynamodb:PartiQLUpdate",
+                  "dynamodb:PartiQLDelete",
+                  "dynamodb:BulkPutItems"
+                ],
+                "Resource": "*",
+                "Condition": {
+                  "ArnNotEquals": {
+                    "aws:PrincipalArn": {
+                      "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${FixtureRoleName}"
+                    }
+                  }
+                }
+              },
+              {
+                "Sid": "DenyBulkForAll",
+                "Effect": "Deny",
+                "Principal": "*",
+                "Action": "dynamodb:BulkPutItems",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "FixtureRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Ref": "FixtureRoleName"
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "SyntheticFixedGenesis",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "AllowPinnedFunctionRead",
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:DescribeTable",
+                    "dynamodb:GetItem",
+                    "dynamodb:Query"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "FixtureTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FixtureFunctionName}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Sid": "AllowPinnedFunctionTransactionalPut",
+                  "Effect": "Allow",
+                  "Action": "dynamodb:PutItem",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "FixtureTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FixtureFunctionName}"
+                      }
+                    },
+                    "ForAnyValue:StringEquals": {
+                      "dynamodb:EnclosingOperation": [
+                        "TransactWriteItems"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Sid": "DenyDifferentFunction",
+                  "Effect": "Deny",
+                  "Action": [
+                    "dynamodb:DescribeTable",
+                    "dynamodb:GetItem",
+                    "dynamodb:Query",
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "FixtureTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ArnNotEqualsIfExists": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FixtureFunctionName}"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Sid": "DenyNonTransactionalPut",
+                  "Effect": "Deny",
+                  "Action": "dynamodb:PutItem",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "FixtureTable",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringNotEqualsIfExists": {
+                      "dynamodb:EnclosingOperation": [
+                        "TransactWriteItems"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${FixtureFunctionName}:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "FixtureLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${FixtureFunctionName}"
+        },
+        "RetentionInDays": 1
+      }
+    },
+    "FixtureFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "FixtureFunctionName"
+        },
+        "Runtime": "python3.12",
+        "Handler": "experimental_fixture_genesis_initializer.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "FixtureRole",
+            "Arn"
+          ]
+        },
+        "Timeout": 30,
+        "ReservedConcurrentExecutions": {
+          "Fn::If": [
+            "Enabled",
+            {
+              "Ref": "AWS::NoValue"
+            },
+            0
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "CodeBucket"
+          },
+          "S3Key": {
+            "Ref": "CodeKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "CodeVersion"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "FIXTURE_TABLE_ARN": {
+              "Fn::GetAtt": [
+                "FixtureTable",
+                "Arn"
+              ]
+            },
+            "FIXTURE_TABLE_ID": {
+              "Ref": "FixtureTableId"
+            },
+            "FIXTURE_INITIALIZATION_ENABLED": {
+              "Fn::If": [
+                "Enabled",
+                "true",
+                "false"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "FixtureTableArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "FixtureTable",
+          "Arn"
+        ]
+      }
+    },
+    "FixtureFunctionArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "FixtureFunction",
+          "Arn"
+        ]
+      }
+    },
+    "FixtureRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "FixtureRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}
