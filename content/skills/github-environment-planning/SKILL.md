@@ -72,7 +72,11 @@ the owning skill (such as `assets/environment-matrix.md`),
 repository-relative destination when selected, scoped current and proposed
 values, prerequisites, required access, verification command and working
 directory. Give a concrete read-only verification command when the available
-inputs identify one. For remote settings name the repository and setting. Classify each
+inputs identify one. Name the target repository and setting for remote changes.
+Use the destination's owner as the contribution owner. Repository configuration
+owns remote environment settings, including release secret scope and protection
+settings. Record the person or team responsible for qualification separately in
+the prerequisites when they differ from the destination's owner. Classify each
 item as `create`, `reuse`, `edit`, or `blocked`. A blocked item identifies its
 missing decision or evidence, the owner who can resolve it, and dependent
 edits. Use this same record for the standalone and guided paths.
