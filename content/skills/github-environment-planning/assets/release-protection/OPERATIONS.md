@@ -7,9 +7,13 @@ Install `graph_evidence.py` with `operations.py`, and `graph_github.py` with
 the host client for the mandatory attempt-job lookup. A missing dependency
 blocks the provider; it does not permit an unchecked receipt.
 Bind the repository ID, default branch, release bot, release App and its
-installation, release branch, observer workflow ID and path, and stage
-workflow ID and a `stage_max_jobs` bound (1–10000) to independently reviewed
-values. Existing host integrations must explicitly provide the new bound; never
+installation, release branch, observer workflow ID and path, candidate-stage
+workflow ID, and `stage_max_jobs` bound (1–10000) to independently reviewed
+values. Optionally set `squash_stage_workflow_id` to a separately reviewed
+positive workflow ID; when absent, both modes require `stage_workflow_id`.
+Never derive either workflow pin from a receipt or requester. The evidence
+provider must still verify each workflow's approved path, revision and job.
+Existing host integrations must explicitly provide the job bound; never
 derive it from a receipt or requester. The `github` client is the
 policy host's authenticated read-only API client. API and evidence failures
 stop the policy callback.

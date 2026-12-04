@@ -57,3 +57,6 @@ jobs:
 
       - name: Test environment planning controls
         run: python3 -m unittest discover -s content/skills/github-environment-planning/tests -v
+
+      - name: Test release flow controls
+        run: python3 -m unittest discover -s content/skills/opinionated-release-flow/tests -v

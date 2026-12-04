@@ -62,43 +62,69 @@ adapters exist and have been reviewed and bound to the stage-only identity.
 On success the adapter writes only a JSON object to stdout. Its provisional
 identity contract must be adopted and independently verified by the #872 owner
 before activation. It contains `authorized: true` and
-`identity_schema: "repo-init-stage/v1"`, plus these nonempty strings:
+`identity_schema: "repo-init-stage/v2"`, plus these nonempty strings:
 `repository_id`, `pull_request`, `mode` (`candidate` or `squash`),
 `base_repository_id`, `head_repository_id`, `base_ref`, `head_ref`,
 `final_head_sha`, `release_version`, `source_sha`, `artifact_id`,
 `archive_sha256`, `producer_workflow`, `producer_workflow_id`,
-`producer_check_run_id`, `producer_run_id`, `producer_attempt`, `target`,
+`producer_job_id`, `producer_check_run_id`, `producer_run_id`,
+`producer_attempt`, `producer_run_sha`, `producer_workflow_sha`,
+`release_notes_digest`, `target`,
 `bundle_path`, `bundle_sha256`, `attestation_digest`, and `inventory_digest`.
 Both repository IDs must equal the authorized repository; refs are full
 `refs/heads/...` values. The version is a stable `vMAJOR.MINOR.PATCH` and
 the candidate source must equal final head H. For squash, `source_sha` is
 S and the object also requires `triggering_push_run_id`,
 `triggering_push_attempt`, `triggering_push_before_sha`,
-`triggering_push_sha` (the push's after SHA), and `release_notes_digest`.
+`triggering_push_sha` (the push's after SHA).
 The owner must verify the protected-branch push's exact run and attempt, its
 before/after commits and ancestry, S, reviewed H, and notes from authoritative
-owner-controlled evidence.
+owner-controlled evidence. Both modes bind the independently reviewed notes
+digest. A notes, producer job, producer run revision, or producer workflow
+revision change between preflight, queueing, target write, and receipt recording
+stops the affected path. The v2 schema deliberately rejects old v1 adapter
+responses; owners must migrate and requalify their adapters before activation.
+The producer run SHA and workflow SHA are separately verified historical
+identities and need not equal each other or the deployed source H or S.
 
-`release_packages` is a nonempty, sorted, unique array of selected package
-names. `asset_inventory` is a nonempty array sorted by unique `name`, each
-entry containing exactly `name`, nonnegative integer `size`, and lowercase
-hex `sha256`. `inventory_digest` is `sha256:` plus the digest of the UTF-8
+`release_packages` is a sorted, unique array of 1–1000 selected package
+identifiers. An identifier is an ASCII alphanumeric-leading component using
+letters, digits, `.`, `_`, `+` or `-`, or a scoped identifier of the form
+`@scope/name` with two such components; the complete identifier is at most
+255 characters. These are identifiers, not filesystem paths. `asset_inventory`
+is an array of 1–1000 entries sorted by unique `name`, each containing exactly
+an alphanumeric-leading ASCII asset name (at most 255 characters, using those
+same component characters), nonnegative integer `size` up to 2^63-1, and
+lowercase hex `sha256`. `inventory_digest` is `sha256:` plus the digest of the UTF-8
 encoding of this array as Python `json.dumps(assets, ensure_ascii=True,
 sort_keys=True, separators=(",", ":"))`, without a trailing newline. The
 release owner must adopt this canonical representation, verify the actual
 individual asset bytes, and compare it to the reviewed stable inventory.
-`archive_sha256` and `bundle_sha256` are lowercase hex; `attestation_digest`
+The target identifier must be 1–512 printable nonspace ASCII characters;
+full refs are at most 255 characters; the stable version is at most 64
+characters. Numeric identities must be positive and at most 2^63-1. The
+serialized authorization must fit the artifact bridge's 65536-byte limit,
+leaving space for stage-only receipt fields. `archive_sha256` and
+`bundle_sha256` are lowercase hex; `attestation_digest`
 and `release_notes_digest` use `sha256:` plus lowercase hex. The archive
 digest is bound by the verified predicate; the bundle digest is the attestation
 subject. These values may not come from the request alone.
 
-The adapter must independently establish the producer workflow, run, attempt,
-and check-run association. A check-run ID stated in an artifact predicate is
-not by itself proof of which job signed. This producer job binding and the
-release-owner receipt verifier remain unqualified. Revalidation must reproduce
-the full identity and inventory while independently re-reading all mutable
-eligibility, opt-in and protections. JSON is an output of trusted verification,
-not an attestation.
+The bundle path is relative, valid UTF-8 up to 1024 bytes, and contains no
+drive prefix, control character, backslash, or empty, `.` or `..` component.
+The signed receipt binds this exact path and a SHA-256 digest of the exact
+stage-final authorization bytes. That digest identifies the bytes; independent
+verification must still establish their authenticity and eligibility.
+
+The adapter must independently establish the producer workflow and executed
+revision, run and its revision, attempt, job, and check-run association. A
+check-run ID stated in an artifact predicate is not by itself proof of which
+job signed. Validating or rechecking these fields merely binds the authorization
+snapshot; it does not independently authenticate them. This producer job
+binding and the release-owner receipt verifier remain unqualified.
+Revalidation must reproduce the full identity and inventory while independently
+re-reading all mutable eligibility, opt-in and protections. JSON is an output
+of trusted verification, not an attestation.
 The attestation digest pins the `dsse-cert-sha256-v1` identity of the verified
 DSSE envelope and signing certificate described in the environment-planning
 script guide. It is not an independent signature or a complete transparency
@@ -139,8 +165,9 @@ must use the same concurrency group when adapting this workflow.
 
 The locked job supplies `STAGE_CHECK_RUN_ID` from GitHub's `job.check_run_id`
 context and `STAGE_RUN_ID` and `STAGE_RUN_ATTEMPT` from the GitHub run context
-to `record-evidence`. It rejects absent or invalid IDs and a disagreement with
-the runner's run and attempt before any target write. The recorder must bind
+to `record-evidence`. It rejects absent or invalid IDs, values outside the
+receipt's positive signed 64-bit range, and a disagreement with the runner's
+run and attempt before any target write. The recorder must bind
 all three values into the signed receipt, together with the repository and the
 reviewed stage workflow identity; it must not take those identities from the
 request. The check-run ID names the current check run. The release verifier

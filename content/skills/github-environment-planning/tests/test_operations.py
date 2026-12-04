@@ -145,6 +145,35 @@ class OperationTests(unittest.TestCase):
         self.evidence.release['squash_stage']['assets_digest'] = 'sha256:' + 'e' * 64
         self.assertFalse(self.verifier(self.snapshot, self.api))
 
+    def test_candidate_and_squash_may_have_separately_pinned_workflows(self):
+        self.stable()
+        self.verifier.config = replace(self.verifier.config, squash_stage_workflow_id=18)
+        self.evidence.release['squash_stage']['workflow_id'] = 18
+        self.api.runs[31]['workflow_id'] = 18
+        self.assertTrue(self.verifier(self.snapshot, self.api))
+
+        # Neither the candidate nor squash may use the other's configured pin.
+        self.evidence.release['candidate_stage']['workflow_id'] = 18
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.evidence.release['candidate_stage']['workflow_id'] = 8
+        self.evidence.release['squash_stage']['workflow_id'] = 8
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.evidence.release['squash_stage']['workflow_id'] = 18
+        self.api.runs[31]['workflow_id'] = 8
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+        self.api.runs[31]['workflow_id'] = 18
+        del self.evidence.release['squash_stage']['workflow_id']
+        self.assertFalse(self.verifier(self.snapshot, self.api))
+
+    def test_absent_squash_pin_uses_candidate_and_invalid_optional_pins_deny(self):
+        self.stable()
+        self.assertIsNone(self.verifier.config.squash_stage_workflow_id)
+        self.assertTrue(self.verifier(self.snapshot, self.api))
+        for value in (True, False, 0, -1, '18'):
+            with self.subTest(value=value):
+                self.verifier.config = replace(self.verifier.config, squash_stage_workflow_id=value)
+                self.assertFalse(self.verifier(self.snapshot, self.api))
+
     def test_stable_rejects_wrong_squash_and_unqualified_receipt(self):
         self.stable()
         self.api.pr['merge_commit_sha'] = 'e' * 40

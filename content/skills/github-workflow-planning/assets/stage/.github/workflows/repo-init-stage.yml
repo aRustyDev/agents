@@ -216,6 +216,9 @@ jobs:
           if ! [[ "$STAGE_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid stage run attempt' >&2; exit 1; fi
           test "$STAGE_RUN_ID" = "$GITHUB_RUN_ID"
           test "$STAGE_RUN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
+          python3 .github/scripts/repo-init-stage.py check-stage-identity \
+            --check-run-id "$STAGE_CHECK_RUN_ID" --run-id "$STAGE_RUN_ID" --run-attempt "$STAGE_RUN_ATTEMPT" \
+            --github-run-id "$GITHUB_RUN_ID" --github-run-attempt "$GITHUB_RUN_ATTEMPT"
           python3 .github/scripts/repo-init-stage.py authorize \
             --adapter .github/repo-init-stage/authorize \
             --request "$RUNNER_TEMP/stage-request" --repository-id "$GITHUB_REPOSITORY_ID" \
