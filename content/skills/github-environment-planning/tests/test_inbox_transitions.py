@@ -20,6 +20,9 @@ class InboxTransitionsTest(unittest.TestCase):
         return inbox.Event(kind, key or self.key, now, **kw)
 
     def apply(self, kind, **kw):
+        if kind in ('preflight', 'bind'):
+            kw.setdefault('expected_epoch', self.state.epoch)
+            kw.setdefault('expected_authorization_epoch', self.state.authorization_epoch)
         self.state = inbox.apply(self.state, self.event(kind, **kw))
 
     def test_ingress_order_duplicate_and_binding(self):
@@ -60,9 +63,9 @@ class InboxTransitionsTest(unittest.TestCase):
             self.apply('bind', now=1, binding=self.binding)
 
     def test_replay_is_deterministic(self):
-        events = [self.event('reserve'), self.event('webhook', webhook=self.webhook), self.event('preflight', identity=self.identity),
+        events = [self.event('reserve'), self.event('webhook', webhook=self.webhook), self.event('preflight', identity=self.identity, expected_epoch=1, expected_authorization_epoch=0),
                   self.event('park', reader_settled=True, expected_epoch=1), self.event('reserve', now=20),
-                  self.event('bind', binding=self.binding), self.event('resolve', expected_epoch=3)]
+                  self.event('bind', binding=self.binding, expected_epoch=3, expected_authorization_epoch=0), self.event('resolve', expected_epoch=3)]
         def replay():
             state = inbox.State()
             for event in events:
@@ -91,7 +94,7 @@ class InboxTransitionsTest(unittest.TestCase):
 
     def test_event_codec_strict_roundtrip(self):
         events = [self.event('observe'), self.event('reserve'),
-                  self.event('preflight', identity=self.identity), self.event('webhook', webhook=self.webhook), self.event('bind', binding=self.binding),
+                  self.event('preflight', identity=self.identity, expected_epoch=1, expected_authorization_epoch=0), self.event('webhook', webhook=self.webhook), self.event('bind', binding=self.binding, expected_epoch=1, expected_authorization_epoch=0),
                   self.event('park', reader_settled=True, expected_epoch=1),
                   self.event('resolve', expected_epoch=3), self.event('writer_update', expected_authorization_epoch=0)]
         for event in events:
@@ -135,6 +138,22 @@ class InboxTransitionsTest(unittest.TestCase):
             self.apply('preflight', identity=self.identity)
         with self.assertRaises(inbox.Denied):
             self.apply('bind', binding=self.binding)
+
+    def test_delayed_first_intake_and_binding_reject_stale_generation(self):
+        self.apply('reserve')
+        delayed = self.event('preflight', identity=self.identity, expected_epoch=1, expected_authorization_epoch=0)
+        self.apply('park', reader_settled=True, expected_epoch=1)
+        self.apply('writer_update', expected_authorization_epoch=0)
+        self.apply('reserve')
+        with self.assertRaises(inbox.Denied):
+            inbox.apply(self.state, delayed)
+        with self.assertRaises(inbox.Denied):
+            self.apply('preflight', identity=self.identity, expected_epoch=3, expected_authorization_epoch=0)
+        self.apply('preflight', identity=self.identity)
+        self.apply('webhook', webhook=self.webhook)
+        with self.assertRaises(inbox.Denied):
+            self.apply('bind', binding=self.binding, expected_epoch=1, expected_authorization_epoch=1)
+        self.apply('bind', binding=self.binding)
 
 
 if __name__ == '__main__':

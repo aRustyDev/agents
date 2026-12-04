@@ -130,14 +130,20 @@ def encode_event(event):
         payload['expected_authorization_epoch'] = event.expected_authorization_epoch
     elif event.kind not in ('observe', 'reserve'):
         raise Denied('Invalid event')
+    if event.kind in ('preflight', 'bind'):
+        if (not positive(event.expected_epoch) or type(event.expected_authorization_epoch) is not int
+                or event.expected_authorization_epoch < 0):
+            raise Denied('Invalid observation generation')
+        payload['expected_epoch'] = event.expected_epoch
+        payload['expected_authorization_epoch'] = event.expected_authorization_epoch
     # Disallow silent loss of fields: one event has exactly one canonical shape.
     if (event.identity is not None) != (event.kind == 'preflight') or (event.binding is not None) != (event.kind == 'bind'):
         raise Denied('Unexpected event field')
-    if (event.expected_epoch is not None) != (event.kind in ('park', 'resolve')):
+    if (event.expected_epoch is not None) != (event.kind in ('park', 'resolve', 'preflight', 'bind')):
         raise Denied('Unexpected epoch')
     if (event.webhook is not None) != (event.kind == 'webhook'):
         raise Denied('Unexpected webhook')
-    if (event.expected_authorization_epoch is not None) != (event.kind == 'writer_update'):
+    if (event.expected_authorization_epoch is not None) != (event.kind in ('writer_update', 'preflight', 'bind')):
         raise Denied('Unexpected authorization epoch')
     if type(event.reader_settled) is not bool or event.reader_settled != (event.kind == 'park'):
         raise Denied('Unexpected settlement')
@@ -149,7 +155,8 @@ def decode_event(kind, payload):
     if not isinstance(payload, dict):
         raise Denied('Invalid payload')
     expected = {'run_id', 'attempt', 'now'}
-    expected |= {'preflight': {'identity'}, 'webhook': {'webhook'}, 'bind': {'binding'},
+    expected |= {'preflight': {'identity', 'expected_epoch', 'expected_authorization_epoch'}, 'webhook': {'webhook'},
+                 'bind': {'binding', 'expected_epoch', 'expected_authorization_epoch'},
                  'park': {'expected_epoch', 'reader_settled'},
                  'resolve': {'expected_epoch'}, 'writer_update': {'expected_authorization_epoch'}}.get(kind, set())
     if kind not in ('observe', 'reserve', 'preflight', 'webhook', 'bind', 'park', 'resolve', 'writer_update') or set(payload) != expected:
@@ -203,6 +210,9 @@ def apply(state, event):
         return replace(state, active=event.key, epoch=state.epoch + 1) if state.active is None else state
     if run is None or state.active != event.key or run.tombstone:
         raise Denied('No active reservation')
+    if event.kind in ('preflight', 'bind') and (event.expected_epoch != state.epoch
+                                                 or event.expected_authorization_epoch != state.authorization_epoch):
+        raise Denied('Stale observation generation')
     if event.kind == 'webhook':
         observation = event.webhook
         for existing in runs:
