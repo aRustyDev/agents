@@ -67,10 +67,12 @@ handoffs to the control owners. This skill produces a read-only plan.
 ## Contribution record
 
 For each contribution include capability ID `github-environment-planning`,
-owner, template ID and variant, inputs and their origin, skill asset path,
+owner, template ID and variant, inputs and their origin, asset path relative to
+the owning skill (such as `assets/environment-matrix.md`),
 repository-relative destination when selected, scoped current and proposed
 values, prerequisites, required access, verification command and working
-directory. For remote settings name the repository and setting. Classify each
+directory. Give a concrete read-only verification command when the available
+inputs identify one. For remote settings name the repository and setting. Classify each
 item as `create`, `reuse`, `edit`, or `blocked`. A blocked item identifies its
 missing decision or evidence, the owner who can resolve it, and dependent
 edits. Use this same record for the standalone and guided paths.
