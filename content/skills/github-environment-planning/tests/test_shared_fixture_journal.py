@@ -123,6 +123,35 @@ class SharedJournalTests(unittest.TestCase):
                 journal.append_inbox(reservations.Principal(reader), event, 1)
         self.assertEqual(len(self.client.entries), 1)
 
+    def test_fixture_configuration_is_pinned_by_inactive_webhook(self):
+        self.append(inbox.Event('webhook', self.key, 1, webhook=self.webhook))
+        changed = shared.SharedFixtureJournal(self.store, repository=replace(REPOSITORY, environment='staging'),
+            apps=APPS, origin=ORIGIN, allowed_origins=frozenset({ORIGIN}),
+            repository_id=REPOSITORY.repository_id, incarnation=INCARNATION,
+            readers=frozenset({ROLE}), reservers=frozenset({ROLE}))
+        with self.assertRaises(reservations.ReservationError):
+            changed.status(self.principal)
+        with self.assertRaises(reservations.ReservationError):
+            changed.append_inbox(self.principal, inbox.Event('observe', self.key, 2), 2)
+
+    def test_active_writer_reservation_pins_apps_and_repository(self):
+        self.journal.reserve_writer(self.principal, reservations.ReserveRequest(OPERATION, 1))
+        changed_apps = tuple(replace(app, installation_id=app.installation_id + 100)
+                             if app.role == 'writer' else app for app in APPS)
+        for repo, apps in ((REPOSITORY, changed_apps), (replace(REPOSITORY, variable='OTHER'), APPS)):
+            changed = shared.SharedFixtureJournal(self.store, repository=repo, apps=apps, origin=ORIGIN,
+                allowed_origins=frozenset({ORIGIN}), repository_id=REPOSITORY.repository_id,
+                incarnation=INCARNATION, readers=frozenset({ROLE}), reservers=frozenset({ROLE}))
+            with self.assertRaises(reservations.ReservationError):
+                changed.status(self.principal)
+
+    def test_missing_configuration_pin_is_rejected(self):
+        revision, events = self.journal._read_events()
+        kind, payload = inbox.encode_event(inbox.Event('webhook', self.key, 1, webhook=self.webhook))
+        self.journal._append_event(revision, events, 'inbox_' + kind, payload)
+        with self.assertRaises(reservations.ReservationError):
+            self.make().status(self.principal)
+
 
 if __name__ == '__main__':
     unittest.main()

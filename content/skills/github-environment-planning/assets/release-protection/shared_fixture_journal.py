@@ -24,6 +24,13 @@ class SharedFixtureJournal(effects.EffectJournal):
             raise reservations.ReservationError('Invalid recovery configuration')
         self._recovery_roles = recovery_roles
         self._settlement_verifier = settlement_verifier
+        if any(type(app) is not broker.App or not broker._positive(app.app_id)
+               or not broker._positive(app.installation_id) or app.role not in broker._GRANTS for app in self._apps):
+            raise reservations.ReservationError('Invalid fixture Apps')
+        apps = sorted((asdict(app) for app in self._apps), key=lambda app: (app['role'], app['app_id'], app['installation_id']))
+        raw = reservations._json({'version': 1, 'origin': self.origin, 'repository': asdict(self._repo), 'apps': apps}).encode('ascii')
+        self._fixture_digest = hashlib.sha256(b'issue-868/fixture-configuration/v1\0' + raw).hexdigest()
+
 
     def _settlement_transition(self, payload, sequence, previous, reservation, slot, projection, state, unresolved):
         if (type(payload) is not dict or set(payload) != {'kind', 'operation_id', 'generation', 'revision',
@@ -101,7 +108,8 @@ class SharedFixtureJournal(effects.EffectJournal):
             kind, payload = entry['kind'], entry['payload']
             if kind == 'shared_reserve':
                 if (reservation is not None or type(payload) is not dict
-                        or set(payload) != {'slot', 'reservation', 'inbox'}
+                        or set(payload) != {'slot', 'reservation', 'inbox', 'fixture_digest'}
+                        or payload['fixture_digest'] != self._fixture_digest
                         or payload['slot'] not in ('writer', 'release')):
                     raise reservations.ReservationError('Invalid shared reservation')
                 candidate = payload['reservation']
@@ -121,6 +129,11 @@ class SharedFixtureJournal(effects.EffectJournal):
                 elif payload['inbox'] is not None or projection.active is not None:
                     raise reservations.ReservationError('Inbox slot occupied')
             elif kind.startswith('inbox_'):
+                if kind == 'inbox_webhook':
+                    if (type(payload) is not dict or set(payload) != {'fixture_digest', 'event'}
+                            or payload['fixture_digest'] != self._fixture_digest):
+                        raise reservations.ReservationError('Fixture configuration mismatch')
+                    payload = payload['event']
                 event = inbox.decode_event(kind[6:], payload)
                 if event.kind not in ('observe', 'webhook', 'preflight', 'bind'):
                     raise reservations.ReservationError('Inbox transition disabled')
@@ -174,7 +187,8 @@ class SharedFixtureJournal(effects.EffectJournal):
             raise reservations.ReservationError('Invalid writer reservation')
         value = {'request_id': request.request_id, 'role_id': principal.role_id,
                  'expected_revision': revision}
-        self._append_event(revision, events, 'shared_reserve', {'slot': slot, 'reservation': value, 'inbox': encoded})
+        self._append_event(revision, events, 'shared_reserve', {'slot': slot, 'reservation': value, 'inbox': encoded,
+                                                                'fixture_digest': self._fixture_digest})
         return broker.Reservation(self.origin, self.repository_id, request.request_id, revision)
 
     def reserve_release(self, principal, request, event):
@@ -226,6 +240,8 @@ class SharedFixtureJournal(effects.EffectJournal):
         updated = inbox.apply(projection, event)
         if updated == projection:
             return revision
+        if kind == 'webhook':
+            payload = {'fixture_digest': self._fixture_digest, 'event': payload}
         self._append_event(revision, events, 'inbox_' + kind, payload)
         return revision + 1
 
