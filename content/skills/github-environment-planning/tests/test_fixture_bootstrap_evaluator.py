@@ -147,6 +147,18 @@ class FixtureBootstrapTests(unittest.TestCase):
         self.assertEqual(self.queue_status(), "needs_reconciliation")
         self.assertFalse(self.evaluator.result_path.exists())
 
+    def test_signed_out_of_scope_claims_do_not_request_a_reader_lease(self):
+        self.graph.reader_factory = mock.Mock(side_effect=AssertionError("Unexpected reader lease"))
+        valid = self.validate("synthetic-authenticated-token", "https://token.actions.githubusercontent.com",
+                              fixture.AUDIENCE)
+        for field, value in (("repository_id", "999"), ("workflow_ref", "different"),
+                             ("ref", "refs/heads/other"), ("ref_type", "tag"),
+                             ("event_name", "workflow_run"), ("run_attempt", "2")):
+            with self.subTest(field=field):
+                self.graph.validator = mock.Mock(return_value={**valid, field: value})
+                self.assertEqual(self.submit(), "403 Forbidden")
+                self.graph.reader_factory.assert_not_called()
+
     def test_opt_in_revoked_between_reads_denied(self):
         self.revoke_opt_in = True
         self.assertEqual(self.submit(), "202 Accepted")
