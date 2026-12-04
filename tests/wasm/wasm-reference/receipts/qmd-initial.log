@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/private/tmp/wasm-reference.PbQ0Awqb/corpus-view/tools/retrieval.py", line 110, in <module>
+    main()
+    ~~~~^^
+  File "/private/tmp/wasm-reference.PbQ0Awqb/corpus-view/tools/retrieval.py", line 101, in main
+    result = check(args.model, args.pilot)
+  File "/private/tmp/wasm-reference.PbQ0Awqb/corpus-view/tools/retrieval.py", line 55, in check
+    qmd("embed", "-c", "references")
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/wasm-reference.PbQ0Awqb/corpus-view/tools/retrieval.py", line 43, in qmd
+    raise RuntimeError(f"QMD {args[0]}: {result.stderr.strip()} {result.stdout.strip()}")
+RuntimeError: QMD embed: [node-llama-cpp] Failed to get swap info
+[node-llama-cpp] ggml_metal_init: error: failed to create command queue
+[node-llama-cpp] ggml_backend_metal_device_init_backend: error: failed to allocate context
+[node-llama-cpp] llama_init_from_model: failed to initialize the context: failed to initialize  backend
+[node-llama-cpp] ggml_metal_init: error: failed to create command queue
+[node-llama-cpp] ggml_backend_metal_device_init_backend: error: failed to allocate context
+[node-llama-cpp] llama_init_from_model: failed to initialize the context: failed to initialize  backend
+[node-llama-cpp] ggml_metal_init: error: failed to create command queue
+[node-llama-cpp] ggml_backend_metal_device_init_backend: error: failed to allocate context
+Failed to create any embedding context
+If qmd still behaves unexpectedly, run 'qmd doctor' for diagnostics. Model: /private/tmp/wasm-reference.PbQ0Awqb/embeddinggemma-3...

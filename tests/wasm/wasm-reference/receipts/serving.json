@@ -1,0 +1,14 @@
+{
+  "cross_topic_link": {
+    "source": "/docs/refs/wasm/hosts.md",
+    "target": "/docs/refs/cloudflare/rust-module-worker.md"
+  },
+  "docset_listing": "captured/\ncloudflare/\nguides/\nindex.md\nrefined/\nwasm/",
+  "outside_grant_denied": true,
+  "read": [
+    "/docs/refs/index.md",
+    "/docs/refs/wasm/hosts.md",
+    "/docs/refs/cloudflare/rust-module-worker.md"
+  ],
+  "version": "v0.8.0"
+}

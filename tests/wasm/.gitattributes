@@ -1,0 +1,4 @@
+# The Indexer manifest pins file bytes across checkouts.
+indexer/** -text
+# Preserve raw command output and receipts as captured.
+wasm-reference/receipts/** -text

@@ -1,0 +1,11 @@
+{
+  "v1": "v1/bundle",
+  "legacy": "legacy/bundle",
+  "evaluate": "evaluate/docs/microservices/architecture/evaluate",
+  "refactor": "refactor/docs/microservices/architecture/refactor",
+  "current": "current-state/docs/microservices/architecture/current-state",
+  "greenfield": "greenfield/docs/microservices/architecture/greenfield-2",
+  "requirements": "greenfield/requirements.md",
+  "sparse": "sparse/assessment",
+  "plan": "planning/docs/microservices/planning/plan"
+}

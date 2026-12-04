@@ -1,0 +1,66 @@
+[
+  {
+    "check": "indexer-regression",
+    "command": [
+      "uv",
+      "run",
+      "regression.py",
+      "check",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/v1/bundle"
+    ],
+    "cwd": "/private/tmp/wasm-reference.PbQ0Awqb/microservice-seams/tests/indexer",
+    "exit": 0,
+    "diagnostics": "indexer-regression.log"
+  },
+  {
+    "check": "indexer-manifest",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/v1/bundle"
+    ],
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "exit": 0,
+    "diagnostics": "indexer-manifest.log"
+  },
+  {
+    "check": "architecture-handoff",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/tests/check_handoffs.py",
+      "--seams",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/v1/bundle",
+      "--legacy",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/legacy/bundle",
+      "--evaluate",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/evaluate/docs/microservices/architecture/evaluate",
+      "--refactor",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/refactor/docs/microservices/architecture/refactor",
+      "--current-state",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/current-state/docs/microservices/architecture/current-state",
+      "--greenfield",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/greenfield/docs/microservices/architecture/greenfield-2",
+      "--requirements",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/greenfield/requirements.md",
+      "--sparse-evaluate",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/sparse/assessment",
+      "--plan",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/planning/docs/microservices/planning/plan"
+    ],
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "exit": 0,
+    "diagnostics": "architecture-handoff.log"
+  },
+  {
+    "check": "planning-handoff",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/planning/docs/microservices/planning/plan",
+      "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/refactor/docs/microservices/architecture/refactor/index.md"
+    ],
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "exit": 0,
+    "diagnostics": "planning-handoff.log"
+  }
+]
