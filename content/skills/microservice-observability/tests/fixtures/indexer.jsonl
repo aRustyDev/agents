@@ -1,0 +1,13 @@
+{"timestamp":"2026-12-04T10:00:00Z","environment":"staging","service_id":"svc-ingestion","event":"receipt_committed","event_id":"evt-42","correlation_id":"cor-17"}
+{"timestamp":"2026-12-04T10:00:01Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"heartbeat","sequence":70}
+{"timestamp":"2026-12-04T10:00:02Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"readiness_changed","ready":false,"reason":"credential_unusable"}
+{"timestamp":"2026-12-04T10:00:03Z","environment":"staging","service_id":"svc-ingestion","event":"outbox_published","topic":"documents.accepted","event_id":"evt-42","correlation_id":"cor-17"}
+{"timestamp":"2026-12-04T10:00:06Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"heartbeat","sequence":71}
+{"timestamp":"2026-12-04T10:00:08Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"readiness_changed","ready":true,"reason":"prerequisites_restored"}
+{"timestamp":"2026-12-04T10:00:09Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"broker_delivered","event_id":"evt-42","correlation_id":"cor-17","attempt":1}
+{"timestamp":"2026-12-04T10:00:10Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"index_write_failed","event_id":"evt-42","correlation_id":"cor-17","attempt":1,"error_class":"write_timeout"}
+{"timestamp":"2026-12-04T10:00:11Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"heartbeat","sequence":72}
+{"timestamp":"2026-12-04T10:00:14Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"broker_delivered","event_id":"evt-42","correlation_id":"cor-17","attempt":2}
+{"timestamp":"2026-12-04T10:00:16Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"index_write_succeeded","event_id":"evt-42","correlation_id":"cor-17","attempt":2}
+{"timestamp":"2026-12-04T10:00:17Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"broker_acknowledged","event_id":"evt-42","correlation_id":"cor-17","attempt":2}
+{"timestamp":"2026-12-04T10:00:20Z","environment":"staging","service_id":"svc-indexer","worker_id":"worker-a","event":"heartbeat","sequence":73}
