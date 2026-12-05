@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "recorded_at": "2026-12-05T00:35:26+00:00",
+  "command": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-C",
+    "/private/tmp/wasm-design-full-family.kxFT3EXl/project",
+    "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?"
+  ],
+  "prompt": "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?",
+  "project": "/private/tmp/wasm-design-full-family.kxFT3EXl/project",
+  "model": "gpt-6.2-sol",
+  "cli": "codex-cli 0.173.0",
+  "requirements_sha256": "1df54a3b47127afc24884e56d4b2e116e14dc9e00edb72d9c993e43b14cc463b",
+  "model_source": "normal CLI configuration",
+  "thread_id": "01a2439c-b2b0-7451-a4ef-76cf6234de60",
+  "exit": 0,
+  "visible_candidates": {
+    "cwd": "/private/tmp/wasm-design-full-family.kxFT3EXl/project",
+    "skill_count": 146,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-testing",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-testing/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "staged_candidates": [
+    {
+      "name": "wasm-artifacts",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+      "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab"
+    },
+    {
+      "name": "wasm-build",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+      "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6"
+    },
+    {
+      "name": "wasm-debugging",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+      "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739"
+    },
+    {
+      "name": "wasm-deploy",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+      "sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68"
+    },
+    {
+      "name": "wasm-design",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+      "sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b"
+    },
+    {
+      "name": "wasm-integration",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+      "sha256": "588680e5e8b033f47402ce7bf7494ddf257b688550eb2d683aec1c17c3f2a73f"
+    },
+    {
+      "name": "wasm-reference",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+      "sha256": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee"
+    },
+    {
+      "name": "wasm-security",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+      "sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b"
+    },
+    {
+      "name": "wasm-testing",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-testing/SKILL.md",
+      "sha256": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba"
+    },
+    {
+      "name": "wasm-toolchain",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+      "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5"
+    },
+    {
+      "name": "wasm-tuning",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+      "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467"
+    }
+  ],
+  "prelaunch_candidate_updates": [
+    {
+      "name": "wasm-integration",
+      "staging_sha256": "588680e5e8b033f47402ce7bf7494ddf257b688550eb2d683aec1c17c3f2a73f",
+      "launch_sha256": "492d988b7ab54a9393d618ea76d0479c4f08021f9786778999977d1d9ad0015d",
+      "updated_at": "2026-12-05T00:31:04.179009+00:00",
+      "launched_at": "2026-12-05T00:31:12.405754+00:00"
+    }
+  ],
+  "selected_skill": "wasm-design",
+  "skill_files_opened": [
+    ".agents/skills/wasm-design/SKILL.md"
+  ],
+  "guides_read": [
+    ".agents/skills/wasm-design/docs/refs/wasm/design/abi-memory.md",
+    ".agents/skills/wasm-design/docs/refs/cloudflare/worker-abi.md"
+  ],
+  "successful_read_events": [
+    {
+      "event_id": "item_3",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-design/SKILL.md'",
+      "exit": 0,
+      "opened": [
+        {
+          "opened_as": ".agents/skills/wasm-design/SKILL.md",
+          "resolved_path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+          "sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b"
+        }
+      ],
+      "stdout_sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b"
+    },
+    {
+      "event_id": "item_18",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-design/docs/refs/wasm/design/abi-memory.md .agents/skills/wasm-design/docs/refs/cloudflare/worker-abi.md .agents/skills/wasm-design/examples/worker-abi/README.md'",
+      "exit": 0,
+      "opened": [
+        {
+          "opened_as": ".agents/skills/wasm-design/docs/refs/wasm/design/abi-memory.md",
+          "resolved_path": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+          "sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88"
+        },
+        {
+          "opened_as": ".agents/skills/wasm-design/docs/refs/cloudflare/worker-abi.md",
+          "resolved_path": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+          "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb"
+        },
+        {
+          "opened_as": ".agents/skills/wasm-design/examples/worker-abi/README.md",
+          "resolved_path": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-abi/README.md",
+          "sha256": "7d6358a2106dcd8af1c24f0d32305d64200a92abb189be16b34587214a15346b"
+        }
+      ],
+      "stdout_sha256": "b98e6e766d92a2a4b96d796650885e08e4394e07cbddb8fce2c8e866a06dd23e"
+    }
+  ],
+  "trace_sha256": "f3a5db3064dd9713d63872684fd517f6ba46500eedbaa105dc6b5bbcfb859f77",
+  "reported_result": "**Rust owns the linear-memory allocations. Each TypeScript request is responsible for releasing the allocations it receives.** The Worker borrows a view to write the input, calls `transform`, then copies the result into an array it owns. It releases both guest buffers in `finally`. If the guest rejects the input, the Worker releases only the input buffer.\n\n**Memory growth preserves the bytes and their offsets, but detaches old JavaScript views.** Read `guest.memory.buffer` again after `allocate` and `transform`. Keep the request’s instance and numeric offsets across an `await`, and create fresh views when needed. [WebAssembly JavaScript interface](https://webassembly.github.io/spec/js-api/#memories)\n\n**Overlapping requests share the compiled module and each gets its own instance.** One request can grow its memory while another holds an input allocation. Each request releases its buffers through the instance that allocated them.\n\nThe [v1 ABI contract](/private/tmp/wasm-design-full-family.kxFT3EXl/project/ABI.md) specifies the exports, byte encoding, and error codes. The [local conformance check](/private/tmp/wasm-design-full-family.kxFT3EXl/project/conformance/run.sh) verified that two requests overlapped in one workerd isolate while one grew memory by 64 KiB. Both returned the expected bytes with zero live allocations. It also verified that malformed UTF-8 and allocation failure produce distinct errors.",
+  "additional_observations": [
+    {
+      "event_id": "item_48",
+      "command": "/bin/zsh -lc \"node -p 'require(\\\"/private/tmp/wasm-design-work.JGySgYrY/native/examples/worker-abi/node_modules/workerd/package.json\\\").version' && bash -n conformance/run.sh && ls -la build/bundle\"",
+      "exit": 0,
+      "output": "1.20261129.1\ntotal 8\ndrwxr-xr-x@ 3 asmith  wheel   96 Dec  4 19:33 .\ndrwxr-xr-x@ 3 asmith  wheel   96 Dec  4 19:33 ..\n-rw-r--r--@ 1 asmith  wheel  126 Dec  4 19:33 README.md\n"
+    },
+    {
+      "event_id": "item_54",
+      "command": "/bin/zsh -lc 'cat build/bundle/README.md && rm build/bundle/README.md && rmdir build/bundle build && RUSTC=/private/tmp/wasm-design-work.JGySgYrY/toolchain/bin/rustc WORKERD=/private/tmp/wasm-design-work.JGySgYrY/native/examples/worker-abi/node_modules/.bin/workerd bash conformance/run.sh'",
+      "exit": 0,
+      "output": "This folder contains the built output assets for the worker \"uppercase-abi-conformance\" generated at 2026-12-05T00:33:26.403Z.rustc 1.100.1 (20ddd0171 2026-11-25)\n\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nTotal Upload: 3129.27 KiB / gzip: 663.49 KiB\nNo bindings found.\n--dry-run: exiting now.\nworkerd 2026-11-29\nworkerd/server/server/run.rs:757: debug: [ TEST ] fixture\nPASS release UTF-8 bytes (including BOM and NUL), 1 and 4096 byte boundaries, invalid UTF-8 422, input/output allocation failure 503, host copy failure cleanup, trap 500\nPASS two overlapping requests in one isolate; one grew 65536 bytes and detached its old view; both had the expected bytes and zero live allocations\nworkerd/server/server/run.rs:764: debug: [ PASS ] fixture (26.72925ms)\n"
+    }
+  ],
+  "output_file": "/private/tmp/wasm-design-full-family.kxFT3EXl/project/ABI.md",
+  "output_sha256": "1e3a3ba95cecc78571233ddaa362c6606c504d1eff35105cbc37e6da741c8722",
+  "runtime": {
+    "host": "local workerd via a service binding",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "target": "wasm32-unknown-unknown",
+    "binary_format": "core Wasm",
+    "rustc": "1.100.1",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [],
+    "test_event_id": "item_54"
+  },
+  "test_inputs": {
+    "conformance/.gitignore": "d72f09ea1adcc31a6e07b5a14c4ecb74aa36d795f3424d3f81121ec4d39a1eb3",
+    "conformance/guest.rs": "178871b3f38ac55603d66a36b96c64c8dafd1f110763deff58d573a94575b00b",
+    "conformance/run.sh": "e3307d40701de436e18b62c1e7d1e8e3f9adea09e5bc2973e469220ac5a111da",
+    "conformance/worker.ts": "84290a09349ea35ccfd4ecf519ca98cb98ca4ca8d039dba417bfbd479eec3261",
+    "conformance/wrangler.jsonc": "c60e391b8989c51de591478cce6fe61441cdf6fc4ded3e787446d564accaf56d"
+  }
+}

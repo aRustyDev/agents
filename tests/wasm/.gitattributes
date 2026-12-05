@@ -4,3 +4,6 @@ indexer/** -text
 wasm-reference/receipts/** -text
 # Keep the Markdown prompt files byte-identical to the packaged ZIP.
 wasm-skill-prompts/** -text
+# Preserve archived evidence and fixture digests.
+wasm-*/** -text
+family*/** -text

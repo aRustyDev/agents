@@ -1,0 +1,10 @@
++zsh:24> tinygo env GOCACHE
+/tmp/2e07/tinygo
++zsh:25> tinygo build '-target=wasm' '-buildmode=c-shared' -o main.wasm ./main.go
++zsh:26> tinygo env TINYGOROOT
++zsh:26> cp /private/tmp/wasm-reference.PbQ0Awqb/tinygo/targets/wasm_exec.js .
++zsh:27> wasm-tools validate main.wasm
++zsh:28> shasum -a 256 main.go main.wasm wasm_exec.js
+53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162  main.go
+b765d76d6d456a66f9220516ccd52da36a3238c1ad62a6c5e82aff7ca54ff940  main.wasm
+83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45  wasm_exec.js

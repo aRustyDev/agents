@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wasm Build"
+  short_description: "Build and package WebAssembly for a pinned host"

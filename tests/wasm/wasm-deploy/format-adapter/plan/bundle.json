@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "plan",
+  "application_id": "app-document-search",
+  "environment": null,
+  "inputs": [
+    "../evaluation/index.md",
+    "../../../indexer/v1/bundle/index.md"
+  ],
+  "artifacts": [
+    "index.md"
+  ]
+}

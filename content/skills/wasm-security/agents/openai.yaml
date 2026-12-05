@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wasm Security"
+  short_description: "Decide Wasm trust and test security denials"

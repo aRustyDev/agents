@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/run-compat.py", line 278, in <module>
+    main()
+    ~~~~^^
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/run-compat.py", line 270, in main
+    observe(evidence, project, "broken-assertion", {"status": 200, "body": "43"})
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/run-compat.py", line 99, in observe
+    evidence.serve(project, label, probe)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/verify_host.py", line 64, in serve
+    return requests(base)
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/run-compat.py", line 92, in probe
+    assert actual["body"] == expected["body"], metadata
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'path': '/', 'expected': {'status': 200, 'body': '43'}, 'actual': {'status': 200, 'body': '42'}}

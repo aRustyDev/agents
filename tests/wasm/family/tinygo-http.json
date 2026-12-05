@@ -1,0 +1,222 @@
+{
+  "host": "local workerd HTTP on loopback",
+  "binary_format": "core Wasm",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "wrangler": "4.170.0",
+  "workerd_package": "1.20261129.1",
+  "workerd": "workerd 2026-11-29",
+  "input_wasm_sha256": "bc568877e657106da0052a44e8453293a719c8bfafbf65e169379d8f555c308d",
+  "bundled_wasm_sha256": "bc568877e657106da0052a44e8453293a719c8bfafbf65e169379d8f555c308d",
+  "bundled_entry_sha256": "452578f9b86a9497b332bc1c2707ec0ba79365fcc12c5d76d377884c1d3c1c70",
+  "bundled_wasm": "dist/5b881b0d7b64464728f06eb5839d9b0fe2b7711b-main.wasm",
+  "imports": [
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_write",
+      "kind": "function"
+    },
+    {
+      "module": "gojs",
+      "name": "runtime.sleepTicks",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "random_get",
+      "kind": "function"
+    }
+  ],
+  "exports": [
+    {
+      "name": "memory",
+      "kind": "memory"
+    },
+    {
+      "name": "malloc",
+      "kind": "function"
+    },
+    {
+      "name": "free",
+      "kind": "function"
+    },
+    {
+      "name": "calloc",
+      "kind": "function"
+    },
+    {
+      "name": "realloc",
+      "kind": "function"
+    },
+    {
+      "name": "fminimum",
+      "kind": "function"
+    },
+    {
+      "name": "fminimumf",
+      "kind": "function"
+    },
+    {
+      "name": "fmaximum",
+      "kind": "function"
+    },
+    {
+      "name": "fmaximumf",
+      "kind": "function"
+    },
+    {
+      "name": "resume",
+      "kind": "function"
+    },
+    {
+      "name": "go_scheduler",
+      "kind": "function"
+    },
+    {
+      "name": "_initialize",
+      "kind": "function"
+    },
+    {
+      "name": "add",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_start_unwind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_stop_unwind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_start_rewind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_stop_rewind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_get_state",
+      "kind": "function"
+    }
+  ],
+  "schema_version": 1,
+  "source_chat_project": "/private/tmp/wasm-testing.G1iv0wMI/family/projects/tinygo",
+  "inputs": {
+    "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+    "build.sh": "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b",
+    "worker.ts": "1b0b6492e0c5ed5b212cdfb36ad411a8a1715ed4659f9e69ec96f50088b32dd1",
+    "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+    "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd",
+    "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45"
+  },
+  "state_lifetime": "New TinyGo runtime and Wasm instance per request",
+  "target": "wasm",
+  "build_mode": "c-shared",
+  "requests": {
+    "sequential": [
+      {
+        "url": "http://127.0.0.1:64062/",
+        "status": 200,
+        "body": "42",
+        "start_ns": 40421321753958,
+        "end_ns": 40421352378333
+      },
+      {
+        "url": "http://127.0.0.1:64062/",
+        "status": 200,
+        "body": "42",
+        "start_ns": 40421352390166,
+        "end_ns": 40421355191625
+      }
+    ],
+    "overlap": [
+      {
+        "url": "http://127.0.0.1:64062/",
+        "status": 200,
+        "body": "42",
+        "start_ns": 40421355732250,
+        "end_ns": 40421366838291
+      },
+      {
+        "url": "http://127.0.0.1:64062/",
+        "status": 200,
+        "body": "42",
+        "start_ns": 40421355880291,
+        "end_ns": 40421366711416
+      },
+      {
+        "url": "http://127.0.0.1:64062/",
+        "status": 200,
+        "body": "42",
+        "start_ns": 40421355805000,
+        "end_ns": 40421366797666
+      },
+      {
+        "url": "http://127.0.0.1:64062/",
+        "status": 200,
+        "body": "42",
+        "start_ns": 40421355643666,
+        "end_ns": 40421359325416
+      }
+    ],
+    "changed_operand": {
+      "url": "http://127.0.0.1:64062/?right=24",
+      "status": 200,
+      "body": "43",
+      "start_ns": 40421367288791,
+      "end_ns": 40421372868333
+    },
+    "original_operands": {
+      "url": "http://127.0.0.1:64062/",
+      "status": 200,
+      "body": "42",
+      "start_ns": 40421372877666,
+      "end_ns": 40421380014791
+    }
+  },
+  "commands": [
+    {
+      "cwd": "/private/tmp/wasm-testing.G1iv0wMI/tinygo-family-replay/consumer",
+      "command": "wasm-tools validate build/main.wasm",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "cwd": "/private/tmp/wasm-testing.G1iv0wMI/tinygo-family-replay/consumer",
+      "command": "node --input-type=module -e '\nimport { readFileSync } from \"node:fs\";\nconst module = new WebAssembly.Module(readFileSync(process.argv[1]));\nconsole.log(JSON.stringify({imports: WebAssembly.Module.imports(module),\n                            exports: WebAssembly.Module.exports(module)}));\n' build/main.wasm",
+      "exit_code": 0,
+      "stdout": "{\"imports\":[{\"module\":\"wasi_snapshot_preview1\",\"name\":\"fd_write\",\"kind\":\"function\"},{\"module\":\"gojs\",\"name\":\"runtime.sleepTicks\",\"kind\":\"function\"},{\"module\":\"wasi_snapshot_preview1\",\"name\":\"random_get\",\"kind\":\"function\"}],\"exports\":[{\"name\":\"memory\",\"kind\":\"memory\"},{\"name\":\"malloc\",\"kind\":\"function\"},{\"name\":\"free\",\"kind\":\"function\"},{\"name\":\"calloc\",\"kind\":\"function\"},{\"name\":\"realloc\",\"kind\":\"function\"},{\"name\":\"fminimum\",\"kind\":\"function\"},{\"name\":\"fminimumf\",\"kind\":\"function\"},{\"name\":\"fmaximum\",\"kind\":\"function\"},{\"name\":\"fmaximumf\",\"kind\":\"function\"},{\"name\":\"resume\",\"kind\":\"function\"},{\"name\":\"go_scheduler\",\"kind\":\"function\"},{\"name\":\"_initialize\",\"kind\":\"function\"},{\"name\":\"add\",\"kind\":\"function\"},{\"name\":\"asyncify_start_unwind\",\"kind\":\"function\"},{\"name\":\"asyncify_stop_unwind\",\"kind\":\"function\"},{\"name\":\"asyncify_start_rewind\",\"kind\":\"function\"},{\"name\":\"asyncify_stop_rewind\",\"kind\":\"function\"},{\"name\":\"asyncify_get_state\",\"kind\":\"function\"}]}\n",
+      "stderr": ""
+    },
+    {
+      "cwd": "/private/tmp/wasm-testing.G1iv0wMI/tinygo-family-replay/consumer",
+      "command": "./node_modules/.bin/wrangler deploy --dry-run --outdir dist",
+      "exit_code": 0,
+      "stdout": "\n \u26c5\ufe0f wrangler 4.170.0\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 371.79 KiB / gzip: 81.52 KiB\nNo bindings found.\n--dry-run: exiting now.\n",
+      "stderr": ""
+    },
+    {
+      "cwd": "/private/tmp/wasm-testing.G1iv0wMI/tinygo-family-replay/consumer",
+      "command": "./node_modules/.bin/wrangler --version",
+      "exit_code": 0,
+      "stdout": "4.170.0\n",
+      "stderr": ""
+    },
+    {
+      "cwd": "/private/tmp/wasm-testing.G1iv0wMI/tinygo-family-replay/consumer",
+      "command": "./node_modules/.bin/workerd --version",
+      "exit_code": 0,
+      "stdout": "workerd 2026-11-29\n",
+      "stderr": ""
+    },
+    {
+      "cwd": "/private/tmp/wasm-testing.G1iv0wMI/tinygo-family-replay/consumer",
+      "command": "./node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 64062 --inspector-port 0",
+      "log": "family.log",
+      "exit_code": 130
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Python 3.14.7
+command: LORE_OKF_ROOT=/private/tmp/wasm-reference.PbQ0Awqb/lore-okf LORE_OKF_PYTHON="/Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python" PYTHONDONTWRITEBYTECODE=1 "/Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python" wasm-engineering/tools/corpus.py graph --output /tmp/wasm-artifacts.jmy9Pf8t/graph
+canonical corpus root: /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs
+exit: 0

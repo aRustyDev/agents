@@ -1,0 +1,8 @@
+{
+  "4693da3ec9e3eb28ca77036dea393012c2971e0c649fefbce42d995db2418763": "/private/tmp/wasm-testing.G1iv0wMI/plain-worker.ts",
+  "15ba7d72fbe71d53d85de791cad89add1f86d2d0e262d2b5a1a3a208c6f89816": "/private/tmp/wasm-testing.G1iv0wMI/deploy-nearby.json",
+  "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/build.sh",
+  "934b4b61635a5cb2672e39c4fdfc0952882a2ef935f56ff5f07ff22b9f47a105": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-debugging/fixtures/worker/worker.mjs",
+  "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-design/fixtures/worker.ts",
+  "a5dfbdffd1cde73e950d51c5f2ddc994ab3642d9a2f2ef1981a91cff695ae528": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/fixtures/worker-stub.ts"
+}

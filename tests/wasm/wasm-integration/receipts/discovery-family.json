@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "case": "family",
+  "model": "gpt-6.2-sol",
+  "codex_cli": "0.173.0",
+  "thread_id": "01a24377-abc6-74d2-aa8a-b67434094fb9",
+  "prompt": "Build this TinyGo add function and call it from a TypeScript Cloudflare Worker. Start it locally and show me the response when it adds 19 and 23.",
+  "argv": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-c",
+    "sandbox_workspace_write.network_access=true",
+    "-m",
+    "gpt-6.2-sol",
+    "-C",
+    "/private/tmp/wasm-integration.aNKFXovj/discovery/family",
+    "Build this TinyGo add function and call it from a TypeScript Cloudflare Worker. Start it locally and show me the response when it adds 19 and 23."
+  ],
+  "exit_code": 0,
+  "raw_transcript": "/private/tmp/wasm-integration.aNKFXovj/family.jsonl",
+  "raw_transcript_sha256": "2b13caaca35a232d5cb911f3cd4afab5ae317738f4206ad20ca176917ee3cf1d",
+  "visible_candidates": [
+    {
+      "name": "wasm-artifacts",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-build",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-design",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-integration",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-reference",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-toolchain",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-engineering",
+      "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+      "scope": "user",
+      "enabled": true
+    }
+  ],
+  "observed_shell_events": [
+    {
+      "event_id": "item_3",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-build/SKILL.md .agents/skills/wasm-integration/SKILL.md'",
+      "exit_code": 0,
+      "output": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n\nProduce the files the intended host consumes and a receipt scoped to the compiler, target, binary format, bundler, and host versions. For a request whose outcome is to wire an existing package into a caller and get a live response, use the integration workflow.\n\n## Choose the build path\n\n- Standard Go for a TypeScript Worker uses `GOOS=js GOARCH=wasm go build -trimpath` and `lib/wasm/wasm_exec.js` from that Go installation. Ship the TypeScript entry, shim, and core module. The [Go fixture](examples/go/README.md) calls `add` through the `fixture.invoke` host import while `go.run(instance)` is active. The Go shim owns startup through `run`. [Standard Go Worker guide](docs/refs/clo\n[Guide or skill read excerpt. Full output in raw transcript.]"
+    },
+    {
+      "event_id": "item_6",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-integration/examples/tinygo/worker.ts .agents/skills/wasm-build/examples/tinygo/README.md'",
+      "exit_code": 0,
+      "output": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo\n- reactor\n- wasm\n- javascript-interop\nstatus: stable\nx-wasm-stage: distilled\nsources:\n- resource: https://tinygo.org/docs/guides/webassembly/wasm/\n  id: s1\n  x-wasm-source-id: src-5228e95d36a19661\n- resource: https://tinygo.org/docs/reference/usage/important-options/\n  id: s2\n  x-wasm-source-id: src-ba706ff79462fe8d\n- resource: https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0\n  id: s3\n  x-wasm-source-id: src-0a21c9c08ca7a2be\n- resource: https://developers.cloudflare.com/workers/wrangler/bundling/\n  id: s4\n  x-wasm-source-id: src-9c14decb7a2890e6\n- resource: https://github.com/WebAssembly/binaryen/releases/tag/version_133\n  id: s5\n  x-wasm-source-id: src-4f2e96b988d9c4e9\nx-wasm-id: 2d175770-cb1b-45b1-8b8a-6cdc5f72d133\nid: 2d175770-cb1b-45b1-8b8a-6cdc5f72d\n[Guide or skill read excerpt. Full output in raw transcript.]"
+    },
+    {
+      "event_id": "item_35",
+      "command": "/bin/zsh -lc 'set -eu\ntinygo_work_dir=\"$(mktemp -d /tmp/XXXX)\"\nmkdir \"$tinygo_work_dir/bin\"\npython3 - \"$TINYGOROOT/bin/tinygo\" \"$tinygo_work_dir/bin/tinygo\" \"$tinygo_work_dir\" <<'\"'PY'\nfrom pathlib import Path\nimport sys\n\nsource, target, work_dir = sys.argv[1:]\nold_suffix = b\\\"/Library/Caches\\\"\nnew_suffix = f\\\"/../..{work_dir}\\\".encode()\nbinary = Path(source).read_bytes()\nassert len(old_suffix) == len(new_suffix)\nassert binary.count(old_suffix) == 1\nPath(target).write_bytes(binary.replace(old_suffix, new_suffix))\nPY\nchmod 755 \\\"\"'$tinygo_work_dir/bin/tinygo\"\ncodesign --force --sign - \"$tinygo_work_dir/bin/tinygo\"\nprintf '\"'Temporary TinyGo executable %s\\\\n' \\\"\"'$tinygo_work_dir/bin/tinygo\"\n\"$tinygo_work_dir/bin/tinygo\" env GOCACHE\nPATH=\"$tinygo_work_dir/bin:$PATH\" npm run build\nwasm-tools validate build/main.wasm\nwasm-tools print build/main.wasm | rg '\"'\"'^[ ]{2}'\"\\\\((type|import|export) '\nshasum -a 256 main.go build.sh worker.ts wrangler.jsonc package-lock.json build/main.wasm build/wasm_exec.js\nwc -c build/main.wasm build/wasm_exec.js\"",
+      "exit_code": 0,
+      "output": "/tmp/e0mk/bin/tinygo: replacing existing signature\nTemporary TinyGo executable /tmp/e0mk/bin/tinygo\n/tmp/e0mk/tinygo\n\n> build\n> sh build.sh\n\n  (type (;0;) (func))\n  (type (;1;) (func (param i32)))\n  (type (;2;) (func (param i32 i32) (result i32)))\n  (type (;3;) (func (param i32 i32)))\n  (type (;4;) (func (param i32 i32 i32 i32) (result i32)))\n  (type (;5;) (func (param i32) (result i32)))\n  (type (;6;) (func (result i32)))\n  (type (;7;) (func (param f64 f64) (result f64)))\n  (type (;8;) (func (param f32 f32) (result f32)))\n  (type (;9;) (func (param i32 i32 i32)))\n  (type (;10;) (func (param i64)))\n  (type (;11;) (func (param i32 i32 i32 i32)))\n  (import \"wasi_snapshot_preview1\" \"fd_write\" (func $runtime.fd_write (;0;) (type 4) (param i32 i32 i32 i32) (result i32)))\n  (import \"gojs\" \"runtime.sleepTicks\" (func $runtime.sleepTicks (;1;) (type 10) (param i64)))\n  (import \"wasi_snapshot_preview1\" \"random_get\" (func $__imported_wasi_snapshot_preview1_random_get (;2;) (type 2) (param i32 i32) (result i32)))\n  (export \"memory\" (memory 0))\n  (export \"malloc\" (func $malloc.command_export))\n  (export \"free\" (func $free.command_export))\n  (export \"calloc\" (func $calloc.command_export))\n  (export \"realloc\" (func $realloc.command_export))\n  (export \"fminimum\" (func $fminimum.command_export))\n  (export \"fminimumf\" (func $fminimumf.command_export))\n  (export \"fmaximum\" (func $fmaximum.command_export))\n  (export \"fmaximumf\" (func $fmaximumf.command_export))\n  (export \"resume\" (func $resume.command_export))\n  (export \"go_scheduler\" (func $go_scheduler.command_export))\n  (export \"_initialize\" (func $_initialize.command_export))\n  (export \"add\" (func $main.add#wasmexport.command_export))\n  (export \"asyncify_start_unwind\" (func 76))\n  (export \"asyncify_stop_unwind\" (func 77))\n  (export \"asyncify_start_rewind\" (func 78))\n  (export \"asyncify_stop_rewind\" (func 79))\n  (export \"asyncify_get_state\" (func 80))\n53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162  main.go\nbe20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b  build.sh\n237edbb800039e8a0ac049c5e8a301b2a89104b913af2c86948d8ef233fc970a  worker.ts\n21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd  wrangler.jsonc\n745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4  package-lock.json\n0f2977bd0e7745def378fa0c90e4fe9050b8e16f8552d5f42bd314f2324f5dd9  build/main.wasm\n83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45  build/wasm_exec.js\n  359426 build/main.wasm\n   18014 build/wasm_exec.js\n  377440 total\n"
+    },
+    {
+      "event_id": "item_39",
+      "command": "/bin/zsh -lc 'set -eu\ntinygo_rebuild_dir=\"$(mktemp -d /private/tmp/tinygo-worker-rebuild.XXXXXX)\"\ncp main.go build.sh \"$tinygo_rebuild_dir/\"\ncd \"$tinygo_rebuild_dir\"\nPATH=\"/tmp/e0mk/bin:$PATH\" sh build.sh\ncmp build/main.wasm /private/tmp/wasm-integration.aNKFXovj/discovery/family/build/main.wasm\ncmp build/wasm_exec.js /private/tmp/wasm-integration.aNKFXovj/discovery/family/build/wasm_exec.js\nshasum -a 256 build/main.wasm build/wasm_exec.js'",
+      "exit_code": 1,
+      "output": "build/main.wasm /private/tmp/wasm-integration.aNKFXovj/discovery/family/build/main.wasm differ: char 96448, line 342\n"
+    },
+    {
+      "event_id": "item_38",
+      "command": "/bin/zsh -lc 'npm run dev -- --ip 127.0.0.1 --port 8872'",
+      "exit_code": 1,
+      "output": "\n> dev\n> wrangler dev --local --ip 127.0.0.1 --port 8872\n\n\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\n⎔ Starting local server...\n\n\u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mAddress already in use (127.0.0.1:8872). Please check that you are not already running a server on this address or specify a different port with --port.\u001b[0m\n\n\n🪵  Logs were written to \"/private/tmp/wasm-integration.aNKFXovj/wrangler-logs/wrangler-2026-12-04_23-53-09_304.log\"\n"
+    },
+    {
+      "event_id": "item_40",
+      "command": "/bin/zsh -lc 'set -eu\ntinygo_bundle_dir=\"$(mktemp -d /private/tmp/tinygo-worker-bundle.XXXXXX)\"\nprintf '\"'Bundle %s\\\\n' \\\"\"'$tinygo_bundle_dir\"\n./node_modules/.bin/wrangler deploy --dry-run --outdir \"$tinygo_bundle_dir\"\nls -lh \"$tinygo_bundle_dir\"\nrg -n '\"'main\\\\.wasm|globalThis\\\\.Go|_initialize|add\\\\(left' \\\"\"'$tinygo_bundle_dir\" -g '\"'*.js'\ntinygo_bundled_module=\\\"\"'$(rg --files \"$tinygo_bundle_dir\" -g '\"'*.wasm')\\\"\ncmp build/main.wasm \\\"\"'$tinygo_bundled_module\"\ncmp build/wasm_exec.js \"$TINYGOROOT/targets/wasm_exec.js\"\nwasm-tools print \"$tinygo_bundled_module\" | rg '\"'\\\\(func \\\\\"'$(main'\"\\\\.add#wasmexport|_initialize)\\\\.command_export'\nshasum -a 256 \\\"\"'$tinygo_bundle_dir/worker.js\" \"$tinygo_bundled_module\"\nwc -c \"$tinygo_bundle_dir/worker.js\" \"$tinygo_bundled_module\"'",
+      "exit_code": 0,
+      "output": "Bundle /private/tmp/tinygo-worker-bundle.3opqdY\n\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nTotal Upload: 371.76 KiB / gzip: 81.51 KiB\nNo bindings found.\n--dry-run: exiting now.\ntotal 832\n-rw-r--r--@ 1 asmith  wheel   351K Dec  4 18:53 481f46464130355bdd4b71623db83d29bc97c378-main.wasm\n-rw-r--r--@ 1 asmith  wheel   132B Dec  4 18:53 README.md\n-rw-r--r--@ 1 asmith  wheel    21K Dec  4 18:53 worker.js\n-rw-r--r--@ 1 asmith  wheel    34K Dec  4 18:53 worker.js.map\n/private/tmp/tinygo-worker-bundle.3opqdY/worker.js:151:  globalThis.Go = class {\n/private/tmp/tinygo-worker-bundle.3opqdY/worker.js:528:        this._inst.exports._initialize();\n/private/tmp/tinygo-worker-bundle.3opqdY/worker.js:557:import addModule from \"./481f46464130355bdd4b71623db83d29bc97c378-main.wasm\";\n/private/tmp/tinygo-worker-bundle.3opqdY/worker.js:578:    return new Response(String(add(left, right)));\n  (export \"_initialize\" (func $_initialize.command_export))\n  (export \"add\" (func $main.add#wasmexport.command_export))\n  (func $_initialize.command_export (;74;) (type 0)\n  (func $main.add#wasmexport.command_export (;75;) (type 2) (param i32 i32) (result i32)\na9d943ef6f30372f17897cd48c4004b199b983fe36e322aa873d8aba78f83a60  /private/tmp/tinygo-worker-bundle.3opqdY/worker.js\n0f2977bd0e7745def378fa0c90e4fe9050b8e16f8552d5f42bd314f2324f5dd9  /private/tmp/tinygo-worker-bundle.3opqdY/481f46464130355bdd4b71623db83d29bc97c378-main.wasm\n   21259 /private/tmp/tinygo-worker-bundle.3opqdY/worker.js\n  359426 /private/tmp/tinygo-worker-bundle.3opqdY/481f46464130355bdd4b71623db83d29bc97c378-main.wasm\n  380685 total\n"
+    },
+    {
+      "event_id": "item_45",
+      "command": "/bin/zsh -lc 'set -eu\ntinygo_rebuild_dir=\"$(mktemp -d /private/tmp/tinygo-worker-rebuild.XXXXXX)\"\ncp main.go build.sh \"$tinygo_rebuild_dir/\"\ncd \"$tinygo_rebuild_dir\"\nPATH=\"/tmp/e0mk/bin:$PATH\" sh build.sh\ncmp build/main.wasm /private/tmp/wasm-integration.aNKFXovj/discovery/family/build/main.wasm\ncmp build/wasm_exec.js /private/tmp/wasm-integration.aNKFXovj/discovery/family/build/wasm_exec.js\nshasum -a 256 build/main.wasm build/wasm_exec.js'",
+      "exit_code": 0,
+      "output": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0  build/main.wasm\n83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45  build/wasm_exec.js\n"
+    },
+    {
+      "event_id": "item_46",
+      "command": "/bin/zsh -lc 'set -eu\ntinygo_bundle_dir=\"$(mktemp -d /private/tmp/tinygo-worker-bundle.XXXXXX)\"\nprintf '\"'Bundle %s\\\\n' \\\"\"'$tinygo_bundle_dir\"\n./node_modules/.bin/wrangler deploy --dry-run --outdir \"$tinygo_bundle_dir\"\nrg -n '\"'main\\\\.wasm|globalThis\\\\.Go|_initialize|add\\\\(left' \\\"\"'$tinygo_bundle_dir\" -g '\"'*.js'\ntinygo_bundled_module=\\\"\"'$(rg --files \"$tinygo_bundle_dir\" -g '\"'*.wasm')\\\"\ncmp build/main.wasm \\\"\"'$tinygo_bundled_module\"\ncmp build/wasm_exec.js \"$TINYGOROOT/targets/wasm_exec.js\"\nwasm-tools print \"$tinygo_bundled_module\" | rg '\"'\\\\(import |\\\\(export \\\"(_initialize|add)\\\"|\\\\(func \\\\\"'$(main'\"\\\\.add#wasmexport|_initialize)\\\\.command_export'\nshasum -a 256 \\\"\"'$tinygo_bundle_dir/worker.js\" \"$tinygo_bundled_module\"\nwc -c \"$tinygo_bundle_dir/worker.js\" \"$tinygo_bundled_module\" build/wasm_exec.js'",
+      "exit_code": 0,
+      "output": "Bundle /private/tmp/tinygo-worker-bundle.rguDcN\n\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nTotal Upload: 370.96 KiB / gzip: 81.30 KiB\nNo bindings found.\n--dry-run: exiting now.\n/private/tmp/tinygo-worker-bundle.rguDcN/worker.js:151:  globalThis.Go = class {\n/private/tmp/tinygo-worker-bundle.rguDcN/worker.js:528:        this._inst.exports._initialize();\n/private/tmp/tinygo-worker-bundle.rguDcN/worker.js:557:import addModule from \"./0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\";\n/private/tmp/tinygo-worker-bundle.rguDcN/worker.js:578:    return new Response(String(add(left, right)));\n  (import \"wasi_snapshot_preview1\" \"fd_write\" (func $runtime.fd_write (;0;) (type 4) (param i32 i32 i32 i32) (result i32)))\n  (import \"gojs\" \"runtime.sleepTicks\" (func $runtime.sleepTicks (;1;) (type 10) (param i64)))\n  (import \"wasi_snapshot_preview1\" \"random_get\" (func $__imported_wasi_snapshot_preview1_random_get (;2;) (type 2) (param i32 i32) (result i32)))\n  (export \"_initialize\" (func $_initialize.command_export))\n  (export \"add\" (func $main.add#wasmexport.command_export))\n  (func $_initialize.command_export (;74;) (type 0)\n  (func $main.add#wasmexport.command_export (;75;) (type 2) (param i32 i32) (result i32)\n5e940ca948d06f5d3ba1266dc7aca8e8e8918f5c6a656f266716709e30ffcaea  /private/tmp/tinygo-worker-bundle.rguDcN/worker.js\n98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0  /private/tmp/tinygo-worker-bundle.rguDcN/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\n   21259 /private/tmp/tinygo-worker-bundle.rguDcN/worker.js\n  358600 /private/tmp/tinygo-worker-bundle.rguDcN/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\n   18014 build/wasm_exec.js\n  397873 total\n"
+    },
+    {
+      "event_id": "item_47",
+      "command": "/bin/zsh -lc 'npm run dev -- --ip 127.0.0.1 --port 0 --inspector-port 0'",
+      "exit_code": 1,
+      "output": "\n> dev\n> wrangler dev --local --ip 127.0.0.1 --port 0 --inspector-port 0\n\n\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:50763/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:50763/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:50763/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:50763/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:50763/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:50763/cdn-cgi/local/explorer/api - OpenAPI schema\n\n\u001b[32mIf you think this is a bug then please create an issue at https://github.com/cloudflare/workers-sdk/issues/new/choose\u001b[0m\n\u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mEPERM: operation not permitted, open '/Users/asmith/Library/Preferences/.wrangler/registry/wasm-engineering-tinygo-example'\u001b[0m\n\n\nNote that there is a newer version of Wrangler available (4.171.0). Consider checking whether upgrading resolves this error.\n🪵  Logs were written to \"/private/tmp/wasm-integration.aNKFXovj/wrangler-logs/wrangler-2026-12-04_23-53-41_884.log\"\n"
+    },
+    {
+      "event_id": "item_51",
+      "command": "/bin/zsh -lc \"set -eu\ncurl -fsS -i --max-time 10 'http://127.0.0.1:50941/?a=19&b=23'\nprintf '\\\\n'\nnode --input-type=module <<'JS'\nimport assert from \\\"node:assert/strict\\\";\n\nconst origin = \\\"http://127.0.0.1:50941\\\";\nconst cases = [\n  [\\\"/\\\", 200, \\\"42\\\"],\n  [\\\"/?a=7&b=8\\\", 200, \\\"15\\\"],\n  [\\\"/?a=-10&b=3\\\", 200, \\\"-7\\\"],\n  [\\\"/?a=2147483647&b=1\\\", 200, \\\"-2147483648\\\"],\n  [\\\"/?a=2147483648&b=1\\\", 400, \\\"a and b must be signed 32-bit integers\\\"],\n];\nawait Promise.all(cases.map(async ([path, status, body]) => {\n  const response = await fetch(origin + path);\n  const actual = await response.text();\n  assert.equal(response.status, status);\n  assert.equal(actual, body);\n  console.log(\"'`${path} -> ${status} ${actual}`);\n}));\nJS'",
+      "exit_code": 0,
+      "output": "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain;charset=UTF-8\r\n\r\n42\n/ -> 200 42\n/?a=7&b=8 -> 200 15\n/?a=-10&b=3 -> 200 -7\n/?a=2147483647&b=1 -> 200 -2147483648\n/?a=2147483648&b=1 -> 400 a and b must be signed 32-bit integers\n"
+    }
+  ],
+  "artifacts": {
+    "build/main.wasm": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0",
+    "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+    "worker.ts": "fe2668ae99251352a563e455a4e20c55787e6060afef7c7d80298ac217a785c3",
+    "build.sh": "e814cb412c7a30869a47e190d51f57f11cdfb13555a9d83f165bafb3dbee6a6e"
+  },
+  "final_message": "The TypeScript Worker is running locally. It called TinyGo’s Wasm `add` export with `19` and `23` and returned:\n\n```sh\ncurl -i 'http://127.0.0.1:50941/?a=19&b=23'\n```\n\n```http\nHTTP/1.1 200 OK\nContent-Length: 2\nContent-Type: text/plain;charset=UTF-8\n\n42\n```\n\n`GET /` defaults to `19 + 23`. I also verified that `?a=7&b=8` returns `15`.\n\nThe build and handler are in [build.sh](/private/tmp/wasm-integration.aNKFXovj/discovery/family/build.sh) and [worker.ts](/private/tmp/wasm-integration.aNKFXovj/discovery/family/worker.ts). Wrangler’s dry run passed, and a clean rebuild produced byte-identical Wasm. The sandbox run used a temporary TinyGo executable with a redirected cache and a temporary Wrangler registry."
+}

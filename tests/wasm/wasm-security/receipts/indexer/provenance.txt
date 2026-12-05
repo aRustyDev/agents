@@ -1,0 +1,12 @@
+Published revision 929d4dd61a2fa7e9dd2526b3ef429e779cf20553
+Snapshot source wasm/qa/indexer from the wasm-reference fixture publication
+Publication manifest SHA-256 5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9
+Private snapshot copy exit 0
+Pinned SHA256SUMS exit 0
+Manifest entries exit 0 (50 files)
+Stage microservice-seams exit 0
+Harness interpreter uv 0.13.12, Playwright 1.58.0, Chromium headless shell 145.0.7632.6
++zsh:20> uv --version
+uv 0.13.12 (Homebrew 2026-12-01 aarch64-apple-darwin)
++zsh:20> /Users/asmith/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell --version
+Google Chrome for Testing 145.0.7632.6

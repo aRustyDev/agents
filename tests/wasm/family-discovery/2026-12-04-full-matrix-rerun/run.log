@@ -1,0 +1,49 @@
+Verified all eleven candidate paths in 24 projects
+START tinygo
+START wasm-testing-positive
+START js-control
+START wasm-artifacts-positive
+START wasm-testing-nearby
+START wasm-artifacts-nearby
+END wasm-artifacts-positive 0
+START wasm-build-positive
+END wasm-artifacts-nearby 0
+START wasm-build-nearby
+END js-control 0
+START wasm-debugging-positive
+END tinygo 0
+START wasm-debugging-nearby
+END wasm-testing-nearby 0
+START wasm-deploy-positive
+END wasm-debugging-positive 0
+START wasm-deploy-nearby
+END wasm-debugging-nearby 0
+START wasm-design-positive
+END wasm-testing-positive 0
+START wasm-design-nearby
+END wasm-build-nearby 0
+START wasm-integration-positive
+END wasm-integration-positive 0
+START wasm-integration-nearby
+END wasm-deploy-nearby 0
+START wasm-reference-positive
+END wasm-design-nearby 0
+START wasm-reference-nearby
+END wasm-deploy-positive 0
+START wasm-security-positive
+END wasm-reference-positive 0
+START wasm-security-nearby
+END wasm-build-positive 0
+START wasm-toolchain-positive
+END wasm-design-positive 0
+START wasm-toolchain-nearby
+END wasm-security-nearby 0
+START wasm-tuning-positive
+END wasm-reference-nearby 0
+START wasm-tuning-nearby
+END wasm-toolchain-nearby 0
+END wasm-security-positive 0
+END wasm-integration-nearby 0
+END wasm-tuning-nearby 0
+END wasm-tuning-positive 0
+END wasm-toolchain-positive 0

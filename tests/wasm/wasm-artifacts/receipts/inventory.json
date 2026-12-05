@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "host": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "runtime": {
+    "node": "v26.14.0"
+  },
+  "assembler_and_transformer": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)",
+  "sources": {
+    "wasm/qa/wasm-artifacts/fixtures/entry.wat": "8802e902232d1dab01c6f2f4ea4503c19cbb640c64c2c00fe81ad2871863b5d7",
+    "wasm-engineering/examples/secondary-hosts/composition/world.wit": "af30c051ae822386af8d0d44131dfca8eef536d8d20eed08a3ea77955fc7fca4",
+    "wasm-engineering/examples/secondary-hosts/composition/provider.wat": "58bf36d3e6bfe95c384ebc581474306def3732c693dbfc8dcdb66edcacf27db3"
+  },
+  "contract": {
+    "imports": [],
+    "export": {
+      "name": "answer",
+      "kind": "function",
+      "params": [
+        "i32"
+      ],
+      "results": [
+        "i32"
+      ]
+    },
+    "memory": {
+      "source": "internal",
+      "exported": false,
+      "initial_pages": 1,
+      "maximum_pages": 2
+    },
+    "start": {
+      "kind": "core-start-section",
+      "function_index": 0
+    },
+    "custom": {
+      "name": "contract.fixture",
+      "payload": "bytes-v1"
+    },
+    "input": 40,
+    "output": 42
+  },
+  "artifacts": {
+    "original": {
+      "filename": "original.wasm",
+      "sha256": "3383596b131ba8caa7cc4b788e14bf872369adbbbd975e425e6582ddbf2b3fdc",
+      "bytes": 155,
+      "format": "core-module",
+      "target": "wasm32",
+      "features_validated": "wasm1",
+      "imports": [],
+      "exports": [
+        {
+          "name": "answer",
+          "kind": "function",
+          "params": [
+            "i32"
+          ],
+          "results": [
+            "i32"
+          ]
+        }
+      ],
+      "memory": {
+        "source": "internal",
+        "exported": false,
+        "initial_pages": 1,
+        "maximum_pages": 2
+      },
+      "start": {
+        "kind": "core-start-section",
+        "function_index": 0
+      },
+      "validation_exit": 0,
+      "sections": [
+        "types",
+        "functions",
+        "memories",
+        "exports",
+        "start",
+        "code",
+        "custom \"contract.fixture\"",
+        "custom \"name\""
+      ],
+      "wat": "(module\n  (type (;0;) (func))\n  (type (;1;) (func (param i32) (result i32)))\n  (memory $memory (;0;) 1 2)\n  (export \"answer\" (func $answer))\n  (start $initialize)\n  (func $initialize (;0;) (type 0)\n    i32.const 0\n    i32.const 1\n    i32.store\n  )\n  (func $answer (;1;) (type 1) (param $input i32) (result i32)\n    local.get $input\n    i32.const 0\n    i32.load\n    i32.add\n    i32.const 1\n    i32.const 0\n    i32.add\n    i32.add\n  )\n  (@custom \"contract.fixture\" (after code) \"bytes-v1\")\n)"
+    },
+    "replacement": {
+      "filename": "replacement.wasm",
+      "sha256": "10483e05de963d7507f7eca3b1e34f8b8a00079a1b1733672d26a4df6d2de139",
+      "bytes": 102,
+      "format": "core-module",
+      "target": "wasm32",
+      "features_validated": "wasm1",
+      "imports": [],
+      "exports": [
+        {
+          "name": "answer",
+          "kind": "function",
+          "params": [
+            "i32"
+          ],
+          "results": [
+            "i32"
+          ]
+        }
+      ],
+      "memory": {
+        "source": "internal",
+        "exported": false,
+        "initial_pages": 1,
+        "maximum_pages": 2
+      },
+      "start": {
+        "kind": "core-start-section",
+        "function_index": 0
+      },
+      "validation_exit": 0,
+      "sections": [
+        "types",
+        "functions",
+        "memories",
+        "exports",
+        "start",
+        "code",
+        "custom \"contract.fixture\""
+      ],
+      "wat": "(module\n  (type (;0;) (func))\n  (type (;1;) (func (param i32) (result i32)))\n  (memory (;0;) 1 2)\n  (export \"answer\" (func 1))\n  (start 0)\n  (func (;0;) (type 0)\n    i32.const 0\n    i32.const 1\n    i32.store\n  )\n  (func (;1;) (type 1) (param i32) (result i32)\n    local.get 0\n    i32.const 0\n    i32.load\n    i32.add\n    i32.const 1\n    i32.const 0\n    i32.add\n    i32.add\n  )\n  (@custom \"contract.fixture\" (after code) \"bytes-v1\")\n)"
+    },
+    "control": {
+      "filename": "control.wasm",
+      "sha256": "0f2dadf3a6af61504c35e2f92a103aef6256c12307edbbfac154b97778bf8ccc",
+      "bytes": 154,
+      "format": "core-module",
+      "target": "wasm32",
+      "features_validated": "wasm1",
+      "imports": [],
+      "exports": [
+        {
+          "name": "other",
+          "kind": "function",
+          "params": [
+            "i32"
+          ],
+          "results": [
+            "i32"
+          ]
+        }
+      ],
+      "memory": {
+        "source": "internal",
+        "exported": false,
+        "initial_pages": 1,
+        "maximum_pages": 2
+      },
+      "start": {
+        "kind": "core-start-section",
+        "function_index": 0
+      },
+      "validation_exit": 0,
+      "sections": [
+        "types",
+        "functions",
+        "memories",
+        "exports",
+        "start",
+        "code",
+        "custom \"contract.fixture\"",
+        "custom \"name\""
+      ],
+      "wat": "(module\n  (type (;0;) (func))\n  (type (;1;) (func (param i32) (result i32)))\n  (memory $memory (;0;) 1 2)\n  (export \"other\" (func $answer))\n  (start $initialize)\n  (func $initialize (;0;) (type 0)\n    i32.const 0\n    i32.const 1\n    i32.store\n  )\n  (func $answer (;1;) (type 1) (param $input i32) (result i32)\n    local.get $input\n    i32.const 0\n    i32.load\n    i32.add\n    i32.const 1\n    i32.const 0\n    i32.add\n    i32.add\n  )\n  (@custom \"contract.fixture\" (after code) \"bytes-v1\")\n)"
+    },
+    "component": {
+      "filename": "component.wasm",
+      "sha256": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2",
+      "bytes": 701,
+      "format": "component",
+      "target": "wasm32 canonical ABI for the nested module",
+      "features_validated": "wasm1,component-model",
+      "validation_exit": 0,
+      "imports": [],
+      "exports": [
+        "example:math/arithmetic@0.1.0#double(s32) -> s32"
+      ],
+      "memory": [],
+      "start": null,
+      "wit": "package root:component;\n\nworld root {\n  export example:math/arithmetic@0.1.0;\n}\npackage example:math@0.1.0 {\n  interface arithmetic {\n    double: func(input: s32) -> s32;\n  }\n}",
+      "structure": "(component\n  (core module $main (;0;)\n    (type (;0;) (func (param i32) (result i32)))\n    (export \"example:math/arithmetic@0.1.0#double\" (func 0))\n    (func (;0;) (type 0) (param i32) (result i32)\n      local.get 0\n      i32.const 2\n      i32.mul\n    )\n    (@producers\n      (processed-by \"wit-component\" \"0.264.0\")\n    )\n  )\n  (core instance $main (;0;) (instantiate $main))\n  (type (;0;) (func (param \"input\" s32) (result s32)))\n  (alias core export $main \"example:math/arithmetic@0.1.0#double\" (core func $example:math/arithmetic@0.1.0#double (;0;)))\n  (func $double (;0;) (type 0) (canon lift (core func $example:math/arithmetic@0.1.0#double)))\n  (component $example:math/arithmetic@0.1.0-shim-component (;0;)\n    (type (;0;) (func (param \"input\" s32) (result s32)))\n    (import \"import-func-double\" (func (;0;) (type 0)))\n    (type (;1;) (func (param \"input\" s32) (result s32)))\n    (export (;1;) \"double\" (func 0) (func (type 1)))\n  )\n  (instance $example:math/arithmetic@0.1.0-shim-instance (;0;) (instantiate $example:math/arithmetic@0.1.0-shim-component\n      (with \"import-func-double\" (func $double))\n    )\n  )\n  (export $example:math/arithmetic@0.1.0 (;1;) \"example:math/arithmetic@0.1.0\" (instance $example:math/arithmetic@0.1.0-shim-instance))\n  (@producers\n    (processed-by \"wit-component\" \"0.264.0\")\n  )\n)",
+      "sections": [
+        "module                                 |        0xa -       0x84 |       122 bytes | 1 count",
+        "    ------ start module 0 -------------",
+        "    types                                |       0x14 -       0x1a |         6 bytes | 1 count",
+        "    functions                            |       0x1c -       0x1e |         2 bytes | 1 count",
+        "    exports                              |       0x20 -       0x48 |        40 bytes | 1 count",
+        "    code                                 |       0x4a -       0x53 |         9 bytes | 1 count",
+        "    custom \"producers\"                   |       0x5f -       0x84 |        37 bytes | 1 count",
+        "    ------ end module 0 -------------",
+        "  core instances                         |       0x86 -       0x8a |         4 bytes | 1 count",
+        "  component types                        |       0x8c -       0x98 |        12 bytes | 1 count",
+        "  component alias                        |       0x9a -       0xc4 |        42 bytes | 1 count",
+        "  canonical functions                    |       0xc6 -       0xcc |         6 bytes | 1 count",
+        "  component                              |       0xce -      0x11b |        77 bytes | 1 count",
+        "    ------ start component 0 ----------",
+        "    component types                      |       0xd8 -       0xe4 |        12 bytes | 1 count",
+        "    component imports                    |       0xe6 -       0xfd |        23 bytes | 1 count",
+        "    component types                      |       0xff -      0x10b |        12 bytes | 1 count",
+        "    component exports                    |      0x10d -      0x11b |        14 bytes | 1 count",
+        "    ------ end component 0 ----------",
+        "  component instances                    |      0x11d -      0x136 |        25 bytes | 1 count",
+        "  component exports                      |      0x138 -      0x15b |        35 bytes | 1 count",
+        "  custom \"component-name\"                |      0x16d -      0x28c |       287 bytes | 1 count",
+        "  custom \"producers\"                     |      0x298 -      0x2bd |        37 bytes | 1 count"
+      ]
+    },
+    "truncated": {
+      "filename": "truncated.wasm",
+      "sha256": "bd15247143d409d2d8bc6e97d256d4450e218aa8d2025d5f0113e21df6167bcc",
+      "bytes": 11,
+      "format": "malformed core module",
+      "header": "0061736d01000000",
+      "features_validated": "wasm1",
+      "validation_exit": 1,
+      "diagnostic": "[2026-12-04T23:50:24Z WARN ] failed to parse DWARF information: unexpected end-of-file (at offset 0xa)\nerror: unexpected end-of-file (at offset 0xa)\n"
+    }
+  },
+  "transform": {
+    "argv": [
+      "strip",
+      "--delete",
+      "^name$"
+    ],
+    "added_sections": [],
+    "removed_sections": [
+      "name"
+    ],
+    "retained_bytes_identical": true,
+    "interface_differences": []
+  }
+}

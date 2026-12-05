@@ -1,0 +1,2 @@
++run_check:4> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-integration.aNKFXovj/format-adapter/evaluation
+Valid v1 evaluation bundle: /private/tmp/wasm-integration.aNKFXovj/format-adapter/evaluation

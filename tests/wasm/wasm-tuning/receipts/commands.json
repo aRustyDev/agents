@@ -1,0 +1,124 @@
+[
+  {
+    "check": "skill-validation",
+    "command": [
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/.venv/bin/python",
+      "/Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning"
+    ],
+    "exit": 0,
+    "evidence": "skill-validation.log"
+  },
+  {
+    "check": "staged-skill-validation",
+    "command": [
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/.venv/bin/python",
+      "/Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+      "/private/tmp/wasm-tuning.8w3BXMZA/candidate-stage/.agents/skills/wasm-tuning"
+    ],
+    "exit": 0,
+    "evidence": "skill-validation.log"
+  },
+  {
+    "check": "measure-local-workerd",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/benchmark.py",
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark",
+      "/private/tmp/wasm-tuning.8w3BXMZA/measurement-final",
+      "--wasm-tools",
+      "/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-tools",
+      "--wasm-opt",
+      "/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-opt"
+    ],
+    "exit": 0,
+    "evidence": "benchmark.log"
+  },
+  {
+    "check": "native-build-consumer",
+    "command": [
+      "node",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/check_build_handoff.mjs",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/receipts/measurement/tuning-v1.json"
+    ],
+    "exit": 0,
+    "evidence": "measurement/build-consumer.json"
+  },
+  {
+    "check": "okf-v0.3-validator",
+    "command": [
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/.venv/bin/python",
+      "/private/tmp/wasm-tuning.8w3BXMZA/validate-v03.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs",
+      "--json"
+    ],
+    "exit": 0,
+    "evidence": "okf-v03.log"
+  },
+  {
+    "check": "openlore-stats",
+    "command": [
+      "/Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python",
+      "-m",
+      "lore_okf",
+      "--config",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/lore.json",
+      "--source-root",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering",
+      "stats",
+      "--bundle",
+      "/docs/refs"
+    ],
+    "exit": 0,
+    "evidence": "openlore-stats.json"
+  },
+  {
+    "check": "openlore-graph",
+    "command": [
+      "/Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python",
+      "-m",
+      "lore_okf",
+      "--config",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/lore.json",
+      "--source-root",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering",
+      "graph",
+      "--bundle",
+      "/docs/refs"
+    ],
+    "exit": 0,
+    "evidence": "corpus-checks.json"
+  },
+  {
+    "check": "qmd-index",
+    "command": [
+      "qmd",
+      "--index",
+      "wasm-tuning",
+      "collection",
+      "add",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs",
+      "--name",
+      "references"
+    ],
+    "exit": 0,
+    "evidence": "qmd-index.log"
+  },
+  {
+    "check": "qmd-lexical-search",
+    "command": [
+      "qmd",
+      "--index",
+      "wasm-tuning",
+      "search",
+      "Measure Wasm size first-request latency warm throughput",
+      "-c",
+      "references",
+      "--json",
+      "-n",
+      "4"
+    ],
+    "exit": 0,
+    "evidence": "qmd-search.json"
+  }
+]

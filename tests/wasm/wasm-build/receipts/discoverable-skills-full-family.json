@@ -1,0 +1,455 @@
+{
+  "discovery": "Codex app-server skills/list with forceReload",
+  "family": [
+    "wasm-artifacts",
+    "wasm-build",
+    "wasm-debugging",
+    "wasm-deploy",
+    "wasm-design",
+    "wasm-integration",
+    "wasm-reference",
+    "wasm-security",
+    "wasm-testing",
+    "wasm-toolchain",
+    "wasm-tuning"
+  ],
+  "installed_umbrella": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+  "projects": [
+    {
+      "cwd": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive",
+      "skill_count": 146,
+      "wasm_skills": [
+        {
+          "name": "wasm-artifacts",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-build",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-debugging",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-deploy",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-design",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-integration",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-reference",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-security",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-testing",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-testing/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-toolchain",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-tuning",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-engineering",
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "scope": "user",
+          "enabled": true
+        }
+      ],
+      "staged_entries": {
+        "wasm-artifacts": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-artifacts/SKILL.md",
+          "entry_sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/diagnose/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/README.md"
+          ]
+        },
+        "wasm-build": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-build/SKILL.md",
+          "entry_sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/go/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-module/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-worker/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/README.md"
+          ]
+        },
+        "wasm-debugging": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-debugging/SKILL.md",
+          "entry_sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/diagnose/README.md"
+          ]
+        },
+        "wasm-deploy": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-deploy/SKILL.md",
+          "entry_sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-release/README.md"
+          ]
+        },
+        "wasm-design": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-design/SKILL.md",
+          "entry_sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/composition/world.wit",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-abi/README.md"
+          ]
+        },
+        "wasm-integration": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-integration/SKILL.md",
+          "entry_sha256": "492d988b7ab54a9393d618ea76d0479c4f08021f9786778999977d1d9ad0015d",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/worker.ts"
+          ]
+        },
+        "wasm-reference": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-reference/SKILL.md",
+          "entry_sha256": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/glossary.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/index.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/toolchains.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/tools/maintenance.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-module/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/README.md"
+          ]
+        },
+        "wasm-security": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-security/SKILL.md",
+          "entry_sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-security/README.md"
+          ]
+        },
+        "wasm-testing": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-testing/SKILL.md",
+          "entry_sha256": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-compat/README.md"
+          ]
+        },
+        "wasm-toolchain": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-toolchain/SKILL.md",
+          "entry_sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/toolchains.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-hot-path/README.md"
+          ]
+        },
+        "wasm-tuning": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-positive/.agents/skills/wasm-tuning/SKILL.md",
+          "entry_sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/measure.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/benchmark/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-hot-path/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "cwd": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby",
+      "skill_count": 146,
+      "wasm_skills": [
+        {
+          "name": "wasm-artifacts",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-build",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-debugging",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-deploy",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-design",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-integration",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-reference",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-security",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-testing",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-testing/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-toolchain",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-tuning",
+          "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+          "scope": "repo",
+          "enabled": true
+        },
+        {
+          "name": "wasm-engineering",
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "scope": "user",
+          "enabled": true
+        }
+      ],
+      "staged_entries": {
+        "wasm-artifacts": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-artifacts/SKILL.md",
+          "entry_sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/diagnose/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/README.md"
+          ]
+        },
+        "wasm-build": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-build/SKILL.md",
+          "entry_sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/go/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-module/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-worker/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/README.md"
+          ]
+        },
+        "wasm-debugging": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-debugging/SKILL.md",
+          "entry_sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/diagnose/README.md"
+          ]
+        },
+        "wasm-deploy": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-deploy/SKILL.md",
+          "entry_sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-release/README.md"
+          ]
+        },
+        "wasm-design": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-design/SKILL.md",
+          "entry_sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/composition/world.wit",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-abi/README.md"
+          ]
+        },
+        "wasm-integration": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-integration/SKILL.md",
+          "entry_sha256": "492d988b7ab54a9393d618ea76d0479c4f08021f9786778999977d1d9ad0015d",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/worker.ts"
+          ]
+        },
+        "wasm-reference": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-reference/SKILL.md",
+          "entry_sha256": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/glossary.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/index.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/toolchains.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/tools/maintenance.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-module/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/README.md"
+          ]
+        },
+        "wasm-security": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-security/SKILL.md",
+          "entry_sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-security/README.md"
+          ]
+        },
+        "wasm-testing": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-testing/SKILL.md",
+          "entry_sha256": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-compat/README.md"
+          ]
+        },
+        "wasm-toolchain": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-toolchain/SKILL.md",
+          "entry_sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/toolchains.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-hot-path/README.md"
+          ]
+        },
+        "wasm-tuning": {
+          "entry": "/private/tmp/wasm-build-full-family.29UFWXgT/chat-nearby/.agents/skills/wasm-tuning/SKILL.md",
+          "entry_sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+          "linked_paths_verified": [
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/measure.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/benchmark/README.md",
+            "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-hot-path/README.md"
+          ]
+        }
+      }
+    }
+  ]
+}

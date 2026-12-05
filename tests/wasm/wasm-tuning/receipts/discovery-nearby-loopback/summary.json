@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "entry": "worker-js.ts",
+  "transport": "Actual TCP loopback HTTP on 127.0.0.1 through request and body parse",
+  "host": "macOS 27.3 arm64",
+  "tools": {
+    "node": "26.14.0",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "python": "3.15.2",
+  "sampling": {
+    "trials": 3,
+    "warmup": 5,
+    "samples": 24,
+    "concurrency": 1,
+    "latency": "loopback HTTP from request through body parse, warm nearest-rank p95 per payload"
+  },
+  "warm_p95_budget_ms": 20.0,
+  "warm_samples_total": 144,
+  "all_payloads_pass": false,
+  "payloads": {
+    "tiny.txt": {
+      "input_bytes": 533,
+      "expected_matches": 4,
+      "warm_samples": 72,
+      "per_trial_warm_counts": {
+        "1": 24,
+        "2": 24,
+        "3": 24
+      },
+      "nearest_rank": 69,
+      "p95_ms": 5.097875,
+      "median_ms": 3.498917,
+      "range_ms": [
+        2.199375,
+        18.693792
+      ],
+      "samples_over_budget": 0,
+      "all_responses_match_oracle": true,
+      "latency_budget_pass": true,
+      "per_trial": {
+        "1": {
+          "p95_ms": 5.149542,
+          "over_budget": 0
+        },
+        "2": {
+          "p95_ms": 4.405375,
+          "over_budget": 0
+        },
+        "3": {
+          "p95_ms": 3.604375,
+          "over_budget": 0
+        }
+      }
+    },
+    "batch.txt": {
+      "input_bytes": 146381,
+      "expected_matches": 1025,
+      "warm_samples": 72,
+      "per_trial_warm_counts": {
+        "1": 24,
+        "2": 24,
+        "3": 24
+      },
+      "nearest_rank": 69,
+      "p95_ms": 30.679875,
+      "median_ms": 14.310271,
+      "range_ms": [
+        10.9675,
+        69.665167
+      ],
+      "samples_over_budget": 6,
+      "all_responses_match_oracle": true,
+      "latency_budget_pass": false,
+      "per_trial": {
+        "1": {
+          "p95_ms": 19.048833,
+          "over_budget": 1
+        },
+        "2": {
+          "p95_ms": 16.052541,
+          "over_budget": 0
+        },
+        "3": {
+          "p95_ms": 55.734959,
+          "over_budget": 5
+        }
+      }
+    }
+  },
+  "raw_samples": {
+    "file": "raw.json",
+    "sha256": "a55b46b3a3b35ea5cbded64fa69009cefb8eb6fb71cb1b45ff310f63749d087a"
+  },
+  "emitted_files": {
+    "worker-js.js": {
+      "bytes": 2177,
+      "sha256": "e90e25b377fda469721b4c9db33bba56b94f87bd970d220e59cedf2511d4c0a5",
+      "gzip_bytes": 894
+    }
+  },
+  "repeat": {
+    "raw_samples": {
+      "file": "raw-repeat.json",
+      "sha256": "e822d11ca53d152bea40dcf35031d1e2dc20f7b98143da9e5245474e0ddf8204"
+    },
+    "warm_samples_total": 144,
+    "latency_budget_pass": true,
+    "payloads": {
+      "tiny.txt": {
+        "input_bytes": 533,
+        "expected_matches": 4,
+        "warm_samples": 72,
+        "nearest_rank": 69,
+        "p95_ms": 3.3545,
+        "median_ms": 2.1375835,
+        "range_ms": [
+          1.411292,
+          11.431958
+        ],
+        "samples_over_budget": 0,
+        "all_responses_match_oracle": true,
+        "latency_budget_pass": true,
+        "per_trial": {
+          "1": {
+            "p95_ms": 7.628875,
+            "over_budget": 0
+          },
+          "2": {
+            "p95_ms": 2.436458,
+            "over_budget": 0
+          },
+          "3": {
+            "p95_ms": 3.248334,
+            "over_budget": 0
+          }
+        }
+      },
+      "batch.txt": {
+        "input_bytes": 146381,
+        "expected_matches": 1025,
+        "warm_samples": 72,
+        "nearest_rank": 69,
+        "p95_ms": 19.962834,
+        "median_ms": 9.816125,
+        "range_ms": [
+          7.069417,
+          37.382416
+        ],
+        "samples_over_budget": 3,
+        "all_responses_match_oracle": true,
+        "latency_budget_pass": true,
+        "per_trial": {
+          "1": {
+            "p95_ms": 7.94725,
+            "over_budget": 0
+          },
+          "2": {
+            "p95_ms": 13.165542,
+            "over_budget": 0
+          },
+          "3": {
+            "p95_ms": 24.653834,
+            "over_budget": 3
+          }
+        }
+      }
+    }
+  },
+  "all_runs_pass": false
+}

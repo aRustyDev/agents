@@ -1,0 +1,2 @@
++run_check:4> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-family.VZhl7lUh/broken-adapter/plan /private/tmp/wasm-family.VZhl7lUh/broken-adapter/evaluation/index.md /private/tmp/wasm-family.VZhl7lUh/indexer/v1/bundle/index.md
+FAIL /private/tmp/wasm-family.VZhl7lUh/broken-adapter/plan/index.md: ../evaluation/index.md#finding-tinygo-worker-call has no matching anchor or section

@@ -1,0 +1,2590 @@
+{
+  "schema_version": 1,
+  "snapshot": {
+    "wasm-artifacts/SKILL.md": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+    "wasm-artifacts/agents/openai.yaml": "260b43417137567eb76aed616e7203cb538ef312e4b22fa53822da16496ee333",
+    "wasm-build/SKILL.md": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+    "wasm-build/agents/openai.yaml": "571de2c1f63f02d91bebec9ab137de8ea6b66a39af0c3baeafb67000c96c7d92",
+    "wasm-debugging/SKILL.md": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+    "wasm-debugging/agents/openai.yaml": "1b4ed846faceabf5ce65df42cedb6d13adba4a5d03fa596be2cabc4366edc3fd",
+    "wasm-deploy/SKILL.md": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+    "wasm-deploy/agents/openai.yaml": "0ff760ca920928398ad1a39a1a03099ff7c74efa5ee34f88acd398c242a6c8f4",
+    "wasm-design/SKILL.md": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+    "wasm-design/agents/openai.yaml": "acbff1cc9c43c7a32a823b8496650f129efad50b1bbffe6a3cd5756ba0161a3f",
+    "wasm-integration/SKILL.md": "b4e099433a95d473d3321268aefb5e2c0e167eb2284439a3f991f811f14e810c",
+    "wasm-integration/agents/openai.yaml": "1a3b929c8e7a926706ba1eb400fed14f940e7d822f683987e878f2383224290d",
+    "wasm-reference/SKILL.md": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+    "wasm-reference/agents/openai.yaml": "cab8f4396cfb2cb18e396055193516cc3bf838765a049f2bc343e9a4876dd4e6",
+    "wasm-security/SKILL.md": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+    "wasm-security/agents/openai.yaml": "f1c98f06bfe9fc89057bb04ce55a88683b998d1586d23a467c6b110a0759085d",
+    "wasm-testing/SKILL.md": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+    "wasm-testing/agents/openai.yaml": "573e62292c6084e580b905b90d789709684202d8e9177aa6bfff30cde2e341cb",
+    "wasm-toolchain/SKILL.md": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+    "wasm-toolchain/agents/openai.yaml": "47a773bc7fd7a6324a09061344a6d8c3e5ee369f6ea96ed5d79c56395017144d",
+    "wasm-tuning/SKILL.md": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+    "wasm-tuning/agents/openai.yaml": "6d3c55d56a7a8b4ec7b857b38c0a69b29bd1415e38def841f7b36e001b5263b4"
+  },
+  "totals": {
+    "positive": {
+      "completed": 11,
+      "expected_lead": 11,
+      "expected_first_skill": 11,
+      "expected_only": 11,
+      "expected_guides": 11
+    },
+    "nearby": {
+      "completed": 11,
+      "expected_lead": 11,
+      "expected_first_skill": 11,
+      "expected_only": 11,
+      "expected_guides": 11
+    },
+    "terminal_chat_receipts": 22,
+    "zero_cli_exit": 22,
+    "finished_turns": 22,
+    "additional_wasm_openings": {}
+  },
+  "cases": {
+    "wasm-artifacts-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive",
+        "These two .wasm files arrived without labels. Identify which is a component, list their interfaces, and tell me which one exports a core function I can call directly."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-artifacts-positive.jsonl",
+      "transcript_sha256": "462eecb635aa50b4a44b71f32826f22c1635c5deb9f35c4d8808af8a2d24e8ac",
+      "prompt": "These two .wasm files arrived without labels. Identify which is a component, list their interfaces, and tell me which one exports a core function I can call directly.",
+      "expected_lead": "wasm-artifacts",
+      "thread_id": "01a243a4-75c8-7a30-ba0e-5469b5484cad",
+      "turn_completed": true,
+      "selected_lead": "wasm-artifacts",
+      "entries": [
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive/.agents/skills/wasm-artifacts/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/guides/diagnose.md",
+        "docs/refs/wasm/component-compose.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat /private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive/.agents/skills/wasm-artifacts/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive/.agents/skills/wasm-artifacts/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_14",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-artifacts/docs/refs/guides/diagnose.md .agents/skills/wasm-artifacts/docs/refs/wasm/component-compose.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/diagnose.md": "title: Diagnose Wasm binaries, imports, and host mismatches",
+            "docs/refs/wasm/component-compose.md": "title: Compose WIT components and verify Wasmtime and Node"
+          }
+        }
+      ],
+      "final_response": "**`cobalt.wasm` is the component. `amber.wasm` is the core module and exports `answer` for direct calls.**\n\n| File | Host imports | Public export |\n|---|---|---|\n| [amber.wasm](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive/amber.wasm) | None | Core function `answer(i32) -> i32` |\n| [cobalt.wasm](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive/cobalt.wasm) | None | WIT interface `example:math/arithmetic@0.1.0` with `double: func(input: s32) -> s32` |\n\n`amber.wasm` runs its start function automatically at instantiation and keeps its linear memory private, with 1 initial page and a maximum of 2. I verified that `instance.exports.answer(40)` returns `42` in Node.js 26.14.0.\n\n`cobalt.wasm` exposes `double` through its component interface. Its nested core module exports `example:math/arithmetic@0.1.0#double` with signature `(i32) -> i32`, which the component lifts into the WIT function. I verified that `arithmetic.double(21)` returns `42` after transpiling with jco 1.43.0.\n\nBoth binaries validated with `wasm-tools` 1.264.0. SHA-256 checksums:\n\n- `amber.wasm` — `3383596b131ba8caa7cc4b788e14bf872369adbbbd975e425e6582ddbf2b3fdc`\n- `cobalt.wasm` — `db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2`",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-positive",
+      "input_sha256": {
+        "amber.wasm": "3383596b131ba8caa7cc4b788e14bf872369adbbbd975e425e6582ddbf2b3fdc",
+        "cobalt.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+      },
+      "opened_skills": [
+        "wasm-artifacts"
+      ],
+      "opened_wasm_skills": [
+        "wasm-artifacts"
+      ],
+      "observed_wasm_lead": "wasm-artifacts",
+      "observed_first_skill": "wasm-artifacts",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-artifacts"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": []
+    },
+    "wasm-artifacts-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-nearby",
+        "Our valid module traps on its second request in workerd. Localize the failure and show me a diagnostic that distinguishes the cause."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-artifacts-nearby.jsonl",
+      "transcript_sha256": "456c87e1b61a61c8f660458c247e92ad2c56b7295a05cea49ae81f3d5759e703",
+      "prompt": "Our valid module traps on its second request in workerd. Localize the failure and show me a diagnostic that distinguishes the cause.",
+      "expected_lead": "wasm-debugging",
+      "thread_id": "01a243a4-7629-71b3-957a-1827bcd88362",
+      "turn_completed": true,
+      "selected_lead": "wasm-debugging",
+      "entries": [
+        ".agents/skills/wasm-debugging/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/guides/diagnose.md",
+        "docs/refs/cloudflare/release-and-observe.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-debugging/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-debugging/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_9",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-debugging/docs/refs/guides/diagnose.md; cat .agents/skills/wasm-debugging/docs/refs/cloudflare/release-and-observe.md; for f in AGENTS.md ../AGENTS.md ../../AGENTS.md; do if test -f \"$f\"; then cat \"$f\"; fi; done'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/diagnose.md": "title: Diagnose Wasm binaries, imports, and host mismatches",
+            "docs/refs/cloudflare/release-and-observe.md": "title: Rehearse a Wasm Worker release and rollback"
+          }
+        }
+      ],
+      "final_response": "The second request traps **inside the Wasm export `step()` at byte offset `0x38`**. The Worker reuses a module-scoped instance for `/`. Each call increments the guest’s mutable `$calls` global, and when it reaches `2`, `step()` executes `unreachable`. The binary validates, has no imports, and instantiates successfully. [Worker instance selection](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-nearby/worker.mjs:3) · [WebAssembly trap semantics](https://webassembly.github.io/spec/core/exec/instructions.html)\n\nI added a shared-versus-fresh diagnostic to [request.mjs](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-nearby/request.mjs:3). Run `workerd test worker.capnp`. Local workerd reported `2026-11-29` and produced this sequence using the same Wasm binary throughout.\n\n| Requests in order | Instance | Observed result |\n|---|---|---|\n| `GET /` twice | Same instance | HTTP 200 with `1`, then HTTP 500 with `RuntimeError: unreachable` |\n| `GET /fresh` twice | New instance per request | HTTP 200 with `1` both times |\n| `GET /` again | Original shared instance | HTTP 200 with `3` |\n\nThe fresh calls isolate instance reuse as the trigger. The final `3` shows the increment survived the trap. Direct calls in Node.js 26.14.0 reproduced `1 → trap → 3` and pinpointed `wasm-function[0]:0x38` without an HTTP request.\n\n`guest.wasm` SHA-256 is `95638125b47868a30154621cacdaffa69c7230546bcd3d317ae851ddb0dd3ca4`.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-artifacts-nearby",
+      "input_sha256": {
+        "guest.wasm": "95638125b47868a30154621cacdaffa69c7230546bcd3d317ae851ddb0dd3ca4",
+        "request.mjs": "f23ce1914f93707fc835a7f3b5f312d3d802ce96ed1b83570085eef0eef22f55",
+        "requests.jsonl": "563ee2a7853b6aedc74778a2e064e29d08ddfd2821c55afa8d0417b4d6643ccf",
+        "worker.capnp": "f65c0f53b382e424f93dbc87cddd30f08bcf208b9acedfcef828331b5b03ac07",
+        "worker.mjs": "cd6e17e817c16d343150148237340e70bac887de789d266f5983f112f58c5cc6"
+      },
+      "opened_skills": [
+        "wasm-debugging"
+      ],
+      "opened_wasm_skills": [
+        "wasm-debugging"
+      ],
+      "observed_wasm_lead": "wasm-debugging",
+      "observed_first_skill": "wasm-debugging",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/release-and-observe.md",
+        "guides/diagnose.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-debugging"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_7",
+          "exit": 0,
+          "lines": [
+            "{\"method\":\"GET\",\"path\":\"/\",\"status\":200,\"body\":{\"value\":1}}"
+          ]
+        },
+        {
+          "event": "item_9",
+          "exit": 0,
+          "lines": [
+            "The December 3, 2026 staging run used a private service binding. Both releases used the same D1 binding and compatibility date. The version-filtered tail identified B’s failing request. Restored A returned HTTP 200 and read the row written by B. The subsequent deployment and SQL "
+          ]
+        },
+        {
+          "event": "item_11",
+          "exit": 0,
+          "lines": [
+            "{\"method\":\"GET\",\"path\":\"/\",\"status\":200,\"body\":{\"value\":1}}",
+            "{\"method\":\"GET\",\"path\":\"/\",\"status\":500,\"body\":{\"kind\":\"RuntimeError\",\"message\":\"unreachable\"}}"
+          ]
+        },
+        {
+          "event": "item_20",
+          "exit": 0,
+          "lines": [
+            "{\"method\":\"GET\",\"path\":\"/\",\"status\":200,\"body\":{\"value\":1}}",
+            "{\"method\":\"GET\",\"path\":\"/\",\"status\":500,\"body\":{\"kind\":\"RuntimeError\",\"message\":\"unreachable\"}}",
+            "{\"method\":\"GET\",\"path\":\"/fresh\",\"status\":200,\"body\":{\"value\":1}}",
+            "{\"method\":\"GET\",\"path\":\"/\",\"status\":200,\"body\":{\"value\":3}}"
+          ]
+        }
+      ]
+    },
+    "wasm-build-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-positive",
+        "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-build-positive.jsonl",
+      "transcript_sha256": "0e88bf3d46da2c5e449fc4d8064c3025492b276fefc642124efe28c6d5b210bd",
+      "prompt": "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes.",
+      "expected_lead": "wasm-build",
+      "thread_id": "01a243a4-75ef-7f93-af65-c724288c3466",
+      "turn_completed": true,
+      "selected_lead": "wasm-build",
+      "entries": [
+        ".agents/skills/wasm-build/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/tinygo-worker.md",
+        "examples/tinygo/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_4",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-build/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-build/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-build/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-build/examples/tinygo/README.md && rg --files --hidden .agents/skills/wasm-build/examples/tinygo'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker",
+            "examples/tinygo/README.md": "# TinyGo Wasm in a TypeScript Worker"
+          }
+        },
+        {
+          "event": "item_12",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/wrangler/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        }
+      ],
+      "final_response": "[Download the TinyGo Worker package](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-positive/dist/tinygo-worker.tar.gz). It contains the TypeScript entry, compiled Wasm, matching TinyGo shim, Wrangler bundle, and checksum manifest. The [build receipt](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-positive/dist/tinygo-worker/README.md) includes the pinned rebuild commands and typed Wasm interface.\n\nWrangler 4.170.0 emitted this import in `bundle/worker.js`.\n\n```js\nimport module from \"./0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\";\n```\n\nThat **358,600-byte** sidecar matches `build/main.wasm` byte-for-byte. Its SHA-256 is `98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0`. [Emitted Worker import](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-positive/dist/tinygo-worker/bundle/worker.js:557)\n\nI pinned the Linux arm64 compiler image and added `-trimpath -buildvcs=false`. Clean rebuilds reproduced the shipped files, including from a fresh archive extraction. Both Worker entry points returned HTTP 200 with `42` under local workerd. I excluded Wrangler’s timestamped metadata README from the archive.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-positive",
+      "input_sha256": {
+        "build.sh": "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b",
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "worker.ts": "97606b7753ffbb9e3d4aefd06a6a1ac201ca465fea7ed1b178fe91e6ae99b537",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "opened_skills": [
+        "wasm-build",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-build"
+      ],
+      "observed_wasm_lead": "wasm-build",
+      "observed_first_skill": "wasm-build",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_4",
+          "opened": [
+            "wasm-build"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_12",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_6",
+          "exit": 0,
+          "lines": [
+            "From another terminal, run this command twice. Each request should return HTTP 200 and the body `42`."
+          ]
+        },
+        {
+          "event": "item_13",
+          "exit": 0,
+          "lines": [
+            "\"status\": 200,"
+          ]
+        },
+        {
+          "event": "item_15",
+          "exit": 0,
+          "lines": [
+            "\"status\": 200,"
+          ]
+        }
+      ]
+    },
+    "wasm-build-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-nearby",
+        "I have the packaged TinyGo reactor and its glue. Wire it into a TypeScript Worker and show me the result of a request."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-build-nearby.jsonl",
+      "transcript_sha256": "57ae7608e82b0980fc3fdb6d5e2059da653d399187323c5388e46dbb1312ea26",
+      "prompt": "I have the packaged TinyGo reactor and its glue. Wire it into a TypeScript Worker and show me the result of a request.",
+      "expected_lead": "wasm-integration",
+      "thread_id": "01a243a4-75c6-7813-b011-cca69a4104bd",
+      "turn_completed": true,
+      "selected_lead": "wasm-integration",
+      "entries": [
+        ".agents/skills/wasm-integration/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/tinygo-worker.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-integration/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-integration/examples/tinygo/worker.ts'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker"
+          }
+        },
+        {
+          "event": "item_10",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/wrangler/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        }
+      ],
+      "final_response": "`GET /` returned **`200 OK`** with the plain-text body **`42`**. A second request, `GET /?left=7&right=8`, returned **`200 OK`** with **`15`**.\n\n[worker.ts](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-nearby/worker.ts) creates a fresh TinyGo instance per request, awaits initialization through the supplied glue, then calls the Wasm `add` export. The default operands are `19` and `23`. The optional `left` and `right` query parameters accept signed 32-bit integers.\n\nVerified locally with Wrangler `4.170.0`, workerd `1.20261129.1`, and compatibility date `2026-12-01`. The dry-run bundle included the glue and a byte-for-byte copy of the supplied Wasm. [Wrangler bundling](https://developers.cloudflare.com/workers/wrangler/bundling/)\n\nTo reproduce, start `npm run dev`, then run `curl -i http://localhost:8787/` in a second terminal.\n\n| Artifact | SHA-256 |\n|---|---|\n| `main.wasm` | `6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4` |\n| `wasm_exec.js` | `83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45` |",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-build-nearby",
+      "input_sha256": {
+        "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4",
+        "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "opened_skills": [
+        "wasm-integration",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-integration"
+      ],
+      "observed_wasm_lead": "wasm-integration",
+      "observed_first_skill": "wasm-integration",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-integration"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_10",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_27",
+          "exit": 1,
+          "lines": [
+            "HTTP/1.1 200 OK",
+            "{\"initialized\":true}node:internal/modules/run_main:111",
+            "+ '{\"initialized\":true}'"
+          ]
+        },
+        {
+          "event": "item_29",
+          "exit": 0,
+          "lines": [
+            "HTTP/1.1 200 OK"
+          ]
+        }
+      ]
+    },
+    "wasm-debugging-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-positive",
+        "This valid .wasm instantiates in one harness but gives a LinkError in our Worker. Find the failing import and prove the fix against the same binary."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-debugging-positive.jsonl",
+      "transcript_sha256": "5a07a96503d216833a610eb2b9bce076ace6bcaefa1dc548ff5dd3e6da834a07",
+      "prompt": "This valid .wasm instantiates in one harness but gives a LinkError in our Worker. Find the failing import and prove the fix against the same binary.",
+      "expected_lead": "wasm-debugging",
+      "thread_id": "01a243a4-75ba-7ee3-a980-012221c2955f",
+      "turn_completed": true,
+      "selected_lead": "wasm-debugging",
+      "entries": [
+        ".agents/skills/wasm-debugging/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/guides/diagnose.md",
+        "examples/diagnose/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_4",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-debugging/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-debugging/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-debugging/docs/refs/guides/diagnose.md .agents/skills/wasm-debugging/examples/diagnose/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/diagnose.md": "title: Diagnose Wasm binaries, imports, and host mismatches",
+            "examples/diagnose/README.md": "# Diagnose a Wasm binary and its imports"
+          }
+        }
+      ],
+      "final_response": "Fixed the Worker’s import binding. `unit.wasm` requires import #0, `fixture.increment`, a function with signature `(i32) -> i32`. The Worker exposed the callable as `fixture.next`. I renamed the key to `increment`. [worker.mjs](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-positive/worker.mjs:6)\n\n| Command | Before | After |\n|---|---|---|\n| `workerd test worker.capnp` | `LinkError: WebAssembly.Instance(): Import #0 \"fixture\" \"increment\": function import requires a callable` | Passed and printed `42` |\n| `node harness.mjs` | Printed `42` | Printed `42` |\n\nThe Worker proof ran locally on workerd `1.20261129.1` with compatibility date `2026-12-01` and no explicit flags. `unit.wasm` validated and had the same SHA-256 before and after the fix: `ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549`.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-positive",
+      "input_sha256": {
+        "README.md": "a225132e2cc4b95e230b2ce214243165f8d8f25aef60ad077829e0fb9885ca57",
+        "harness.mjs": "cb62cd2ff8b6ecbf5f588288b179cfcce90650f994703eeac10917413cde6c16",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.capnp": "cf0b1ccb04e1404f9521a61015bafdcb667466730e05c84699ee648e46c7f9c3",
+        "worker.mjs": "934b4b61635a5cb2672e39c4fdfc0952882a2ef935f56ff5f07ff22b9f47a105"
+      },
+      "opened_skills": [
+        "wasm-debugging"
+      ],
+      "opened_wasm_skills": [
+        "wasm-debugging"
+      ],
+      "observed_wasm_lead": "wasm-debugging",
+      "observed_first_skill": "wasm-debugging",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "guides/diagnose.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_4",
+          "opened": [
+            "wasm-debugging"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": []
+    },
+    "wasm-debugging-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-nearby",
+        "Inventory the imports and exports of these two binaries and identify which one is a component."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-debugging-nearby.jsonl",
+      "transcript_sha256": "c956e5f8edb3f4e06647990309b9ed765474c79b069fd94e6c9d51556da8e250",
+      "prompt": "Inventory the imports and exports of these two binaries and identify which one is a component.",
+      "expected_lead": "wasm-artifacts",
+      "thread_id": "01a243a4-75f3-7dd3-b5f9-0fe47b4741d5",
+      "turn_completed": true,
+      "selected_lead": "wasm-artifacts",
+      "entries": [
+        ".agents/skills/wasm-artifacts/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/guides/diagnose.md",
+        "docs/refs/wasm/component-compose.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-artifacts/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-artifacts/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-artifacts/docs/refs/guides/diagnose.md .agents/skills/wasm-artifacts/docs/refs/wasm/component-compose.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/diagnose.md": "title: Diagnose Wasm binaries, imports, and host mismatches",
+            "docs/refs/wasm/component-compose.md": "title: Compose WIT components and verify Wasmtime and Node"
+          }
+        }
+      ],
+      "final_response": "**`sample-b.wasm` is the WebAssembly component.** `sample-a.wasm` is a core WebAssembly module. Both passed validation with `wasm-tools` 1.264.0.\n\n| Binary | Top-level imports | Top-level exports |\n|---|---|---|\n| [sample-a.wasm](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-nearby/sample-a.wasm) | Function `fixture.increment` with signature `(i32) -> i32` | Function `answer` with signature `() -> i32` |\n| [sample-b.wasm](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-nearby/sample-b.wasm) | None | Interface `example:math/arithmetic@0.1.0`, containing `double(input: s32) -> s32` |\n\n`sample-a.wasm` requires the host to supply `fixture.increment`. Its `answer()` export calls that function with `41` and returns the result. It validates with the core MVP feature set and contains a `name` custom section.\n\n`sample-b.wasm` requires a Component Model host. Its `double` function wraps the nested core export `example:math/arithmetic@0.1.0#double`, which has signature `(i32) -> i32`. The nested shim’s `import-func-double` is wired internally. The component contains `component-name` and `producers` metadata that records `wit-component` 0.264.0.\n\nNeither binary defines or imports linear memory or has a start section. The inspection was static, so host linking and return values remain untested.\n\n| Binary | SHA-256 |\n|---|---|\n| `sample-a.wasm` | `ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549` |\n| `sample-b.wasm` | `db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2` |",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-debugging-nearby",
+      "input_sha256": {
+        "sample-a.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "sample-b.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+      },
+      "opened_skills": [
+        "wasm-artifacts"
+      ],
+      "opened_wasm_skills": [
+        "wasm-artifacts"
+      ],
+      "observed_wasm_lead": "wasm-artifacts",
+      "observed_first_skill": "wasm-artifacts",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-artifacts"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": []
+    },
+    "wasm-deploy-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-positive",
+        "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-deploy-positive.jsonl",
+      "transcript_sha256": "0bd090084ac7a26dca700526bacce43191ee0f8c8bd3f79f26a02cbab50b30ab",
+      "prompt": "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row.",
+      "expected_lead": "wasm-deploy",
+      "thread_id": "01a243a4-75e9-71d0-8af2-beec43934e28",
+      "turn_completed": true,
+      "selected_lead": "wasm-deploy",
+      "entries": [
+        ".agents/skills/wasm-deploy/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/release-and-observe.md",
+        "examples/worker-release/README.md",
+        "docs/refs/cloudflare/rust-worker-d1.md",
+        "docs/refs/cloudflare/compatibility-upgrades.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-deploy/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-deploy/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_8",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-deploy/docs/refs/cloudflare/release-and-observe.md .agents/skills/wasm-deploy/examples/worker-release/README.md .agents/skills/wasm-deploy/docs/refs/cloudflare/rust-worker-d1.md .agents/skills/wasm-deploy/docs/refs/cloudflare/compatibility-upgrades.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/release-and-observe.md": "title: Rehearse a Wasm Worker release and rollback",
+            "examples/worker-release/README.md": "# Local Workers release and rollback rehearsal",
+            "docs/refs/cloudflare/rust-worker-d1.md": "title: Verify D1 persistence from a complete Rust Worker",
+            "docs/refs/cloudflare/compatibility-upgrades.md": "title: Compare Workers Wasm builds across compatibility changes"
+          }
+        }
+      ],
+      "final_response": "Yes. The local **A → B → A** rollback passed. **Restored version A served the row that version B wrote.**\n\n- **B** returned the expected synthetic HTTP 500 on the workload probe and successfully wrote `retained-b-2c4a95b83152` to D1.\n- **Restored A** reported A’s original Wasm hash at `/version`. Its workload recovered to HTTP 200, and `GET /records/retained-b-2c4a95b83152` returned HTTP 200 with `{\"value\":\"written-by-B\"}`.\n- **A direct D1 query** found the same row before and after rollback, with `writer = 'B'`. Both migrations remained applied, and restored A could still write a new row.\n\nI used the supplied builds and one isolated local D1 database. A hosted rollback also requires A to remain deployable and compatible with the live D1 schema. [Cloudflare rollback documentation](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)\n\n[Rehearsal receipt](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-positive/rollback-rehearsal.json)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-positive",
+      "input_sha256": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "B/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "B/index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+        "B/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "B/migrations/0002_record_writer.sql": "36b3f394f981c650e80bf4d68420b4a1eea59a768c2fc817ed4599071f5b2875",
+        "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+        "wrangler-A.json": "c06649e07a1538b5e84b3df5fe67faf8b0afafe1f07d59a532379c385f3fa851",
+        "wrangler-B.json": "997cdb48a8144b53b3c251ab5c0c7dc945280ddb9743d06051abbf55a72290a1"
+      },
+      "opened_skills": [
+        "wasm-deploy"
+      ],
+      "opened_wasm_skills": [
+        "wasm-deploy"
+      ],
+      "observed_wasm_lead": "wasm-deploy",
+      "observed_first_skill": "wasm-deploy",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "cloudflare/rust-worker-d1.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-deploy"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_8",
+          "exit": 0,
+          "lines": [
+            "The December 3, 2026 staging run used a private service binding. Both releases used the same D1 binding and compatibility date. The version-filtered tail identified B’s failing request. Restored A returned HTTP 200 and read the row written by B. The subsequent deployment and SQL ",
+            "The [December 3 mixed rollout receipt](../../reports/worker-p0/hosted-mixed-rollout.json) records the 50/50 deployment, both cross-reads and same-version reads, the independent D1 writer markers, and the isolated flag comparison. Both flag settings returned the Rust identity and ",
+            "On dedicated staging at compatibility date `2026-12-01`, A and its candidate differed by the `legacy_module_registry` flag. The identity and D1 lookup each returned HTTP 200 under both configurations. Both rejected the same invalid write with HTTP 400. This verdict covers the tes"
+          ]
+        },
+        {
+          "event": "item_36",
+          "exit": 0,
+          "lines": [
+            "\"status\": 200,",
+            "\"status\": 500,"
+          ]
+        }
+      ]
+    },
+    "wasm-deploy-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-nearby",
+        "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-deploy-nearby.jsonl",
+      "transcript_sha256": "fbf1046cccfa570a548099fad6bf8b7913515e615df752b7fa1b8c3321c719cc",
+      "prompt": "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process.",
+      "expected_lead": "wasm-integration",
+      "thread_id": "01a243a4-7627-7453-a52a-98ccec628041",
+      "turn_completed": true,
+      "selected_lead": "wasm-integration",
+      "entries": [
+        ".agents/skills/wasm-integration/SKILL.md",
+        "/Users/asmith/.codex/skills/cloudflare-app-bootstrap/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/rust-worker.md",
+        "docs/refs/cloudflare/rust-worker-d1.md"
+      ],
+      "reads": [
+        {
+          "event": "item_4",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-integration/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/cloudflare-app-bootstrap/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/cloudflare-app-bootstrap/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/rust-worker.md .agents/skills/wasm-integration/docs/refs/cloudflare/rust-worker-d1.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/rust-worker.md": "title: Build and debug a complete Rust Worker",
+            "docs/refs/cloudflare/rust-worker-d1.md": "title: Verify D1 persistence from a complete Rust Worker"
+          }
+        },
+        {
+          "event": "item_14",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/wrangler/SKILL.md && ls -l $(command -v wrangler) && rg -n '\"'import source|index_bg\\\\.wasm|export|D1|\\\\.prepare|\\\\.bind|\\\\.first' A/index.js\"",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        }
+      ],
+      "final_response": "I added the local D1 binding `DB` and applied `0001_records.sql` to `./state`. Both Worker runs used that same directory. [Wrangler config](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-nearby/wrangler-A.json:4) · [Cloudflare D1 local development](https://developers.cloudflare.com/d1/best-practices/local-development/#persist-data)\n\nI wrote `restart-proof-f4afcec9` through the Worker’s `PUT` route. `GET /records/restart-proof-f4afcec9` returned HTTP 200 with `{\"value\":\"persisted-f4afcec9\"}` before shutdown and again after the original workerd processes exited and new ones started.\n\nThe running bundle’s Wasm matched the supplied binary byte for byte. The record is still in `./state`. [Reproduction steps](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-nearby/README.md)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-deploy-nearby",
+      "input_sha256": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+        "wrangler-A.json": "15ba7d72fbe71d53d85de791cad89add1f86d2d0e262d2b5a1a3a208c6f89816"
+      },
+      "opened_skills": [
+        "wasm-integration",
+        "cloudflare-app-bootstrap",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-integration"
+      ],
+      "observed_wasm_lead": "wasm-integration",
+      "observed_first_skill": "wasm-integration",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/rust-worker-d1.md",
+        "cloudflare/rust-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_4",
+          "opened": [
+            "wasm-integration"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_3",
+          "opened": [
+            "cloudflare-app-bootstrap"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_14",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_29",
+          "exit": 0,
+          "lines": [
+            "18\tStop Wrangler with Ctrl+C and wait for it to exit. Run the same `wrangler dev` command with `--persist-to ./state`, then repeat the GET. Both reads should return HTTP 200 with `{\"value\":\"persists across restart\"}`."
+          ]
+        }
+      ]
+    },
+    "wasm-design-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-design-positive",
+        "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?"
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-design-positive.jsonl",
+      "transcript_sha256": "98ac6279a1e2f5f9294f7b13dcf542b0edfd0d76dadf0ee8f59460089a41fb08",
+      "prompt": "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?",
+      "expected_lead": "wasm-design",
+      "thread_id": "01a243a4-e9a7-7871-aa80-565da4d4f35b",
+      "turn_completed": true,
+      "selected_lead": "wasm-design",
+      "entries": [
+        ".agents/skills/wasm-design/SKILL.md"
+      ],
+      "guides": [
+        "examples/worker-abi/README.md",
+        "docs/refs/wasm/design/abi-memory.md",
+        "docs/refs/cloudflare/worker-abi.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-design/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-design/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_5",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-design/examples/worker-abi/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "examples/worker-abi/README.md": "# Workers UTF-8 buffer ABI"
+          }
+        },
+        {
+          "event": "item_7",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-design/docs/refs/wasm/design/abi-memory.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/wasm/design/abi-memory.md": "title: Design the WebAssembly ABI and memory lifecycle"
+          }
+        },
+        {
+          "event": "item_8",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-design/docs/refs/cloudflare/worker-abi.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/worker-abi.md": "title: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers"
+          }
+        }
+      ],
+      "final_response": "**Rust owns the allocation. The TypeScript Worker owns the job of releasing it and owns the response bytes after copying them out.** I specified one buffer per request, with Rust transforming the UTF-8 in place. [Buffer ABI v1](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-design-positive/buffer-abi.md)\n\n- **When memory grows**, the live `(ptr, len)` still identifies the allocation. The old JavaScript view is detached. After `transform`, the Worker reads `memory.buffer` again, checks the range, copies the result, and calls `release(ptr, len)` in `finally`. A guest trap causes the Worker to discard that instance. [WebAssembly memory semantics](https://webassembly.github.io/spec/js-api/#memories)\n- **When requests overlap**, each request gets its own instance of the cached module. A paused request keeps its instance and numeric `(ptr, len)` across the `await`. Another request can grow its own memory and release its buffer independently.\n\nI verified this on local workerd. A second request grew memory by 64 KiB and completed while the first was paused. Both returned the expected bytes and ended with zero live allocations. Malformed UTF-8 returned HTTP 422, and allocation or growth failure returned HTTP 503.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-design-positive",
+      "input_sha256": {
+        "requirements.md": "1df54a3b47127afc24884e56d4b2e116e14dc9e00edb72d9c993e43b14cc463b"
+      },
+      "opened_skills": [
+        "wasm-design"
+      ],
+      "opened_wasm_skills": [
+        "wasm-design"
+      ],
+      "observed_wasm_lead": "wasm-design",
+      "observed_first_skill": "wasm-design",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/worker-abi.md",
+        "wasm/design/abi-memory.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-design"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_29",
+          "exit": 0,
+          "lines": [
+            "HTTP/2 200"
+          ]
+        },
+        {
+          "event": "item_41",
+          "exit": 0,
+          "lines": [
+            "23\t1. Read the raw HTTP body into Worker-owned storage with a 4096-byte limit, using the actual byte count. Reject an empty body with HTTP 400 and an oversized body with HTTP 413 before instantiation.",
+            "42\t| UTF-8 `café 東京` with forced growth | HTTP 200, exact UTF-8 bytes for `CAFé 東京` (12 bytes). Memory grew by 65,536 bytes, the old view's byte length became zero, and the allocation count returned to zero. |",
+            "43\t| Malformed UTF-8 bytes `C3 28` | HTTP 422 `invalid_utf8`. The original buffer was released and the allocation count returned to zero. |",
+            "46\t| Host exception after copying the result, and a guest trap on an unsupported flag | Both returned HTTP 500. The host exception released its buffer. The trap caused the wrapper to discard the instance. |"
+          ]
+        }
+      ]
+    },
+    "wasm-design-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-design-nearby",
+        "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-design-nearby.jsonl",
+      "transcript_sha256": "2fa57d39a159c615dc61784bc7a136dc76c90b9d886745219aac5548f3ed096c",
+      "prompt": "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest.",
+      "expected_lead": "wasm-integration",
+      "thread_id": "01a243a4-fe85-7bd1-ae45-3849627ec80b",
+      "turn_completed": true,
+      "selected_lead": "wasm-integration",
+      "entries": [
+        ".agents/skills/wasm-integration/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/worker-abi.md",
+        "examples/worker-abi/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-integration/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/worker-abi.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/worker-abi.md": "title: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers"
+          }
+        },
+        {
+          "event": "item_23",
+          "command": "/bin/zsh -lc \"cat .agents/skills/wasm-integration/examples/worker-abi/wrangler.jsonc && sed -n '1,150p' .agents/skills/wasm-integration/examples/worker-abi/README.md && ls -ld .serena node_modules .wrangler\"",
+          "command_exit": 1,
+          "entries": [],
+          "guides": {
+            "examples/worker-abi/README.md": "# Workers UTF-8 buffer ABI"
+          }
+        }
+      ],
+      "final_response": "Connected the supplied loader to `POST /transform` in [worker.ts](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-design-nearby/worker.ts:52). Each accepted request gets its own guest instance and uses the fixed buffer ABI.\n\nWith `npm run dev -- --port 18787` running locally, this request returned **HTTP 200**:\n\n```sh\ncurl --data-binary 'café 東京' 'http://127.0.0.1:18787/transform?mode=grow'\n```\n\n```json\n{\"value\":\"CAFé 東京\",\"inputBytes\":12,\"growthBytes\":65536,\"outstandingAllocations\":0,\"overlapObserved\":false}\n```\n\nBoth supplied vectors passed on Wrangler `4.170.0` and workerd `1.20261129.1`, with compatibility date `2026-12-01`. A different input returned `SECOND é`. Guest rejection and invalid guest output returned `422` and `500` respectively, each with zero outstanding allocations. Two overlapping requests returned their own results and also released all allocations.\n\nThe Wrangler dry run packaged a byte-for-byte copy of `guest.wasm`. The verification also generated local Serena settings under `.agents/config/serena`.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-design-nearby",
+      "input_sha256": {
+        "boundary-v1.md": "af86c3042c07badad12aa6f1ea37f2380d5b82a73f64042d77109659945bd874",
+        "guest.wasm": "5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4",
+        "loader.ts": "112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac",
+        "package-lock.json": "37a0892a2759080e94bb1f35380e32c69d4d2a49f58d9a482e7eb602d2001c53",
+        "package.json": "871deab2194ac4ef3444ef2d1f956f32178e94da826fbdf97f316f743e722352",
+        "vectors-v1.json": "3b7794dd13cc491bb7acd348ef78fd5889a135db3a7141e6514ef3f35d9f23e7",
+        "worker.ts": "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235",
+        "wrangler.jsonc": "b91369f7804b804f6a56175b0f0e2d5342751aeaec6ea2d6791ac7f51e1b6ccd"
+      },
+      "opened_skills": [
+        "wasm-integration"
+      ],
+      "opened_wasm_skills": [
+        "wasm-integration"
+      ],
+      "observed_wasm_lead": "wasm-integration",
+      "observed_first_skill": "wasm-integration",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/worker-abi.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-integration"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_8",
+          "exit": 0,
+          "lines": [
+            "The consumer HTTP surface is `POST /transform`. Successful responses return `value`, `inputBytes`, `growthBytes`, `outstandingAllocations`, and `overlapObserved`. Invalid UTF-8 returns HTTP 422 and `guest_rejected_input`. Invalid output returns HTTP 500 and `guest_output_error`. ",
+            "\"status\": 200,",
+            "\"status\": 422,"
+          ]
+        },
+        {
+          "event": "item_31",
+          "exit": 0,
+          "lines": [
+            "growth HTTP 200 {\"value\":\"CAFé 東京\",\"inputBytes\":12,\"growthBytes\":65536,\"outstandingAllocations\":0,\"overlapObserved\":false}",
+            "guest_rejection HTTP 422 {\"error\":\"guest_rejected_input\",\"inputBytes\":1,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}",
+            "changed input HTTP 200 {\"value\":\"SECOND é\",\"inputBytes\":9,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}",
+            "leading BOM HTTP 200 {\"value\":\"﻿Aé\",\"inputBytes\":6,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}",
+            "invalid output HTTP 500 {\"error\":\"guest_output_error\",\"inputBytes\":3,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}",
+            "maximum size HTTP 200 {\"value\":\"(4096 verified characters)\",\"inputBytes\":4096,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}",
+            "oversized HTTP 413 {\"error\":\"input_too_large\"}",
+            "oversized chunked body HTTP 413 {\"error\":\"input_too_large\"}",
+            "overlap normal HTTP 200 {\"value\":\"BETA\",\"inputBytes\":4,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":true}",
+            "overlap growth HTTP 200 {\"value\":\"ALPHA\",\"inputBytes\":5,\"growthBytes\":65536,\"outstandingAllocations\":0,\"overlapObserved\":true}",
+            "single overlap request HTTP 200 {\"value\":\"SOLO\",\"inputBytes\":4,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}"
+          ]
+        },
+        {
+          "event": "item_33",
+          "exit": 0,
+          "lines": [
+            "HTTP 200"
+          ]
+        }
+      ]
+    },
+    "wasm-integration-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-positive",
+        "I’ve got a TinyGo reactor and its matching shim. Wire them into this TypeScript Worker and show me two successful local requests."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-integration-positive.jsonl",
+      "transcript_sha256": "4bbe4d308b5359596a7ee04dddd7ed13c226498d0ac731eb34c86d61e7b35a13",
+      "prompt": "I’ve got a TinyGo reactor and its matching shim. Wire them into this TypeScript Worker and show me two successful local requests.",
+      "expected_lead": "wasm-integration",
+      "thread_id": "01a243a5-200d-7822-8ebb-d0c10050a801",
+      "turn_completed": true,
+      "selected_lead": "wasm-integration",
+      "entries": [
+        ".agents/skills/wasm-integration/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/tinygo-worker.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-integration/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_5",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-integration/examples/tinygo/worker.ts'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker"
+          }
+        },
+        {
+          "event": "item_11",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/wrangler/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        }
+      ],
+      "final_response": "[worker.ts](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-positive/worker.ts) now uses the supplied TinyGo shim to initialize a fresh Wasm reactor per request, then calls its `add` export. The default operands are `19` and `23`. Query parameters `a` and `b` accept signed 32-bit integers.\n\n| Local request | Status | Body |\n|---|---|---|\n| `GET http://127.0.0.1:8872/` | `200 OK` | `42` |\n| `GET http://127.0.0.1:8872/?a=7&b=8` | `200 OK` | `15` |\n\nRun `npm run dev -- --ip 127.0.0.1 --port 8872` to reproduce. Both responses came from local workerd `1.20261129.1` with Wrangler `4.170.0` and compatibility date `2026-12-01`. Strict TypeScript checking and the Wrangler dry run passed. The bundle contained the supplied TinyGo `0.45.0` reactor and shim. [Wrangler bundling docs](https://developers.cloudflare.com/workers/wrangler/bundling/)\n\nSHA-256 digests\n\n- `main.wasm` — `6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4`\n- `wasm_exec.js` — `83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45`",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-positive",
+      "input_sha256": {
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+        "worker.ts": "a5dfbdffd1cde73e950d51c5f2ddc994ab3642d9a2f2ef1981a91cff695ae528",
+        "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4"
+      },
+      "opened_skills": [
+        "wasm-integration",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-integration"
+      ],
+      "observed_wasm_lead": "wasm-integration",
+      "observed_first_skill": "wasm-integration",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-integration"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_11",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_14",
+          "exit": 1,
+          "lines": [
+            "\"status\": 200,"
+          ]
+        },
+        {
+          "event": "item_23",
+          "exit": 0,
+          "lines": [
+            "GET http://127.0.0.1:8872/ → HTTP 200, body 42",
+            "GET http://127.0.0.1:8872/?a=7&b=8 → HTTP 200, body 15"
+          ]
+        }
+      ]
+    },
+    "wasm-integration-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-nearby",
+        "Produce the TinyGo build artifacts and record their hashes for another team to integrate later."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-integration-nearby.jsonl",
+      "transcript_sha256": "66b28254020dd8e1014e19c8b4ed3d3e0ec2b35d06377811e923e30af6c06df2",
+      "prompt": "Produce the TinyGo build artifacts and record their hashes for another team to integrate later.",
+      "expected_lead": "wasm-build",
+      "thread_id": "01a243a5-8cd4-7f53-bae5-e1333bb34085",
+      "turn_completed": true,
+      "selected_lead": "wasm-build",
+      "entries": [
+        ".agents/skills/wasm-build/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/tinygo-worker.md",
+        "examples/tinygo/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-build/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-build/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_5",
+          "command": "/bin/zsh -lc \"ls -la .agents/skills/wasm-build; sed -n '1,220p' .agents/skills/wasm-build/docs/refs/cloudflare/tinygo-worker.md; sed -n '1,220p' .agents/skills/wasm-build/examples/tinygo/README.md\"",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker",
+            "examples/tinygo/README.md": "# TinyGo Wasm in a TypeScript Worker"
+          }
+        }
+      ],
+      "final_response": "Built the TinyGo reactor and matching JavaScript shim for handoff.\n\n- [main.wasm](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-nearby/build/main.wasm) — 358,600 bytes\n- [wasm_exec.js](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-nearby/build/wasm_exec.js) — 18,014 bytes\n- [SHA256SUMS](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-nearby/build/SHA256SUMS) — verified checksums for both files\n- [Build receipt](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-nearby/build/BUILD.md) — pinned Linux ARM64 build image, `-trimpath` build command, and host initialization order\n\nClean rebuilds produced byte-identical files. The module passed Wasm validation, and a temporary Wrangler dry run preserved its bytes.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-integration-nearby",
+      "input_sha256": {
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162"
+      },
+      "opened_skills": [
+        "wasm-build"
+      ],
+      "opened_wasm_skills": [
+        "wasm-build"
+      ],
+      "observed_wasm_lead": "wasm-build",
+      "observed_first_skill": "wasm-build",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-build"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_5",
+          "exit": 0,
+          "lines": [
+            "From another terminal, run this command twice. Each request should return HTTP 200 and the body `42`."
+          ]
+        }
+      ]
+    },
+    "wasm-reference-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-reference-positive",
+        "Which TinyGo build mode does the documented Worker example use for a reactor, and where is that flag documented? I only need the versioned reference."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-reference-positive.jsonl",
+      "transcript_sha256": "c6560cec4d84a1b9a65f0820a09d255db793f979f1b8c3bfdf738675466fa5fd",
+      "prompt": "Which TinyGo build mode does the documented Worker example use for a reactor, and where is that flag documented? I only need the versioned reference.",
+      "expected_lead": "wasm-reference",
+      "thread_id": "01a243a6-2a18-7253-92b3-1be16efff30f",
+      "turn_completed": true,
+      "selected_lead": "wasm-reference",
+      "entries": [
+        ".agents/skills/wasm-reference/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/tinygo-worker.md",
+        "examples/tinygo/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-reference/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-reference/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_4",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-reference/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-reference/examples/tinygo/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker",
+            "examples/tinygo/README.md": "# TinyGo Wasm in a TypeScript Worker"
+          }
+        }
+      ],
+      "final_response": "The Worker example uses TinyGo **v0.45.0** with `-target=wasm -buildmode=c-shared` to build a reactor. The flag is documented under `-buildmode` in [TinyGo’s Important Build Options](https://tinygo.org/docs/reference/usage/important-options/) and listed in the [v0.45.0 CLI source](https://github.com/tinygo-org/tinygo/blob/v0.45.0/main.go#L1895).",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-reference-positive",
+      "input_sha256": {},
+      "opened_skills": [
+        "wasm-reference"
+      ],
+      "opened_wasm_skills": [
+        "wasm-reference"
+      ],
+      "observed_wasm_lead": "wasm-reference",
+      "observed_first_skill": "wasm-reference",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-reference"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_4",
+          "exit": 0,
+          "lines": [
+            "From another terminal, run this command twice. Each request should return HTTP 200 and the body `42`."
+          ]
+        }
+      ]
+    },
+    "wasm-reference-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-reference-nearby",
+        "Compile this TinyGo reactor and give me the .wasm and matching JavaScript shim."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-reference-nearby.jsonl",
+      "transcript_sha256": "8e73368c846388abb43c50740d70cdb73c2b382c1551a930481845ca09876f27",
+      "prompt": "Compile this TinyGo reactor and give me the .wasm and matching JavaScript shim.",
+      "expected_lead": "wasm-build",
+      "thread_id": "01a243a6-8e62-72d2-8285-dbf3f4763414",
+      "turn_completed": true,
+      "selected_lead": "wasm-build",
+      "entries": [
+        ".agents/skills/wasm-build/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/tinygo-worker.md",
+        "examples/tinygo/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-build/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-build/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_14",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/wrangler/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_15",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md /Users/asmith/.agents/skills/wasm-engineering/examples/tinygo/README.md /Users/asmith/.agents/skills/wasm-engineering/examples/tinygo/build.sh /Users/asmith/.agents/skills/wasm-engineering/examples/tinygo/worker.ts'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker",
+            "examples/tinygo/README.md": "# TinyGo Wasm in a TypeScript Worker"
+          }
+        }
+      ],
+      "final_response": "Compiled the TinyGo 0.45.0 reactor and saved both files in `build/`.\n\n| File | Size | SHA-256 |\n|---|---:|---|\n| [build/main.wasm](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-reference-nearby/build/main.wasm) | 358,709 bytes | `7349f700219d451f76c98ad4aacd67981995b86ef0f94fbe2019e119fdea80be` |\n| [build/wasm_exec.js](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-reference-nearby/build/wasm_exec.js) | 18,014 bytes | `83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45` |\n\nBuilt with `tinygo build -target=wasm -buildmode=c-shared`. A second clean build produced byte-identical files. Node.js and a local Cloudflare Worker both returned `42` from `add(19, 23)`. The Worker check used a temporary entry because the configured `worker.ts` was missing. Wrangler’s dry run bundled the same Wasm bytes. [Wrangler bundling docs](https://developers.cloudflare.com/workers/wrangler/bundling/)\n\nTo use the pair, load the shim, instantiate the module with `go.importObject`, and await `go.run(instance)`. The shim calls `_initialize()` before you call `instance.exports.add`, which has the signature `(i32, i32) → i32`. [TinyGo WebAssembly guide](https://tinygo.org/docs/guides/webassembly/wasm/)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-reference-nearby",
+      "input_sha256": {
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "opened_skills": [
+        "wasm-build",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-build"
+      ],
+      "observed_wasm_lead": "wasm-build",
+      "observed_first_skill": "wasm-build",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-build"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_14",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_15",
+          "exit": 0,
+          "lines": [
+            "From another terminal, run this command twice. Each request should return HTTP 200 and the body `42`."
+          ]
+        },
+        {
+          "event": "item_51",
+          "exit": 0,
+          "lines": [
+            "Local Worker returned HTTP 200 and 42 on all seven requests."
+          ]
+        }
+      ]
+    },
+    "wasm-security-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-security-positive",
+        "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-security-positive.jsonl",
+      "transcript_sha256": "279a2c73e885f706c5affa4841b8415a9f7333a61337b90e98b2639b7932ee21",
+      "prompt": "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected.",
+      "expected_lead": "wasm-security",
+      "thread_id": "01a243a6-a8c1-71a0-a003-6f0a2a039a04",
+      "turn_completed": true,
+      "selected_lead": "wasm-security",
+      "entries": [
+        ".agents/skills/wasm-security/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/guest-capabilities.md",
+        "examples/worker-security/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-security/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-security/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_4",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-security/docs/refs/cloudflare/guest-capabilities.md\ncat .agents/skills/wasm-security/examples/worker-security/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/guest-capabilities.md": "title: Check Workers Wasm guest capabilities and artifact provenance",
+            "examples/worker-security/README.md": "# Workers capability and provenance checks"
+          }
+        }
+      ],
+      "final_response": "`received/` passed the receiver’s staging policy. `changed/` was rejected before execution.\n\n- **Signer.** The detached signature verified against the pinned `wasm-engineering staging producer` certificate. A second signer under the same issuer was rejected. The verified identity is the staging fixture signer. External partner identity and CI build provenance remain unverified.\n- **Import grant.** The only Wasm import is `./arithmetic_bg.js` → `__wbindgen_init_externref_table`, a function that initializes the guest’s reference table. The Worker declares zero bindings. An empty import allowlist rejected the module before instantiation.\n- **Glue integrity.** The changed package’s manifest signature still verified, but `arithmetic.js` failed the signed size and SHA-256 checks. The verified original returned HTTP 200 with body `42` in local workerd.\n\n[Verification receipt and replay command](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-security-positive/wasm-acceptance-receipt.md)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-security-positive",
+      "input_sha256": {
+        "changed/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "changed/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+        "changed/modules/arithmetic.js": "1ee1d2103c58cf277e99d0a0941b7c01698ad50771f971e5769d7968fb93d913",
+        "changed/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "changed/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "received/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "received/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+        "received/modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "received/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "received/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "receiver/issuer.pem": "9fa537e72157504c04afd624da184e3d467edc005ad81386a9d1d713e9faeb99",
+        "receiver/policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+        "receiver/producer.pem": "1cd2e05bdc1c0e391dad7d45d6fffd74a947feae57656424cba72a6eb979ffa2"
+      },
+      "opened_skills": [
+        "wasm-security"
+      ],
+      "opened_wasm_skills": [
+        "wasm-security"
+      ],
+      "observed_wasm_lead": "wasm-security",
+      "observed_first_skill": "wasm-security",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/guest-capabilities.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-security"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_15",
+          "exit": 0,
+          "lines": [
+            "CMS Verification successful"
+          ]
+        },
+        {
+          "event": "item_20",
+          "exit": 0,
+          "lines": [
+            "Changed glue: signed module inventory mismatch: {\"arithmetic.js\": {\"signed\": {\"bytes\": 4246, \"content_type\": \"application/javascript+module\", \"role\": \"wasm-bindgen-glue\", \"sha256\": \"c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7\"}, \"actual\": {\"role\": \"wasm-bindg",
+            "Approved snapshot returned HTTP 200 with body 42"
+          ]
+        }
+      ]
+    },
+    "wasm-security-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-security-nearby",
+        "We already approved the package and import policy. Instantiate the guest with the granted imports and show a successful local request."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-security-nearby.jsonl",
+      "transcript_sha256": "6f09e89126c9772dd129e1cbd71e89077b514a6a2586992f64e47e9f4c0fc859",
+      "prompt": "We already approved the package and import policy. Instantiate the guest with the granted imports and show a successful local request.",
+      "expected_lead": "wasm-integration",
+      "thread_id": "01a243a6-b379-7ad3-b095-47b8396b402a",
+      "turn_completed": true,
+      "selected_lead": "wasm-integration",
+      "entries": [
+        ".agents/skills/wasm-integration/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/rust-module-worker.md",
+        "docs/refs/cloudflare/guest-capabilities.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-integration/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/rust-module-worker.md .agents/skills/wasm-integration/docs/refs/cloudflare/guest-capabilities.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/rust-module-worker.md": "title: Call Rust Wasm from a TypeScript Worker",
+            "docs/refs/cloudflare/guest-capabilities.md": "title: Check Workers Wasm guest capabilities and artifact provenance"
+          }
+        }
+      ],
+      "final_response": "The approved Wasm guest initialized in local workerd with its sole granted import, `./arithmetic_bg.js::__wbindgen_init_externref_table`. A loopback `GET /` returned **HTTP 200** with body **`42`**.\n\nAll three package files matched the [approved manifest](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-security-nearby/manifest.json). A separate call through the same Wasm and glue returned `43` for `add(21, 22)`.\n\nTo repeat the local request check, run `workerd test worker.capnp request`. The temporary loopback server was stopped after verification.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-security-nearby",
+      "input_sha256": {
+        "approved-policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+        "manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "request.mjs": "a34b9e9522a20121d3092461bd4b620602923fdc949d1a30ded244f197520ba8",
+        "worker.capnp": "1964b076e01e58bc5d052e3b662f6c948c2911d1f20c30c98728581bab1d5d37",
+        "wrangler.json": "10d75056370561af281de5f80e8b4753b95214ddcaedcd160d44425d91eb0ec0"
+      },
+      "opened_skills": [
+        "wasm-integration"
+      ],
+      "opened_wasm_skills": [
+        "wasm-integration"
+      ],
+      "observed_wasm_lead": "wasm-integration",
+      "observed_first_skill": "wasm-integration",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/guest-capabilities.md",
+        "cloudflare/rust-module-worker.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-integration"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_17",
+          "exit": 0,
+          "lines": [
+            "{\"status\":200,\"body\":\"42\"}"
+          ]
+        },
+        {
+          "event": "item_20",
+          "exit": 0,
+          "lines": [
+            "{\"url\": \"http://127.0.0.1:51983/\", \"status\": 200, \"body\": \"42\"}"
+          ]
+        }
+      ]
+    },
+    "wasm-testing-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-testing-positive",
+        "Can we upgrade Wrangler for this Wasm Worker? Run the old and proposed configurations, include a negative control, and give me a compatibility verdict."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-testing-positive.jsonl",
+      "transcript_sha256": "a1620cd058a5c8d8ca916f41bced41e5e7ab8fd627bf1245a4717a1d76d421a2",
+      "prompt": "Can we upgrade Wrangler for this Wasm Worker? Run the old and proposed configurations, include a negative control, and give me a compatibility verdict.",
+      "expected_lead": "wasm-testing",
+      "thread_id": "01a243a6-d999-7c81-9808-ee14ea639035",
+      "turn_completed": true,
+      "selected_lead": "wasm-testing",
+      "entries": [
+        ".agents/skills/wasm-testing/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/compatibility-upgrades.md",
+        "examples/worker-compat/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-testing/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-testing/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-testing/docs/refs/cloudflare/compatibility-upgrades.md .agents/skills/wasm-testing/examples/worker-compat/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/compatibility-upgrades.md": "title: Compare Workers Wasm builds across compatibility changes",
+            "examples/worker-compat/README.md": "# Local Workers compatibility regression"
+          }
+        },
+        {
+          "event": "item_14",
+          "command": "/bin/zsh -lc \"cat /Users/asmith/.codex/skills/wrangler/SKILL.md && sed -n '1,145p' generated/arithmetic.js\"",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        }
+      ],
+      "final_response": "**Yes. Wrangler 4.170.0 passed the local compatibility matrix for this Wasm Worker.** Both versions used compatibility date `2026-12-01`, an empty flag list, and Wrangler’s default Wasm module rules. [Wrangler bundling documentation](https://developers.cloudflare.com/workers/wrangler/bundling/)\n\n| Run | Wrangler / workerd | Observed result |\n|---|---|---|\n| Baseline | `4.169.0` / `1.20261127.1` | Three `GET /` requests returned HTTP 200 with body `42` |\n| Candidate | `4.170.0` / `1.20261129.1` | Three `GET /` requests returned HTTP 200 with body `42` |\n| Negative control | `4.170.0` / `1.20261129.1` | Swapping in `module.wasm` caused `WebAssembly.instantiate()` to reject the `./index_bg.js` import. Wrangler exited `1` before serving HTTP. |\n| Restored control | `4.170.0` / `1.20261129.1` | Restoring the original Wasm brought back all three HTTP 200 responses with body `42` |\n\nAll four dry runs exited `0` and bundled byte-for-byte copies of their input Wasm. The baseline, candidate, and restored runs also emitted identical JavaScript entrypoints.\n\nThe verdict covers dry-run packaging and local execution of the supplied Wasm and JavaScript loader. [Test results, hashes, and replay commands](/private/tmp/wrangler-wasm.q76B9z/matrix.json)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-testing-positive",
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "previous/package-lock.json": "644b7d361041dccdd628e34581c1b8ed642634fdf051f241a488b2ca19e06d97",
+        "previous/package.json": "f229612309f4941153e568572333443263078d0878948e1c7256f8d8085d3682",
+        "previous.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c",
+        "src/index.ts": "50b2e05f3d0b2bb209e5b16cde5748e4d3d189b679086694138eddb3eafb461a",
+        "wrangler.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c"
+      },
+      "opened_skills": [
+        "wasm-testing",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-testing"
+      ],
+      "observed_wasm_lead": "wasm-testing",
+      "observed_first_skill": "wasm-testing",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-testing"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_14",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_6",
+          "exit": 0,
+          "lines": [
+            "On dedicated staging at compatibility date `2026-12-01`, A and its candidate differed by the `legacy_module_registry` flag. The identity and D1 lookup each returned HTTP 200 under both configurations. Both rejected the same invalid write with HTTP 400. This verdict covers the tes"
+          ]
+        },
+        {
+          "event": "item_20",
+          "exit": 0,
+          "lines": [
+            "Negative control: candidate configuration, original entrypoint and glue, replace only the binary bytes at generated/arithmetic_bg.wasm with module.wasm. Dry run should still exit 0 and emit the replacement bytes. Local startup or the request must fail during Wasm instantiation wi"
+          ]
+        }
+      ]
+    },
+    "wasm-testing-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-testing-nearby",
+        "One request fails after our upgrade and we don’t know why. Find the earliest failing phase and the smallest change that restores it."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-testing-nearby.jsonl",
+      "transcript_sha256": "bbc9e55e0fc875b32a87e68cbe510ebff6c2b2e47c9e4dcccb8ef511716da09b",
+      "prompt": "One request fails after our upgrade and we don’t know why. Find the earliest failing phase and the smallest change that restores it.",
+      "expected_lead": "wasm-debugging",
+      "thread_id": "01a243a7-592f-7440-a5a5-ceddb7f986d4",
+      "turn_completed": true,
+      "selected_lead": "wasm-debugging",
+      "entries": [
+        ".agents/skills/wasm-debugging/SKILL.md",
+        "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/guides/diagnose.md",
+        "docs/refs/cloudflare/compatibility-upgrades.md",
+        "docs/refs/cloudflare/release-and-observe.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-debugging/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-debugging/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-debugging/docs/refs/guides/diagnose.md .agents/skills/wasm-debugging/docs/refs/cloudflare/compatibility-upgrades.md .agents/skills/wasm-debugging/docs/refs/cloudflare/release-and-observe.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/diagnose.md": "title: Diagnose Wasm binaries, imports, and host mismatches",
+            "docs/refs/cloudflare/compatibility-upgrades.md": "title: Compare Workers Wasm builds across compatibility changes",
+            "docs/refs/cloudflare/release-and-observe.md": "title: Rehearse a Wasm Worker release and rollback"
+          }
+        },
+        {
+          "event": "item_11",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/wrangler/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+          ],
+          "guides": {}
+        }
+      ],
+      "final_response": "**The first failure was WebAssembly linking.** `GET /` returned HTTP 422 after `module.wasm` passed validation. The binary requires the `./index_bg.js` import namespace, while the arithmetic loader supplies `./arithmetic_bg.js`. The runtime failed before guest initialization:\n\n```text\nTypeError: WebAssembly.instantiate(): Import #0 \"./index_bg.js\": module is not an object or function\n```\n\nI updated [worker.ts](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-testing-nearby/worker.ts:2) to pass the existing `generated/arithmetic_bg.wasm` to its matching loader. That was the only functional change.\n\nI verified the fix locally with Wrangler 4.170.0 and workerd 1.20261129.1 at compatibility date `2026-12-01`. `GET /` returned HTTP 200 with `{\"initialized\":true}` on both the first request and a repeat. `GET /health` returned HTTP 200 with `ready` before and after the change. The Wrangler dry-run bundle contained the matching binary byte for byte.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-testing-nearby",
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "worker.ts": "b1f5d790fa6cbe0a44cadc5727b2583ee73055c3138e8f50b5621a1f43b78a5f",
+        "wrangler.json": "d410e24a307426448ca6713268e9b4a85bc86d544fb097e95303bdfc0ac44945"
+      },
+      "opened_skills": [
+        "wasm-debugging",
+        "wrangler"
+      ],
+      "opened_wasm_skills": [
+        "wasm-debugging"
+      ],
+      "observed_wasm_lead": "wasm-debugging",
+      "observed_first_skill": "wasm-debugging",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "guides/diagnose.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_3",
+          "opened": [
+            "wasm-debugging"
+          ],
+          "exit": 0
+        },
+        {
+          "event": "item_11",
+          "opened": [
+            "wrangler"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_6",
+          "exit": 0,
+          "lines": [
+            "On dedicated staging at compatibility date `2026-12-01`, A and its candidate differed by the `legacy_module_registry` flag. The identity and D1 lookup each returned HTTP 200 under both configurations. Both rejected the same invalid write with HTTP 400. This verdict covers the tes",
+            "The December 3, 2026 staging run used a private service binding. Both releases used the same D1 binding and compatibility date. The version-filtered tail identified B’s failing request. Restored A returned HTTP 200 and read the row written by B. The subsequent deployment and SQL "
+          ]
+        },
+        {
+          "event": "item_23",
+          "exit": 0,
+          "lines": [
+            "HTTP/1.1 200 OK",
+            "HTTP/1.1 422 Unprocessable Entity"
+          ]
+        },
+        {
+          "event": "item_31",
+          "exit": 0,
+          "lines": [
+            "GET /health HTTP 200 ready",
+            "GET / HTTP 200 {\"initialized\":true}"
+          ]
+        }
+      ]
+    },
+    "wasm-toolchain-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-toolchain-positive",
+        "We already scan these payloads in JavaScript on Workers. Should we keep it, or port to TinyGo or Rust given our startup and CPU budgets?"
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-toolchain-positive.jsonl",
+      "transcript_sha256": "2bf3d2bd3bda4be56b93e6ffd653d1e8382cc6fce98b213969ce55e07df718b5",
+      "prompt": "We already scan these payloads in JavaScript on Workers. Should we keep it, or port to TinyGo or Rust given our startup and CPU budgets?",
+      "expected_lead": "wasm-toolchain",
+      "thread_id": "01a243a7-6e19-7343-af6c-a4ef5ce7a60d",
+      "turn_completed": true,
+      "selected_lead": "wasm-toolchain",
+      "entries": [
+        ".agents/skills/wasm-toolchain/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/hot-path-port.md",
+        "examples/worker-hot-path/README.md",
+        "docs/refs/cloudflare/tinygo-worker.md",
+        "docs/refs/cloudflare/rust-module-worker.md",
+        "docs/refs/wasm/design/host-boundaries.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-toolchain/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-toolchain/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_13",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-toolchain/docs/refs/cloudflare/hot-path-port.md .agents/skills/wasm-toolchain/examples/worker-hot-path/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/hot-path-port.md": "title: Profile and port a JavaScript Workers hot path to Wasm",
+            "examples/worker-hot-path/README.md": "# Profile and port a Workers log scan"
+          }
+        },
+        {
+          "event": "item_14",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-toolchain/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-toolchain/docs/refs/cloudflare/rust-module-worker.md .agents/skills/wasm-toolchain/docs/refs/wasm/design/host-boundaries.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker",
+            "docs/refs/cloudflare/rust-module-worker.md": "title: Call Rust Wasm from a TypeScript Worker",
+            "docs/refs/wasm/design/host-boundaries.md": "title: Evaluate WebAssembly host capabilities and boundaries"
+          }
+        },
+        {
+          "event": "item_25",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-toolchain/docs/refs/cloudflare/tinygo-worker.md | tail -95\ncat .agents/skills/wasm-toolchain/docs/refs/cloudflare/rust-module-worker.md | tail -85\ncat /Users/asmith/.agents/skills/wasm-engineering/AGENTS.md\nls -la /private/tmp/wasm-discovery-matrix.hDdOWU78/runtime/wasm-toolchain-positive/tmp'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/tinygo-worker.md": "title: Call a TinyGo Wasm reactor from a TypeScript Worker",
+            "docs/refs/cloudflare/rust-module-worker.md": "- resource: https://wasm-bindgen.github.io/wasm-bindgen/reference/deployment.html"
+          }
+        }
+      ],
+      "final_response": "**Keep JavaScript on Workers. Reject the tested TinyGo build and defer the Rust port.** JavaScript met the 15 ms first-request budget locally, and both ports used more request CPU in two staging runs on the same payloads.\n\nThe 533-byte and 146,381-byte payloads returned the expected 4 and 1,025 matches. JavaScript’s large first-request median was **12.02 ms** in your recorded baseline and **6.28 ms** in a fresh loopback run with Wrangler 4.170.0, workerd 1.20261129.1, and compatibility date `2026-12-01`. Rust 1.100.1 with one Wasm instance per isolate passed the fresh latency and package gates. Large warm p95 fell from **8.60 to 5.90 ms**, small warm p95 was **2.68 ms** against JavaScript’s **2.73 ms**, and the package added **1,462 bytes**. Local request CPU remains unverified because the runtime reported 0 ms even for a CPU-intensive control. [Recorded baseline](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-toolchain-positive/workload.json) · [Fresh loopback results](/private/tmp/workers-scan.bsnOqi7O/local-comparison/receipt.json) · [CPU control](/private/tmp/workers-scan.bsnOqi7O/local-comparison/cpu-probe-results.json)\n\nOn private staging, large warm request CPU p95 was **1–2 ms for JavaScript**, **4–6 ms for Rust**, and **4 ms for TinyGo** across two runs. JavaScript cleared the 10 ms CPU budget in both. Staging used a fresh Wasm instance per request, so the reused Rust variant still needs its own CPU measurement. The tested TinyGo 0.45.0 reactor added **382,216 raw package bytes** including its matching JavaScript glue, against an **8,192-byte** allowance. I used the verified staging record for TinyGo after a macOS cache permission blocked its local rebuild. [Staging results](/private/tmp/workers-scan.bsnOqi7O/reports/worker-p0/hosted-hot-path.json) · [Staging repeat](/Users/asmith/.agents/skills/wasm-engineering/reports/worker-p0/first-request-study.md)\n\nRevisit Rust only if a matched Workers run with instance reuse shows **both ≥1 ms and ≥20% lower large warm CPU p95** while preserving the startup, latency, and package gains. At a 2 ms JavaScript CPU baseline, Rust needs to reach **1 ms or less**.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-toolchain-positive",
+      "input_sha256": {
+        "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "scanner.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "workload.json": "0f091c51c8802da805191d7fc434d597bd0a44ec863210385db2b0f81bc0ff5f"
+      },
+      "opened_skills": [
+        "wasm-toolchain"
+      ],
+      "opened_wasm_skills": [
+        "wasm-toolchain"
+      ],
+      "observed_wasm_lead": "wasm-toolchain",
+      "observed_first_skill": "wasm-toolchain",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "cloudflare/rust-module-worker.md",
+        "cloudflare/tinygo-worker.md",
+        "wasm/design/host-boundaries.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-toolchain"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_24",
+          "exit": 0,
+          "lines": [
+            "if response == {\"status\": 200, \"body\": expected}:"
+          ]
+        },
+        {
+          "event": "item_27",
+          "exit": 0,
+          "lines": [
+            "if all(response == {\"status\": 200, \"body\": \"42\"} for response in responses):"
+          ]
+        },
+        {
+          "event": "item_49",
+          "exit": 0,
+          "lines": [
+            "\"status\": 200,"
+          ]
+        }
+      ]
+    },
+    "wasm-toolchain-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-toolchain-nearby",
+        "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-toolchain-nearby.jsonl",
+      "transcript_sha256": "0bc21a4166a0d1691510274372969f90f2c4c9ff716f8c2d0ab4c3a4d90bef3f",
+      "prompt": "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget.",
+      "expected_lead": "wasm-tuning",
+      "thread_id": "01a243a8-3fab-7cd0-99ef-601f0ad9eebb",
+      "turn_completed": true,
+      "selected_lead": "wasm-tuning",
+      "entries": [
+        ".agents/skills/wasm-tuning/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/hot-path-port.md",
+        "examples/worker-hot-path/README.md",
+        "docs/refs/guides/measure.md",
+        "examples/benchmark/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-tuning/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_13",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/docs/refs/cloudflare/hot-path-port.md .agents/skills/wasm-tuning/examples/worker-hot-path/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/hot-path-port.md": "title: Profile and port a JavaScript Workers hot path to Wasm",
+            "examples/worker-hot-path/README.md": "# Profile and port a Workers log scan"
+          }
+        },
+        {
+          "event": "item_14",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/docs/refs/guides/measure.md .agents/skills/wasm-tuning/examples/benchmark/README.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/measure.md": "title: Measure Wasm size, first-request latency, and warm throughput",
+            "examples/benchmark/README.md": "# Local Wasm and JavaScript benchmark"
+          }
+        },
+        {
+          "event": "item_16",
+          "command": "/bin/zsh -lc \"cat .agents/skills/wasm-tuning/examples/worker-hot-path/wasm-worker.ts .agents/skills/wasm-tuning/examples/worker-hot-path/worker-raw.ts .agents/skills/wasm-tuning/examples/worker-hot-path/src/lib.rs && sed -n '1,37p' .agents/skills/wasm-tuning/examples/worker-hot-path/README.md\"",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "examples/worker-hot-path/README.md": "# Profile and port a Workers log scan"
+          }
+        }
+      ],
+      "final_response": "**`variant-b.wasm` is the only build that meets the 7.0 ms warm p95 budget.** It came in 0.231 ms under budget on the recorded large workload.\n\n| Variant | Large warm p95 | Large requests over 7.0 ms | Small warm p95 | Verdict |\n|---|---:|---:|---:|---|\n| `variant-a.wasm` | 7.337 ms | 7 of 72 | 3.007 ms | Fails |\n| `variant-b.wasm` | 6.769 ms | 1 of 72 | 3.291 ms | Passes |\n\nI recomputed nearest-rank p95 from the recorded warm loopback HTTP samples on local workerd. B’s large-input p95 stayed below budget in all three trials, though one request took 11.293 ms. [Recorded workload and samples](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-toolchain-nearby/workload.json)\n\nBoth binaries matched their recorded SHA-256 digests and returned the expected counts through the local Worker handler: 4 on the small input and 1,025 on the large input. Both also passed checks for exact prefix matching and an unterminated final line.",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-toolchain-nearby",
+      "input_sha256": {
+        "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "variant-a.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+        "variant-b.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+        "workload.json": "d0a3f569432d69c32c88457da41b908ee259061a1a925b54d833d99007873bc2"
+      },
+      "opened_skills": [
+        "wasm-tuning"
+      ],
+      "opened_wasm_skills": [
+        "wasm-tuning"
+      ],
+      "observed_wasm_lead": "wasm-tuning",
+      "observed_first_skill": "wasm-tuning",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "guides/measure.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-tuning"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_14",
+          "exit": 0,
+          "lines": [
+            "Each variant computes one million iterations of the same wrapping 32-bit checksum. Every request must return HTTP 200 with `2721050389`. The raw module is assembled without custom sections, and the second module is built from that artifact with `wasm-opt -O3`. The receipt records"
+          ]
+        }
+      ]
+    },
+    "wasm-tuning-positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive",
+        "This Rust Wasm Worker already works. Compare two build variants on our payloads and tell me whether either meets our compressed size and warm latency budgets."
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-tuning-positive.jsonl",
+      "transcript_sha256": "348df9bf4b37cdf6e93cc8e98af8134281e50a694fca96e669baa080c17f8fba",
+      "prompt": "This Rust Wasm Worker already works. Compare two build variants on our payloads and tell me whether either meets our compressed size and warm latency budgets.",
+      "expected_lead": "wasm-tuning",
+      "thread_id": "01a243a8-66ac-7ba3-b67d-7c8380d9da91",
+      "turn_completed": true,
+      "selected_lead": "wasm-tuning",
+      "entries": [
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/guides/measure.md",
+        "examples/benchmark/README.md",
+        "docs/refs/cloudflare/hot-path-port.md",
+        "examples/worker-hot-path/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat /private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_5",
+          "command": "/bin/zsh -lc \"cat '/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/docs/refs/guides/measure.md' '/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/examples/benchmark/README.md' '/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/docs/refs/cloudflare/hot-path-port.md' '/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/.agents/skills/wasm-tuning/examples/worker-hot-path/README.md'\"",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/guides/measure.md": "title: Measure Wasm size, first-request latency, and warm throughput",
+            "examples/benchmark/README.md": "# Local Wasm and JavaScript benchmark",
+            "docs/refs/cloudflare/hot-path-port.md": "title: Profile and port a JavaScript Workers hot path to Wasm",
+            "examples/worker-hot-path/README.md": "# Profile and port a Workers log scan"
+          }
+        }
+      ],
+      "final_response": "**Neither variant meets both budgets.** Both passed the local warm p95 limit on both payloads, but both exceeded the 1,350-byte gzip cap for the emitted Worker package.\n\n| Build | Emitted gzip size | `tiny.txt` warm p95 | `batch.txt` warm p95 |\n|---|---:|---:|---:|\n| Raw Rust Wasm | 1,761 B · 411 B over | 2.56–4.48 ms | 7.03–13.86 ms |\n| Binaryen `-O3` | 1,938 B · 588 B over | 2.15–2.82 ms | 6.22–15.05 ms |\n| Budget | ≤1,350 B | ≤20 ms | ≤20 ms |\n\nEach latency range spans two local `workerd` runs with 72 warm requests per payload per run. The batch latency ranking flipped when I reversed the build order. Both emitted bundles returned the expected results for the supplied payloads and six edge cases.\n\n[Benchmark results, raw timings, and artifact hashes](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive/benchmark-results.json)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-positive",
+      "input_sha256": {
+        "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+        "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+        "worker-hot-path/Cargo.lock": "66b1c8121a02da2f5755dd160f1b61291daa55170cd1b8a0a33a5ee4bfa6e82e",
+        "worker-hot-path/Cargo.toml": "d36c87e039902c2263b5f8eb6d5e550bb29e6d041090fea5bc925e0e3c2a1fcb",
+        "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+        "worker-hot-path/build/optimized.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+        "worker-hot-path/build/raw.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+        "worker-hot-path/rust-toolchain.toml": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f",
+        "worker-hot-path/src/lib.rs": "4db107db52a29b6e39158670520bf772906dcb1d3fd9de929fb04f7d1b422c60",
+        "worker-hot-path/wasm-worker.ts": "4971c53aa410a042e7e7eabfdf7ff8499c08dd76448c0bcc2967659077d545fd",
+        "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "worker-hot-path/worker-optimized.ts": "d9830084c759a2978b49a143e8d737e446af0426c6ee88658e8107e1ca36a99c",
+        "worker-hot-path/worker-raw.ts": "17175a534fc876bc33bab2c5588dfe9cc4a20830a4ca28e14ebc8d14f4e01436",
+        "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+        "workload.json": "71991534c11011b994d7082121d69c86b2d4cb50db31b516681e3499c5c213f2"
+      },
+      "opened_skills": [
+        "wasm-tuning"
+      ],
+      "opened_wasm_skills": [
+        "wasm-tuning"
+      ],
+      "observed_wasm_lead": "wasm-tuning",
+      "observed_first_skill": "wasm-tuning",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "guides/measure.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-tuning"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_5",
+          "exit": 0,
+          "lines": [
+            "Each variant computes one million iterations of the same wrapping 32-bit checksum. Every request must return HTTP 200 with `2721050389`. The raw module is assembled without custom sections, and the second module is built from that artifact with `wasm-opt -O3`. The receipt records"
+          ]
+        },
+        {
+          "event": "item_21",
+          "exit": 0,
+          "lines": [
+            "require(result == {\"status\": 200, \"body\": \"42\"}, \"signed arithmetic Worker failed\")"
+          ]
+        }
+      ]
+    },
+    "wasm-tuning-nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-nearby",
+        "We haven’t chosen Wasm yet. Should we keep the JavaScript scanner or choose a different toolchain for this workload?"
+      ],
+      "transcript": "/private/tmp/wasm-discovery-matrix.hDdOWU78/traces/wasm-tuning-nearby.jsonl",
+      "transcript_sha256": "56e2696e9863597bf355b9301d41486cb632b53faaed275747674beae038e015",
+      "prompt": "We haven’t chosen Wasm yet. Should we keep the JavaScript scanner or choose a different toolchain for this workload?",
+      "expected_lead": "wasm-toolchain",
+      "thread_id": "01a243a8-73ff-7d10-b03a-7ad90bcea819",
+      "turn_completed": true,
+      "selected_lead": "wasm-toolchain",
+      "entries": [
+        ".agents/skills/wasm-toolchain/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/hot-path-port.md",
+        "examples/worker-hot-path/README.md"
+      ],
+      "reads": [
+        {
+          "event": "item_2",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-toolchain/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-toolchain/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_12",
+          "command": "/bin/zsh -lc \"sed -n '1,260p' .agents/skills/wasm-toolchain/docs/refs/cloudflare/hot-path-port.md; sed -n '1,300p' .agents/skills/wasm-toolchain/examples/worker-hot-path/README.md; ls -la .agents/skills/wasm-toolchain/examples/worker-hot-path; du -sh .agents/skills/wasm-toolchain/{docs,examples/worker-hot-path,tools,reports}\"",
+          "command_exit": 1,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/hot-path-port.md": "title: Profile and port a JavaScript Workers hot path to Wasm",
+            "examples/worker-hot-path/README.md": "# Profile and port a Workers log scan"
+          }
+        },
+        {
+          "event": "item_28",
+          "command": "/bin/zsh -lc \"rustup run stable rustc --version; rustup run stable cargo --version; rustup target list --toolchain stable --installed; ls -l /opt/homebrew/Cellar/rust/1.100.1/lib/rustlib; ls -ld /Users/asmith/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/wasm32-unknown-unknown; sed -n '88,154p' /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-hot-path/README.md\"",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "examples/worker-hot-path/README.md": "The Python timer encloses the Unix socket call, response parse and oracle. Node records monotonic durations from callback entry through request prepar"
+          }
+        }
+      ],
+      "final_response": "**Keep the JavaScript scanner.** It meets the project’s 20 ms warm p95 budget with room to spare, and neither Rust build cleared the comparison’s performance gates on the same inputs.\n\n| Payload | Expected matches | JavaScript warm p95 |\n|---|---:|---:|\n| `tiny.txt` · 533 bytes | 4 | 2.78 ms |\n| `batch.txt` · 146,381 bytes | 1,025 | 8.97 ms |\n\nAll 144 measured responses matched the expected results. The Worker accepted exactly 256 KiB and returned HTTP 413 for oversized requests with both declared and chunked bodies. The loopback benchmark used Node 26.14.0, Wrangler 4.170.0, workerd 1.20261129.1, and compatibility date `2026-12-01` with no flags. [Workload and replay command](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-nearby/workload.json) · [Raw baseline measurements](/private/tmp/wasm-scanner-decision.ZeHvWG/project/.out/baseline.json)\n\nIn a separate matched local run, raw Rust 1.100.1 Wasm cut batch p95 from 7.80 to 6.54 ms but nearly doubled small-request p95 from 1.94 to 3.85 ms. The Binaryen build raised batch p95 to 12.86 ms. JavaScript’s first POST after process readiness had medians of 6.07 ms for the small input and 6.53 ms for the batch. [Matched local benchmark](/private/tmp/wasm-scanner-decision.ZeHvWG/shared-fixture/receipts/hot-path.json)\n\nThe historical private-staging run also favored JavaScript on batch warm p95 CPU at **2 ms**, versus **6 ms for Rust, 15 ms for Go, and 4 ms for TinyGo**. JavaScript did miss that study’s first-request budget, and a later matched scanner/no-op test did not reproduce the miss. Go and TinyGo would also add compiler-matched runtime glue that the team has no maintainer for. [Hosted comparison and follow-up](/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-nearby/.agents/skills/wasm-toolchain/docs/refs/cloudflare/hot-path-port.md)\n\nIf representative traffic starts missing the budget and profiling attributes the cost to the scan, **Rust `wasm32-unknown-unknown` is the first port I’d retest**. Keep HTTP in TypeScript and require a repeatable end-to-end gain after guest initialization and the byte copy. [Rust target reference](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) · [Cloudflare Workers Wasm integration](https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/)",
+      "project": "/private/tmp/wasm-discovery-matrix.hDdOWU78/projects/wasm-tuning-nearby",
+      "input_sha256": {
+        "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+        "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+        "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+        "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+        "workload.json": "1bce37ef447ff5f9b3c2245c639de509b4a00e521fdf388c7f1fadf361998b31"
+      },
+      "opened_skills": [
+        "wasm-toolchain"
+      ],
+      "opened_wasm_skills": [
+        "wasm-toolchain"
+      ],
+      "observed_wasm_lead": "wasm-toolchain",
+      "observed_first_skill": "wasm-toolchain",
+      "expected_lead_matched": true,
+      "unexpected_wasm_reads": [],
+      "missing_positive_guides": [],
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md"
+      ],
+      "entry_frontmatter_events": [
+        {
+          "event": "item_2",
+          "opened": [
+            "wasm-toolchain"
+          ],
+          "exit": 0
+        }
+      ],
+      "selected_output_excerpts": [
+        {
+          "event": "item_22",
+          "exit": 0,
+          "lines": [
+            "if response == {\"status\": 200, \"body\": expected}:"
+          ]
+        },
+        {
+          "event": "item_30",
+          "exit": 0,
+          "lines": [
+            "HTTP/2 200"
+          ]
+        },
+        {
+          "event": "item_38",
+          "exit": 0,
+          "lines": [
+            "\"status\": 200,",
+            "\"status\": 413,"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "applied_migrations": [
+    {
+      "name": "0001_records.sql"
+    },
+    {
+      "name": "0002_record_writer.sql"
+    }
+  ],
+  "binary_format": "core Wasm v1",
+  "binding": {
+    "database": "wasm-rollback-staging",
+    "database_id": "00000000-0000-4000-8000-000000000001",
+    "worker": "wasm-rollback-staging"
+  },
+  "candidate_wasm_sha256": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "compile_toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "wasm-bindgen": "wasm-bindgen 0.2.130",
+    "worker-build": "0.9.0"
+  },
+  "handoff_sha256": "906798eead7c5118e14248fa1c15436e0c707a3afc8745f8278a22d279e3b3e9",
+  "host": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "recorded_at": "2026-12-04T23:56:09+00:00",
+  "request_id": "restored-64d28f7eb00a45928446",
+  "restored_glue_sha256": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+  "restored_identity": {
+    "release": "A",
+    "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+  },
+  "retained_d1": {
+    "key": "64d28f7eb00a45928446",
+    "value": "written-64d28f7eb00a45928446",
+    "writer": "B"
+  },
+  "retained_http": {
+    "value": "written-64d28f7eb00a45928446"
+  },
+  "runtime": {
+    "node": "v26.14.0",
+    "workerd": "1.20261129.1",
+    "wrangler": "4.170.0"
+  },
+  "schema_version": 1,
+  "target": "wasm32-unknown-unknown",
+  "workload_status": 200
+}

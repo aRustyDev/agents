@@ -1,0 +1,18 @@
+{
+  "commit": "929d4dd61a2fa7e9dd2526b3ef429e779cf20553",
+  "manifest_sha256": "5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9",
+  "source": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer",
+  "reference_verification": "../../../indexer/receipts/relocated-layout/checks.json",
+  "publication_fixture_path": "tests/wasm/indexer",
+  "publication_pin_comparison": {
+    "git_manifest_command": [
+      "git",
+      "-C",
+      "/private/tmp/agents-wasm-reference-qa.lN1VOvxe/repo",
+      "show",
+      "929d4dd61a2fa7e9dd2526b3ef429e779cf20553:tests/wasm/indexer/SHA256SUMS"
+    ],
+    "observed_sha256": "5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9",
+    "archive_check": "Extracted the same pinned fixture subtree from the publication checkout and verified its complete manifest."
+  }
+}

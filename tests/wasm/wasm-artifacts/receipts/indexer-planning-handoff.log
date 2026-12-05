@@ -1,0 +1,6 @@
+cwd: /Users/asmith/Documents/ChatGPT/Skills
+command: python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /tmp/wasm-artifacts.jmy9Pf8t/indexer/planning/docs/microservices/planning/plan /tmp/wasm-artifacts.jmy9Pf8t/indexer/refactor/docs/microservices/architecture/refactor/index.md
+exit: 0
+PASS source citations for 29 tasks
+PASS direct requirement or decision citations for 12 gates
+PASS 81 local links reach existing files and record anchors or sections

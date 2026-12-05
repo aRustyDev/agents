@@ -18,3 +18,18 @@ python3 tools/wasm_provenance.py verify "$scratch/bundle" "$scratch/manifest.jso
 ```
 
 Keep a trusted copy of the manifest. Its checks cover the packaged JavaScript and Wasm plus the fixture's lockfiles, Rust toolchain selector, and Wrangler config. The automated test modifies the packaged Wasm and JavaScript independently, restores each, and confirms the original manifest passes again.
+
+## Verify a signed package locally
+
+The [signed sample](signed/manifest.json) covers the final entry JavaScript, wasm-bindgen glue, and core Wasm. This public fixture uses the [synthetic staging target](target.json), a [fixture issuer](trust/issuer.pem), and a [pinned fixture producer certificate](trust/producer.pem). Use OpenSSL 3 and run from the `wasm-engineering` skill root.
+
+```sh
+python3 tools/signed_worker.py verify examples/worker-security/signed \
+  --target examples/worker-security/target.json --worker wasm-package-fixture-staging
+
+scratch="$(mktemp -d)"
+python3 examples/worker-security/check_signed.py \
+  --target examples/worker-security/target.json --output "$scratch/signed-controls.json"
+```
+
+The second command checks that different module bytes, an altered manifest, and a different valid signer fail before upload transport. Use independently approved target and certificate material for an actual release.

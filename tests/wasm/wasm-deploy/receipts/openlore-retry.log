@@ -1,0 +1,109 @@
+Using CPython 3.14.7
+Creating virtual environment at: .venv
+   Building lore-okf-graph @ file:///private/tmp/wasm-deploy-local.fFNt8y/graph-tool
+Downloading duckdb (17.2MiB)
+ Downloaded duckdb
+      Built lore-okf-graph @ file:///private/tmp/wasm-deploy-local.fFNt8y/graph-tool
+Installed 6 packages in 6ms
+Python 3.14.7
+Locked Python setup exit 0
+command: uv run --locked python -m lore_okf --config /private/tmp/wasm-deploy-local.fFNt8y/view/lore.json --source-root /private/tmp/wasm-deploy-local.fFNt8y/view backlinks --bundle /docs/refs cloudflare/release-and-observe.md
+{
+  "backlinks": [
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 10,
+      "location": null,
+      "raw": "release-and-observe.md",
+      "source": "cloudflare/index.md",
+      "target": "cloudflare/release-and-observe.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 55,
+      "location": "719a5a2e-c1c6-4181-a43f-2d898da74916:55",
+      "raw": "release-and-observe.md",
+      "source": "cloudflare/rust-worker-d1.md",
+      "target": "cloudflare/release-and-observe.md",
+      "target_kind": "concept"
+    }
+  ],
+  "diagnostics": [
+    {
+      "bundle": "/docs/refs",
+      "message": "missing UUIDv4 id",
+      "path": "cloudflare/index.md",
+      "rule": "missing_uuid"
+    }
+  ]
+}
+Backlinks exit 0
+command: uv run --locked python -m lore_okf --config /private/tmp/wasm-deploy-local.fFNt8y/view/lore.json --source-root /private/tmp/wasm-deploy-local.fFNt8y/view backlinks --bundle /docs/refs cloudflare/rust-worker-d1.md
+{
+  "backlinks": [
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 9,
+      "location": null,
+      "raw": "rust-worker-d1.md",
+      "source": "cloudflare/index.md",
+      "target": "cloudflare/rust-worker-d1.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 68,
+      "location": "34f59b53-c97a-4d1d-b768-80f81f63c3f7:68",
+      "raw": "rust-worker-d1.md",
+      "source": "cloudflare/release-and-observe.md",
+      "target": "cloudflare/rust-worker-d1.md",
+      "target_kind": "concept"
+    },
+    {
+      "bundle": "/docs/refs",
+      "kind": "body",
+      "line": 76,
+      "location": "2d96e21f-3eeb-4669-88da-fe0ef9f2ade2:76",
+      "raw": "rust-worker-d1.md",
+      "source": "cloudflare/rust-worker.md",
+      "target": "cloudflare/rust-worker-d1.md",
+      "target_kind": "concept"
+    }
+  ],
+  "diagnostics": [
+    {
+      "bundle": "/docs/refs",
+      "message": "missing UUIDv4 id",
+      "path": "cloudflare/index.md",
+      "rule": "missing_uuid"
+    }
+  ]
+}
+Backlinks exit 0
+{
+  "stats": [
+    {
+      "artifacts": 0,
+      "bundle": "/docs/refs",
+      "concept_pairs": 69,
+      "concepts": 270,
+      "density": 0.0009500206526228831,
+      "edge_counts": {
+        "attester": 0,
+        "body": 69,
+        "computation": 0,
+        "executor": 0,
+        "source": 0
+      },
+      "isolated": 233,
+      "max_backlinks": 8,
+      "orphans": 238
+    }
+  ]
+}
+Stats exit 0

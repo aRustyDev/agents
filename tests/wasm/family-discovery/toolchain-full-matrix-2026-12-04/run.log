@@ -1,0 +1,45 @@
+Verified all eleven candidate paths in 22 projects
+START wasm-debugging-positive
+START wasm-build-nearby
+START wasm-artifacts-positive
+START wasm-debugging-nearby
+START wasm-build-positive
+START wasm-deploy-positive
+START wasm-deploy-nearby
+START wasm-artifacts-nearby
+END wasm-debugging-nearby 0
+START wasm-design-positive
+END wasm-debugging-positive 0
+START wasm-design-nearby
+END wasm-artifacts-positive 0
+START wasm-integration-positive
+END wasm-artifacts-nearby 0
+START wasm-integration-nearby
+END wasm-build-nearby 0
+START wasm-reference-positive
+END wasm-reference-positive 0
+START wasm-reference-nearby
+END wasm-integration-positive 0
+START wasm-security-positive
+END wasm-deploy-nearby 0
+START wasm-security-nearby
+END wasm-deploy-positive 0
+START wasm-testing-positive
+END wasm-security-nearby 0
+START wasm-testing-nearby
+END wasm-design-nearby 0
+START wasm-toolchain-positive
+END wasm-integration-nearby 0
+START wasm-toolchain-nearby
+END wasm-design-positive 0
+START wasm-tuning-positive
+END wasm-build-positive 0
+START wasm-tuning-nearby
+END wasm-security-positive 0
+END wasm-testing-nearby 0
+END wasm-reference-nearby 0
+END wasm-testing-positive 0
+END wasm-toolchain-nearby 0
+END wasm-tuning-positive 0
+END wasm-tuning-nearby 0
+END wasm-toolchain-positive 0

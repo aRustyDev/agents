@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "root": "/Users/asmith/.agents/skills/wasm-engineering",
+  "inputs": {
+    "SKILL.md": "8e7aaf9766d977d9b7cc0bc1f17369c748da2d52846e328882b878418bdcc320",
+    "tests/flows/03-inspect-and-transform.md": "bfcb5700734a7ddd53135ec5ec322cf5a935dc59bbe6bdfbe9a1937b06c347b2",
+    "docs/refs/guides/diagnose.md": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+    "docs/refs/wasm/component-compose.md": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+    "examples/diagnose/README.md": "079aa9f1abcb7c65915165830b372d05b40684bf59e3265a4376fe96b5a012e5",
+    "examples/secondary-hosts/composition/world.wit": "af30c051ae822386af8d0d44131dfca8eef536d8d20eed08a3ea77955fc7fca4",
+    "examples/secondary-hosts/composition/provider.wat": "58bf36d3e6bfe95c384ebc581474306def3732c693dbfc8dcdb66edcacf27db3",
+    "examples/worker-hot-path/README.md": "146931ea929f40509002997026aeee8fbdde9a5ebf9c8d585356cfd5b695ab3f",
+    "examples/diagnose/receipt.json": "e71cd3b23649b872d71920c73f2391ede4f9f862a661716f33f04c387c5a495e",
+    "reports/worker-p1/hot-path.json": "cd1129a1673eca2511148b0c1b895ff42cb500488c1e1cdac4001c5cbf481273",
+    "reports/secondary-hosts/component-compose.json": "7d96dc9d0c78f102e610120a013f23790af853f6117898e8963b1340fb2d98b0"
+  }
+}

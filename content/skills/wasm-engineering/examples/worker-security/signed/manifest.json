@@ -1,0 +1,33 @@
+{
+  "format": "wasm-engineering/staging-package/v1",
+  "modules": {
+    "arithmetic.js": {
+      "bytes": 4246,
+      "content_type": "application/javascript+module",
+      "role": "wasm-bindgen-glue",
+      "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+    },
+    "arithmetic_bg.wasm": {
+      "bytes": 19250,
+      "content_type": "application/wasm",
+      "role": "core-wasm",
+      "sha256": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd"
+    },
+    "index.js": {
+      "bytes": 213,
+      "content_type": "application/javascript+module",
+      "role": "entry",
+      "sha256": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768"
+    }
+  },
+  "settings": {
+    "bindings": [],
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [],
+    "main_module": "index.js"
+  },
+  "target": {
+    "account_id": "00000000000000000000000000000000",
+    "worker": "wasm-package-fixture-staging"
+  }
+}

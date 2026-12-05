@@ -1,0 +1,55 @@
+['/opt/homebrew/opt/python@3.15/bin/python3.15', '/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py', '--wasm-tools', '/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-tools', '--wasm-opt', '/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-opt', '--trials', '6', '--warmup', '10', '--requests', '100', '--output', '/private/tmp/wasm-tuning.8w3BXMZA/measurement-local/fixture-run.json']
+
+ ⛅️ wrangler 4.170.0 (update available 4.171.0)
+───────────────────────────────────────────────
+Total Upload: 0.71 KiB / gzip: 0.39 KiB
+No bindings found.
+--dry-run: exiting now.
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+
+ ⛅️ wrangler 4.170.0 (update available 4.171.0)
+───────────────────────────────────────────────
+Total Upload: 0.72 KiB / gzip: 0.48 KiB
+No bindings found.
+--dry-run: exiting now.
+
+ ⛅️ wrangler 4.170.0 (update available 4.171.0)
+───────────────────────────────────────────────
+Total Upload: 0.75 KiB / gzip: 0.48 KiB
+No bindings found.
+--dry-run: exiting now.
+Traceback (most recent call last):
+  File "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py", line 187, in <module>
+    main()
+    ~~~~^^
+  File "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py", line 150, in main
+    trials[variant].append(run_trial(variant, expected, args.warmup, args.requests))
+                           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py", line 74, in run_trial
+    port = wait_ready(process, log)
+  File "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py", line 43, in wait_ready
+    raise RuntimeError(f"Wrangler was not ready within 20 seconds\n{log.read_text(errors='replace')[-4000:]}")
+RuntimeError: Wrangler was not ready within 20 seconds
+
+ ⛅️ wrangler 4.170.0 (update available 4.171.0)
+───────────────────────────────────────────────
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mlisten EPERM: operation not permitted 127.0.0.1[0m
+
+
+[32mIf you think this is a bug then please create an issue at https://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+Note that there is a newer version of Wrangler available (4.171.0). Consider checking whether upgrading resolves this error.
+🪵  Logs were written to "/var/folders/x3/zy8gv4lj46g96_x4mg4_xkj00000gp/T/wasm-engineering-benchmark-ru4rspne/debug.log"
+
+Traceback (most recent call last):
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/benchmark.py", line 163, in <module>
+    main()
+    ~~~~^^
+  File "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/benchmark.py", line 61, in main
+    subprocess.run(args_list, cwd=fixture, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 692, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['/opt/homebrew/opt/python@3.15/bin/python3.15', '/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py', '--wasm-tools', '/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-tools', '--wasm-opt', '/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-opt', '--trials', '6', '--warmup', '10', '--requests', '100', '--output', '/private/tmp/wasm-tuning.8w3BXMZA/measurement-local/fixture-run.json'] returned non-zero exit status 1.

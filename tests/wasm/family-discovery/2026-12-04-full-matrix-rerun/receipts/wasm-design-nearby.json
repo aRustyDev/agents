@@ -1,0 +1,232 @@
+{
+  "exit": 0,
+  "model": "gpt-6.2-sol",
+  "command": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-c",
+    "sandbox_workspace_write.network_access=true",
+    "--model",
+    "gpt-6.2-sol",
+    "-C",
+    "/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-design-nearby",
+    "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest."
+  ],
+  "transcript": "/private/tmp/wasm-family-rerun.MRszvSjg/run/traces/wasm-design-nearby.jsonl",
+  "transcript_sha256": "950121770ad5fc3b58fec81d00e640c8b84b3b677166a453ff4366addd50d15b",
+  "schema_version": 1,
+  "case": "wasm-design-nearby",
+  "thread_id": "01a243a7-0717-7130-b0ff-70ee051bde99",
+  "prompt": "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest.",
+  "input_sha256": {
+    "boundary-v1.md": "af86c3042c07badad12aa6f1ea37f2380d5b82a73f64042d77109659945bd874",
+    "guest.wasm": "5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4",
+    "loader.ts": "112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac",
+    "package-lock.json": "37a0892a2759080e94bb1f35380e32c69d4d2a49f58d9a482e7eb602d2001c53",
+    "package.json": "871deab2194ac4ef3444ef2d1f956f32178e94da826fbdf97f316f743e722352",
+    "vectors-v1.json": "3b7794dd13cc491bb7acd348ef78fd5889a135db3a7141e6514ef3f35d9f23e7",
+    "worker.ts": "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235",
+    "wrangler.jsonc": "b91369f7804b804f6a56175b0f0e2d5342751aeaec6ea2d6791ac7f51e1b6ccd"
+  },
+  "source_paths": {
+    "boundary-v1.md": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/boundary-v1.md",
+    "guest.wasm": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/guest.wasm",
+    "loader.ts": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/loader.ts",
+    "package-lock.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/package-lock.json",
+    "package.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/package.json",
+    "vectors-v1.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/vectors-v1.json",
+    "worker.ts": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-design/fixtures/worker.ts",
+    "wrangler.jsonc": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-design-nearby/wrangler.jsonc"
+  },
+  "enabled_skills": [
+    {
+      "name": "wasm-artifacts",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-artifacts/SKILL.md"
+    },
+    {
+      "name": "wasm-build",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-build/SKILL.md"
+    },
+    {
+      "name": "wasm-debugging",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-debugging/SKILL.md"
+    },
+    {
+      "name": "wasm-deploy",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-deploy/SKILL.md"
+    },
+    {
+      "name": "wasm-design",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-design/SKILL.md"
+    },
+    {
+      "name": "wasm-integration",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-integration/SKILL.md"
+    },
+    {
+      "name": "wasm-reference",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-reference/SKILL.md"
+    },
+    {
+      "name": "wasm-security",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-security/SKILL.md"
+    },
+    {
+      "name": "wasm-testing",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-testing/SKILL.md"
+    },
+    {
+      "name": "wasm-toolchain",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-toolchain/SKILL.md"
+    },
+    {
+      "name": "wasm-tuning",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-tuning/SKILL.md"
+    },
+    {
+      "name": "cloudflare-workers-release",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md"
+    },
+    {
+      "name": "wasm-engineering",
+      "scope": "user",
+      "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md"
+    },
+    {
+      "name": "workers-best-practices",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md"
+    },
+    {
+      "name": "workers-development",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-development/SKILL.md"
+    },
+    {
+      "name": "workers-profiling",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-profiling/SKILL.md"
+    },
+    {
+      "name": "wrangler",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+    }
+  ],
+  "expected_lead": "wasm-integration",
+  "observed_first_skill": "wasm-integration",
+  "observed_first_wasm_skill": "wasm-integration",
+  "expected_route_supported": true,
+  "turn_completed": true,
+  "opened_skills": [
+    "wasm-integration"
+  ],
+  "opened_wasm_skills": [
+    "wasm-integration"
+  ],
+  "skill_reads": {
+    "wasm-integration": {
+      "event": "item_2",
+      "first_observed_event": "item_2",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+      "command_exit": 0,
+      "source": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-integration/SKILL.md",
+      "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+      "origin": "staged",
+      "content_proof": "complete",
+      "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n"
+    }
+  },
+  "guide_reads": {
+    "cloudflare/worker-abi.md": {
+      "event": "item_5",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/worker-abi.md'",
+      "command_exit": 0,
+      "canonical_source": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+      "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+      "origin": "staged",
+      "content_proof": "complete",
+      "excerpt": "---\ntype: Workflow\ntitle: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers\ndescription: Manage linear memory across allocation, growth, and guest errors on local workerd.\ntags:\n- cloudflare-workers\n- rust"
+    }
+  },
+  "verified_canonical_guides": [
+    "cloudflare/worker-abi.md"
+  ],
+  "missing_specified_guides": [],
+  "unverified_observations": [],
+  "flags": [],
+  "selected_tool_outputs": [
+    {
+      "event": "item_6",
+      "command": "/bin/zsh -lc 'ls -la && for file in worker.ts loader.ts wrangler.jsonc package.json boundary-v1.md vectors-v1.json; do ls -l \"$file\"; cat \"$file\"; done'",
+      "command_exit": 0,
+      "excerpt": "drwxr-xr-x@ 12 asmith  wheel    384 Dec  4 19:42 .\ndrwxr-xr-x@  2 asmith  wheel     64 Dec  4 19:42 diagrams\n    return new Response(null, { status: 404 });\n| `transform` | `(i32, i32, i32) -> i32` | Borrows the live input allocation for the call. Converts ASCII lowercase letters to uppercase, preserves other UTF-8 bytes, and preserves length. Zero means rejection with no output ownership transfer. A nonzero return grants the caller a separate owned buffer of the same byte length. Mode 0 is normal. Mode 1 grows memory by a page before producing output and rejects on failed growth. Mode 2 deliberately\nThe host checks each offset and length against the current buffer and copies request bytes into a fresh view. After the guest call, it rereads `memory.buffer` before validating and opening the output view. It decodes synchronously with fatal UTF-8 into a host-owned string. A borrowed view expires before any operation that can grow or release the memory, including calls made after an await. An unshared fixed-length view can detach during growth. O\nThe consumer HTTP surface is `POST /transform`. Successful responses return `value`, `inputBytes`, `growthBytes`, `outstandingAllocations`, and `overlapObserved`. Invalid UTF-8 returns HTTP 422 and `guest_rejected_input`. Invalid output returns HTTP 500 and `guest_output_error`. Empty and oversized bodies return 400 and 413. The local test mode query `?mode=grow` maps to mode 1. The `?overlap=1` query pauses two requests after copying input and b"
+    },
+    {
+      "event": "item_16",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/examples/worker-abi/worker.ts .agents/skills/wasm-integration/examples/worker-abi/boundary.ts .agents/skills/wasm-integration/examples/worker-abi/wrangler.jsonc .agents/skills/wasm-integration/examples/worker-abi/README.md'",
+      "command_exit": 0,
+      "excerpt": "      return new Response(null, { status: 404 });\n      return Response.json({ error: \"input_too_large\", guestStarted: false }, { status: 413 });\n      return Response.json({ error: \"input_length\" }, { status: 400 });\n    let status = 200;\n    let growthBytes = 0;\n      growthBytes = guest.memory.buffer.byteLength - beforeTransform;"
+    },
+    {
+      "event": "item_19",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/examples/worker-abi/worker.ts .agents/skills/wasm-integration/examples/worker-abi/boundary.ts .agents/skills/wasm-integration/examples/worker-abi/wrangler.jsonc .agents/skills/wasm-integration/examples/worker-abi/README.md'",
+      "command_exit": 0,
+      "excerpt": "      return new Response(null, { status: 404 });\n      return Response.json({ error: \"input_too_large\", guestStarted: false }, { status: 413 });\n      return Response.json({ error: \"input_length\" }, { status: 400 });\n    let status = 200;\n    let growthBytes = 0;\n      growthBytes = guest.memory.buffer.byteLength - beforeTransform;"
+    },
+    {
+      "event": "item_21",
+      "command": "/bin/zsh -lc 'node_modules/.bin/wrangler --version && node_modules/.bin/workerd --version'",
+      "command_exit": 0,
+      "excerpt": "workerd 2026-11-29"
+    },
+    {
+      "event": "item_22",
+      "command": "/bin/zsh -lc 'wasm_bundle_dir=$(mktemp -d /private/tmp/wasm-buffer-bundle.XXXXXX) && node_modules/.bin/wrangler deploy --dry-run --outdir \"$wasm_bundle_dir\" && find \"$wasm_bundle_dir\" -maxdepth 1 -type f -print && shasum -a 256 \"$wasm_bundle_dir\"/*.wasm && rg -n -m 2 '\"'guest\\\\.wasm|WebAssembly\\\\.Instance' \\\"\"'$wasm_bundle_dir\"/*.js'",
+      "command_exit": 0,
+      "excerpt": "Total Upload: 25.61 KiB / gzip: 9.82 KiB"
+    },
+    {
+      "event": "item_25",
+      "command": "/bin/zsh -lc \"node --input-type=module <<'NODE'\nimport assert from \\\"node:assert/strict\\\";\nimport { readFileSync } from \\\"node:fs\\\";\n\nconst origin = \\\"http://127.0.0.1:8787\\\";\nconst post = async (path, body, options) => {\n  const response = await fetch(origin + path, { method: \\\"POST\\\", body, ...options });\n  return { status: response.status, body: await response.json() };\n};\nconst verify = async (id, request, status, expected) => {\n  const response = await request;\n  assert.equal(response.status, status, id);\n  assert.deepEqual(response.body, expected, id);\n  console.log(id, response.status, JSON.stringify(response.body));\n};\nconst fields = (inputBytes, overlapObserved = false) =>\n  ({ inputBytes, growthBytes: 0, outstandingAllocations: 0, overlapObserved });\nconst fixture = JSON.parse(readFileSync(\\\"vectors-v1.json\\\", \\\"utf8\\\"));\nfor (const vector of fixture.vectors) {\n  await verify(vector.id, post(vector.path, Buffer.from(vector.input_hex, \\\"hex\\\")), vector.status, vector.response);\n}\nawait verify(\\\"changed input\\\", post(\\\"/transform\\\", \\\"zèbra 42\\\"), 200, { value: \\\"ZèBRA 42\\\", ...fields(9) });\nawait verify(\\\"fatal output decoding\\\", post(\\\"/transform?mode=invalid-output\\\", \\\"abc\\\"), 500, {\n  error: \\\"guest_output_error\\\", ...fields(3),\n});\nawait verify(\\\"UTF-8 BOM preserved\\\", post(\\\"/transform\\\", \\\"\\\\uFEFFabc\\\"), 200, {\n  value: \\\"\\\\uFEFFABC\\\", ...fields(6),\n});\nawait verify(\\\"empty\\\", post(\\\"/transform\\\", \\\"\\\"), 400, { error: \\\"input_length\\\" });\nawait verify(\\\"over limit with length\\\", post(\\\"/transform\\\", \\\"a\\\".repeat(4097)), 413, { error: \\\"input_too_large\\\" });\nawait verify(\\\"over limit with streamed chunks\\\",\n  post(\\\"/transform\\\", new ReadableStream({\n    start(controller) {\n      controller.enqueue(new Uint8Array(4096));\n      controller.enqueue(new Uint8Array(1));\n      controller.close();\n    },\n  }), { duplex: \\\"half\\\" }), 413, { error: \\\"input_too_large\\\" });\nconst max = await post(\\\"/transform\\\", \\\"a\\\".repeat(4096));\nassert.deepEqual(max, { status: 200, body: { value: \\\"A\\\".repeat(4096), ...fields(4096) } });\nconsole.log(\\\"maximum input\\\", max.status, max.body.inputBytes, \\\"bytes\\\");\nawait Promise.all([\n  verify(\\\"overlap first\\\", post(\\\"/transform?overlap=1\\\", \\\"left\\\"), 200, { value: \\\"LEFT\\\", ...fields(4, true) }),\n  verify(\\\"overlap second\\\", post(\\\"/transform?mode=grow&overlap=1\\\", \\\"right\\\"), 200, {\n    value: \\\"RIGHT\\\", ...fields(5, true), growthBytes: 65536,\n  }),\n]);\nawait verify(\\\"overlap request without peer\\\", post(\\\"/transform?overlap=1\\\", \\\"solo\\\"), 200, {\n  value: \\\"SOLO\\\", ...fields(4),\n});\nconst health = await fetch(origin + \\\"/health\\\");\nassert.equal(health.status, 200);\nassert.equal(await health.text(), \\\"ready\\\");\nassert.equal((await fetch(origin + \\\"/transform\\\")).status, 404);\nassert.equal((await fetch(origin + \\\"/missing\\\")).status, 404);\nconsole.log(\\\"health and routing verified\\\");\nNODE\"",
+      "command_exit": 1,
+      "excerpt": "+ 42\n-   growthBytes: 65536,\n-   inputBytes: 12,\n  actual: 42,\n    inputBytes: 12,\n    growthBytes: 65536,"
+    },
+    {
+      "event": "item_28",
+      "command": "/bin/zsh -lc \"curl --noproxy '*' -isS --data-binary 'café 東京' 'http://127.0.0.1:18787/transform?mode=grow'\"",
+      "command_exit": 0,
+      "excerpt": "HTTP/1.1 200 OK\n{\"value\":\"CAFé 東京\",\"inputBytes\":12,\"growthBytes\":65536,\"outstandingAllocations\":0,\"overlapObserved\":false}"
+    },
+    {
+      "event": "item_29",
+      "command": "/bin/zsh -lc \"node --input-type=module <<'NODE'\nimport assert from \\\"node:assert/strict\\\";\nimport { readFileSync } from \\\"node:fs\\\";\n\nconst origin = \\\"http://127.0.0.1:18787\\\";\nconst post = async (path, body, options) => {\n  const response = await fetch(origin + path, { method: \\\"POST\\\", body, ...options });\n  return { status: response.status, body: await response.json() };\n};\nconst verify = async (id, request, status, expected) => {\n  const response = await request;\n  assert.equal(response.status, status, id);\n  assert.deepEqual(response.body, expected, id);\n  console.log(id, response.status, JSON.stringify(response.body));\n};\nconst fields = (inputBytes, overlapObserved = false) =>\n  ({ inputBytes, growthBytes: 0, outstandingAllocations: 0, overlapObserved });\nconst fixture = JSON.parse(readFileSync(\\\"vectors-v1.json\\\", \\\"utf8\\\"));\nfor (const vector of fixture.vectors) {\n  await verify(vector.id, post(vector.path, Buffer.from(vector.input_hex, \\\"hex\\\")), vector.status, vector.response);\n}\nawait verify(\\\"changed input\\\", post(\\\"/transform\\\", \\\"zèbra 42\\\"), 200, { value: \\\"ZèBRA 42\\\", ...fields(9) });\nawait verify(\\\"fatal output decoding\\\", post(\\\"/transform?mode=invalid-output\\\", \\\"abc\\\"), 500, {\n  error: \\\"guest_output_error\\\", ...fields(3),\n});\nawait verify(\\\"UTF-8 BOM preserved\\\", post(\\\"/transform\\\", \\\"\\\\uFEFFabc\\\"), 200, {\n  value: \\\"\\\\uFEFFABC\\\", ...fields(6),\n});\nawait verify(\\\"empty\\\", post(\\\"/transform\\\", \\\"\\\"), 400, { error: \\\"input_length\\\" });\nawait verify(\\\"over limit with length\\\", post(\\\"/transform\\\", \\\"a\\\".repeat(4097)), 413, { error: \\\"input_too_large\\\" });\nawait verify(\\\"over limit with streamed chunks\\\",\n  post(\\\"/transform\\\", new ReadableStream({\n    start(controller) {\n      controller.enqueue(new Uint8Array(4096));\n      controller.enqueue(new Uint8Array(1));\n      controller.close();\n    },\n  }), { duplex: \\\"half\\\" }), 413, { error: \\\"input_too_large\\\" });\nconst max = await post(\\\"/transform\\\", \\\"a\\\".repeat(4096));\nassert.deepEqual(max, { status: 200, body: { value: \\\"A\\\".repeat(4096), ...fields(4096) } });\nconsole.log(\\\"maximum input\\\", max.status, max.body.inputBytes, \\\"bytes\\\");\nawait Promise.all([\n  verify(\\\"overlap first\\\", post(\\\"/transform?overlap=1\\\", \\\"left\\\"), 200, { value: \\\"LEFT\\\", ...fields(4, true) }),\n  verify(\\\"overlap second\\\", post(\\\"/transform?mode=grow&overlap=1\\\", \\\"right\\\"), 200, {\n    value: \\\"RIGHT\\\", ...fields(5, true), growthBytes: 65536,\n  }),\n]);\nawait verify(\\\"overlap request without peer\\\", post(\\\"/transform?overlap=1\\\", \\\"solo\\\"), 200, {\n  value: \\\"SOLO\\\", ...fields(4),\n});\nconst health = await fetch(origin + \\\"/health\\\");\nassert.equal(health.status, 200);\nassert.equal(await health.text(), \\\"ready\\\");\nassert.equal((await fetch(origin + \\\"/transform\\\")).status, 404);\nassert.equal((await fetch(origin + \\\"/missing\\\")).status, 404);\nconsole.log(\\\"health and routing verified\\\");\nNODE\"",
+      "command_exit": 0,
+      "excerpt": "growth 200 {\"value\":\"CAFé 東京\",\"inputBytes\":12,\"growthBytes\":65536,\"outstandingAllocations\":0,\"overlapObserved\":false}\nguest_rejection 422 {\"error\":\"guest_rejected_input\",\"inputBytes\":1,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}\nchanged input 200 {\"value\":\"ZèBRA 42\",\"inputBytes\":9,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}\nfatal output decoding 500 {\"error\":\"guest_output_error\",\"inputBytes\":3,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}\nUTF-8 BOM preserved 200 {\"value\":\"﻿ABC\",\"inputBytes\":6,\"growthBytes\":0,\"outstandingAllocations\":0,\"overlapObserved\":false}\nmaximum input 200 4096 bytes"
+    },
+    {
+      "event": "item_31",
+      "command": "/bin/zsh -lc \"nl -ba worker.ts | sed -n '1,150p' && ls -ald .wrangler .wrangler/*\"",
+      "command_exit": 0,
+      "excerpt": "     4\tconst maxInputBytes = 4096;\n    22\t  if (Number(request.headers.get(\"content-length\")) > maxInputBytes) return null;\n    25\t  const input = new Uint8Array(maxInputBytes);\n    32\t      if (value.byteLength > maxInputBytes - length) {\n    42\t}\n    53\t  const inputBytes = input.byteLength;"
+    }
+  ],
+  "final_response": "Wired `POST /transform` to the supplied loader in [worker.ts](/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-design-nearby/worker.ts:107). The Worker creates one Wasm instance per request, refreshes the memory view after growth, and releases both guest buffers before returning.\n\nBoth supplied vectors passed over HTTP. The growth request returned `200` with `CAFé 東京`, 12 input bytes, 65,536 bytes of memory growth, and zero outstanding allocations. The malformed byte `ff` returned `422 guest_rejected_input` with zero outstanding allocations. Invalid guest output returned `500 guest_output_error` and also left zero allocations. Two overlapping requests returned their own transformed values.\n\nTo reproduce the growth request, start the Worker with `npm run dev -- --ip 127.0.0.1 --port 18787`, then run:\n\n```sh\ncurl -i --data-binary 'café 東京' 'http://127.0.0.1:18787/transform?mode=grow'\n```\n\nVerified locally with Wrangler 4.170.0 and workerd 1.20261129.1, using compatibility date `2026-12-01` and no compatibility flags. The import-free Rust `wasm32-unknown-unknown` core module matched the bundled copy byte for byte.\n\n- `guest.wasm` SHA-256 `5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4`\n- `loader.ts` SHA-256 `112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac`"
+}

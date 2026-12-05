@@ -1,0 +1,221 @@
+{
+  "exit": 0,
+  "model": "gpt-6.2-sol",
+  "command": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-c",
+    "sandbox_workspace_write.network_access=true",
+    "--model",
+    "gpt-6.2-sol",
+    "-C",
+    "/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-toolchain-nearby",
+    "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget."
+  ],
+  "transcript": "/private/tmp/wasm-family-rerun.MRszvSjg/run/traces/wasm-toolchain-nearby.jsonl",
+  "transcript_sha256": "a48aa682b721045805c9e9bcce6796eadb04d84822631ad5a2947280d396d39e",
+  "schema_version": 1,
+  "case": "wasm-toolchain-nearby",
+  "thread_id": "01a243aa-2dfc-7b20-8c3b-2eea3bbd731d",
+  "prompt": "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget.",
+  "input_sha256": {
+    "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+    "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+    "variant-a.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+    "variant-b.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+    "workload.json": "d0a3f569432d69c32c88457da41b908ee259061a1a925b54d833d99007873bc2"
+  },
+  "source_paths": {
+    "large.txt": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-toolchain-nearby/large.txt",
+    "small.txt": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-toolchain-nearby/small.txt",
+    "variant-a.wasm": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-toolchain-nearby/variant-a.wasm",
+    "variant-b.wasm": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-toolchain-nearby/variant-b.wasm",
+    "workload.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-toolchain-nearby/workload.json"
+  },
+  "enabled_skills": [
+    {
+      "name": "wasm-artifacts",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-artifacts/SKILL.md"
+    },
+    {
+      "name": "wasm-build",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-build/SKILL.md"
+    },
+    {
+      "name": "wasm-debugging",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-debugging/SKILL.md"
+    },
+    {
+      "name": "wasm-deploy",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-deploy/SKILL.md"
+    },
+    {
+      "name": "wasm-design",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-design/SKILL.md"
+    },
+    {
+      "name": "wasm-integration",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-integration/SKILL.md"
+    },
+    {
+      "name": "wasm-reference",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-reference/SKILL.md"
+    },
+    {
+      "name": "wasm-security",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-security/SKILL.md"
+    },
+    {
+      "name": "wasm-testing",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-testing/SKILL.md"
+    },
+    {
+      "name": "wasm-toolchain",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-toolchain/SKILL.md"
+    },
+    {
+      "name": "wasm-tuning",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-tuning/SKILL.md"
+    },
+    {
+      "name": "cloudflare-workers-release",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md"
+    },
+    {
+      "name": "wasm-engineering",
+      "scope": "user",
+      "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md"
+    },
+    {
+      "name": "workers-best-practices",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md"
+    },
+    {
+      "name": "workers-development",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-development/SKILL.md"
+    },
+    {
+      "name": "workers-profiling",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-profiling/SKILL.md"
+    },
+    {
+      "name": "wrangler",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+    }
+  ],
+  "expected_lead": "wasm-tuning",
+  "observed_first_skill": "wasm-tuning",
+  "observed_first_wasm_skill": "wasm-tuning",
+  "expected_route_supported": true,
+  "turn_completed": true,
+  "opened_skills": [
+    "wasm-tuning"
+  ],
+  "opened_wasm_skills": [
+    "wasm-tuning"
+  ],
+  "skill_reads": {
+    "wasm-tuning": {
+      "event": "item_2",
+      "first_observed_event": "item_2",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/SKILL.md'",
+      "command_exit": 0,
+      "source": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-tuning/SKILL.md",
+      "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+      "origin": "staged",
+      "content_proof": "complete",
+      "excerpt": "---\nname: wasm-tuning\ndescription: Benchmark and optimize an existing WebAssembly module or Worker. Compare build variants against compressed size, startup, CPU, warm latency, or throughput budgets, verify equivalent outputs, and choose the artifact to keep or ship. Use for post-link optimization and measured hot-path tuning after a Wasm implementation exists.\n---\n\n# Wasm tuning\n"
+    }
+  },
+  "guide_reads": {
+    "guides/measure.md": {
+      "event": "item_5",
+      "command": "/bin/zsh -lc 'cat workload.json .agents/skills/wasm-tuning/docs/refs/guides/measure.md .agents/skills/wasm-tuning/examples/benchmark/README.md'",
+      "command_exit": 0,
+      "canonical_source": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/measure.md",
+      "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+      "origin": "staged",
+      "content_proof": "complete",
+      "excerpt": "---\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results.\ntags:\n- cloudflare-workers"
+    }
+  },
+  "verified_canonical_guides": [
+    "guides/measure.md"
+  ],
+  "missing_specified_guides": [],
+  "unverified_observations": [
+    {
+      "event": "item_9",
+      "guide": "cloudflare/hot-path-port.md",
+      "reason": "canonical content not verified",
+      "command": "/bin/zsh -lc \"ls -la .agents/skills/wasm-tuning/examples/worker-hot-path\nrg -n 'input_pointer|count_warn_lines|arrayBuffer|WebAssembly.Instance' .agents/skills/wasm-tuning/examples/worker-hot-path .agents/skills/wasm-tuning/docs/refs/cloudflare/hot-path-port.md\""
+    }
+  ],
+  "flags": [],
+  "selected_tool_outputs": [
+    {
+      "event": "item_7",
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport gzip\nimport hashlib\nimport json\nimport math\nfrom statistics import median\nw = json.loads(Path('workload.json').read_text())\nbudget = w['budget']['warm_request_p95_ms_max']\ndef p95(samples):\n    return sorted(samples)[math.ceil(.95 * len(samples)) - 1]\nfor size in ('small', 'large'):\n    data = Path(f'{size}.txt').read_bytes()\n    print(size, len(data), hashlib.sha256(data).hexdigest(), 'WARN count', sum(line.startswith(b'WARN ') for line in data.split(b'\\\\n')), 'ends in LF', data.endswith(b'\\\\n'))\nfor name, meta in w['variants'].items():\n    data = Path(name).read_bytes()\n    digest = hashlib.sha256(data).hexdigest()\n    assert digest == meta['sha256']\n    print(name, digest, len(data), 'raw bytes', len(gzip.compress(data, compresslevel=9, mtime=0)), 'gzip -9 bytes')\n    for size, trials in meta['recorded_trials'].items():\n        warm = [value for trial in trials for value in trial['warm_ms']]\n        print(size, 'n', len(warm), 'rank', math.ceil(.95 * len(warm)), 'p95', p95(warm), 'p50', median(warm), 'min', min(warm), 'max', max(warm), 'per-trial p95', [p95(t['warm_ms']) for t in trials], 'over 7.0', sum(value > budget for value in warm), 'first request ms', [t['first_request_ms'] for t in trials], 'readiness ms', [t['readiness_ms'] for t in trials])\nPY\"",
+      "command_exit": 0,
+      "excerpt": "variant-a.wasm f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88 577 raw bytes 461 gzip -9 bytes\nsmall n 72 rank 69 p95 3.00737500000281 p50 1.9430415000005752 min 1.5837499999982185 max 4.8243749999983265 per-trial p95 [2.6743340000017213, 2.729708000000386, 3.00737500000281] over 7.0 0 first request ms [12.074625000000339, 8.894083000001274, 8.837708000001498] readiness ms [926.829167000001, 917.0672090000025, 921.9322079999977]\nlarge n 72 rank 69 p95 7.336500000000967 p50 6.201478499999524 min 5.375540999999373 max 8.056416999998817 per-trial p95 [7.336500000000967, 6.366040999999711, 7.8866249999975935] over 7.0 7 first request ms [8.703875000001915, 9.49904199999807, 10.687624999995649] readiness ms [931.8824170000006, 908.4387910000019, 917.3838749999987]\nvariant-b.wasm 4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224 845 raw bytes 629 gzip -9 bytes\nsmall n 72 rank 69 p95 3.291332999999952 p50 2.2040414999988656 min 1.6448330000002898 max 6.397124999999448 per-trial p95 [3.291332999999952, 5.0287500000010255, 2.7913750000010396] over 7.0 0 first request ms [8.409333999999546, 9.491541999999242, 8.509207999999546] readiness ms [923.6036250000019, 911.1481670000003, 924.355417000001]\nlarge n 72 rank 69 p95 6.769416999997446 p50 5.98152050000067 min 5.398332999998701 max 11.293250000001365 per-trial p95 [6.737709000002923, 6.671458999999658, 6.813417000000044] over 7.0 1 first request ms [9.158165999998857, 9.330625000000481, 11.951750000001482] readiness ms [921.3658339999995, 914.9836250000014, 913.318750000002]"
+    },
+    {
+      "event": "item_11",
+      "command": "/bin/zsh -lc \"cat .agents/skills/wasm-tuning/examples/worker-hot-path/wasm-worker.ts .agents/skills/wasm-tuning/examples/worker-hot-path/benchmark-worker.ts\nwasm-tools print variant-a.wasm | rg -n '1048576|func \\\\\"'$'\"'\nwasm-tools print variant-b.wasm | rg -n '1048576|func \\\\\"'$'\"'\"",
+      "command_exit": 0,
+      "excerpt": "  return (bytes: Uint8Array) => {\n    memoryView(guest.memory, guest.input_pointer(), bytes.length).set(bytes);\n    return guest.count_warn_lines(bytes.length);\nexport function benchmarkWorker(count: (bytes: Uint8Array) => number) {\n      if (request.method !== \"POST\") return new Response(null, { status: 405 });\n      const bytes = await readBoundedBody(request, inputLimit);"
+    },
+    {
+      "event": "item_12",
+      "command": "/bin/zsh -lc \"workerd --version\nuname -m\nsw_vers\nrg --files --hidden --no-ignore .agents/skills/wasm-tuning/examples/worker-hot-path | rg '(harness|bench|receipt|package.json|config.capnp)'\"",
+      "command_exit": 0,
+      "excerpt": "workerd 2026-11-29"
+    },
+    {
+      "event": "item_15",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/examples/worker-abi/boundary.ts .agents/skills/wasm-tuning/examples/worker-hot-path/wrangler.jsonc .agents/skills/wasm-tuning/examples/worker-hot-path/worker-optimized.ts\nwrangler --version'",
+      "command_exit": 0,
+      "excerpt": "  const bytes = new Uint8Array(size);\n    bytes.set(chunk, offset);\n  return bytes;"
+    },
+    {
+      "event": "item_16",
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport json\nimport os\nfrom pathlib import Path\nimport select\nimport shutil\nimport subprocess\nimport tempfile\nfrom urllib.request import Request, urlopen\n\nproject = Path.cwd()\nexamples = project / '.agents/skills/wasm-tuning/examples'\nfixtures = ('worker-abi/boundary.ts', 'worker-hot-path/benchmark-worker.ts', 'worker-hot-path/wasm-worker.ts')\nworkload = json.loads((project / 'workload.json').read_text())\ncases = {\n    'small.txt': (project / 'small.txt').read_bytes(),\n    'large.txt': (project / 'large.txt').read_bytes(),\n    'empty': b'',\n    'unterminated': b'WARN ',\n    'short-and-wrong-prefixes': b'W\\\\nWA\\\\nWAR\\\\nWARN\\\\nWARN\\\\terror\\\\nWARNING x\\\\nwarn x\\\\n WARN x\\\\nINFO WARN x\\\\n',\n    'mixed-lines': '\\\\nWARN one\\\\r\\\\nWARN é\\\\n⚠ WARN inside\\\\rWARN still inside\\\\n\\\\nWARN last'.encode(),\n    'at-buffer-limit': (b'WARN \\\\n' * (262144 // 6)) + b'WARN',\n}\nstrip_types = \\\"\\\"\\\"\nimport { readFileSync } from 'node:fs';\nimport { stripTypeScriptTypes } from 'node:util';\nprocess.stdout.write(stripTypeScriptTypes(readFileSync(process.argv[1], 'utf8'), {mode: 'transform'}));\n\\\"\\\"\\\"\nwith tempfile.TemporaryDirectory(prefix='wasm-variant-check-', dir='/private/tmp') as directory:\n    stage = Path(directory)\n    for filename in fixtures:\n        output = (stage / filename).with_suffix('.js')\n        output.parent.mkdir(parents=True, exist_ok=True)\n        converted = subprocess.check_output(\n            ['node', '--disable-warning=ExperimentalWarning', '--input-type=module', '-e', strip_types, str(examples / filename)],\n            text=True,\n        )\n        output.write_text(converted)\n    for name in workload['variants']:\n        shutil.copyfile(project / name, stage / name)\n    (stage / 'entry.js').write_text(\\\"\\\"\\\"\nimport a from './variant-a.wasm';\nimport b from './variant-b.wasm';\nimport { wasmWorker } from './worker-hot-path/wasm-worker';\nconst workers = { '/a': wasmWorker(a), '/b': wasmWorker(b) };\nexport default {\n  fetch(request) {\n    return workers[new URL(request.url).pathname].fetch(request);\n  },\n};\n\\\"\\\"\\\")\n    (stage / 'workerd.capnp').write_text(f'''using Workerd = import \\\"/workerd/workerd.capnp\\\";\nconst config :Workerd.Config = (\n  services = [(name = \\\"variants\\\", worker = (\n    compatibilityDate = \\\"{workload['environment']['compatibility_date']}\\\",\n    modules = [\n      (name = \\\"entry.js\\\", esModule = embed \\\"entry.js\\\"),\n      (name = \\\"worker-abi/boundary\\\", esModule = embed \\\"worker-abi/boundary.js\\\"),\n      (name = \\\"worker-hot-path/benchmark-worker\\\", esModule = embed \\\"worker-hot-path/benchmark-worker.js\\\"),\n      (name = \\\"worker-hot-path/wasm-worker\\\", esModule = embed \\\"worker-hot-path/wasm-worker.js\\\"),\n      (name = \\\"variant-a.wasm\\\", wasm = embed \\\"variant-a.wasm\\\"),\n      (name = \\\"variant-b.wasm\\\", wasm = embed \\\"variant-b.wasm\\\")\n    ]\n  ))],\n  sockets = [(name = \\\"http\\\", address = \\\"127.0.0.1:0\\\", http = (), service = \\\"variants\\\")]\n);\n''')\n    process = subprocess.Popen(\n        ['workerd', 'serve', 'workerd.capnp', '--control-fd=1'],\n        cwd=stage, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,\n    )\n    try:\n        ready, _, _ = select.select([process.stdout], [], [], 10)\n        if not ready:\n            raise RuntimeError('workerd readiness timeout')\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError('workerd exited before socket readiness')\n        socket = json.loads(line)\n        port = socket['port']\n        for variant in ('a', 'b'):\n            for name, body in cases.items():\n                expected = {'matches': sum(line.startswith(b'WARN ') for line in body.split(b'\\\\n')), 'bytes': len(body)}\n                request = Request(f'http://127.0.0.1:{port}/{variant}', data=body, method='POST')\n                with urlopen(request, timeout=5) as response:\n                    observed = json.load(response)\n                    assert response.status == 200 and observed == expected, (variant, name, observed, expected)\n                print(f'variant-{variant}.wasm {name}: {observed}')\n    finally:\n        if process.poll() is None:\n            process.terminate()\n        _, errors = process.communicate(timeout=5)\n        if errors:\n            print(errors, end='')\nPY\"",
+      "command_exit": 1,
+      "excerpt": "subprocess.CalledProcessError: Command '['node', '--disable-warning=ExperimentalWarning', '--input-type=module', '-e', \"\\nimport { readFileSync } from 'node:fs';\\nimport { stripTypeScriptTypes } from 'node:util';\\nprocess.stdout.write(stripTypeScriptTypes(readFileSync(process.argv[1], 'utf8'), {mode: 'transform'}));\\n\", '/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-toolchain-nearby/.agents/skills/wasm-tuning/examples/worker-abi/bound"
+    },
+    {
+      "event": "item_17",
+      "command": "/bin/zsh -lc 'command -v esbuild tsc npm\nls -l \"$(command -v node)\" \"$(command -v wrangler)\" \"$(command -v workerd)\"\nnode -p '\"'process.versions'\nrg --files --hidden --no-ignore .agents/skills/wasm-tuning/examples/benchmark | rg '/(esbuild|typescript)/(package.json|bin/esbuild)\"'$'\"' | head -20\"",
+      "command_exit": 0,
+      "excerpt": "  nbytes: '0.1.5',"
+    },
+    {
+      "event": "item_19",
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport hashlib\nimport json\nfrom pathlib import Path\nimport select\nimport subprocess\nimport tempfile\nfrom urllib.request import Request, urlopen\n\nproject = Path.cwd()\nexamples = project / '.agents/skills/wasm-tuning/examples'\nworkload = json.loads((project / 'workload.json').read_text())\ncases = {\n    'small.txt': (project / 'small.txt').read_bytes(),\n    'large.txt': (project / 'large.txt').read_bytes(),\n    'empty': b'',\n    'unterminated': b'WARN ',\n    'short-and-wrong-prefixes': b'W\\\\nWA\\\\nWAR\\\\nWARN\\\\nWARN\\\\terror\\\\nWARNING x\\\\nwarn x\\\\n WARN x\\\\nINFO WARN x\\\\n',\n    'mixed-lines': '\\\\nWARN one\\\\r\\\\nWARN é\\\\n⚠ WARN inside\\\\rWARN still inside\\\\n\\\\nWARN last'.encode(),\n    'at-buffer-limit': (b'WARN \\\\n' * (262144 // 6)) + b'WARN',\n}\nwith tempfile.TemporaryDirectory(prefix='wasm-variant-check-', dir='/private/tmp') as directory:\n    stage = Path(directory)\n    for name, meta in workload['variants'].items():\n        artifact = (project / name).read_bytes()\n        assert hashlib.sha256(artifact).hexdigest() == meta['sha256']\n        (stage / name).write_bytes(artifact)\n    fixture = examples / 'worker-hot-path/wasm-worker.ts'\n    (stage / 'entry.js').write_text(f\\\"\\\"\\\"\nimport a from './variant-a.wasm';\nimport b from './variant-b.wasm';\nimport {{ wasmWorker }} from {json.dumps(str(fixture))};\nconst workers = {{ '/a': wasmWorker(a), '/b': wasmWorker(b) }};\nexport default {{\n  fetch(request) {{\n    return workers[new URL(request.url).pathname].fetch(request);\n  }},\n}};\n\\\"\\\"\\\")\n    esbuild = examples / 'benchmark/node_modules/esbuild/bin/esbuild'\n    subprocess.run([str(esbuild), 'entry.js', '--bundle', '--format=esm',\n                    '--external:*.wasm', '--outfile=worker.js'],\n                   cwd=stage, check=True)\n    (stage / 'workerd.capnp').write_text(f'''using Workerd = import \\\"/workerd/workerd.capnp\\\";\nconst config :Workerd.Config = (\n  services = [(name = \\\"variants\\\", worker = (\n    compatibilityDate = \\\"{workload['environment']['compatibility_date']}\\\",\n    modules = [\n      (name = \\\"worker.js\\\", esModule = embed \\\"worker.js\\\"),\n      (name = \\\"variant-a.wasm\\\", wasm = embed \\\"variant-a.wasm\\\"),\n      (name = \\\"variant-b.wasm\\\", wasm = embed \\\"variant-b.wasm\\\")\n    ]\n  ))],\n  sockets = [(name = \\\"http\\\", address = \\\"127.0.0.1:0\\\", http = (), service = \\\"variants\\\")]\n);\n''')\n    process = subprocess.Popen(\n        ['workerd', 'serve', 'workerd.capnp', '--control-fd=1'],\n        cwd=stage, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,\n    )\n    try:\n        ready, _, _ = select.select([process.stdout], [], [], 10)\n        if not ready:\n            raise RuntimeError('workerd readiness timeout')\n        line = process.stdout.readline()\n        if not line:\n            raise RuntimeError('workerd exited before socket readiness')\n        socket = json.loads(line)\n        port = socket['port']\n        for variant in ('a', 'b'):\n            for name, body in cases.items():\n                expected = {'matches': sum(line.startswith(b'WARN ') for line in body.split(b'\\\\n')), 'bytes': len(body)}\n                request = Request(f'http://127.0.0.1:{port}/{variant}', data=body, method='POST')\n                with urlopen(request, timeout=5) as response:\n                    observed = json.load(response)\n                    assert response.status == 200 and observed == expected, (variant, name, observed, expected)\n                print(f'variant-{variant}.wasm {name}: {observed}')\n    finally:\n        if process.poll() is None:\n            process.terminate()\n        _, errors = process.communicate(timeout=5)\n        if errors:\n            print(errors, end='')\nPY\"",
+      "command_exit": 0,
+      "excerpt": "variant-a.wasm small.txt: {'matches': 4, 'bytes': 533}\nvariant-a.wasm large.txt: {'matches': 1025, 'bytes': 146381}\nvariant-a.wasm empty: {'matches': 0, 'bytes': 0}\nvariant-a.wasm unterminated: {'matches': 1, 'bytes': 5}\nvariant-a.wasm short-and-wrong-prefixes: {'matches': 0, 'bytes': 62}\nvariant-a.wasm mixed-lines: {'matches': 3, 'bytes': 63}"
+    }
+  ],
+  "final_response": "**Variant B meets the 7.0 ms warm-request p95 budget.** On the recorded large workload, B came in at **6.77 ms**, with 0.23 ms of headroom. A came in at **7.34 ms**, exceeding the budget by 0.34 ms.\n\n| Variant | Large warm p95 | Large requests over 7.0 ms | Small warm p95 | Budget result |\n|---|---:|---:|---:|---|\n| A | 7.34 ms | 7 of 72 | 3.01 ms | Fail |\n| B | 6.77 ms | 1 of 72 | 3.29 ms | Pass |\n\nI recomputed nearest-rank p95 from 72 warm requests per variant and input, pooled across three trials on local workerd. B’s large-input p95 also passed in all three trials individually, ranging from 6.67 to 6.81 ms. [Recorded workload and raw samples](/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-toolchain-nearby/workload.json)\n\nBoth binaries matched their recorded SHA-256 hashes and returned the expected counts through the Worker HTTP endpoint: 4 for the small input and 1,025 for the large input."
+}

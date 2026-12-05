@@ -1,0 +1,50 @@
+[
+  {
+    "check": "role-evaluation",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/format-adapter/evaluation"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostics": "role-evaluation.log"
+  },
+  {
+    "check": "role-plan",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/format-adapter/plan"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostics": "role-plan.log"
+  },
+  {
+    "check": "role-handoff",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/format-adapter/plan",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/format-adapter/evaluation/index.md",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/indexer/v1/bundle/index.md"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostics": "role-handoff.log"
+  },
+  {
+    "check": "role-broken-anchor",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/format-adapter/plan",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/format-adapter/evaluation/index.md",
+      "/private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/indexer/v1/bundle/index.md"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "diagnostics": "role-broken-anchor.log"
+  }
+]

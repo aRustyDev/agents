@@ -1,0 +1,130 @@
+{
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "target": "wasm, TinyGo core reactor",
+  "initialization": "fresh instance and release-matched shim per payload",
+  "guestSha256": "b13bb0def29ae6b8be16c113ff5bc338237d0bf626413ac35b9e2ce8367d7f58",
+  "shimSha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+  "imports": [
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_write",
+      "kind": "function"
+    },
+    {
+      "module": "gojs",
+      "name": "runtime.sleepTicks",
+      "kind": "function"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "random_get",
+      "kind": "function"
+    }
+  ],
+  "exports": [
+    {
+      "name": "memory",
+      "kind": "memory"
+    },
+    {
+      "name": "malloc",
+      "kind": "function"
+    },
+    {
+      "name": "free",
+      "kind": "function"
+    },
+    {
+      "name": "calloc",
+      "kind": "function"
+    },
+    {
+      "name": "realloc",
+      "kind": "function"
+    },
+    {
+      "name": "fminimum",
+      "kind": "function"
+    },
+    {
+      "name": "fminimumf",
+      "kind": "function"
+    },
+    {
+      "name": "fmaximum",
+      "kind": "function"
+    },
+    {
+      "name": "fmaximumf",
+      "kind": "function"
+    },
+    {
+      "name": "resume",
+      "kind": "function"
+    },
+    {
+      "name": "go_scheduler",
+      "kind": "function"
+    },
+    {
+      "name": "_initialize",
+      "kind": "function"
+    },
+    {
+      "name": "input_pointer",
+      "kind": "function"
+    },
+    {
+      "name": "count_warn_lines",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_start_unwind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_stop_unwind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_start_rewind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_stop_rewind",
+      "kind": "function"
+    },
+    {
+      "name": "asyncify_get_state",
+      "kind": "function"
+    }
+  ],
+  "results": [
+    {
+      "name": "small",
+      "bytes": 533,
+      "sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+      "matches": 4
+    },
+    {
+      "name": "large",
+      "bytes": 146381,
+      "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+      "matches": 1025
+    },
+    {
+      "name": "empty",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": 0
+    },
+    {
+      "name": "prefix-control",
+      "bytes": 45,
+      "sha256": "dc96e8171e3d5ce52405578a3905e19aa5cbf7925f38434a4bfb7bc8e6799a36",
+      "matches": 3
+    }
+  ]
+}

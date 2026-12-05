@@ -1,0 +1,9 @@
+Darwin 27.3.0 arm64
+codex-cli 0.173.0
+tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)
+v26.14.0
+11.21.3
+wasm-opt version 133 (version_133)
+wasm-tools 1.264.0 (9929c14cf 2026-12-02)
+workerd 2026-11-29
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)

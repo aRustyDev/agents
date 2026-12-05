@@ -1,0 +1,1452 @@
+{
+  "entry": "worker-js.ts",
+  "emitted_files": {
+    "worker-js.js": {
+      "bytes": 2177,
+      "sha256": "e90e25b377fda469721b4c9db33bba56b94f87bd970d220e59cedf2511d4c0a5",
+      "gzip_bytes": 894
+    }
+  },
+  "samples": [
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.304,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.603583,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.868042,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 5.097875,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 5.149542,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.748333,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 5.728667,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.812375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.612375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.64575,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.584,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.99125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.303209,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.358208,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.642292,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.684584,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.040625,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.41125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.774125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.408041,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.616625,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.169041,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 3.78775,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "tiny.txt",
+      "ms": 4.816042,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 19.048833,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 26.860417,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 15.748584,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 15.046,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 15.101125,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.752291,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 15.582875,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.755125,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 16.05875,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 16.340458,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.0135,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.644,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.373792,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 12.594833,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 13.495375,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 13.506375,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 13.377083,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 15.433084,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.580666,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 13.187166,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 14.146583,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 17.613375,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 17.145042,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 1,
+      "payload": "batch.txt",
+      "ms": 10.9675,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 2.829375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 2.525542,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 2.238584,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 2.199375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 2.801667,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.175458,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.592916,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.059125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.218958,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.75725,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.465541,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.217208,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.25875,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 4.042,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.542959,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.632834,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 4.066958,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.172208,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.235125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.199833,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 4.405375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.479959,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 3.824708,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "tiny.txt",
+      "ms": 18.693792,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.594625,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.950458,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 16.965834,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.049792,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 16.052541,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.036542,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 13.544,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.578458,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 12.661292,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 12.971458,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 13.337208,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 13.543292,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 13.504083,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.579167,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 13.953584,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 11.92225,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.596166,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.24675,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 15.646458,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 15.086416,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 15.582334,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 12.837833,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 13.308041,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 2,
+      "payload": "batch.txt",
+      "ms": 14.753375,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.719,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.111125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.063709,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.912,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.088125,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.604375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.595375,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.723709,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.889791,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.03425,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.463167,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.655833,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.124209,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.68225,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.467833,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.920583,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.748542,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.715417,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.379416,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.517875,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 3.999542,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.813042,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.88225,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "tiny.txt",
+      "ms": 2.894041,
+      "status": 200,
+      "result": {
+        "matches": 4,
+        "bytes": 533
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.343208,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.502833,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 14.057,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.952833,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.091083,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.977708,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 16.640959,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 30.679875,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 45.509125,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 69.665167,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 55.734959,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 16.193042,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 17.162625,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 23.242625,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 19.549375,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.537417,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.452084,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.043583,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.789,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 12.690125,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.288875,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.286083,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.401708,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    },
+    {
+      "trial": 3,
+      "payload": "batch.txt",
+      "ms": 11.484875,
+      "status": 200,
+      "result": {
+        "matches": 1025,
+        "bytes": 146381
+      }
+    }
+  ]
+}

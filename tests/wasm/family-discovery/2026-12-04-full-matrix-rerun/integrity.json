@@ -1,0 +1,70 @@
+{
+  "source_and_corpus_before": {
+    "/Users/asmith/.agents/skills/wasm-engineering": {
+      "files": 587,
+      "sha256": "bd155c1333f88090d2cd339803e3affd907b11b84b3a5545bd7784e01c9bf344"
+    },
+    "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs": {
+      "files": 276,
+      "sha256": "28b16161072beb1f445b0713cd6ee78b07fc7b4de5ebf3d22763dafcd55a6b8a"
+    }
+  },
+  "source_and_corpus_after": {
+    "/Users/asmith/.agents/skills/wasm-engineering": {
+      "files": 587,
+      "sha256": "bd155c1333f88090d2cd339803e3affd907b11b84b3a5545bd7784e01c9bf344"
+    },
+    "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs": {
+      "files": 276,
+      "sha256": "28b16161072beb1f445b0713cd6ee78b07fc7b4de5ebf3d22763dafcd55a6b8a"
+    }
+  },
+  "frozen_snapshot_before": {
+    "wasm-artifacts/SKILL.md": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+    "wasm-artifacts/agents/openai.yaml": "260b43417137567eb76aed616e7203cb538ef312e4b22fa53822da16496ee333",
+    "wasm-build/SKILL.md": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+    "wasm-build/agents/openai.yaml": "571de2c1f63f02d91bebec9ab137de8ea6b66a39af0c3baeafb67000c96c7d92",
+    "wasm-debugging/SKILL.md": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+    "wasm-debugging/agents/openai.yaml": "1b4ed846faceabf5ce65df42cedb6d13adba4a5d03fa596be2cabc4366edc3fd",
+    "wasm-deploy/SKILL.md": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+    "wasm-deploy/agents/openai.yaml": "0ff760ca920928398ad1a39a1a03099ff7c74efa5ee34f88acd398c242a6c8f4",
+    "wasm-design/SKILL.md": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+    "wasm-design/agents/openai.yaml": "acbff1cc9c43c7a32a823b8496650f129efad50b1bbffe6a3cd5756ba0161a3f",
+    "wasm-integration/SKILL.md": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+    "wasm-integration/agents/openai.yaml": "1a3b929c8e7a926706ba1eb400fed14f940e7d822f683987e878f2383224290d",
+    "wasm-reference/SKILL.md": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+    "wasm-reference/agents/openai.yaml": "cab8f4396cfb2cb18e396055193516cc3bf838765a049f2bc343e9a4876dd4e6",
+    "wasm-security/SKILL.md": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+    "wasm-security/agents/openai.yaml": "f1c98f06bfe9fc89057bb04ce55a88683b998d1586d23a467c6b110a0759085d",
+    "wasm-testing/SKILL.md": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+    "wasm-testing/agents/openai.yaml": "573e62292c6084e580b905b90d789709684202d8e9177aa6bfff30cde2e341cb",
+    "wasm-toolchain/SKILL.md": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+    "wasm-toolchain/agents/openai.yaml": "47a773bc7fd7a6324a09061344a6d8c3e5ee369f6ea96ed5d79c56395017144d",
+    "wasm-tuning/SKILL.md": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+    "wasm-tuning/agents/openai.yaml": "6d3c55d56a7a8b4ec7b857b38c0a69b29bd1415e38def841f7b36e001b5263b4"
+  },
+  "frozen_snapshot_after": {
+    "wasm-artifacts/SKILL.md": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+    "wasm-artifacts/agents/openai.yaml": "260b43417137567eb76aed616e7203cb538ef312e4b22fa53822da16496ee333",
+    "wasm-build/SKILL.md": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+    "wasm-build/agents/openai.yaml": "571de2c1f63f02d91bebec9ab137de8ea6b66a39af0c3baeafb67000c96c7d92",
+    "wasm-debugging/SKILL.md": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+    "wasm-debugging/agents/openai.yaml": "1b4ed846faceabf5ce65df42cedb6d13adba4a5d03fa596be2cabc4366edc3fd",
+    "wasm-deploy/SKILL.md": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+    "wasm-deploy/agents/openai.yaml": "0ff760ca920928398ad1a39a1a03099ff7c74efa5ee34f88acd398c242a6c8f4",
+    "wasm-design/SKILL.md": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+    "wasm-design/agents/openai.yaml": "acbff1cc9c43c7a32a823b8496650f129efad50b1bbffe6a3cd5756ba0161a3f",
+    "wasm-integration/SKILL.md": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+    "wasm-integration/agents/openai.yaml": "1a3b929c8e7a926706ba1eb400fed14f940e7d822f683987e878f2383224290d",
+    "wasm-reference/SKILL.md": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+    "wasm-reference/agents/openai.yaml": "cab8f4396cfb2cb18e396055193516cc3bf838765a049f2bc343e9a4876dd4e6",
+    "wasm-security/SKILL.md": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+    "wasm-security/agents/openai.yaml": "f1c98f06bfe9fc89057bb04ce55a88683b998d1586d23a467c6b110a0759085d",
+    "wasm-testing/SKILL.md": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+    "wasm-testing/agents/openai.yaml": "573e62292c6084e580b905b90d789709684202d8e9177aa6bfff30cde2e341cb",
+    "wasm-toolchain/SKILL.md": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+    "wasm-toolchain/agents/openai.yaml": "47a773bc7fd7a6324a09061344a6d8c3e5ee369f6ea96ed5d79c56395017144d",
+    "wasm-tuning/SKILL.md": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+    "wasm-tuning/agents/openai.yaml": "6d3c55d56a7a8b4ec7b857b38c0a69b29bd1415e38def841f7b36e001b5263b4"
+  }
+}
