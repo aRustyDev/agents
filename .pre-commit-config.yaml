@@ -149,7 +149,6 @@ repos:
             content/skills/analysis\.md$|
             content/rules/arustydev/schemas\.md$|
             content/settings/mcp/.*|
-            settings/claude/.*|
             content/skills/pkgmgr-homebrew-formula-dev/.*|
             content/skills/external\.yaml$|
             assets/templates/.*|
