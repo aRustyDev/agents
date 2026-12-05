@@ -1,0 +1,13 @@
+{
+  "wasm-artifacts": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+  "wasm-build": "2e3c61a45225e919d7108765f328bb6999ffe9a6d8cf5efee5beb3576fef3459",
+  "wasm-debugging": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+  "wasm-deploy": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+  "wasm-design": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+  "wasm-integration": "85fa1d7efd6f588da6026b5b33cd04f6cd18e9e33d5f3e85cd1f2ab5582dce24",
+  "wasm-reference": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+  "wasm-security": "b77003036c14ec03bf64864dcb810d6f7788fd7c77111af4662bf5484e4b3b3a",
+  "wasm-toolchain": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+  "wasm-tuning": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+  "wasm-engineering": "8e7aaf9766d977d9b7cc0bc1f17369c748da2d52846e328882b878418bdcc320"
+}

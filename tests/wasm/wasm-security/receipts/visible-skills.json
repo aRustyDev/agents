@@ -1,0 +1,146 @@
+[
+  {
+    "cwd": "/private/tmp/wasm-security-routing.DoAINikA/projects/positive",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-security-routing.DoAINikA/projects/nearby",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  }
+]

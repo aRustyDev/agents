@@ -1,0 +1,9 @@
+Historical hosted replay (offline)
+7ca6cf4aef8a504e2af3c45057a220069e83f0112b608767de58f0e91f75d933  reports/worker-p0/hosted-mixed-rollout.json
+2b8b31d3ff986cf09e24f61f52fcd13cfbcfbad658fbff3f12b3ebefa53e70cc  reports/worker-p0/hosted-staging-rollback.json
+command: python3 tools/mixed_rollout.py verify reports/worker-p0/hosted-mixed-rollout.json
+Mixed rollout verified: both writers, four reads, restored D1 rows and a one-flag oracle comparison.
+exit: 0
+scenario mixed-rust-d1-rollout
+mixed_rows [{'key': 'mix-a942426a92f74378-a', 'value': 'written-mix-a942426a92f74378-a', 'writer': None}, {'key': 'mix-a942426a92f74378-b', 'value': 'written-mix-a942426a92f74378-b', 'writer': 'B'}]
+restored_rows [{'key': 'mix-a942426a92f74378-a', 'value': 'written-mix-a942426a92f74378-a', 'writer': None}, {'key': 'mix-a942426a92f74378-b', 'value': 'written-mix-a942426a92f74378-b', 'writer': 'B'}]

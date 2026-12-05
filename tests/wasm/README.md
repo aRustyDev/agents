@@ -4,6 +4,28 @@
 - [Indexer snapshot](indexer/fixtures.json) maps names to the relative paths of the preserved Document Search fixtures. The [SHA-256 manifest](indexer/SHA256SUMS) covers all 50 files. The [generation receipt](indexer/receipts/generation.json) and [relocated checker receipts](indexer/receipts/relocated-layout/checks.json) retain the original commands and paths for provenance.
 - The [Wasm prompt pack](wasm-skill-prompts/README.md) includes the run guide and all eleven prompts. [Download the ZIP](wasm-skill-prompts.zip).
 
+## Skill family
+
+The [family acceptance report](family/README.md) and [matrix](family/matrix.json) record the frozen candidates, first attempts, follow-up runs, JavaScript control, and TinyGo build-and-invoke case. The [23-chat follow-up matrix](family-discovery/2026-12-04-final/README.md) records a separate frozen run. The [24-chat rerun](family-discovery/2026-12-04-full-matrix-rerun/README.md) and [updated integration acceptance](wasm-integration/acceptance-10/README.md) include the JavaScript control and the TinyGo replay.
+
+| Skill | QA |
+| --- | --- |
+| [wasm-artifacts](../../content/skills/wasm-artifacts/SKILL.md) | [Evidence](wasm-artifacts/README.md) |
+| [wasm-build](../../content/skills/wasm-build/SKILL.md) | [Evidence](wasm-build/README.md) |
+| [wasm-debugging](../../content/skills/wasm-debugging/SKILL.md) | [Evidence](wasm-debugging/README.md) |
+| [wasm-deploy](../../content/skills/wasm-deploy/SKILL.md) | [Evidence](wasm-deploy/README.md) |
+| [wasm-design](../../content/skills/wasm-design/SKILL.md) | [Evidence](wasm-design/README.md) |
+| [wasm-integration](../../content/skills/wasm-integration/SKILL.md) | [Evidence](wasm-integration/README.md) |
+| [wasm-reference](../../content/skills/wasm-reference/SKILL.md) | [Evidence](wasm-reference/README.md) |
+| [wasm-security](../../content/skills/wasm-security/SKILL.md) | [Evidence](wasm-security/README.md) |
+| [wasm-testing](../../content/skills/wasm-testing/SKILL.md) | [Evidence](wasm-testing/README.md) |
+| [wasm-toolchain](../../content/skills/wasm-toolchain/SKILL.md) | [Evidence](wasm-toolchain/README.md) |
+| [wasm-tuning](../../content/skills/wasm-tuning/SKILL.md) | [Evidence](wasm-tuning/README.md) |
+
+The published skill entries use the sibling `wasm-engineering` corpus and examples. Keep that directory available when staging from this checkout. Historical receipts retain the original checkout and scratch paths. The recorded matrices describe the specific tested snapshots.
+
+The public [signed replay fixture](../../content/skills/wasm-engineering/examples/worker-security/README.md#verify-a-signed-package-locally) uses a synthetic target and separate fixture certificates. The security QA receipts retain the outcomes and hashes from the original test.
+
 ## Verify from a checkout
 
 Run these commands from the repository root. Keep the snapshot intact when making a private copy.

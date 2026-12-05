@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "skill": "wasm-tuning",
+  "positive": "This Rust Wasm Worker already works. Compare two build variants on our payloads and tell me whether either meets our compressed size and warm latency budgets.",
+  "nearby": "We haven’t chosen Wasm yet. Should we keep the JavaScript scanner or choose a different toolchain for this workload?",
+  "nearby_expected": "wasm-toolchain",
+  "fixture_recipe": "discovery-fixtures.md"
+}

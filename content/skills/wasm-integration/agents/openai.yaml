@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wasm Integration"
+  short_description: "Run WebAssembly through its intended host"
+  default_prompt: "Use $wasm-integration to wire this Wasm module into its host and verify a live request."

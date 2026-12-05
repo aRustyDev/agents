@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-04T23:54:21.317576+00:00",
+  "cwd": "/private/tmp/wasm-debugging.AHENVMxG/diagnosis",
+  "host": {
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "runtime": {
+      "node": {
+        "command": [
+          "node",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "v26.14.0\n",
+        "stderr": ""
+      },
+      "wasm-tools": {
+        "command": [
+          "wasm-tools",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)\n",
+        "stderr": ""
+      },
+      "workerd": {
+        "command": [
+          "workerd",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "workerd 2026-11-29\n",
+        "stderr": ""
+      }
+    },
+    "python": "3.15.2"
+  },
+  "worker": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [],
+    "runner": "local workerd test, no HTTP listener or deployment",
+    "package_version": "1.20261129.1"
+  },
+  "source": {
+    "guide": "guides/diagnose.md",
+    "uuid": "0e6afa9f-f3b0-4d43-8718-8ca14361b27b",
+    "source_ids": [
+      "s1",
+      "s2",
+      "s5"
+    ],
+    "wat": "examples/diagnose/core.wat",
+    "wat_sha256": "6ba902681e4383a175cdb917fb57b7d78e22ac847fb2e911da130095ca964254"
+  },
+  "artifact": {
+    "file": "unit.wasm",
+    "format": "core WebAssembly v1",
+    "target": "wasm32 core, no WASI",
+    "producer": "handwritten WAT assembled by wasm-tools",
+    "sha256": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+    "size": 90
+  },
+  "decode": {
+    "phase": "decoding",
+    "bytes_hex": "0061736d010000000101",
+    "sha256": "db221f96d5e2088650a8d51bedee50b27b79544c68c8acfb54bbcb4746adf2ee",
+    "validator": {
+      "command": [
+        "wasm-tools",
+        "validate",
+        "truncated.wasm"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "[2026-12-04T23:54:21Z WARN ] failed to parse DWARF information: unexpected end-of-file (at offset 0xa)\nerror: unexpected end-of-file (at offset 0xa)\n"
+    },
+    "node": {
+      "command": [
+        "node",
+        "harness.mjs",
+        "truncated.wasm"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "file:///private/tmp/wasm-debugging.AHENVMxG/diagnosis/harness.mjs:4\nconst module = new WebAssembly.Module(bytes);\n               ^\n\nCompileError: WebAssembly.Module(): section (code 1, \"Type\") extends past end of the module (length 1, remaining bytes 0) @+8\n    at file:///private/tmp/wasm-debugging.AHENVMxG/diagnosis/harness.mjs:4:16\n    at #evaluateSync (node:internal/modules/esm/module_job:702:24)\n    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)\n    at node:internal/modules/esm/loader:383:11\n    at TracingChannel.traceSync (node:diagnostics_channel:557:14)\n    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)\n    at node:internal/main/run_main_module:33:47\n\nNode.js v26.14.0\n"
+    }
+  },
+  "link": {
+    "phase": "linking",
+    "exception": "LinkError: WebAssembly.Instance(): Import #0 \"fixture\" \"increment\": function import requires a callable",
+    "original": {
+      "command": [
+        "workerd",
+        "test",
+        "worker.capnp"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "workerd/server/server/run.rs:757: debug: [ TEST ] probe\nworkerd/io/worker.c++:3099: info: uncaught exception; source = Uncaught; stack = LinkError: WebAssembly.Instance(): Import #0 \"fixture\" \"increment\": function import requires a callable\n    at new Instance (<anonymous>)\n    at new Instance (wasm-instantiate-shim.js:88:30)\n    at Object.test (file:///bundle/worker.mjs:5:22)\nworkerd/io/io-context.c++:658: info: uncaught exception; exception = workerd/jsg/_virtual_includes/iterator/workerd/jsg/value.h:1456: failed: jsg.LinkError: WebAssembly.Instance(): Import #0 \"fixture\" \"increment\": function import requires a callable\nstack: 1067351ab 105c38bf7 105c2f227 105c283e7 105c1c9f7 105b86577 105b86faf 1083b2987\nworkerd/server/server/run.rs:764: debug: [ FAIL ] probe (4.852ms)\nTests failed!\n"
+    },
+    "loader_before_sha256": "934b4b61635a5cb2672e39c4fdfc0952882a2ef935f56ff5f07ff22b9f47a105",
+    "loader_after_sha256": "2fa54b03b700d0526660e2151b55bebfd68edf58f37b61875ba5a3cc6727b36b",
+    "repair": {
+      "command": [
+        "patch",
+        "-p0",
+        "-i",
+        "/private/tmp/wasm-debugging.AHENVMxG/diagnosis/worker-import.patch"
+      ],
+      "exit": 0,
+      "stdout": "patching file worker.mjs\n",
+      "stderr": ""
+    },
+    "repair_patch_sha256": "a8cbc728b96d9740efebe9c778925dd7a5fedf08ae8bc7e1e85ea86f8f7938b9",
+    "repaired": {
+      "command": [
+        "workerd",
+        "test",
+        "worker.capnp"
+      ],
+      "exit": 0,
+      "stdout": "42\n",
+      "stderr": "workerd/server/server/run.rs:757: debug: [ TEST ] probe\nworkerd/server/server/run.rs:764: debug: [ PASS ] probe (12.6585ms)\n"
+    },
+    "control": {
+      "command": [
+        "node",
+        "harness.mjs"
+      ],
+      "exit": 0,
+      "stdout": "42\n",
+      "stderr": ""
+    },
+    "falsifier": "If the same LinkError persists with a callable at fixture.increment on the imports object actually passed to this instance, the field name mismatch does not account for the failure."
+  },
+  "build": {
+    "command": [
+      "wasm-tools",
+      "parse",
+      "core.wat",
+      "-o",
+      "unit.wasm"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "validation": {
+    "command": [
+      "wasm-tools",
+      "validate",
+      "unit.wasm"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "actual_imports": {
+    "command": [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import fs from 'node:fs'; const m = new WebAssembly.Module(fs.readFileSync('unit.wasm')); console.log(JSON.stringify(WebAssembly.Module.imports(m)));"
+    ],
+    "exit": 0,
+    "stdout": "[{\"module\":\"fixture\",\"name\":\"increment\",\"kind\":\"function\"}]\n",
+    "stderr": ""
+  },
+  "actual_wat": {
+    "command": [
+      "wasm-tools",
+      "print",
+      "unit.wasm"
+    ],
+    "exit": 0,
+    "stdout": "(module\n  (type (;0;) (func (param i32) (result i32)))\n  (type (;1;) (func (result i32)))\n  (import \"fixture\" \"increment\" (func $increment (;0;) (type 0) (param i32) (result i32)))\n  (export \"answer\" (func 1))\n  (func (;1;) (type 1) (result i32)\n    i32.const 41\n    call $increment\n  )\n)\n",
+    "stderr": ""
+  }
+}

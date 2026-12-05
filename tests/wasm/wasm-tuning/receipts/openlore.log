@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/private/tmp/wasm-tuning.8w3BXMZA/lore-okf/lore_okf/__main__.py", line 11, in <module>
+    import duckdb
+ModuleNotFoundError: No module named 'duckdb'

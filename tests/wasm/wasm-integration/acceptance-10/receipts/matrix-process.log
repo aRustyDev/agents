@@ -1,0 +1,38 @@
+START wasm-build-positive
+START wasm-build-nearby
+START wasm-reference-positive
+START wasm-reference-nearby
+START wasm-debugging-positive
+START wasm-debugging-nearby
+EXIT wasm-debugging-nearby 0
+START wasm-artifacts-positive
+EXIT wasm-reference-positive 0
+START wasm-artifacts-nearby
+EXIT wasm-debugging-positive 0
+START wasm-design-positive
+EXIT wasm-artifacts-positive 0
+START wasm-design-nearby
+EXIT wasm-artifacts-nearby 0
+START wasm-toolchain-positive
+EXIT wasm-reference-nearby 0
+START wasm-toolchain-nearby
+EXIT wasm-build-nearby 0
+START wasm-tuning-positive
+EXIT wasm-design-nearby 0
+START wasm-tuning-nearby
+EXIT wasm-toolchain-nearby 0
+START wasm-deploy-positive
+EXIT wasm-tuning-positive 0
+START wasm-deploy-nearby
+EXIT wasm-build-positive 0
+START wasm-security-positive
+EXIT wasm-design-positive 0
+START wasm-security-nearby
+EXIT wasm-deploy-positive 0
+START js-control
+EXIT wasm-tuning-nearby 0
+EXIT wasm-security-nearby 0
+EXIT wasm-toolchain-positive 0
+EXIT wasm-deploy-nearby 0
+EXIT js-control 0
+EXIT wasm-security-positive 0

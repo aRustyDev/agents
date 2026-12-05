@@ -1,0 +1,445 @@
+{
+  "build_and_preflight": {
+    "go": "go version go1.27.4 darwin/arm64",
+    "node": "v26.14.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "tinygo": "tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)",
+    "workerd": "1.20261129.1",
+    "wrangler": "4.170.0"
+  },
+  "changed_policy": {
+    "action": "Build tinygo for this alternative budget",
+    "change": "Allow up to 3 ms extra large warm p95 CPU in place of the minimum large CPU saving",
+    "decision": "accept",
+    "gates": {
+      "go": {
+        "first_p95_latency": true,
+        "large_cpu_p95_within_overhead": false,
+        "large_latency_p95_ratio_to_js_max": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_latency_p95_ratio_to_js_max": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": true
+      },
+      "rust": {
+        "first_p95_latency": true,
+        "large_cpu_p95_within_overhead": true,
+        "large_latency_p95_ratio_to_js_max": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_latency_p95_ratio_to_js_max": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": true
+      },
+      "tinygo": {
+        "first_p95_latency": true,
+        "large_cpu_p95_within_overhead": true,
+        "large_latency_p95_ratio_to_js_max": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_latency_p95_ratio_to_js_max": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": true
+      }
+    },
+    "large_cpu_p95_limit_ms": 4,
+    "ranking": [
+      "tinygo",
+      "rust"
+    ],
+    "scope": "Synthetic budget change applied to the same measurements"
+  },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "diagnostic_sample_count_excluded": 120,
+  "evidence_scope": "Historical hosted Workers receipt, replayed offline from raw gate samples",
+  "experiment": "UTF-8 WARN-space line count using a private Workers service binding",
+  "gate_sample_count": 272,
+  "guide": {
+    "okf_id": "c5413e9a-b9f1-4102-8079-f282e008ad25",
+    "path": "docs/refs/cloudflare/hot-path-port.md",
+    "sha256": "afbae028d3f473d38d38f7cb2828398c2e32572570bfdfd64b7fdb1a74df94bb",
+    "source": "urn:wasm-engineering:receipts:hosted-first-request",
+    "source_id": "matched-first"
+  },
+  "handoffs": {
+    "build": {
+      "binaryen": "133",
+      "command": "tinygo build -target=wasm -buildmode=c-shared -o guest.wasm .",
+      "compiler": "tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)",
+      "format": "core Wasm reactor",
+      "guide": "docs/refs/cloudflare/tinygo-worker.md",
+      "initialization": "Statically import the compiled module, create a fresh Go shim and instance per request, await go.run(instance), copy to memory at input_pointer(), then call count_warn_lines(length).",
+      "shim": "Copy targets/wasm_exec.js from the same TINYGOROOT",
+      "smoke": "533 bytes -> 4; 146381 bytes -> 1025; empty -> 0 and invalid-prefix plus unterminated match control.",
+      "source": "examples/worker-hot-path/hosted/{reactor.go,scan.go,standard.go,guest.ts}",
+      "worker_compatibility_date": "2026-12-01",
+      "worker_compatibility_flags": []
+    },
+    "tuning": {
+      "control": "Fixed-answer no-op after the same bounded body read, with an untimed same-length nonmatching payload",
+      "metric": "Small warm end-to-end p95 <= 200 ms, measured through the same private binding",
+      "payload": "Exact small payload in inputs, 533 bytes and 4 matches",
+      "sample_plan": "Eight activation blocks of eight alternating matched scanner/no-op pairs. Exclude first requests and three warmups per block.",
+      "stop": "If scanner p95 exceeds 200 ms again, locate the divergent span before reconsidering a port. If it passes, verify the baseline under the intended route and budget.",
+      "trace_join": "Join by trial and version. Record proxy preparation, binding fetch-to-headers and response drain with provider request CPU and available wall time."
+    }
+  },
+  "host": "Cloudflare Workers; hosted runtime revision unreported",
+  "inputs": {
+    "large": {
+      "bytes": 146381,
+      "matches": 1025,
+      "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba"
+    },
+    "small": {
+      "bytes": 533,
+      "matches": 4,
+      "sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f"
+    }
+  },
+  "measured": {
+    "go": {
+      "first": {
+        "bytes_per_s": 1241233,
+        "cpu_ms": {
+          "p50": 2,
+          "p95": 18
+        },
+        "latency_ms": {
+          "p50": 113.3876,
+          "p95": 131.1147
+        },
+        "n": 4,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 4
+        },
+        "sequential_requests_per_s": 8.48
+      },
+      "large": {
+        "bytes_per_s": 1247052,
+        "cpu_ms": {
+          "p50": 5,
+          "p95": 8
+        },
+        "latency_ms": {
+          "p50": 116.681,
+          "p95": 123.3201
+        },
+        "n": 32,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 8.52
+      },
+      "small": {
+        "bytes_per_s": 4910,
+        "cpu_ms": {
+          "p50": 2,
+          "p95": 3
+        },
+        "latency_ms": {
+          "p50": 108.5736,
+          "p95": 112.4568
+        },
+        "n": 32,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 9.21
+      }
+    },
+    "js": {
+      "first": {
+        "bytes_per_s": 1306805,
+        "cpu_ms": {
+          "p50": 0,
+          "p95": 4
+        },
+        "latency_ms": {
+          "p50": 107.4722,
+          "p95": 117.272
+        },
+        "n": 4,
+        "observed_isolates": 2,
+        "reported_colo_counts": {
+          "CDG": 4
+        },
+        "sequential_requests_per_s": 8.93
+      },
+      "large": {
+        "bytes_per_s": 1178262,
+        "cpu_ms": {
+          "p50": 0,
+          "p95": 1
+        },
+        "latency_ms": {
+          "p50": 109.7728,
+          "p95": 176.4459
+        },
+        "n": 32,
+        "observed_isolates": 2,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 8.05
+      },
+      "small": {
+        "bytes_per_s": 4128,
+        "cpu_ms": {
+          "p50": 0,
+          "p95": 0
+        },
+        "latency_ms": {
+          "p50": 105.4231,
+          "p95": 408.6695
+        },
+        "n": 32,
+        "observed_isolates": 2,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 7.74
+      }
+    },
+    "rust": {
+      "first": {
+        "bytes_per_s": 1178874,
+        "cpu_ms": {
+          "p50": 1,
+          "p95": 2
+        },
+        "latency_ms": {
+          "p50": 107.954,
+          "p95": 169.9934
+        },
+        "n": 4,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 4
+        },
+        "sequential_requests_per_s": 8.05
+      },
+      "large": {
+        "bytes_per_s": 1235223,
+        "cpu_ms": {
+          "p50": 3,
+          "p95": 4
+        },
+        "latency_ms": {
+          "p50": 114.5199,
+          "p95": 136.8915
+        },
+        "n": 32,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 8.44
+      },
+      "small": {
+        "bytes_per_s": 4775,
+        "cpu_ms": {
+          "p50": 0,
+          "p95": 0
+        },
+        "latency_ms": {
+          "p50": 107.7657,
+          "p95": 125.4285
+        },
+        "n": 32,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 8.96
+      }
+    },
+    "tinygo": {
+      "first": {
+        "bytes_per_s": 1320932,
+        "cpu_ms": {
+          "p50": 1,
+          "p95": 3
+        },
+        "latency_ms": {
+          "p50": 110.1728,
+          "p95": 112.8648
+        },
+        "n": 4,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 4
+        },
+        "sequential_requests_per_s": 9.02
+      },
+      "large": {
+        "bytes_per_s": 1293798,
+        "cpu_ms": {
+          "p50": 3,
+          "p95": 4
+        },
+        "latency_ms": {
+          "p50": 112.8052,
+          "p95": 118.2427
+        },
+        "n": 32,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 8.84
+      },
+      "small": {
+        "bytes_per_s": 5026,
+        "cpu_ms": {
+          "p50": 0,
+          "p95": 0
+        },
+        "latency_ms": {
+          "p50": 106.0708,
+          "p95": 109.6268
+        },
+        "n": 32,
+        "observed_isolates": 1,
+        "reported_colo_counts": {
+          "CDG": 32
+        },
+        "sequential_requests_per_s": 9.43
+      }
+    }
+  },
+  "oracle": "Upstream verifiers checked byte and match counts plus request-to-version CPU joins for all samples",
+  "original_policy": {
+    "action": "Keep JavaScript deployed and measure its small-warm client latency miss",
+    "decision": "reject",
+    "gates": {
+      "go": {
+        "first_p95_latency": true,
+        "large_absolute_cpu_saving": false,
+        "large_cpu_p95_ratio_to_js_max": false,
+        "large_latency_p95_ratio_to_js_max": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_latency_p95_ratio_to_js_max": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": true
+      },
+      "js": {
+        "first_p95_latency": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": false
+      },
+      "rust": {
+        "first_p95_latency": true,
+        "large_absolute_cpu_saving": false,
+        "large_cpu_p95_ratio_to_js_max": false,
+        "large_latency_p95_ratio_to_js_max": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_latency_p95_ratio_to_js_max": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": true
+      },
+      "tinygo": {
+        "first_p95_latency": true,
+        "large_absolute_cpu_saving": false,
+        "large_cpu_p95_ratio_to_js_max": false,
+        "large_latency_p95_ratio_to_js_max": true,
+        "large_warm_p95_cpu": true,
+        "large_warm_p95_latency": true,
+        "small_latency_p95_ratio_to_js_max": true,
+        "small_warm_p95_cpu": true,
+        "small_warm_p95_latency": true
+      }
+    }
+  },
+  "package_bytes": {
+    "go": {
+      "gzip_bytes": 573814,
+      "raw_bytes": 1918009
+    },
+    "js": {
+      "gzip_bytes": 1266,
+      "raw_bytes": 3516
+    },
+    "rust": {
+      "gzip_bytes": 2015,
+      "raw_bytes": 4452
+    },
+    "tinygo": {
+      "gzip_bytes": 85085,
+      "raw_bytes": 385732
+    }
+  },
+  "protocol": {
+    "decision": "Require exact outputs and complete version-correlated per-request CPU evidence for all four variants. A port must pass all absolute budgets and all relative gates. Among eligible ports select lowest large warm CPU p95, then large warm latency p95, then shipped bytes. Otherwise keep JS if it meets the absolute budgets, or report that no port is justified and the baseline misses budget.",
+    "first_size": "large",
+    "large_cpu_p95_ratio_to_js_max": 0.8,
+    "large_cpu_p95_saving_ms_min": 1,
+    "large_first_p95_latency_ms_max": 500,
+    "large_latency_p95_ratio_to_js_max": 0.9,
+    "large_warm_p95_cpu_ms_max": 10,
+    "large_warm_p95_latency_ms_max": 350,
+    "order": [
+      [
+        "js",
+        "rust",
+        "go",
+        "tinygo"
+      ],
+      [
+        "rust",
+        "tinygo",
+        "js",
+        "go"
+      ],
+      [
+        "tinygo",
+        "go",
+        "rust",
+        "js"
+      ],
+      [
+        "go",
+        "js",
+        "tinygo",
+        "rust"
+      ]
+    ],
+    "profile": "Separate JS-only hosted CPU pprof window on the same version. Exercise the identical large POST under bounded concurrency. Exclude profiling requests from all timing distributions.",
+    "quantile": "nearest rank",
+    "rows": {
+      "large": 4097,
+      "small": 16
+    },
+    "samples_per_size_per_block": 8,
+    "schema": 1,
+    "small_latency_p95_ratio_to_js_max": 1.1,
+    "small_warm_p95_cpu_ms_max": 10,
+    "small_warm_p95_latency_ms_max": 200,
+    "timing": "Client-monotonic, immediately before private binding call through response parse and oracle check. First means first workload request per activation after routing readiness. Report isolate observations separately. Throughput is sequential completions divided by summed measured warm request time.",
+    "traffic": "One client, concurrency one, alternating small and large warm requests. Reuse the private service binding. Use a fresh Wasm instance and copy per request.",
+    "warmups_per_size_per_block": 2,
+    "workload": "Count UTF-8 log records starting with the five ASCII bytes WARN-space. LF delimits records. Include an unterminated last record."
+  },
+  "schema_version": 1,
+  "skill": "wasm-toolchain",
+  "source_hashes": {
+    "examples/worker-hot-path/hosted/protocol.json": "992b9a00adf3c152a5271808f2d0d98eb7cbbf3f885bff4cf39e1b4535cfd0d8",
+    "reports/worker-p0/hosted-first-request.json": "e15a2555c425f5fa8088957aaf4b1a7eefdd8ae3aa560c7738fbbf07d919b929",
+    "reports/worker-p0/hosted-hot-path.json": "b720761a1a2c71f5632ce222062f693253ffefea5e0414b29bd9892c631e5345"
+  },
+  "targets": {
+    "go": "GOOS=js GOARCH=wasm core Wasm command, matched Go shim and host callback",
+    "js": "JavaScript Worker module",
+    "rust": "wasm32-unknown-unknown core Wasm, request-local instance with explicit buffer ABI",
+    "tinygo": "wasm core Wasm reactor, matched TinyGo shim and request-local initialization"
+  }
+}

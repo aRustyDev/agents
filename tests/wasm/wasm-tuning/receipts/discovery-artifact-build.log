@@ -1,0 +1,4 @@
+f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88  /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/fixtures/discovery-rust/raw.wasm
+4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224  /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/fixtures/discovery-rust/optimized.wasm
+4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224  /private/tmp/wasm-tuning.8w3BXMZA/discovery-o3-with-features.wasm
+Binaryen 133 with -O3 --all-features -g regenerated the staged optimized bytes. cmp exit=0

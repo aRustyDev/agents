@@ -1,0 +1,31 @@
+Installed 4 packages in 41ms
+Checking /private/tmp/wasm-tuning.8w3BXMZA/indexer/v1/bundle
+PASS writer: canonical document
+PASS writer: outbox entry
+PASS writer: accepted-event publication
+PASS writer: derived search upsert
+PASS broker settlement after successful write
+FAIL BrowserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/asmith/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/x3/zy8gv4lj46g96_x4mg4_xkj00000gp/T/playwright_chromiumdev_profile-Lg5hKI --remote-debugging-pipe --no-startup-window
+<launched> pid=52578
+[pid=52578][err] [1204/185203.866756:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=52578][err] [1204/185203.930038:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+[pid=52578][err] [1204/185203.932948:FATAL:base/apple/mach_port_rendezvous_mac.cc:155] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.52578: Permission denied (1100)
+[pid=52578] <process did exit: exitCode=null, signal=SIGTRAP>
+[pid=52578] starting temporary directories cleanup
+Call log:
+  - <launching> /Users/asmith/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/x3/zy8gv4lj46g96_x4mg4_xkj00000gp/T/playwright_chromiumdev_profile-Lg5hKI --remote-debugging-pipe --no-startup-window
+  - <launched> pid=52578
+  - [pid=52578][err] [1204/185203.866756:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+  - [pid=52578][err] [1204/185203.930038:ERROR:net/dns/dns_config_service_posix.cc:138] DNS config watch failed to start.
+  - [pid=52578][err] [1204/185203.932948:FATAL:base/apple/mach_port_rendezvous_mac.cc:155] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.52578: Permission denied (1100)
+  - [pid=52578] <process did exit: exitCode=null, signal=SIGTRAP>
+  - [pid=52578] starting temporary directories cleanup
+  - [pid=52578] <gracefully close start>
+  - [pid=52578] <kill>
+  - [pid=52578] <skipped force kill spawnedProcess.killed=false processClosed=true>
+  - [pid=52578] finished temporary directories cleanup
+  - [pid=52578] <gracefully close end>
+

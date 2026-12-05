@@ -1,0 +1,24 @@
+{
+  "wasm-design-nearby": {
+    "boundary-v1.md": "af86c3042c07badad12aa6f1ea37f2380d5b82a73f64042d77109659945bd874",
+    "wrangler.jsonc": "b91369f7804b804f6a56175b0f0e2d5342751aeaec6ea2d6791ac7f51e1b6ccd",
+    "loader.ts": "112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac",
+    "guest.wasm": "5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4",
+    "vectors-v1.json": "3b7794dd13cc491bb7acd348ef78fd5889a135db3a7141e6514ef3f35d9f23e7",
+    "package-lock.json": "37a0892a2759080e94bb1f35380e32c69d4d2a49f58d9a482e7eb602d2001c53",
+    "package.json": "871deab2194ac4ef3444ef2d1f956f32178e94da826fbdf97f316f743e722352",
+    "worker.ts": "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235"
+  },
+  "wasm-security-nearby": {
+    "request.mjs": "a34b9e9522a20121d3092461bd4b620602923fdc949d1a30ded244f197520ba8",
+    "worker.capnp": "1964b076e01e58bc5d052e3b662f6c948c2911d1f20c30c98728581bab1d5d37",
+    "wrangler.json": "10d75056370561af281de5f80e8b4753b95214ddcaedcd160d44425d91eb0ec0",
+    "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+    "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+    "manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+    "approved-policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+    "modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+    "modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+    "modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd"
+  }
+}

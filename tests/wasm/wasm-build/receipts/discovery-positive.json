@@ -1,0 +1,204 @@
+{
+  "case": "positive",
+  "prompt": "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes.",
+  "thread_id": "01a24376-c4a8-7220-b340-978b335a3000",
+  "model": "gpt-6.2-sol",
+  "codex_cli": "0.173.0",
+  "argv": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-m",
+    "gpt-6.2-sol",
+    "-C",
+    "/private/tmp/wasm-build.7UV4O3vb/chat-positive",
+    "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes."
+  ],
+  "exit": 0,
+  "visible_wasm_skills": [
+    {
+      "name": "wasm-artifacts",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-build",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-design",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-integration",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-reference",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-toolchain",
+      "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+      "scope": "repo",
+      "enabled": true
+    },
+    {
+      "name": "wasm-engineering",
+      "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+      "scope": "user",
+      "enabled": true
+    }
+  ],
+  "staged_skill_read": "/private/tmp/wasm-build.7UV4O3vb/chat-positive/.agents/skills/wasm-build/SKILL.md",
+  "guide_read": "/private/tmp/wasm-build.7UV4O3vb/chat-positive/.agents/skills/wasm-build/docs/refs/cloudflare/tinygo-worker.md",
+  "raw_inputs": [
+    {
+      "path": "build.sh",
+      "bytes": 179,
+      "sha256": "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b"
+    },
+    {
+      "path": "main.go",
+      "bytes": 109,
+      "sha256": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162"
+    },
+    {
+      "path": "package.json",
+      "bytes": 202,
+      "sha256": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 69028,
+      "sha256": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4"
+    },
+    {
+      "path": "worker.ts",
+      "bytes": 641,
+      "sha256": "97606b7753ffbb9e3d4aefd06a6a1ac201ca465fea7ed1b178fe91e6ae99b537"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "bytes": 109,
+      "sha256": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "tinygo-worker-handoff.zip",
+      "bytes": 195229,
+      "sha256": "d811976fe30f059c7a95b1c256f6c588b59169b75a4ce3a2a1e28ea28f349093"
+    },
+    {
+      "path": "tinygo-worker-handoff/build/main.wasm",
+      "bytes": 358600,
+      "sha256": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0"
+    },
+    {
+      "path": "tinygo-worker-handoff/build/wasm_exec.js",
+      "bytes": 18014,
+      "sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45"
+    },
+    {
+      "path": "tinygo-worker-handoff/bundle/worker.js",
+      "bytes": 20720,
+      "sha256": "f531a6c6d0f253305d685afa85eb76159bfd6797cb2243733ae3a4979a2f52e6"
+    },
+    {
+      "path": "tinygo-worker-handoff/bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm",
+      "bytes": 358600,
+      "sha256": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0"
+    }
+  ],
+  "host": "macOS 27.3 arm64",
+  "workers": {
+    "workerd": "1.20261129.1",
+    "wrangler": "4.170.0",
+    "date": "2026-12-01",
+    "flags": []
+  },
+  "result": "PASS",
+  "scope": "Selected wasm-build, produced and re-verified a reproducible -trimpath handoff",
+  "command_events": [
+    {
+      "id": "item_2",
+      "argv_shell": "/bin/zsh -lc 'cat /private/tmp/wasm-build.7UV4O3vb/chat-positive/.agents/skills/wasm-build/SKILL.md'",
+      "exit": 0,
+      "output_excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n\nProduce the files the intended host consumes and a receipt scoped to the compiler, target, binary format, bundler, and host versions. For a request whose outcome is to wire an existing package into a caller and get a live response, use the integration workflow.\n\n## Choose the build path\n\n- Standard Go for a TypeScript Worker uses `GOOS=js GOARCH=wasm go build -trimpath` and `lib/wasm/wasm_exec.js` from that Go installation. Ship the TypeScript entry, shim, and core module. The [Go fixture](examples/go/README.md) calls `add` through the `fixture.invoke` host import while `go.run(instance)` is active. The Go shim owns startup through `run`. [Standard Go Worker guide](docs/refs/cloudflare/go-worker.md)\n- TinyGo for a TypeScript Worker uses `-target=wasm -buildmode=c-shared` with TinyGo 0.45.0 and `targets/wasm_exec.js` from that TinyGo installation. In the [TinyGo fixture](examples/tinygo/README.md), the shim's `go.run(instance)` dispatches to the core reactor's `_initialize`, then `add` is callable. Check the actual module for `_initialize` and the caller's exports. A command has a different startup contract. [TinyGo Worker guide](docs/refs/cloudflare/tinygo-worker.md)\n- A Rust library for TypeScript uses a locked release build of a `cdylib` for `wasm32-unknown-unknown\n[excerpt]\nnd clean output directories.\n2. Validate the emitted binary. Inspect its import modules, names and types, startup export, and required export signatures. Inspect the caller or generated entry for the initialization sequence. Pair it with the glue from this build or compiler release.\n3. For Workers, run project-local Wrangler with `deploy --dry-run --outdir <empty-dir>`. Follow imports from the emitted entry to the actual Wasm sidecar and compare its bytes with the compiled or binding-processed input to Wrangler. Record sizes and SHA-256 for shipped JS and Wasm, plus the standalone glue digest when Wrangler inlines it. Classify source maps, build declarations, and packaging metadata according to what the selected host consumes.\n4. For repeatability, rebuild with the same inputs in a second clean directory and compare raw hashes. Investigate differing sections or paths in generated metadata. Report normalized bundle equality, interface equality, and observed behavior only when checked, with any normalization stated explicitly. [Compatibility upgrade guide](docs/refs/cloudflare/compatibility-upgrades.md)\n5. Give the consumer relative paths to the package and glue, file sizes and digests, the import and typed export inventory, and initialization order. Verify the package from a separate directory. Require missing or changed inputs to fail preflight before the guest is initialized.\n"
+    },
+    {
+      "id": "item_12",
+      "argv_shell": "/bin/zsh -lc 'cat .agents/skills/wasm-build/docs/refs/cloudflare/tinygo-worker.md .agents/skills/wasm-build/examples/tinygo/README.md .agents/skills/wasm-build/docs/refs/cloudflare/compatibility-upgrades.md'",
+      "exit": 0,
+      "output_excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo\n- reactor\n- wasm\n- javascript-interop\nstatus: stable\nx-wasm-stage: distilled\nsources:\n- resource: https://tinygo.org/docs/guides/webassembly/wasm/\n  id: s1\n  x-wasm-source-id: src-5228e95d36a19661\n- resource: https://tinygo.org/docs/reference/usage/important-options/\n  id: s2\n  x-wasm-source-id: src-ba706ff79462fe8d\n- resource: https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0\n  id: s3\n  x-wasm-source-id: src-0a21c9c08ca7a2be\n- resource: https://developers.cloudflare.com/workers/wrangler/bundling/\n  id: s4\n  x-wasm-source-id: src-9c14decb7a2890e6\n- resource: https://github.com/WebAssembly/binaryen/releases/tag/version_133\n  id: s5\n  x-wasm-source-id: src-4f2e96b988d9c4e9\nx-wasm-id: 2d175770-cb1b-45b1-8b8a-6cdc5f72d133\nid: 2d175770-cb1b-45b1-8b8a-6cdc5f72d133\ngenerated:\n  by: codex/wasm-engineering\n  at: '2026-12-03T14:22:08+00:00'\nx-wasm-review-state: approved\nx-wasm-needs: []\nx-wasm-word-count: 199\nx-wasm-outbound-links:\n- https://tinygo.org/docs/guides/webassembly/wasm/\n- https://tinygo.org/docs/reference/usage/important-options/\n- https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0\n- https://developers.cloudflare.com/workers/wrangler/bundling/\n- https://github.com/WebAssembly/binaryen/releases/tag/version_133\nx-wasm-backlinks:\n- source: cloudflare/go-worker.md\n  id: 02fb0427-6e2e-472f-b76e-562aee9888fd\n  line: 12\n- source: cloudflare/\n[excerpt]\ng both modules, their byte hashes, the entry point, bindings, date, flags and usage settings. Upload the same Rust package with one changed setting, compare the readbacks, then probe each version under single-version traffic. Verify the version from each request's Worker trace. Finish by restoring the baseline and checking persistent state. The mixed rollout runbook in `examples/worker-release/README.md` includes the commands. [^mixed]\n\nOn dedicated staging at compatibility date `2026-12-01`, A and its candidate differed by the `legacy_module_registry` flag. The identity and D1 lookup each returned HTTP 200 under both configurations. Both rejected the same invalid write with HTTP 400. This verdict covers the tested Rust Worker and its D1 binding. The hosted engine revision was unreported. [^registry] [^mixed]\n\n\n[^matrix]: Local execution receipt at `reports/worker-p0/go-upgrades.json`.\n[^bundle]: [Wrangler bundling](https://developers.cloudflare.com/workers/wrangler/bundling/)\n[^registry]: [Workers module registry compatibility flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#new-module-registry)\n[^prior]: [Wrangler 4.169.0 release](https://github.com/cloudflare/workers-sdk/releases/tag/wrangler%404.169.0)\n\n[^mixed]: Hosted deployments, request traces, D1 readbacks and disposable schema control in `reports/worker-p0/hosted-mixed-rollout.json`.\n"
+    },
+    {
+      "id": "item_32",
+      "argv_shell": "/bin/zsh -lc \"cmp a/trimpath.wasm b/trimpath.wasm && for d in a b; do wasm-tools strip -d '\"'^'\"\\\\.debug_' \\\"\"'$d/trimpath.wasm\" -o \"$d/trimpath-without-dwarf.wasm\" && cmp \"$d/without-dwarf.wasm\" \"$d/trimpath-without-dwarf.wasm\"; done\nwasm-tools objdump a/trimpath.wasm | tail -11\nstrings a/trimpath.wasm | rg -F \"$PWD\"'",
+      "exit": 1,
+      "output_excerpt": "  custom \".debug_info\"                   |     0x64e9 -    0x16dd9 |     67824 bytes | 1 count\n  custom \".debug_abbrev\"                 |    0x16dea -    0x1781f |      2613 bytes | 1 count\n  custom \".debug_aranges\"                |    0x17830 -    0x17890 |        96 bytes | 1 count\n  custom \".debug_line\"                   |    0x178a0 -    0x1b8cd |     16429 bytes | 1 count\n  custom \".debug_ranges\"                 |    0x1b8de -    0x1c116 |      2104 bytes | 1 count\n  custom \".debug_loc\"                    |    0x1c124 -    0x1ffb8 |     16020 bytes | 1 count\n  custom \".debug_str\"                    |    0x1ffc7 -    0x3b6fe |    112439 bytes | 1 count\n  custom \".debug_pubnames\"               |    0x3b712 -    0x56e65 |    112467 bytes | 1 count\n  custom \".debug_pubtypes\"               |    0x56e78 -    0x57790 |      2328 bytes | 1 count\n  custom \"producers\"                     |    0x5779d -    0x57831 |       148 bytes | 1 count\n  custom \"target_features\"               |    0x57844 -    0x578c8 |       132 bytes | 1 count\n"
+    },
+    {
+      "id": "item_56",
+      "argv_shell": "/bin/zsh -lc 'set -eu\nfor artifact in build/main.wasm build/wasm_exec.js bundle/worker.js bundle/worker.js.map bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm; do cmp \"clean-one/$artifact\" \"a-second-clean-source-directory/$artifact\"; done\nfor project in clean-one a-second-clean-source-directory; do cmp \"$project/build/main.wasm\" \"$project/bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\"; done\ncd clean-one\nrg -n '\"'import module|globalThis.Go|await go.run' bundle/worker.js\nshasum -a 256 build/* bundle/*\nwc -c build/* bundle/*\nprintf '\\\\nWrangler metadata timestamps\\\\n'\ncat bundle/README.md\nprintf '\\\\n'\ncat ../a-second-clean-source-directory/bundle/README.md\nprintf '\\\\n'\"",
+      "exit": 0,
+      "output_excerpt": "151:  globalThis.Go = class {\n557:import module from \"./0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\";\n562:    await go.run(instance);\n98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0  build/main.wasm\n83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45  build/wasm_exec.js\n98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0  bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\n80b22476365834b3bd45cbb76260771c3d3b4c2a377a58a383b55dd2042adbae  bundle/README.md\nf531a6c6d0f253305d685afa85eb76159bfd6797cb2243733ae3a4979a2f52e6  bundle/worker.js\n6dac4d91af67dc077e69da10e72fec9e7381c7f378a68a916c38394dbb0df345  bundle/worker.js.map\n  358600 build/main.wasm\n   18014 build/wasm_exec.js\n  358600 bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\n     132 bundle/README.md\n   20720 bundle/worker.js\n   33841 bundle/worker.js.map\n  789907 total\n\nWrangler metadata timestamps\nThis folder contains the built output assets for the worker \"wasm-engineering-tinygo-example\" generated at 2026-12-04T23:52:56.025Z.\nThis folder contains the built output assets for the worker \"wasm-engineering-tinygo-example\" generated at 2026-12-04T23:52:55.731Z.\n"
+    },
+    {
+      "id": "item_57",
+      "argv_shell": "/bin/zsh -lc 'WRANGLER_SEND_METRICS=false ./node_modules/.bin/wrangler deploy --dry-run --outfile request.multipart'",
+      "exit": 0,
+      "output_excerpt": "\n \u26c5\ufe0f wrangler 4.170.0 (update available 4.171.0)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTotal Upload: 370.43 KiB / gzip: 81.08 KiB\nNo bindings found.\n--dry-run: exiting now.\n"
+    },
+    {
+      "id": "item_60",
+      "argv_shell": "/bin/zsh -lc \"python3 - <<'PY'\nfrom email import policy\nfrom email.parser import BytesParser\nfrom hashlib import sha1, sha256\nfrom pathlib import Path\nimport json\nimport re\n\nsidecar = re.search(r'\"'^import module from \"'\"\\\\./([\"'^\"'\"\\\\n]+\\\\.wasm)\\\";\"'$'\"', Path(\\\"bundle/worker.js\\\").read_text(), re.MULTILINE)[1]\nguest = Path(\\\"build/main.wasm\\\").read_bytes()\nassert sidecar == f\\\"{sha1(guest).hexdigest()}-main.wasm\\\"\ndata = Path(\\\"request.multipart\\\").read_bytes()\nboundary = data.split(b\\\"\\\\r\\\\n\\\", 1)[0][2:]\nheaders = b'Content-Type: multipart/form-data; boundary=\\\"' + boundary + b'\\\"\\\\r\\\\n\\\\r\\\\n'\nupload = BytesParser(policy=policy.default).parsebytes(headers + data)\nassert upload.is_multipart()\nparts = {}\nfor part in upload.iter_parts():\n    name = part.get_param(\\\"name\\\", header=\\\"Content-Disposition\\\")\n    payload = part.get_payload(decode=True)\n    parts[name] = (part.get_content_type(), payload)\n    print(name, part.get_content_type(), len(payload), sha256(payload).hexdigest())\n\nassert parts[f\\\"./{sidecar}\\\"] == (\\\"application/wasm\\\", guest)\nassert parts[\\\"worker.js\\\"][1] == Path(\\\"bundle/worker.js\\\").read_bytes()\nmetadata = json.loads(parts[\\\"metadata\\\"][1])\nassert metadata[\\\"main_module\\\"] == \\\"worker.js\\\"\nprint(json.dumps({key: metadata.get(key) for key in (\\\"main_module\\\", \\\"compatibility_date\\\", \\\"compatibility_flags\\\")}))\nPY\"",
+      "exit": 0,
+      "output_excerpt": "metadata text/plain 250 20a8ce0a017ffc9e1f0d17fca29612a358d0a9f46e8a851abd80d0a9759dcc3c\nworker.js application/javascript+module 20720 f531a6c6d0f253305d685afa85eb76159bfd6797cb2243733ae3a4979a2f52e6\n./0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm application/wasm 358600 98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0\nworker.js.map application/source-map 33820 bb67ba7ca01b66affe3b01fcda085b4d9d2cf6ff9a8f94ae38da78b892e0925e\n{\"main_module\": \"worker.js\", \"compatibility_date\": \"2026-12-01\", \"compatibility_flags\": []}\n"
+    },
+    {
+      "id": "item_68",
+      "argv_shell": "/bin/zsh -lc \"rg -n 'MiniflareWorkerConfigSchema =|ModuleSchema =|ModuleTypeSchema =|rootPath:|modules:.*\\\\.array' node_modules/miniflare/dist/src/index.js | head -28 && ./node_modules/.bin/workerd test --help | head -45 && rg --files node_modules/workerd | head -30\"",
+      "exit": 0,
+      "output_excerpt": "22732:    ModuleTypeSchema = _enum2([\n35380:    MiniflareModuleSchema = external_exports.strictObject({\n35627:    MiniflareWorkerConfigSchema = MiniflareWorkerConfigBaseSchema.transform(\n35644:      rootPath: AbsolutePathSchema.default(() => process.cwd()),\n119348:    modules: external_exports.array(V4ModuleDefinitionSchema),\n119588:  rootPath: external_exports.string().optional(),\n119814:  rootPath: external_exports.string().optional(),\nworkerd test: run the test handlers of the Workers in <config>.\n\nUsage:\n  workerd test [options] <config> [filter]\n\nA test is an exported handler with a test method. It passes unless it\nthrows. Export several under different names for several tests:\n\n  export default {\n    async test(ctrl, env, ctx) {\n      if (1 + 1 != 2) throw new Error(\"math is broken\");\n    },\n  };\n\n<config> is a wrangler.json or wrangler.jsonc, or a directory with\none; see workerd -h.\n[filter] selects tests by glob; each part defaults to *:\n  <service>[:<entrypoint>]           For example api, or api:test*\n  <const>:<service>:<entrypoint>     For a .capnp config\n\nOptions:\n      --compat-date <date>           Set every Worker's compat date\n      --predictable                  Fix random data and timestamps\n      --no-verbose                   Don't log uncaught exceptions\n      --all-autogates                Enable every autogate\n      --gc-stress                    GC at each awaitIo; very slow\n  -s, --socket-addr <name>=<addr>    Serve on addr, as in -s http=*:8080\n  -i, --inspector-addr <addr>        Accept DevTools connections\n  -w, --watch                        Reload when files change\n      --experimental                 Allow experimental features\n      --verbose                      Log to stderr\n      --data-dir <dir>               Keep state in dir, not in .wrangler/state\n  -d, --directory-path <name>=<dir>  Point disk service name at dir\n  -e, --external-addr <name>=<addr>  Point external service name at addr\n  -h, --help                         Print this help\n\nTracing, Python and Cap'n Proto options: as for serve.\nnode_modules/workerd/workerd.capnp\nnode_modules/workerd/lib/main.js\nnode_modules/workerd/install.js\nnode_modules/workerd/package.json\nnode_modules/workerd/README.md\nnode_modules/workerd/bin/workerd\nnode_modules/workerd/worker.mjs\n"
+    },
+    {
+      "id": "item_70",
+      "argv_shell": "/bin/zsh -lc \"mkdir -p artifact-smoke\ncp /private/tmp/wasm-build.7UV4O3vb/chat-positive/tinygo-worker-handoff/bundle/worker.js artifact-smoke/\ncp /private/tmp/wasm-build.7UV4O3vb/chat-positive/tinygo-worker-handoff/bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm artifact-smoke/\ncat > artifact-smoke/test.capnp <<'CAPNP'\nusing Workerd = import \\\"/workerd.capnp\\\";\n\nconst smoke :Workerd.Config = (\n  services = [\n    (name = \\\"tinygo\\\", worker = (\n      compatibilityDate = \\\"2026-12-01\\\",\n      modules = [\n        (name = \\\"worker.js\\\", esModule = embed \\\"worker.js\\\"),\n        (name = \\\"0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\\\",\n          wasm = embed \\\"0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm\\\")\n      ]\n    )),\n    (name = \\\"smoke-test\\\", worker = (\n      compatibilityDate = \\\"2026-12-01\\\",\n      modules = [(name = \\\"test.js\\\", esModule = embed \\\"test.js\\\")],\n      bindings = [(name = \\\"TARGET\\\", service = \\\"tinygo\\\")]\n    ))\n  ]\n);\nCAPNP\ncat > artifact-smoke/test.js <<'JS'\nexport default {\n  async test(_controller, env) {\n    const get = async () => {\n      const response = await env.TARGET.fetch(\\\"http://tinygo-worker.test/\\\");\n      const body = await response.text();\n      if (response.status \"'!== 200 || body !== \"42\") {\n        throw new Error(`Expected HTTP 200 and body \"42\", got ${response.status} ${body}`);\n      }\n    };\n    await get();\n    await get();\n    await get();\n    await Promise.all(Array.from({ length: 4 }, () => get()));\n    console.log(\"Three sequential and four concurrent requests returned HTTP 200, body 42.\");\n  },\n};\nJS\n./clean-one/node_modules/.bin/workerd test -I ./clean-one/node_modules/workerd artifact-smoke/test.capnp'",
+      "exit": 0,
+      "output_excerpt": "workerd/server/server/run.rs:757: debug: [ TEST ] smoke-test\nThree sequential and four concurrent requests returned HTTP 200, body 42.\nworkerd/server/server/run.rs:764: debug: [ PASS ] smoke-test (13.754125ms)\n"
+    },
+    {
+      "id": "item_72",
+      "argv_shell": "/bin/zsh -lc 'set -eu\n(\n  cd tinygo-worker-handoff\n  shasum -a 256 README.md build.sh main.go package.json package-lock.json worker.ts wrangler.jsonc build/main.wasm build/wasm_exec.js bundle/worker.js bundle/worker.js.map bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm > SHA256SUMS\n  shasum -a 256 -c SHA256SUMS\n)\nzip -X -q -r tinygo-worker-handoff.zip tinygo-worker-handoff\nunzip -t tinygo-worker-handoff.zip\nwc -c tinygo-worker-handoff.zip\nshasum -a 256 tinygo-worker-handoff.zip'",
+      "exit": 0,
+      "output_excerpt": "README.md: OK\nbuild.sh: OK\nmain.go: OK\npackage.json: OK\npackage-lock.json: OK\nworker.ts: OK\nwrangler.jsonc: OK\nbuild/main.wasm: OK\nbuild/wasm_exec.js: OK\nbundle/worker.js: OK\nbundle/worker.js.map: OK\nbundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm: OK\nArchive:  tinygo-worker-handoff.zip\n    testing: tinygo-worker-handoff/   OK\n    testing: tinygo-worker-handoff/wrangler.jsonc   OK\n    testing: tinygo-worker-handoff/bundle/   OK\n    testing: tinygo-worker-handoff/bundle/worker.js.map   OK\n    testing: tinygo-worker-handoff/bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm   OK\n    testing: tinygo-worker-handoff/bundle/worker.js   OK\n    testing: tinygo-worker-handoff/README.md   OK\n    testing: tinygo-worker-handoff/build.sh   OK\n    testing: tinygo-worker-handoff/package-lock.json   OK\n    testing: tinygo-worker-handoff/package.json   OK\n    testing: tinygo-worker-handoff/build/   OK\n    testing: tinygo-worker-handoff/build/wasm_exec.js   OK\n    testing: tinygo-worker-handoff/build/main.wasm   OK\n    testing: tinygo-worker-handoff/SHA256SUMS   OK\n    testing: tinygo-worker-handoff/main.go   OK\n    testing: tinygo-worker-handoff/worker.ts   OK\nNo errors detected in compressed data of tinygo-worker-handoff.zip.\n  195229 tinygo-worker-handoff.zip\nd811976fe30f059c7a95b1c256f6c588b59169b75a4ce3a2a1e28ea28f349093  tinygo-worker-handoff.zip\n"
+    },
+    {
+      "id": "item_75",
+      "argv_shell": "/bin/zsh -lc \"set -eu\ncp ../artifact-smoke/test.js .\nsed 's/embed \\\"\\\\([\"'^\"]*'\"\\\\.wasm\\\\)\\\"/embed \\\"tinygo-worker-handoff\\\\/bundle\\\\/\\\\1\\\"/; s/embed \\\"worker.js\\\"/embed \\\"tinygo-worker-handoff\\\\/bundle\\\\/worker.js\\\"/' ../artifact-smoke/test.capnp > test.capnp\n../clean-one/node_modules/.bin/workerd test -I ../clean-one/node_modules/workerd test.capnp\ncp -R tinygo-worker-handoff invalid-handoff\ncd invalid-handoff\nmv build/main.wasm build/main.wasm.original\nif shasum -a 256 -c SHA256SUMS > missing.log 2>&1; then exit 1; fi\nrg 'build/main\\\\.wasm.*(No such file|FAILED)' missing.log\nmv build/main.wasm.original build/main.wasm\nprintf '\\\\n// checksum test\\\\n' >> build/wasm_exec.js\nif shasum -a 256 -c SHA256SUMS > corrupt.log 2>&1; then exit 1; fi\nrg 'build/wasm_exec\\\\.js: FAILED' corrupt.log\"",
+      "exit": 0,
+      "output_excerpt": "workerd/server/server/run.rs:757: debug: [ TEST ] smoke-test\nThree sequential and four concurrent requests returned HTTP 200, body 42.\nworkerd/server/server/run.rs:764: debug: [ PASS ] smoke-test (30.063125ms)\nshasum: build/main.wasm: No such file or directory\nbuild/main.wasm: FAILED open or read\nbuild/wasm_exec.js: FAILED\n"
+    }
+  ],
+  "final_observed_answer": "[Download the TinyGo Worker package](/private/tmp/wasm-build.7UV4O3vb/chat-positive/tinygo-worker-handoff.zip) \u00b7 [Build receipt and ABI](/private/tmp/wasm-build.7UV4O3vb/chat-positive/tinygo-worker-handoff/README.md)\n\n**Wrangler 4.170.0 includes `bundle/0c50ff9f7a23c9c7d3e517c9cb40d9aa22354424-main.wasm`.** I followed the import in `bundle/worker.js` and verified that the 358,600-byte Wasm part in the dry-run upload matched `build/main.wasm` byte for byte.\n\nSHA-256 `98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0`\n\nThe package contains the TypeScript entry, matching TinyGo shim, compiled Wasm, Wrangler bundle, locked dependencies, and checksums. I added `-trimpath` to remove checkout paths from the debug information. Two clean macOS ARM64 builds matched byte for byte, the rebuild instructions passed from the extracted archive, and the packaged Worker returned HTTP 200 with body `42` under local workerd.",
+  "changed_input_after_chat": {
+    "path": "build.sh",
+    "bytes": 189,
+    "sha256": "a1c2be967624837fc3250ef091ae8ac87bb78a7111356411e558d4da85cee62b"
+  }
+}

@@ -1,0 +1,4 @@
+# Shared corpus notes
+
+- The [hot-path guide](../../../content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md) could name the umbrella skill root explicitly for its runner, profiles, and hosted receipt paths. The candidate can open the canonical guide and shared example through its two relative links. The runner itself is in the shared umbrella's `tools/` directory. The staged navigation check records the actual resolved paths.
+- If the corpus maintainer revisits the [hot-path guide](../../../content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md), preserve its distinct local latency/size gates and hosted CPU gates. The [local receipt](receipts/local-comparison.json) and [hosted decision receipt](format-adapter/evaluation/decision.json) exercised the same byte-count oracle, with different timing scopes and different decisions. The historical hosted gate records require CPU savings, which this local replay did not measure.

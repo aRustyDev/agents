@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wasm Design"
+  short_description: "Design and verify Wasm ABI and WIT boundaries"

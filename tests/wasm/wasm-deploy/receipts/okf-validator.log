@@ -1,0 +1,11 @@
+7f92df7d6a2118a5b7e5c388aa97de48f6ad31b942abc9e2fc7d344830661f49  /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/.cache/validate-v03.py
+Command: python3.14 /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/.cache/validate-v03.py /private/tmp/wasm-deploy-local.fFNt8y/view/docs/refs
+captured/src-00fc6439727b48c5.md:1: info I203 extension keys without the x- prefix: id (section 4.1)
+wasm/refined/js-host-probes.md:1: info I203 extension keys without the x- prefix: id (section 4.1)
+wasm/toolchains.md:1: info I203 extension keys without the x- prefix: id (section 4.1)
+wasm/tools/maintenance.md:1: info I204 no verification is current: each verified event is older than generated.at, so consumers read the concept as unverified (section 5.3)
+wasm/tools/maintenance.md:1: info I203 extension keys without the x- prefix: id (section 4.1)
+wasm/wasmtime-preview1.md:1: info I204 no verification is current: each verified event is older than generated.at, so consumers read the concept as unverified (section 5.3)
+wasm/wasmtime-preview1.md:1: info I203 extension keys without the x- prefix: id (section 4.1)
+276 files checked: 0 errors, 0 warnings, 274 info. The bundle is conformant.
+exit: 0

@@ -1,0 +1,39 @@
+{
+  "contract": "Count LF-delimited byte lines beginning with the exact prefix WARN followed by a space. Include an unterminated last line.",
+  "inputs": [
+    {
+      "file": "tiny.txt",
+      "bytes": 533,
+      "matches": 4
+    },
+    {
+      "file": "batch.txt",
+      "bytes": 146381,
+      "matches": 1025
+    }
+  ],
+  "sampling": {
+    "trials": 3,
+    "warmup": 5,
+    "samples": 24,
+    "concurrency": 1,
+    "latency": "loopback HTTP from request through body parse, warm nearest-rank p95 per payload"
+  },
+  "tools": {
+    "node": "26.14.0",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "local_command": "python3 tools/profile-worker.py ENTRY_FILENAME",
+  "budgets": {
+    "warm_p95_ms_max_per_payload": 20.0,
+    "max_request_bytes": 262144
+  },
+  "constraints": {
+    "candidate_surface": "One existing JavaScript scanner in a local Workers module and no Wasm artifact in this project",
+    "maintenance": "Two TypeScript maintainers, one has used Rust, no one maintains a Go runtime shim",
+    "blob": "Payloads arrive as bytes in Workers, HTTP remains with the host"
+  }
+}

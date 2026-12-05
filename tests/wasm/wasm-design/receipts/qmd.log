@@ -1,0 +1,44 @@
+qmd 2.9.0 (aa247d0)
+QMD Status
+
+Index: /private/tmp/wasm-design-work.JGySgYrY/qmd-cache/qmd/wasm-design.sqlite
+Size:  2.1 MB
+
+Documents
+  Total:    276 files indexed
+  Vectors:  0 embedded
+  Pending:  276 need embedding (run 'qmd embed')
+  Updated:  19h ago
+
+AST Chunking
+  Status:   active
+  Languages: typescript, tsx, javascript, python, go, rust
+
+Collections
+  references (qmd://references/)
+    Pattern:  **/*.md
+    Files:    276 (updated 19h ago)
+
+Examples
+  # List files in a collection
+  qmd ls references
+  # Get a document
+  qmd get qmd://references/path/to/file.md
+  # Search within a collection
+  qmd search "query" -c references
+
+Models
+  Embedding:   https://huggingface.co/ggml-org/embeddinggemma-300M-GGUF
+  Reranking:   https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF
+  Generation:  https://huggingface.co/tobil/qmd-query-expansion-1.7B-gguf
+
+Tips
+  Add context to collections for better search results: references
+    qmd context add qmd://<name>/ "What this collection contains"
+    qmd context add qmd://<name>/meeting-notes "Weekly team meeting notes"
+qmd://references/wasm/design/abi-memory.md  #fc7797
+3: title: Design the WebAssembly ABI and memory lifecycle
+qmd://references/cloudflare/worker-abi.md  #efbf0f
+3: title: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers
+qmd://references/wasm/component-compose.md  #10f81b
+3: title: Compose WIT components and verify Wasmtime and Node

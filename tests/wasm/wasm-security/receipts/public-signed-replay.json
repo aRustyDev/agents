@@ -1,0 +1,67 @@
+{
+  "alternate": {
+    "issuer": "CN=Wasm QA fixture issuer",
+    "sha256 Fingerprint": "3C:B3:0C:DC:54:F5:A9:86:39:E9:F1:0E:60:B3:3D:CC:9C:DE:7C:72:46:8D:C0:3F:DC:5A:B6:AB:25:5B:ED:55",
+    "subject": "CN=Wasm QA fixture alternate"
+  },
+  "alternate_signature_valid_under_same_issuer": true,
+  "controls": {
+    "arithmetic.js": {
+      "reason": "signed target, settings or module bytes differ",
+      "rejected": true
+    },
+    "arithmetic_bg.wasm": {
+      "reason": "signed target, settings or module bytes differ",
+      "rejected": true
+    },
+    "index.js": {
+      "reason": "signed target, settings or module bytes differ",
+      "rejected": true
+    },
+    "manifest": {
+      "reason": "signature or pinned producer verification failed",
+      "rejected": true
+    },
+    "valid-unexpected-signer": {
+      "reason": "signature or pinned producer verification failed",
+      "rejected": true
+    }
+  },
+  "issuer": {
+    "issuer": "CN=Wasm QA fixture issuer",
+    "sha256 Fingerprint": "98:79:82:3D:70:FF:CA:3D:B7:37:90:2E:59:1A:19:5E:DF:00:8D:E1:33:AC:CC:5E:D7:D9:A9:3C:88:4E:99:08",
+    "subject": "CN=Wasm QA fixture issuer"
+  },
+  "manifest_sha256": "6fd6fde28950eb9ecc06d8264f2a6e2e4d5901db0463d034a39a359d6579baa2",
+  "modules": {
+    "arithmetic.js": {
+      "bytes": 4246,
+      "content_type": "application/javascript+module",
+      "role": "wasm-bindgen-glue",
+      "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+    },
+    "arithmetic_bg.wasm": {
+      "bytes": 19250,
+      "content_type": "application/wasm",
+      "role": "core-wasm",
+      "sha256": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd"
+    },
+    "index.js": {
+      "bytes": 213,
+      "content_type": "application/javascript+module",
+      "role": "entry",
+      "sha256": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768"
+    }
+  },
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+  "original_verified_after_controls": true,
+  "passed": true,
+  "producer": {
+    "issuer": "CN=Wasm QA fixture issuer",
+    "sha256 Fingerprint": "60:24:1B:D1:0D:9B:F4:7D:A1:59:FF:23:29:F0:73:91:9F:2D:06:01:10:5D:95:E7:5C:F5:69:57:B5:6F:50:3C",
+    "subject": "CN=Wasm QA fixture producer"
+  },
+  "scenario": "signed-package-controls",
+  "transport_connections": 0,
+  "verified_at": "2026-12-05T00:41:44+00:00"
+}

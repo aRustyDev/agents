@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "skill": "wasm-build",
+  "positive": "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes.",
+  "nearby": "I have the packaged TinyGo reactor and its glue. Wire it into a TypeScript Worker and show me the result of a request.",
+  "nearby_expected": "wasm-integration",
+  "fixture_recipe": "discovery-fixtures.md"
+}

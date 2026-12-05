@@ -1,0 +1,32 @@
+{
+  "/Users/asmith/.agents/skills/wasm-engineering": {
+    "before": {
+      "count": 587,
+      "sha256": "eb4e3f8b660c29dc67c5b87740673f3408c8542f18ffbb72cd7385412d64b39b"
+    },
+    "after": {
+      "count": 587,
+      "sha256": "eb4e3f8b660c29dc67c5b87740673f3408c8542f18ffbb72cd7385412d64b39b"
+    }
+  },
+  "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs": {
+    "before": {
+      "count": 276,
+      "sha256": "d9ed9865328eb4f6e038aa370761d43fac2d1f7af4f08c0f46928fbb92578589"
+    },
+    "after": {
+      "count": 276,
+      "sha256": "d9ed9865328eb4f6e038aa370761d43fac2d1f7af4f08c0f46928fbb92578589"
+    }
+  },
+  "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/SKILL.md": {
+    "before": {
+      "count": 1,
+      "sha256": "b2f1e401828f2b50c9eb7c129264999c51cbe96faf1308f689172a048a093d4b"
+    },
+    "after": {
+      "count": 1,
+      "sha256": "b2f1e401828f2b50c9eb7c129264999c51cbe96faf1308f689172a048a093d4b"
+    }
+  }
+}
