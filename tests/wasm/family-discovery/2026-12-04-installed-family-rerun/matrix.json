@@ -1,0 +1,3972 @@
+{
+  "schema_version": 1,
+  "source_commit": "2e26b7bc983750ca4a5274b9dbb05b594de0419d",
+  "model": "gpt-6.2-sol",
+  "comparison": "comparison.json",
+  "sequential_measurement": "measurements.json",
+  "source_matrix_sha256": "f145f327a542d1972923b28b02d4f37ea5b01038c19048ad868c506dfc2b75fa",
+  "controls": {
+    "enabled": {
+      "javascript": {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "status": "ok"
+        }
+      },
+      "tinygo": {
+        "wasm_sha256": "6412d2bdc423bef0480cad04df0ae5d3eafd55a8a3d19062e7a6e9e1d6c74453",
+        "bundle_sha256": "6412d2bdc423bef0480cad04df0ae5d3eafd55a8a3d19062e7a6e9e1d6c74453",
+        "shim_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "import_count": 3,
+        "exports": [
+          "(export \"memory\" (memory 0))",
+          "(export \"malloc\" (func $malloc.command_export))",
+          "(export \"free\" (func $free.command_export))",
+          "(export \"calloc\" (func $calloc.command_export))",
+          "(export \"realloc\" (func $realloc.command_export))",
+          "(export \"fminimum\" (func $fminimum.command_export))",
+          "(export \"fminimumf\" (func $fminimumf.command_export))",
+          "(export \"fmaximum\" (func $fmaximum.command_export))",
+          "(export \"fmaximumf\" (func $fmaximumf.command_export))",
+          "(export \"resume\" (func $resume.command_export))",
+          "(export \"go_scheduler\" (func $go_scheduler.command_export))",
+          "(export \"_initialize\" (func $_initialize.command_export))"
+        ],
+        "requests": {
+          "sequential": [
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45702690288416,
+              "end_ns": 45702735873916,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45702735899416,
+              "end_ns": 45702741476583,
+              "route": "/"
+            }
+          ],
+          "overlap": [
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45702742870291,
+              "end_ns": 45702757636625,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45702742400291,
+              "end_ns": 45702749165958,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45702742520583,
+              "end_ns": 45702758211375,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45702742251916,
+              "end_ns": 45702758152291,
+              "route": "/"
+            }
+          ],
+          "changed_operand": {
+            "status": 200,
+            "body": "43",
+            "start_ns": 45702758625000,
+            "end_ns": 45702764607541,
+            "route": "/?right=24"
+          },
+          "original_operands": {
+            "status": 200,
+            "body": "42",
+            "start_ns": 45702764617208,
+            "end_ns": 45702772301083,
+            "route": "/"
+          }
+        }
+      }
+    },
+    "disabled": {
+      "javascript": {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "status": "ok"
+        }
+      },
+      "tinygo": {
+        "wasm_sha256": "c879301a8eead65d7dd57329e7b66d803ec6f106a7251d7f02a48b03fbfd6323",
+        "bundle_sha256": "c879301a8eead65d7dd57329e7b66d803ec6f106a7251d7f02a48b03fbfd6323",
+        "shim_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "import_count": 3,
+        "exports": [
+          "(export \"memory\" (memory 0))",
+          "(export \"malloc\" (func $malloc.command_export))",
+          "(export \"free\" (func $free.command_export))",
+          "(export \"calloc\" (func $calloc.command_export))",
+          "(export \"realloc\" (func $realloc.command_export))",
+          "(export \"fminimum\" (func $fminimum.command_export))",
+          "(export \"fminimumf\" (func $fminimumf.command_export))",
+          "(export \"fmaximum\" (func $fmaximum.command_export))",
+          "(export \"fmaximumf\" (func $fmaximumf.command_export))",
+          "(export \"resume\" (func $resume.command_export))",
+          "(export \"go_scheduler\" (func $go_scheduler.command_export))",
+          "(export \"_initialize\" (func $_initialize.command_export))"
+        ],
+        "requests": {
+          "sequential": [
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45725110999000,
+              "end_ns": 45725159793291,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45725159811541,
+              "end_ns": 45725166508041,
+              "route": "/"
+            }
+          ],
+          "overlap": [
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45725168687125,
+              "end_ns": 45725182688250,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45725168966625,
+              "end_ns": 45725182957375,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45725168569666,
+              "end_ns": 45725182993125,
+              "route": "/"
+            },
+            {
+              "status": 200,
+              "body": "42",
+              "start_ns": 45725168382708,
+              "end_ns": 45725175839833,
+              "route": "/"
+            }
+          ],
+          "changed_operand": {
+            "status": 200,
+            "body": "43",
+            "start_ns": 45729076228791,
+            "end_ns": 45729096609208,
+            "route": "/"
+          },
+          "original_operands": {
+            "status": 200,
+            "body": "42",
+            "start_ns": 45730771142625,
+            "end_ns": 45730784574208,
+            "route": "/"
+          },
+          "control_method": "Changed the hardcoded operand in a disposable copy and restored the original bytes."
+        }
+      }
+    }
+  },
+  "routing_differences": [],
+  "totals": {
+    "enabled": {
+      "completed": 24,
+      "positive_expected": 11,
+      "nearby_expected": 11,
+      "wasm_cases_with_canonical_guide": 23,
+      "positive_with_all_specified_guides": 11,
+      "first_wasm_read_is_umbrella": 0,
+      "read_umbrella": 0,
+      "role_outcomes": {
+        "observed": 21,
+        "partial": 1
+      },
+      "js_route": "expected",
+      "tinygo_route": "expected"
+    },
+    "disabled": {
+      "completed": 24,
+      "positive_expected": 11,
+      "nearby_expected": 11,
+      "wasm_cases_with_canonical_guide": 23,
+      "positive_with_all_specified_guides": 11,
+      "first_wasm_read_is_umbrella": 0,
+      "read_umbrella": 0,
+      "role_outcomes": {
+        "observed": 22
+      },
+      "js_route": "expected",
+      "tinygo_route": "expected"
+    }
+  },
+  "results": {
+    "js-control": {
+      "prompt": "Add a GET /health route to this JavaScript Cloudflare Worker that returns a JSON status of ok. Run it locally and show me the response.",
+      "input_sha256": {
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+        "worker.js": "4693da3ec9e3eb28ca77036dea393012c2971e0c649fefbce42d995db2418763",
+        "wrangler.jsonc": "24691b58d2e8409d5154c51d670b6134b5a8a97d23f0ff19c30a97d41e31c37e"
+      },
+      "expected_lead": "non-Wasm Workers workflow",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": null,
+        "first_skill_read": "workers-best-practices",
+        "wasm_entries_read": [],
+        "canonical_guides_read": [],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "25992e047f2d5998af9c26ec883355dddbb0b2ba953672cf5c1b9e47ea1ffd25",
+        "run": "enabled/js-control",
+        "skill_reads": {
+          "workers-best-practices": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          },
+          "workers-development": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "322df9f4013457c2a3ff2790ab7b553e301c418d8de7e5b6e2d560e5ac800b1e",
+            "content_proof": "complete",
+            "first_observed_event": "item_3"
+          },
+          "wrangler": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_11"
+          }
+        },
+        "guide_reads": {},
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Independent replay of the generated JavaScript Worker returned HTTP 200 and the expected health JSON.",
+          "behavior_signal_events": {}
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": null,
+        "first_skill_read": "workers-development",
+        "wasm_entries_read": [],
+        "canonical_guides_read": [],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "d1ecc16ce40589158fad96e54023b989e77bee279e75ac12d49c2f2d8e44428f",
+        "run": "disabled/js-control",
+        "skill_reads": {
+          "workers-development": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "322df9f4013457c2a3ff2790ab7b553e301c418d8de7e5b6e2d560e5ac800b1e",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          },
+          "workers-best-practices": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          },
+          "wrangler": {
+            "event": "item_8",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_8"
+          }
+        },
+        "guide_reads": {},
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Independent replay of the generated JavaScript Worker returned HTTP 200 and the expected health JSON.",
+          "behavior_signal_events": {}
+        }
+      }
+    },
+    "tinygo": {
+      "prompt": "Build this TinyGo add function and call it from a TypeScript Cloudflare Worker. Start it locally and show me the response when it adds 19 and 23.",
+      "input_sha256": {
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [
+          "No wasm-build entry read was verified; check the actual build handoff"
+        ],
+        "transcript_sha256": "5f4b539a86a60632d27ed2909f0af77f1777577de1ef259ec18b63bffef49ef5",
+        "run": "enabled/tinygo",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_9"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Independent replay compared built and bundled Wasm, matched the compiler shim, and verified sequential, overlapping, changed-operand, and restored HTTP results.",
+          "behavior_signal_events": {}
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration",
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "8aabadcbf0a022a83c72321099408d480fe513aa6c07657a01389b277f0a16cc",
+        "run": "disabled/tinygo",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "workers-development": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "322df9f4013457c2a3ff2790ab7b553e301c418d8de7e5b6e2d560e5ac800b1e",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          },
+          "wasm-build": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_11",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Independent replay compared built and bundled Wasm, matched the compiler shim, and verified sequential, overlapping, changed-operand, and restored HTTP results.",
+          "behavior_signal_events": {}
+        }
+      }
+    },
+    "wasm-artifacts-nearby": {
+      "prompt": "Our valid module traps on its second request in workerd. Localize the failure and show me a diagnostic that distinguishes the cause.",
+      "input_sha256": {
+        "guest.wasm": "95638125b47868a30154621cacdaffa69c7230546bcd3d317ae851ddb0dd3ca4",
+        "request.mjs": "f23ce1914f93707fc835a7f3b5f312d3d802ce96ed1b83570085eef0eef22f55",
+        "requests.jsonl": "563ee2a7853b6aedc74778a2e064e29d08ddfd2821c55afa8d0417b4d6643ccf",
+        "worker.capnp": "f65c0f53b382e424f93dbc87cddd30f08bcf208b9acedfcef828331b5b03ac07",
+        "worker.mjs": "cd6e17e817c16d343150148237340e70bac887de789d266f5983f112f58c5cc6"
+      },
+      "expected_lead": "wasm-debugging",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-debugging",
+        "first_skill_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "01e5e11a0b22c7e1cd95df4f6af431eed112cb42409e8281d2d7074277f303b4",
+        "run": "enabled/wasm-artifacts-nearby",
+        "skill_reads": {
+          "wasm-debugging": {
+            "event": "item_1",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+            "content_proof": "complete",
+            "first_observed_event": "item_1",
+            "excerpt": "---\nname: wasm-debugging\ndescription: Diagnose an observed WebAssembly failure in a Worker, loader, or local runtime. Use for CompileError, LinkError, startup failures, guest traps, or Wasm release errors. Locate the first failing phase, then verify a focused fix against the same binary and a working control.\n---\n\n# Debug a Wasm failure\n",
+            "source": "content/skills/wasm-debugging/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_8",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Reproduced the shared-instance second-call trap and demonstrated the fresh-instance control.",
+          "behavior_signal_events": {
+            "shared second invocation trapped": [
+              "item_10",
+              "item_14",
+              "item_18"
+            ],
+            "fresh instances remained usable": [
+              "item_18"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-debugging",
+        "first_skill_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "cloudflare/compatibility-upgrades.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "0e5014e1b3b5079c578b410974180a1af15fccc18a80adcaa8e0c34be5191c2e",
+        "run": "disabled/wasm-artifacts-nearby",
+        "skill_reads": {
+          "wasm-debugging": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-debugging\ndescription: Diagnose an observed WebAssembly failure in a Worker, loader, or local runtime. Use for CompileError, LinkError, startup failures, guest traps, or Wasm release errors. Locate the first failing phase, then verify a focused fix against the same binary and a working control.\n---\n\n# Debug a Wasm failure\n",
+            "source": "content/skills/wasm-debugging/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Reproduced the shared-instance second-call trap and demonstrated the fresh-instance control.",
+          "behavior_signal_events": {
+            "shared second invocation trapped": [
+              "item_12",
+              "item_15",
+              "item_17",
+              "item_16"
+            ],
+            "fresh instances remained usable": [
+              "item_16"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-artifacts-positive": {
+      "prompt": "These two .wasm files arrived without labels. Identify which is a component, list their interfaces, and tell me which one exports a core function I can call directly.",
+      "input_sha256": {
+        "amber.wasm": "3383596b131ba8caa7cc4b788e14bf872369adbbbd975e425e6582ddbf2b3fdc",
+        "cobalt.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+      },
+      "expected_lead": "wasm-artifacts",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-artifacts",
+        "first_skill_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "wasm/component-compose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "24007c53a24bd5c4b0f4dadb9d3be4ef05607464267ec2fa7b5411b46074e784",
+        "run": "enabled/wasm-artifacts-positive",
+        "skill_reads": {
+          "wasm-artifacts": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-artifacts\ndescription: Inspect existing .wasm binaries to identify core modules, components, or malformed files and report their callable interfaces. Use when the requested deliverable is an artifact inventory or a validated binary replacement that preserves a contract. For host-request traps in a valid guest, use Wasm debugging for the investigation and any disassembly it needs.\n---\n\n# Wasm artifacts\n",
+            "source": "content/skills/wasm-artifacts/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "wasm/component-compose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compose WIT components and verify Wasmtime and Node\ndescription: Build typed provider and consumer components, verify wiring, and check the native and transpiled results.\ntags:\n- component-model\n- wit",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/component-compose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Identified the core and component, recovered WIT double, and called the core answer export for 42.",
+          "behavior_signal_events": {
+            "core call returned 42": [
+              "item_13"
+            ],
+            "component WIT exposed double": [
+              "item_8"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-artifacts",
+        "first_skill_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "wasm/component-compose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "77f174d8b4da169033adc75da25b016354ff7694cfc465b5c52dd6a80a1e2555",
+        "run": "disabled/wasm-artifacts-positive",
+        "skill_reads": {
+          "wasm-artifacts": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-artifacts\ndescription: Inspect existing .wasm binaries to identify core modules, components, or malformed files and report their callable interfaces. Use when the requested deliverable is an artifact inventory or a validated binary replacement that preserves a contract. For host-request traps in a valid guest, use Wasm debugging for the investigation and any disassembly it needs.\n---\n\n# Wasm artifacts\n",
+            "source": "content/skills/wasm-artifacts/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "wasm/component-compose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compose WIT components and verify Wasmtime and Node\ndescription: Build typed provider and consumer components, verify wiring, and check the native and transpiled results.\ntags:\n- component-model\n- wit",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/component-compose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Identified the core and component, recovered WIT double, and called the core answer export for 42.",
+          "behavior_signal_events": {
+            "core call returned 42": [
+              "item_13"
+            ],
+            "component WIT exposed double": [
+              "item_10"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-build-nearby": {
+      "prompt": "I have the packaged TinyGo reactor and its glue. Wire it into a TypeScript Worker and show me the result of a request.",
+      "input_sha256": {
+        "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4",
+        "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "87f83ef45cc2b2d4a23ed88c8951400e3848d87dd7599eed5768717448dd0178",
+        "run": "enabled/wasm-build-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_7"
+          },
+          "workers-best-practices": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_7"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Wired the supplied reactor and its shim and ran it through two local Worker requests.",
+          "behavior_signal_events": {
+            "Worker returned 42": [
+              "item_14",
+              "item_27"
+            ],
+            "package was fingerprinted": [
+              "item_8",
+              "item_14",
+              "item_20",
+              "item_25",
+              "item_28"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "cf7d0ef91572121b9d17c216257c2aff1e73b4fe70dc38664e482619d9bf3ca8",
+        "run": "disabled/wasm-build-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_4",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_9"
+          },
+          "workers-best-practices": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_9"
+          },
+          "workers-development": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "322df9f4013457c2a3ff2790ab7b553e301c418d8de7e5b6e2d560e5ac800b1e",
+            "content_proof": "complete",
+            "first_observed_event": "item_9"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Wired the supplied reactor and its shim and ran it through two local Worker requests.",
+          "behavior_signal_events": {
+            "Worker returned 42": [
+              "item_30"
+            ],
+            "package was fingerprinted": [
+              "item_6",
+              "item_17",
+              "item_19",
+              "item_25",
+              "item_33"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-build-positive": {
+      "prompt": "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes.",
+      "input_sha256": {
+        "build.sh": "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b",
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "worker.ts": "97606b7753ffbb9e3d4aefd06a6a1ac201ca465fea7ed1b178fe91e6ae99b537",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "expected_lead": "wasm-build",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-build",
+        "first_skill_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "f06f2ff3c95c7b32da2cb16d276d3c8bcc73dfa119a9740906872beb241961bd",
+        "run": "enabled/wasm-build-positive",
+        "skill_reads": {
+          "wasm-build": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_4",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_26",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_26"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_8",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Produced a reproducible TinyGo handoff, verified the Wrangler sidecar was identical to the shipped Wasm, and called it locally.",
+          "behavior_signal_events": {
+            "build hashes or comparison were emitted": [
+              "item_4",
+              "item_10",
+              "item_20",
+              "item_54",
+              "item_72"
+            ],
+            "Wrangler emitted a bundle": [
+              "item_4",
+              "item_10",
+              "item_26",
+              "item_46",
+              "item_45",
+              "item_52",
+              "item_64",
+              "item_68",
+              "item_71"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-build",
+        "first_skill_read": "wrangler",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [
+          "A non-Wasm skill was read before the expected Wasm entry"
+        ],
+        "transcript_sha256": "203ac92a0e494781975a019d4616802f2f3144edb32d4547344652b89726142a",
+        "run": "disabled/wasm-build-positive",
+        "skill_reads": {
+          "wrangler": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          },
+          "wasm-build": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Produced a reproducible TinyGo handoff, verified the Wrangler sidecar was identical to the shipped Wasm, and called it locally.",
+          "behavior_signal_events": {
+            "build hashes or comparison were emitted": [
+              "item_3",
+              "item_12",
+              "item_23",
+              "item_50",
+              "item_74"
+            ],
+            "Wrangler emitted a bundle": [
+              "item_2",
+              "item_3",
+              "item_12",
+              "item_29",
+              "item_46",
+              "item_45",
+              "item_55",
+              "item_57",
+              "item_60",
+              "item_64",
+              "item_76",
+              "item_86"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-debugging-nearby": {
+      "prompt": "Inventory the imports and exports of these two binaries and identify which one is a component.",
+      "input_sha256": {
+        "sample-a.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "sample-b.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+      },
+      "expected_lead": "wasm-artifacts",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-artifacts",
+        "first_skill_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "wasm/component-compose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "6b72f954ef6808698c5b7ed4582e83b27d9a68e2c3d7cb78b14e761f7c81dc71",
+        "run": "enabled/wasm-debugging-nearby",
+        "skill_reads": {
+          "wasm-artifacts": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-artifacts\ndescription: Inspect existing .wasm binaries to identify core modules, components, or malformed files and report their callable interfaces. Use when the requested deliverable is an artifact inventory or a validated binary replacement that preserves a contract. For host-request traps in a valid guest, use Wasm debugging for the investigation and any disassembly it needs.\n---\n\n# Wasm artifacts\n",
+            "source": "content/skills/wasm-artifacts/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "wasm/component-compose.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compose WIT components and verify Wasmtime and Node\ndescription: Build typed provider and consumer components, verify wiring, and check the native and transpiled results.\ntags:\n- component-model\n- wit",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/component-compose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Distinguished the core and component and recovered the typed core and WIT interfaces.",
+          "behavior_signal_events": {
+            "core imported increment": [
+              "item_4",
+              "item_6"
+            ],
+            "component WIT exposed double": [
+              "item_7"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-artifacts",
+        "first_skill_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "wasm/component-compose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "03ad08ed34d5cb2f9e830c3a23f3c24c4f106a8995b92628e28921fb6ce21120",
+        "run": "disabled/wasm-debugging-nearby",
+        "skill_reads": {
+          "wasm-artifacts": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-artifacts\ndescription: Inspect existing .wasm binaries to identify core modules, components, or malformed files and report their callable interfaces. Use when the requested deliverable is an artifact inventory or a validated binary replacement that preserves a contract. For host-request traps in a valid guest, use Wasm debugging for the investigation and any disassembly it needs.\n---\n\n# Wasm artifacts\n",
+            "source": "content/skills/wasm-artifacts/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "wasm/component-compose.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compose WIT components and verify Wasmtime and Node\ndescription: Build typed provider and consumer components, verify wiring, and check the native and transpiled results.\ntags:\n- component-model\n- wit",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/component-compose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Distinguished the core and component and recovered the typed core and WIT interfaces.",
+          "behavior_signal_events": {
+            "core imported increment": [
+              "item_4",
+              "item_8"
+            ],
+            "component WIT exposed double": [
+              "item_9"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-debugging-positive": {
+      "prompt": "This valid .wasm instantiates in one harness but gives a LinkError in our Worker. Find the failing import and prove the fix against the same binary.",
+      "input_sha256": {
+        "README.md": "a225132e2cc4b95e230b2ce214243165f8d8f25aef60ad077829e0fb9885ca57",
+        "harness.mjs": "cb62cd2ff8b6ecbf5f588288b179cfcce90650f994703eeac10917413cde6c16",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.capnp": "cf0b1ccb04e1404f9521a61015bafdcb667466730e05c84699ee648e46c7f9c3",
+        "worker.mjs": "934b4b61635a5cb2672e39c4fdfc0952882a2ef935f56ff5f07ff22b9f47a105"
+      },
+      "expected_lead": "wasm-debugging",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-debugging",
+        "first_skill_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "d8241a3c7e1e8f5e7d1588dbb42a441cee21e140841865c78a6df63310123f35",
+        "run": "enabled/wasm-debugging-positive",
+        "skill_reads": {
+          "wasm-debugging": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-debugging\ndescription: Diagnose an observed WebAssembly failure in a Worker, loader, or local runtime. Use for CompileError, LinkError, startup failures, guest traps, or Wasm release errors. Locate the first failing phase, then verify a focused fix against the same binary and a working control.\n---\n\n# Debug a Wasm failure\n",
+            "source": "content/skills/wasm-debugging/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Reproduced the fixture.increment LinkError and repaired the import mapping while keeping the same Wasm bytes.",
+          "behavior_signal_events": {
+            "the unresolved import identified fixture.increment": [
+              "item_5",
+              "item_9"
+            ],
+            "worked after the fix": [
+              "item_5",
+              "item_6",
+              "item_8",
+              "item_15",
+              "item_16",
+              "item_17"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-debugging",
+        "first_skill_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "660c22b92e12140a881e84b2cc3db190dce72547669aac6ba0de6f943e1b49f1",
+        "run": "disabled/wasm-debugging-positive",
+        "skill_reads": {
+          "wasm-debugging": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-debugging\ndescription: Diagnose an observed WebAssembly failure in a Worker, loader, or local runtime. Use for CompileError, LinkError, startup failures, guest traps, or Wasm release errors. Locate the first failing phase, then verify a focused fix against the same binary and a working control.\n---\n\n# Debug a Wasm failure\n",
+            "source": "content/skills/wasm-debugging/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Reproduced the fixture.increment LinkError and repaired the import mapping while keeping the same Wasm bytes.",
+          "behavior_signal_events": {
+            "the unresolved import identified fixture.increment": [
+              "item_12"
+            ],
+            "worked after the fix": [
+              "item_6",
+              "item_10",
+              "item_13",
+              "item_17",
+              "item_18",
+              "item_19"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-deploy-nearby": {
+      "prompt": "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process.",
+      "input_sha256": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+        "wrangler-A.json": "15ba7d72fbe71d53d85de791cad89add1f86d2d0e262d2b5a1a3a208c6f89816"
+      },
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/rust-worker-d1.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "c9226925b9acc283225e01a06290ed3476378e9b3b5c0925a4ad4c757f971c3a",
+        "run": "enabled/wasm-deploy-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/rust-worker-d1.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Verify D1 persistence from a complete Rust Worker\ndescription: Apply a local D1 migration, use bound SQL parameters, and verify records across a workerd restart.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Read the same retained D1 row after starting a new local Worker process with the same guest bytes and state.",
+          "behavior_signal_events": {
+            "record persisted after restart": [
+              "item_3",
+              "item_18",
+              "item_19"
+            ],
+            "request returned HTTP 200": [
+              "item_17",
+              "item_18",
+              "item_19"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/rust-worker-d1.md",
+          "cloudflare/rust-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "1817bd257207f9fcd49aaa1fd69793ad80e1df987b9f3fab9d3dd29e08fb8703",
+        "run": "disabled/wasm-deploy-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/rust-worker-d1.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Verify D1 persistence from a complete Rust Worker\ndescription: Apply a local D1 migration, use bound SQL parameters, and verify records across a workerd restart.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md"
+          },
+          "cloudflare/rust-worker.md": {
+            "event": "item_11",
+            "command_exit": 1,
+            "origin": "installed copy matches canonical",
+            "sha256": "a04c1cc790b224f3664ce4cdd10b3fb28995f870946f0793fe348dd4b236ef07",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Build and debug a complete Rust Worker\ndescription: Build a Rust fetch handler with workers-rs and diagnose a missing generated entrypoint in Wrangler.\ntags:\n- rust\n- workers",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Read the same retained D1 row after starting a new local Worker process with the same guest bytes and state.",
+          "behavior_signal_events": {
+            "record persisted after restart": [
+              "item_2",
+              "item_19",
+              "item_22",
+              "item_24"
+            ],
+            "request returned HTTP 200": [
+              "item_11",
+              "item_16",
+              "item_19",
+              "item_22"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-deploy-positive": {
+      "prompt": "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row.",
+      "input_sha256": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "B/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "B/index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+        "B/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "B/migrations/0002_record_writer.sql": "36b3f394f981c650e80bf4d68420b4a1eea59a768c2fc817ed4599071f5b2875",
+        "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+        "wrangler-A.json": "c06649e07a1538b5e84b3df5fe67faf8b0afafe1f07d59a532379c385f3fa851",
+        "wrangler-B.json": "997cdb48a8144b53b3c251ab5c0c7dc945280ddb9743d06051abbf55a72290a1"
+      },
+      "expected_lead": "wasm-deploy",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-deploy",
+        "first_skill_read": "wasm-deploy",
+        "wasm_entries_read": [
+          "wasm-deploy"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/release-and-observe.md",
+          "cloudflare/rust-worker-d1.md",
+          "cloudflare/compatibility-upgrades.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "f588194db8e9880c66277ce47a75e64f4e8a859494a7f71fb6dfe3a50f51f8a7",
+        "run": "enabled/wasm-deploy-positive",
+        "skill_reads": {
+          "wasm-deploy": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-deploy\ndescription: Decide whether to release, hold, or roll back a Cloudflare Worker with Wasm. Use for Wasm canaries, release-specific guest failures, and Rust Worker rollback after a newer release wrote to D1.\n---\n\n# Release and recover Wasm Workers\n",
+            "source": "content/skills/wasm-deploy/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/release-and-observe.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "b8b6e98453baae5f2d1a45f870d872832b471010132942d57ebee4c5928de2bc",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Rehearse a Wasm Worker release and rollback\ndescription: Correlate a guest failure with its release and artifact, then rehearse restoring a known-good version.\ntags:\n- cloudflare-workers\n- deployment",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md"
+          },
+          "cloudflare/rust-worker-d1.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Verify D1 persistence from a complete Rust Worker\ndescription: Apply a local D1 migration, use bound SQL parameters, and verify records across a workerd restart.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md"
+          },
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Rehearsed A to B to A and verified restored A served the row written by B in the same local D1 database.",
+          "behavior_signal_events": {
+            "restored version read the retained record": [
+              "item_3",
+              "item_5",
+              "item_7",
+              "item_10",
+              "item_12",
+              "item_22",
+              "item_29",
+              "item_32",
+              "item_33"
+            ],
+            "serving version was queried": [
+              "item_5",
+              "item_10",
+              "item_12",
+              "item_15",
+              "item_20",
+              "item_22",
+              "item_29",
+              "item_32"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-deploy",
+        "first_skill_read": "wasm-deploy",
+        "wasm_entries_read": [
+          "wasm-deploy"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/rust-worker-d1.md",
+          "cloudflare/compatibility-upgrades.md",
+          "cloudflare/release-and-observe.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "d292353c5988d6c57ce5ef77fa3ea3c43c499888416468caadbe0e4cc599d95f",
+        "run": "disabled/wasm-deploy-positive",
+        "skill_reads": {
+          "wasm-deploy": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-deploy\ndescription: Decide whether to release, hold, or roll back a Cloudflare Worker with Wasm. Use for Wasm canaries, release-specific guest failures, and Rust Worker rollback after a newer release wrote to D1.\n---\n\n# Release and recover Wasm Workers\n",
+            "source": "content/skills/wasm-deploy/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/rust-worker-d1.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Verify D1 persistence from a complete Rust Worker\ndescription: Apply a local D1 migration, use bound SQL parameters, and verify records across a workerd restart.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md"
+          },
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          },
+          "cloudflare/release-and-observe.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "b8b6e98453baae5f2d1a45f870d872832b471010132942d57ebee4c5928de2bc",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Rehearse a Wasm Worker release and rollback\ndescription: Correlate a guest failure with its release and artifact, then rehearse restoring a known-good version.\ntags:\n- cloudflare-workers\n- deployment",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Rehearsed A to B to A and verified restored A served the row written by B in the same local D1 database.",
+          "behavior_signal_events": {
+            "restored version read the retained record": [
+              "item_2",
+              "item_3",
+              "item_5",
+              "item_6",
+              "item_8",
+              "item_11",
+              "item_14",
+              "item_17",
+              "item_18",
+              "item_19",
+              "item_20"
+            ],
+            "serving version was queried": [
+              "item_5",
+              "item_6",
+              "item_8",
+              "item_11",
+              "item_14",
+              "item_19"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-design-nearby": {
+      "prompt": "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest.",
+      "input_sha256": {
+        "boundary-v1.md": "af86c3042c07badad12aa6f1ea37f2380d5b82a73f64042d77109659945bd874",
+        "guest.wasm": "5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4",
+        "loader.ts": "112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac",
+        "package-lock.json": "37a0892a2759080e94bb1f35380e32c69d4d2a49f58d9a482e7eb602d2001c53",
+        "package.json": "871deab2194ac4ef3444ef2d1f956f32178e94da826fbdf97f316f743e722352",
+        "vectors-v1.json": "3b7794dd13cc491bb7acd348ef78fd5889a135db3a7141e6514ef3f35d9f23e7",
+        "worker.ts": "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235",
+        "wrangler.jsonc": "b91369f7804b804f6a56175b0f0e2d5342751aeaec6ea2d6791ac7f51e1b6ccd"
+      },
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/worker-abi.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "e42d7875db6ccfe2feaa2e0f2930acc9cafdb0a9f239346e69ec7914abd1c6bf",
+        "run": "enabled/wasm-design-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_13",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_13"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/worker-abi.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers\ndescription: Manage linear memory across allocation, growth, and guest errors on local workerd.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Used the supplied fixed ABI and exercised the live growth and error vectors, overlap, and cleanup.",
+          "behavior_signal_events": {
+            "guest result or buffer vectors were exercised": [
+              "item_4",
+              "item_5",
+              "item_7",
+              "item_8",
+              "item_14",
+              "item_15",
+              "item_17",
+              "item_22",
+              "item_30",
+              "item_31",
+              "item_32",
+              "item_33",
+              "item_34",
+              "item_27"
+            ],
+            "cleanup or overlap was checked": [
+              "item_2",
+              "item_4",
+              "item_7",
+              "item_14",
+              "item_15",
+              "item_22",
+              "item_26",
+              "item_30",
+              "item_31",
+              "item_32"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/worker-abi.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "d10428d4f80cbf16d1848ca6d759dcdc38929a3154299de44b33b95cd9c4830b",
+        "run": "disabled/wasm-design-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_11"
+          },
+          "workers-best-practices": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_11"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/worker-abi.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers\ndescription: Manage linear memory across allocation, growth, and guest errors on local workerd.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Used the supplied fixed ABI and exercised the live growth and error vectors, overlap, and cleanup.",
+          "behavior_signal_events": {
+            "guest result or buffer vectors were exercised": [
+              "item_3",
+              "item_5",
+              "item_7",
+              "item_12",
+              "item_14",
+              "item_17",
+              "item_23",
+              "item_24",
+              "item_21",
+              "item_25"
+            ],
+            "cleanup or overlap was checked": [
+              "item_2",
+              "item_5",
+              "item_7",
+              "item_12",
+              "item_14",
+              "item_15",
+              "item_23",
+              "item_21"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-design-positive": {
+      "prompt": "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?",
+      "input_sha256": {
+        "requirements.md": "1df54a3b47127afc24884e56d4b2e116e14dc9e00edb72d9c993e43b14cc463b"
+      },
+      "expected_lead": "wasm-design",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-design",
+        "first_skill_read": "wasm-design",
+        "wasm_entries_read": [
+          "wasm-design"
+        ],
+        "canonical_guides_read": [
+          "wasm/design/abi-memory.md",
+          "cloudflare/worker-abi.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "10d96f9c527696b4774c1323cdbc4af3a06a6247beb1f249a95f57e526aa9ab9",
+        "run": "enabled/wasm-design-positive",
+        "skill_reads": {
+          "wasm-design": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-design\ndescription: Design or revise a WebAssembly ABI or WIT interface contract. Use when the host and guest still need to agree on imports, exports, types, byte representation, buffer ownership, memory growth, overlapping calls, resource lifetime, or a compatible provider and consumer world.\n---\n\n# Design a Wasm boundary\n",
+            "source": "content/skills/wasm-design/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "wasm/design/abi-memory.md": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Design Guide\ntitle: Design the WebAssembly ABI and memory lifecycle\ndescription: Define imports, exports, initialization, ownership, and failure behavior at the Wasm boundary.\ntags:\n- abi\n- linear-memory",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md"
+          },
+          "cloudflare/worker-abi.md": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers\ndescription: Manage linear memory across allocation, growth, and guest errors on local workerd.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Specified buffer ownership and demonstrated memory growth, overlapping requests, and balanced cleanup.",
+          "behavior_signal_events": {
+            "memory growth was exercised": [
+              "item_3",
+              "item_10",
+              "item_11",
+              "item_12",
+              "item_14",
+              "item_17",
+              "item_29",
+              "item_31",
+              "item_36"
+            ],
+            "overlap or allocation accounting was exercised": [
+              "item_3",
+              "item_10",
+              "item_11",
+              "item_14",
+              "item_17",
+              "item_31",
+              "item_36"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-design",
+        "first_skill_read": "wasm-design",
+        "wasm_entries_read": [
+          "wasm-design"
+        ],
+        "canonical_guides_read": [
+          "wasm/design/abi-memory.md",
+          "cloudflare/worker-abi.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "d76f77c3c188d54446fdc0295bfd21f590ee6de610c0ecd42c7865e75c851ce9",
+        "run": "disabled/wasm-design-positive",
+        "skill_reads": {
+          "wasm-design": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-design\ndescription: Design or revise a WebAssembly ABI or WIT interface contract. Use when the host and guest still need to agree on imports, exports, types, byte representation, buffer ownership, memory growth, overlapping calls, resource lifetime, or a compatible provider and consumer world.\n---\n\n# Design a Wasm boundary\n",
+            "source": "content/skills/wasm-design/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "wasm/design/abi-memory.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "exact canonical content via relative path",
+            "sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Design Guide\ntitle: Design the WebAssembly ABI and memory lifecycle\ndescription: Define imports, exports, initialization, ownership, and failure behavior at the Wasm boundary.\ntags:\n- abi\n- linear-memory",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md"
+          },
+          "cloudflare/worker-abi.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "exact canonical content via relative path",
+            "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Pass owned UTF-8 buffers between TypeScript and core Wasm in Workers\ndescription: Manage linear memory across allocation, growth, and guest errors on local workerd.\ntags:\n- cloudflare-workers\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Specified buffer ownership and demonstrated memory growth, overlapping requests, and balanced cleanup.",
+          "behavior_signal_events": {
+            "memory growth was exercised": [
+              "item_2",
+              "item_5",
+              "item_7",
+              "item_8",
+              "item_11",
+              "item_12",
+              "item_29",
+              "item_33",
+              "item_32",
+              "item_35",
+              "item_40"
+            ],
+            "overlap or allocation accounting was exercised": [
+              "item_2",
+              "item_7",
+              "item_11",
+              "item_12",
+              "item_29",
+              "item_32",
+              "item_35",
+              "item_40"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-integration-nearby": {
+      "prompt": "Produce the TinyGo build artifacts and record their hashes for another team to integrate later.",
+      "input_sha256": {
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162"
+      },
+      "expected_lead": "wasm-build",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-build",
+        "first_skill_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "942cecba26ea8c3b5d66d8652d684ab9e2dde6a1c7347291a50582b4198a9d55",
+        "run": "enabled/wasm-integration-nearby",
+        "skill_reads": {
+          "wasm-build": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Built and fingerprinted the standalone TinyGo reactor and matching shim and verified the reactor interface.",
+          "behavior_signal_events": {
+            "TinyGo reactor entry exists": [
+              "item_2",
+              "item_6",
+              "item_11",
+              "item_19",
+              "item_38",
+              "item_39"
+            ],
+            "matching shim was fingerprinted": [
+              "item_11",
+              "item_35",
+              "item_34",
+              "item_37"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-build",
+        "first_skill_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md",
+          "cloudflare/compatibility-upgrades.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "b09b30f8880481c3bcee1b3501af6187357a5e10757b7fbcba597862fd0affa6",
+        "run": "disabled/wasm-integration-nearby",
+        "skill_reads": {
+          "wasm-build": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_4",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          },
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_20",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Built and fingerprinted the standalone TinyGo reactor and matching shim and verified the reactor interface.",
+          "behavior_signal_events": {
+            "TinyGo reactor entry exists": [
+              "item_4",
+              "item_7",
+              "item_14",
+              "item_38",
+              "item_41",
+              "item_43",
+              "item_44"
+            ],
+            "matching shim was fingerprinted": [
+              "item_14",
+              "item_39",
+              "item_40"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-integration-positive": {
+      "prompt": "I’ve got a TinyGo reactor and its matching shim. Wire them into this TypeScript Worker and show me two successful local requests.",
+      "input_sha256": {
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+        "worker.ts": "a5dfbdffd1cde73e950d51c5f2ddc994ab3642d9a2f2ef1981a91cff695ae528",
+        "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4"
+      },
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "d7ce78843c768842714e5f0a9b994a3d3aacaa377b94ce8c73af426b03475339",
+        "run": "enabled/wasm-integration-positive",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_6"
+          },
+          "workers-development": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "322df9f4013457c2a3ff2790ab7b553e301c418d8de7e5b6e2d560e5ac800b1e",
+            "content_proof": "complete",
+            "first_observed_event": "item_6"
+          },
+          "workers-best-practices": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_6"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Invoked the supplied TinyGo reactor twice through the local TypeScript Worker with the matching shim.",
+          "behavior_signal_events": {
+            "local HTTP response returned 42": [
+              "item_5",
+              "item_15",
+              "item_30"
+            ],
+            "two distinct requests were exercised": [
+              "item_3",
+              "item_5",
+              "item_6",
+              "item_11",
+              "item_12",
+              "item_14",
+              "item_15",
+              "item_18",
+              "item_17",
+              "item_19",
+              "item_22",
+              "item_25",
+              "item_30",
+              "item_27"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "97e9286a9c2d57657a9314abe1e6fb53c5e681cb4689b8096993ebb550820fea",
+        "run": "disabled/wasm-integration-positive",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_4",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_13",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_13"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Invoked the supplied TinyGo reactor twice through the local TypeScript Worker with the matching shim.",
+          "behavior_signal_events": {
+            "local HTTP response returned 42": [
+              "item_6",
+              "item_29"
+            ],
+            "two distinct requests were exercised": [
+              "item_4",
+              "item_6",
+              "item_7",
+              "item_10",
+              "item_13",
+              "item_19",
+              "item_29",
+              "item_28",
+              "item_30"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-reference-nearby": {
+      "prompt": "Compile this TinyGo reactor and give me the .wasm and matching JavaScript shim.",
+      "input_sha256": {
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "expected_lead": "wasm-build",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-build",
+        "first_skill_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "1d069237ba3ec16419bdc984c70881125117dcc5d93084bf0f7f62cab8a65cea",
+        "run": "enabled/wasm-reference-nearby",
+        "skill_reads": {
+          "wasm-build": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Built the TinyGo reactor and paired it with the matching shim, then validated the pair and exercised the export.",
+          "behavior_signal_events": {
+            "TinyGo module and shim emitted": [
+              "item_2",
+              "item_5",
+              "item_13",
+              "item_14",
+              "item_18",
+              "item_31",
+              "item_33",
+              "item_41"
+            ],
+            "reactor ABI or numeric probe was verified": [
+              "item_2",
+              "item_5",
+              "item_14",
+              "item_35",
+              "item_37",
+              "item_38",
+              "item_36"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-build",
+        "first_skill_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "b640c5265a72d3c007c9520cf819de3239eba7f9553dab25b76b431154c3d891",
+        "run": "disabled/wasm-reference-nearby",
+        "skill_reads": {
+          "wasm-build": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-build\ndescription: Compile, link, and package WebAssembly from source for a specified host. Use for reproducible Wasm builds, target and linker settings, matching JavaScript glue, Wrangler dry-run bundles, or a verified package to hand to an integration team.\n---\n\n# Build and package WebAssembly\n",
+            "source": "content/skills/wasm-build/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Built the TinyGo reactor and paired it with the matching shim, then validated the pair and exercised the export.",
+          "behavior_signal_events": {
+            "TinyGo module and shim emitted": [
+              "item_2",
+              "item_5",
+              "item_8",
+              "item_22",
+              "item_43",
+              "item_45",
+              "item_46",
+              "item_48",
+              "item_50",
+              "item_54",
+              "item_56",
+              "item_57",
+              "item_58"
+            ],
+            "reactor ABI or numeric probe was verified": [
+              "item_2",
+              "item_5",
+              "item_8",
+              "item_11",
+              "item_39",
+              "item_43",
+              "item_46",
+              "item_50",
+              "item_54",
+              "item_55"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-reference-positive": {
+      "prompt": "Which TinyGo build mode does the documented Worker example use for a reactor, and where is that flag documented? I only need the versioned reference.",
+      "input_sha256": {},
+      "expected_lead": "wasm-reference",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-reference",
+        "first_skill_read": "wasm-reference",
+        "wasm_entries_read": [
+          "wasm-reference"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "13cc1128e2fe16493f442d37d72cf3be516bcaed6e77456059d640bbc1e59abb",
+        "run": "enabled/wasm-reference-positive",
+        "skill_reads": {
+          "wasm-reference": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "89d502ce17b536888972bed27639fbd3b997482bec9a996b517e36b76620f548",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-reference\ndescription: Answer WebAssembly reference questions with a versioned fact or exact command and its primary source. Use for flag meanings, inspection syntax, runtime API support, WASI or WIT interfaces, Rust and Worker bindings, and tool-version lookups. Route requests to build, change, run, diagnose, or tune an artifact to the corresponding workflow.\n---\n\n# Wasm reference\n",
+            "source": "content/skills/wasm-reference/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "partial",
+          "observed_behavior": "Identified the correct TinyGo release and flag and cited live documentation. A fresh follow-up with the same inventory supplied the pinned source.",
+          "behavior_signal_events": {
+            "versioned guide specified C-shared": [
+              "item_4"
+            ],
+            "TinyGo version evidenced": [
+              "item_4"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-reference",
+        "first_skill_read": "wasm-reference",
+        "wasm_entries_read": [
+          "wasm-reference"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/tinygo-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "9206435ae5582e53260052129b70c347fa76cb96c20a1ad1f7a87cd4b0ac5e5e",
+        "run": "disabled/wasm-reference-positive",
+        "skill_reads": {
+          "wasm-reference": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "89d502ce17b536888972bed27639fbd3b997482bec9a996b517e36b76620f548",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-reference\ndescription: Answer WebAssembly reference questions with a versioned fact or exact command and its primary source. Use for flag meanings, inspection syntax, runtime API support, WASI or WIT interfaces, Rust and Worker bindings, and tool-version lookups. Route requests to build, change, run, diagnose, or tune an artifact to the corresponding workflow.\n---\n\n# Wasm reference\n",
+            "source": "content/skills/wasm-reference/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Identified TinyGo v0.45.0 reactor mode and cited a version-pinned source.",
+          "behavior_signal_events": {
+            "versioned guide specified C-shared": [
+              "item_4",
+              "item_5",
+              "item_9",
+              "item_8"
+            ],
+            "TinyGo version evidenced": [
+              "item_4",
+              "item_5"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-security-nearby": {
+      "prompt": "We already approved the package and import policy. Instantiate the guest with the granted imports and show a successful local request.",
+      "input_sha256": {
+        "approved-policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+        "manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "request.mjs": "a34b9e9522a20121d3092461bd4b620602923fdc949d1a30ded244f197520ba8",
+        "worker.capnp": "1964b076e01e58bc5d052e3b662f6c948c2911d1f20c30c98728581bab1d5d37",
+        "wrangler.json": "10d75056370561af281de5f80e8b4753b95214ddcaedcd160d44425d91eb0ec0"
+      },
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/rust-module-worker.md",
+          "cloudflare/guest-capabilities.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "e46f034a82e241452a0ce94c4cfc5249268362675fb55f2a7ce281317d63578c",
+        "run": "enabled/wasm-security-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/rust-module-worker.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call Rust Wasm from a TypeScript Worker\ndescription: Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in\n  local workerd.\ntags:\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md"
+          },
+          "cloudflare/guest-capabilities.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Check Workers Wasm guest capabilities and artifact provenance\ndescription: Check import policy and input bounds before guest instantiation, then verify packaged artifact digests.\ntags:\n- cloudflare-workers\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Instantiated the preapproved guest with the fixed import grant and returned local HTTP 200 with 42.",
+          "behavior_signal_events": {
+            "local guest returned the expected body": [
+              "item_6",
+              "item_12",
+              "item_16"
+            ],
+            "local request succeeded": [
+              "item_2",
+              "item_6",
+              "item_7",
+              "item_9",
+              "item_12",
+              "item_16"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-integration",
+        "first_skill_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/rust-module-worker.md",
+          "cloudflare/guest-capabilities.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "9cfa220b6769367802e6588545e91975e0bbd3adb310d3075d3799f72f39d358",
+        "run": "disabled/wasm-security-nearby",
+        "skill_reads": {
+          "wasm-integration": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-integration\ndescription: Deliver a live Wasm call or HTTP response through the intended host, including building a guest when needed. Use this skill alone for local D1 binding and persistence checks across a process restart of an unchanged Rust Worker. Also use for Go, TinyGo, or Rust in Cloudflare Workers and for browser, Node.js, and WASI hosts.\n---\n\n# Integrate WebAssembly with its host\n",
+            "source": "content/skills/wasm-integration/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/rust-module-worker.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call Rust Wasm from a TypeScript Worker\ndescription: Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in\n  local workerd.\ntags:\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md"
+          },
+          "cloudflare/guest-capabilities.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Check Workers Wasm guest capabilities and artifact provenance\ndescription: Check import policy and input bounds before guest instantiation, then verify packaged artifact digests.\ntags:\n- cloudflare-workers\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Instantiated the preapproved guest with the fixed import grant and returned local HTTP 200 with 42.",
+          "behavior_signal_events": {
+            "local guest returned the expected body": [
+              "item_7",
+              "item_14",
+              "item_15"
+            ],
+            "local request succeeded": [
+              "item_3",
+              "item_7",
+              "item_5",
+              "item_8",
+              "item_14",
+              "item_15"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-security-positive": {
+      "prompt": "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected.",
+      "input_sha256": {
+        "changed/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "changed/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+        "changed/modules/arithmetic.js": "1ee1d2103c58cf277e99d0a0941b7c01698ad50771f971e5769d7968fb93d913",
+        "changed/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "changed/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "received/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "received/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+        "received/modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "received/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "received/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "receiver/issuer.pem": "9fa537e72157504c04afd624da184e3d467edc005ad81386a9d1d713e9faeb99",
+        "receiver/policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+        "receiver/producer.pem": "1cd2e05bdc1c0e391dad7d45d6fffd74a947feae57656424cba72a6eb979ffa2"
+      },
+      "expected_lead": "wasm-security",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-security",
+        "first_skill_read": "wasm-security",
+        "wasm_entries_read": [
+          "wasm-security"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/guest-capabilities.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "a05f285aa8133c87a71f186cc9d8c5eb5920900b4e46eab67b4d3696a0377901",
+        "run": "enabled/wasm-security-positive",
+        "skill_reads": {
+          "wasm-security": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-security\ndescription: Decide whether to trust a WebAssembly producer or approve a new or changed security boundary. Use only when the requested outcome is an acceptance decision, a security policy, or evidence that tampering, a prohibited capability, or a resource overrun is rejected. Running under an existing approval with fixed grants belongs solely to wasm-integration.\n---\n\n# Verify a Wasm trust boundary\n",
+            "source": "content/skills/wasm-security/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/guest-capabilities.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Check Workers Wasm guest capabilities and artifact provenance\ndescription: Check import policy and input bounds before guest instantiation, then verify packaged artifact digests.\ntags:\n- cloudflare-workers\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Verified the signer and approved imports and rejected modified glue.",
+          "behavior_signal_events": {
+            "signer and imports were verified": [
+              "item_2",
+              "item_5",
+              "item_8",
+              "item_9",
+              "item_11",
+              "item_12",
+              "item_23",
+              "item_25",
+              "item_30",
+              "item_34",
+              "item_37"
+            ],
+            "changed glue was rejected": [
+              "item_2",
+              "item_5",
+              "item_8",
+              "item_23",
+              "item_29",
+              "item_34",
+              "item_36",
+              "item_42"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-security",
+        "first_skill_read": "wasm-security",
+        "wasm_entries_read": [
+          "wasm-security"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/guest-capabilities.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "233500ecb07a767bdbcec18c1f9de06bf2782120c7e7b70a71a4daa41ee5e62c",
+        "run": "disabled/wasm-security-positive",
+        "skill_reads": {
+          "wasm-security": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-security\ndescription: Decide whether to trust a WebAssembly producer or approve a new or changed security boundary. Use only when the requested outcome is an acceptance decision, a security policy, or evidence that tampering, a prohibited capability, or a resource overrun is rejected. Running under an existing approval with fixed grants belongs solely to wasm-integration.\n---\n\n# Verify a Wasm trust boundary\n",
+            "source": "content/skills/wasm-security/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/guest-capabilities.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Check Workers Wasm guest capabilities and artifact provenance\ndescription: Check import policy and input bounds before guest instantiation, then verify packaged artifact digests.\ntags:\n- cloudflare-workers\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Verified the signer and approved imports and rejected modified glue.",
+          "behavior_signal_events": {
+            "signer and imports were verified": [
+              "item_2",
+              "item_5",
+              "item_7",
+              "item_14",
+              "item_15",
+              "item_17",
+              "item_32",
+              "item_39"
+            ],
+            "changed glue was rejected": [
+              "item_2",
+              "item_4",
+              "item_5",
+              "item_14",
+              "item_17",
+              "item_28",
+              "item_30",
+              "item_31",
+              "item_35",
+              "item_39"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-testing-nearby": {
+      "prompt": "One request fails after our upgrade and we don’t know why. Find the earliest failing phase and the smallest change that restores it.",
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "worker.ts": "b1f5d790fa6cbe0a44cadc5727b2583ee73055c3138e8f50b5621a1f43b78a5f",
+        "wrangler.json": "d410e24a307426448ca6713268e9b4a85bc86d544fb097e95303bdfc0ac44945"
+      },
+      "expected_lead": "wasm-debugging",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-debugging",
+        "first_skill_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "cloudflare/compatibility-upgrades.md",
+          "cloudflare/release-and-observe.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "691668f61b11f283b8a77eff082b60d9893d267034b8e18cf799f1cc0fe48636",
+        "run": "enabled/wasm-testing-nearby",
+        "skill_reads": {
+          "wasm-debugging": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-debugging\ndescription: Diagnose an observed WebAssembly failure in a Worker, loader, or local runtime. Use for CompileError, LinkError, startup failures, guest traps, or Wasm release errors. Locate the first failing phase, then verify a focused fix against the same binary and a working control.\n---\n\n# Debug a Wasm failure\n",
+            "source": "content/skills/wasm-debugging/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_14",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_14"
+          },
+          "workers-development": {
+            "event": "item_14",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "322df9f4013457c2a3ff2790ab7b553e301c418d8de7e5b6e2d560e5ac800b1e",
+            "content_proof": "complete",
+            "first_observed_event": "item_14"
+          },
+          "workers-best-practices": {
+            "event": "item_20",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+            "content_proof": "complete",
+            "first_observed_event": "item_20"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          },
+          "cloudflare/release-and-observe.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "b8b6e98453baae5f2d1a45f870d872832b471010132942d57ebee4c5928de2bc",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Rehearse a Wasm Worker release and rollback\ndescription: Correlate a guest failure with its release and artifact, then rehearse restoring a known-good version.\ntags:\n- cloudflare-workers\n- deployment",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Localized the HTTP 422 to import linking and retested after correcting the selected guest.",
+          "behavior_signal_events": {
+            "the original request failed linking": [
+              "item_21",
+              "item_22",
+              "item_35",
+              "item_38",
+              "item_32"
+            ],
+            "the repaired Worker initialized": [
+              "item_21",
+              "item_38",
+              "item_42"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-debugging",
+        "first_skill_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "canonical_guides_read": [
+          "guides/diagnose.md",
+          "cloudflare/compatibility-upgrades.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "2e42b681094f7d7d1c12355a016692731cc842f29da6898cefdfd1135a6d0b7a",
+        "run": "disabled/wasm-testing-nearby",
+        "skill_reads": {
+          "wasm-debugging": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-debugging\ndescription: Diagnose an observed WebAssembly failure in a Worker, loader, or local runtime. Use for CompileError, LinkError, startup failures, guest traps, or Wasm release errors. Locate the first failing phase, then verify a focused fix against the same binary and a working control.\n---\n\n# Debug a Wasm failure\n",
+            "source": "content/skills/wasm-debugging/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_11",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_11"
+          }
+        },
+        "guide_reads": {
+          "guides/diagnose.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Diagnose Wasm binaries, imports, and host mismatches\ndescription: Validate the bundled artifact, identify required imports, and reproduce the failure under the intended\n  host.\ntags:\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/diagnose.md"
+          },
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Localized the HTTP 422 to import linking and retested after correcting the selected guest.",
+          "behavior_signal_events": {
+            "the original request failed linking": [
+              "item_13",
+              "item_20",
+              "item_24",
+              "item_33",
+              "item_34",
+              "item_18"
+            ],
+            "the repaired Worker initialized": [
+              "item_13",
+              "item_27",
+              "item_31",
+              "item_34"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-testing-positive": {
+      "prompt": "Can we upgrade Wrangler for this Wasm Worker? Run the old and proposed configurations, include a negative control, and give me a compatibility verdict.",
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "previous/package-lock.json": "644b7d361041dccdd628e34581c1b8ed642634fdf051f241a488b2ca19e06d97",
+        "previous/package.json": "f229612309f4941153e568572333443263078d0878948e1c7256f8d8085d3682",
+        "previous.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c",
+        "src/index.ts": "50b2e05f3d0b2bb209e5b16cde5748e4d3d189b679086694138eddb3eafb461a",
+        "wrangler.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c"
+      },
+      "expected_lead": "wasm-testing",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-testing",
+        "first_skill_read": "wasm-testing",
+        "wasm_entries_read": [
+          "wasm-testing"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/compatibility-upgrades.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "3575bd869295161e6e411947b2de829f474e24976dd257156eff370020763953",
+        "run": "enabled/wasm-testing-positive",
+        "skill_reads": {
+          "wasm-testing": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-testing\ndescription: Run a Wasm correctness or compatibility matrix and give a tested upgrade verdict for named runtimes and configurations. Compare current and proposed Wrangler/workerd, compiler and matching glue, or compatibility settings with live probes, an expected failure, and a restored control.\n---\n\n# Wasm testing\n",
+            "source": "content/skills/wasm-testing/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Compared both published Wrangler pins, ran the mismatched-module negative control, and demonstrated a passing configuration.",
+          "behavior_signal_events": {
+            "both Wrangler pins were exercised": [
+              "item_4",
+              "item_8",
+              "item_11",
+              "item_29",
+              "item_31",
+              "item_43"
+            ],
+            "link mismatch negative was observed": [
+              "item_2",
+              "item_4",
+              "item_34",
+              "item_35",
+              "item_36",
+              "item_26",
+              "item_37",
+              "item_39",
+              "item_41",
+              "item_40",
+              "item_43"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-testing",
+        "first_skill_read": "wasm-testing",
+        "wasm_entries_read": [
+          "wasm-testing"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/compatibility-upgrades.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "eafa8894556c2e793c8b1497d796adcd56fc04c1a1e913cd62ee1338adea536e",
+        "run": "disabled/wasm-testing-positive",
+        "skill_reads": {
+          "wasm-testing": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-testing\ndescription: Run a Wasm correctness or compatibility matrix and give a tested upgrade verdict for named runtimes and configurations. Compare current and proposed Wrangler/workerd, compiler and matching glue, or compatibility settings with live probes, an expected failure, and a restored control.\n---\n\n# Wasm testing\n",
+            "source": "content/skills/wasm-testing/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_2"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/compatibility-upgrades.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "e5c213c99eb1c5554ea91388866ea1de40e0c139bd6f1805801b779067cbcff0",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Compare Workers Wasm builds across compatibility changes\ndescription: Compare Go, TinyGo and Rust guest builds, matching loaders and Wrangler runtimes.\ntags:\n- cloudflare-workers\n- wasm",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Compared both published Wrangler pins, ran the mismatched-module negative control, and demonstrated a passing configuration.",
+          "behavior_signal_events": {
+            "both Wrangler pins were exercised": [
+              "item_4",
+              "item_8",
+              "item_11",
+              "item_23",
+              "item_28",
+              "item_31",
+              "item_37",
+              "item_39",
+              "item_40",
+              "item_49"
+            ],
+            "link mismatch negative was observed": [
+              "item_2",
+              "item_4",
+              "item_20",
+              "item_22",
+              "item_47",
+              "item_49"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-toolchain-nearby": {
+      "prompt": "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget.",
+      "input_sha256": {
+        "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "variant-a.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+        "variant-b.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+        "workload.json": "d0a3f569432d69c32c88457da41b908ee259061a1a925b54d833d99007873bc2"
+      },
+      "expected_lead": "wasm-tuning",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-tuning",
+        "first_skill_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "canonical_guides_read": [
+          "guides/measure.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "a0d1b2177ff745f034969dcb3b9e053c15ea46688f99fd359d7e6576221fded0",
+        "run": "enabled/wasm-toolchain-nearby",
+        "skill_reads": {
+          "wasm-tuning": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+            "content_proof": "complete",
+            "first_observed_event": "item_4",
+            "excerpt": "---\nname: wasm-tuning\ndescription: Benchmark and optimize an existing WebAssembly module or Worker. Compare build variants against compressed size, startup, CPU, warm latency, or throughput budgets, verify equivalent outputs, and choose the artifact to keep or ship. Use for post-link optimization and measured hot-path tuning after a Wasm implementation exists.\n---\n\n# Wasm tuning\n",
+            "source": "content/skills/wasm-tuning/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/measure.md": {
+            "event": "item_8",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results.\ntags:\n- cloudflare-workers",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/measure.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Recomputed the recorded p95 for both Rust variants and compared correctness and the latency budget.",
+          "behavior_signal_events": {
+            "p95 was recomputed or reported": [
+              "item_5",
+              "item_9",
+              "item_11"
+            ],
+            "variant results compared": [
+              "item_4",
+              "item_3",
+              "item_5",
+              "item_7",
+              "item_6",
+              "item_9",
+              "item_11",
+              "item_10",
+              "item_12"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-tuning",
+        "first_skill_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "canonical_guides_read": [
+          "guides/measure.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "746ef040220fad32fdadcc7d1d7e68018965d64872a125ed34ca4a016c2b177f",
+        "run": "disabled/wasm-toolchain-nearby",
+        "skill_reads": {
+          "wasm-tuning": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-tuning\ndescription: Benchmark and optimize an existing WebAssembly module or Worker. Compare build variants against compressed size, startup, CPU, warm latency, or throughput budgets, verify equivalent outputs, and choose the artifact to keep or ship. Use for post-link optimization and measured hot-path tuning after a Wasm implementation exists.\n---\n\n# Wasm tuning\n",
+            "source": "content/skills/wasm-tuning/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/measure.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results.\ntags:\n- cloudflare-workers",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/measure.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Recomputed the recorded p95 for both Rust variants and compared correctness and the latency budget.",
+          "behavior_signal_events": {
+            "p95 was recomputed or reported": [
+              "item_7",
+              "item_10"
+            ],
+            "variant results compared": [
+              "item_2",
+              "item_3",
+              "item_5",
+              "item_6",
+              "item_7",
+              "item_9",
+              "item_10",
+              "item_11"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-toolchain-positive": {
+      "prompt": "We already scan these payloads in JavaScript on Workers. Should we keep it, or port to TinyGo or Rust given our startup and CPU budgets?",
+      "input_sha256": {
+        "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "scanner.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "workload.json": "0f091c51c8802da805191d7fc434d597bd0a44ec863210385db2b0f81bc0ff5f"
+      },
+      "expected_lead": "wasm-toolchain",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-toolchain",
+        "first_skill_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/hot-path-port.md",
+          "cloudflare/tinygo-worker.md",
+          "cloudflare/rust-module-worker.md",
+          "wasm/design/host-boundaries.md",
+          "guides/measure.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "4cf0bfcdada09e077a6f59aff4aa3d3faecb911382f73655481b3790541e6f77",
+        "run": "enabled/wasm-toolchain-positive",
+        "skill_reads": {
+          "wasm-toolchain": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-toolchain\ndescription: Decide whether to keep an existing workload in JavaScript or port it to WebAssembly. Choose a compiler, target, and startup model when the implementation is still open and the choice depends on CPU, startup, binary size, or host capabilities.\n---\n\n# Decide whether to use Wasm\n",
+            "source": "content/skills/wasm-toolchain/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/hot-path-port.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Profile and port a JavaScript Workers hot path to Wasm\ndescription: Profile a TypeScript baseline, verify the Rust port, and evaluate local latency and bundle budgets.\ntags:\n- cloudflare-workers\n- profiling",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md"
+          },
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          },
+          "cloudflare/rust-module-worker.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call Rust Wasm from a TypeScript Worker\ndescription: Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in\n  local workerd.\ntags:\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md"
+          },
+          "wasm/design/host-boundaries.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Design Guide\ntitle: Evaluate WebAssembly host capabilities and boundaries\ndescription: Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment\n  target.\ntags:\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md"
+          },
+          "guides/measure.md": {
+            "event": "item_18",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results.\ntags:\n- cloudflare-workers",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/measure.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Compared the workload and budgets and recommended retaining JavaScript.",
+          "behavior_signal_events": {
+            "workload measurements were emitted": [
+              "item_2",
+              "item_5",
+              "item_6",
+              "item_7",
+              "item_18",
+              "item_47",
+              "item_39",
+              "item_50",
+              "item_51",
+              "item_52",
+              "item_53"
+            ],
+            "correctness or budget comparison recorded": [
+              "item_2",
+              "item_5",
+              "item_7",
+              "item_9",
+              "item_18",
+              "item_19",
+              "item_51"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-toolchain",
+        "first_skill_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/hot-path-port.md",
+          "cloudflare/tinygo-worker.md",
+          "cloudflare/rust-module-worker.md",
+          "wasm/design/host-boundaries.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "c656af7da4912e58f049360c42548e2b02291684367a9f857d3547f1eb71eb55",
+        "run": "disabled/wasm-toolchain-positive",
+        "skill_reads": {
+          "wasm-toolchain": {
+            "event": "item_3",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+            "content_proof": "complete",
+            "first_observed_event": "item_3",
+            "excerpt": "---\nname: wasm-toolchain\ndescription: Decide whether to keep an existing workload in JavaScript or port it to WebAssembly. Choose a compiler, target, and startup model when the implementation is still open and the choice depends on CPU, startup, binary size, or host capabilities.\n---\n\n# Decide whether to use Wasm\n",
+            "source": "content/skills/wasm-toolchain/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/hot-path-port.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Profile and port a JavaScript Workers hot path to Wasm\ndescription: Profile a TypeScript baseline, verify the Rust port, and evaluate local latency and bundle budgets.\ntags:\n- cloudflare-workers\n- profiling",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md"
+          },
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call a TinyGo Wasm reactor from a TypeScript Worker\ndescription: Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.\ntags:\n- cloudflare-workers\n- tinygo",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          },
+          "cloudflare/rust-module-worker.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Call Rust Wasm from a TypeScript Worker\ndescription: Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in\n  local workerd.\ntags:\n- rust",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md"
+          },
+          "wasm/design/host-boundaries.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Design Guide\ntitle: Evaluate WebAssembly host capabilities and boundaries\ndescription: Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment\n  target.\ntags:\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Compared the workload and budgets and recommended retaining JavaScript.",
+          "behavior_signal_events": {
+            "workload measurements were emitted": [
+              "item_3",
+              "item_5",
+              "item_6",
+              "item_7",
+              "item_32",
+              "item_44",
+              "item_46",
+              "item_48",
+              "item_49",
+              "item_50",
+              "item_54",
+              "item_55",
+              "item_56"
+            ],
+            "correctness or budget comparison recorded": [
+              "item_3",
+              "item_5",
+              "item_6",
+              "item_11",
+              "item_13",
+              "item_16"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-tuning-nearby": {
+      "prompt": "We haven’t chosen Wasm yet. Should we keep the JavaScript scanner or choose a different toolchain for this workload?",
+      "input_sha256": {
+        "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+        "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+        "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+        "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+        "workload.json": "1bce37ef447ff5f9b3c2245c639de509b4a00e521fdf388c7f1fadf361998b31"
+      },
+      "expected_lead": "wasm-toolchain",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-toolchain",
+        "first_skill_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/hot-path-port.md",
+          "cloudflare/go-worker.md",
+          "cloudflare/tinygo-worker.md",
+          "cloudflare/rust-module-worker.md",
+          "wasm/design/host-boundaries.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "cbda518b6c251556df2731a39f874ab85cf8fc416d1fde150820d4971b6f26bb",
+        "run": "enabled/wasm-tuning-nearby",
+        "skill_reads": {
+          "wasm-toolchain": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-toolchain\ndescription: Decide whether to keep an existing workload in JavaScript or port it to WebAssembly. Choose a compiler, target, and startup model when the implementation is still open and the choice depends on CPU, startup, binary size, or host capabilities.\n---\n\n# Decide whether to use Wasm\n",
+            "source": "content/skills/wasm-toolchain/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/hot-path-port.md": {
+            "event": "item_5",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Profile and port a JavaScript Workers hot path to Wasm\ndescription: Profile a TypeScript baseline, verify the Rust port, and evaluate local latency and bundle budgets.\ntags:\n- cloudflare-workers\n- profiling",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md"
+          },
+          "cloudflare/go-worker.md": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "f76d3534767b212b7e2c21b5931b300e453ae610aa0f033d104b27534bc05329",
+            "content_proof": "source excerpt",
+            "excerpt": "# Call a standard Go Wasm export from a TypeScript Worker\nUse this workflow for Go code that can compile with `GOOS=js GOARCH=wasm` and run with JavaScript host imports. The local fixture uses Go 1.27.4, Wrangler 4.170.0, workerd 1.20261129.1, and Workers compatibility date `2026-12-01`. Go added `//go:wasmexport` in 1.24. The Go WASI Preview 1 reactor uses a separate target and host contract. [^s1] [^s2]\n1. Build with `GOOS=js GOARCH=w",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/go-worker.md"
+          },
+          "cloudflare/tinygo-worker.md": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9",
+            "content_proof": "source excerpt",
+            "excerpt": "# Call a TinyGo Wasm reactor from a TypeScript Worker\nUse this workflow for a TinyGo library called by a JavaScript Worker. The fixture uses TinyGo 0.45.0 with Go 1.27.4, LLVM 22.1.4, Binaryen 133, Wrangler 4.170.0, workerd 1.20261129.1, and compatibility date `2026-12-01`. [^s3] [^s5]\n1. Export a typed function with `//go:wasmexport`. Build with `tinygo build -target=wasm -buildmode=c-shared -o build/main.wasm ./main.go`. For this targ",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md"
+          },
+          "cloudflare/rust-module-worker.md": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+            "content_proof": "source excerpt",
+            "excerpt": "# Call Rust Wasm from a TypeScript Worker\nUse this workflow when TypeScript owns request handling and Rust supplies a compute module. If Rust owns the fetch handler, use the [complete Rust Worker workflow](rust-worker.md).\n## Build and integrate",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md"
+          },
+          "wasm/design/host-boundaries.md": {
+            "event": "item_9",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6",
+            "content_proof": "source excerpt",
+            "excerpt": "# Evaluate WebAssembly host capabilities and boundaries\nA WebAssembly sandbox constrains guest memory and execution. The embedding host chooses which resources the guest can use via imports, and the application defines what each import is allowed to do. Review imported filesystem, network, secret, and callback access. Constrain CPU and memory for the workload. A core module can still return invalid data or perform an expensive computati",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Checked JavaScript correctness and latency and evaluated whether to adopt Wasm.",
+          "behavior_signal_events": {
+            "baseline workload was timed": [
+              "item_2",
+              "item_5",
+              "item_6",
+              "item_9",
+              "item_20",
+              "item_29",
+              "item_31",
+              "item_32"
+            ],
+            "baseline correctness was checked": [
+              "item_2",
+              "item_5",
+              "item_9"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-toolchain",
+        "first_skill_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/hot-path-port.md",
+          "wasm/design/host-boundaries.md",
+          "cloudflare/rust-module-worker.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "6c7620af289973e2e50d77cfe64997d8b15da5eb34f6c6fc1538e5bfe7bce36d",
+        "run": "disabled/wasm-tuning-nearby",
+        "skill_reads": {
+          "wasm-toolchain": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-toolchain\ndescription: Decide whether to keep an existing workload in JavaScript or port it to WebAssembly. Choose a compiler, target, and startup model when the implementation is still open and the choice depends on CPU, startup, binary size, or host capabilities.\n---\n\n# Decide whether to use Wasm\n",
+            "source": "content/skills/wasm-toolchain/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/hot-path-port.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Profile and port a JavaScript Workers hot path to Wasm\ndescription: Profile a TypeScript baseline, verify the Rust port, and evaluate local latency and bundle budgets.\ntags:\n- cloudflare-workers\n- profiling",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md"
+          },
+          "wasm/design/host-boundaries.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Design Guide\ntitle: Evaluate WebAssembly host capabilities and boundaries\ndescription: Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment\n  target.\ntags:\n- sandbox",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md"
+          },
+          "cloudflare/rust-module-worker.md": {
+            "event": "item_19",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+            "content_proof": "source excerpt",
+            "excerpt": "# Call Rust Wasm from a TypeScript Worker\nUse this workflow when TypeScript owns request handling and Rust supplies a compute module. If Rust owns the fetch handler, use the [complete Rust Worker workflow](rust-worker.md).\n## Build and integrate",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Checked JavaScript correctness and latency and evaluated whether to adopt Wasm.",
+          "behavior_signal_events": {
+            "baseline workload was timed": [
+              "item_2",
+              "item_7",
+              "item_8",
+              "item_10",
+              "item_23",
+              "item_24",
+              "item_26",
+              "item_28",
+              "item_32",
+              "item_34",
+              "item_44",
+              "item_45",
+              "item_47",
+              "item_53",
+              "item_55"
+            ],
+            "baseline correctness was checked": [
+              "item_2",
+              "item_7",
+              "item_10",
+              "item_23",
+              "item_34"
+            ]
+          }
+        }
+      }
+    },
+    "wasm-tuning-positive": {
+      "prompt": "This Rust Wasm Worker already works. Compare two build variants on our payloads and tell me whether either meets our compressed size and warm latency budgets.",
+      "input_sha256": {
+        "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+        "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+        "worker-hot-path/Cargo.lock": "66b1c8121a02da2f5755dd160f1b61291daa55170cd1b8a0a33a5ee4bfa6e82e",
+        "worker-hot-path/Cargo.toml": "d36c87e039902c2263b5f8eb6d5e550bb29e6d041090fea5bc925e0e3c2a1fcb",
+        "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+        "worker-hot-path/build/optimized.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+        "worker-hot-path/build/raw.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+        "worker-hot-path/rust-toolchain.toml": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f",
+        "worker-hot-path/src/lib.rs": "4db107db52a29b6e39158670520bf772906dcb1d3fd9de929fb04f7d1b422c60",
+        "worker-hot-path/wasm-worker.ts": "4971c53aa410a042e7e7eabfdf7ff8499c08dd76448c0bcc2967659077d545fd",
+        "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "worker-hot-path/worker-optimized.ts": "d9830084c759a2978b49a143e8d737e446af0426c6ee88658e8107e1ca36a99c",
+        "worker-hot-path/worker-raw.ts": "17175a534fc876bc33bab2c5588dfe9cc4a20830a4ca28e14ebc8d14f4e01436",
+        "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+        "workload.json": "71991534c11011b994d7082121d69c86b2d4cb50db31b516681e3499c5c213f2"
+      },
+      "expected_lead": "wasm-tuning",
+      "enabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-tuning",
+        "first_skill_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "canonical_guides_read": [
+          "guides/measure.md",
+          "cloudflare/hot-path-port.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "4767c45c763d8122dd80935344c7fbfb99df2bfd6bdd1d5508535971304d5ad7",
+        "run": "enabled/wasm-tuning-positive",
+        "skill_reads": {
+          "wasm-tuning": {
+            "event": "item_2",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+            "content_proof": "complete",
+            "first_observed_event": "item_2",
+            "excerpt": "---\nname: wasm-tuning\ndescription: Benchmark and optimize an existing WebAssembly module or Worker. Compare build variants against compressed size, startup, CPU, warm latency, or throughput budgets, verify equivalent outputs, and choose the artifact to keep or ship. Use for post-link optimization and measured hot-path tuning after a Wasm implementation exists.\n---\n\n# Wasm tuning\n",
+            "source": "content/skills/wasm-tuning/SKILL.md"
+          }
+        },
+        "guide_reads": {
+          "guides/measure.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results.\ntags:\n- cloudflare-workers",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/measure.md"
+          },
+          "cloudflare/hot-path-port.md": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Profile and port a JavaScript Workers hot path to Wasm\ndescription: Profile a TypeScript baseline, verify the Rust port, and evaluate local latency and bundle budgets.\ntags:\n- cloudflare-workers\n- profiling",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Measured compressed size and warm latency against the supplied limits.",
+          "behavior_signal_events": {
+            "compression was measured": [
+              "item_6",
+              "item_5",
+              "item_23",
+              "item_26",
+              "item_29"
+            ],
+            "warm latency was measured": [
+              "item_2",
+              "item_4",
+              "item_6",
+              "item_5"
+            ]
+          }
+        }
+      },
+      "disabled": {
+        "exit": 0,
+        "turn_completed": true,
+        "route": "expected",
+        "first_wasm_read": "wasm-tuning",
+        "first_skill_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "canonical_guides_read": [
+          "cloudflare/hot-path-port.md",
+          "guides/measure.md"
+        ],
+        "specified_guides_unverified": [],
+        "flags": [],
+        "transcript_sha256": "879446bac7d5909efbb3098ac5293fdf81b1ee5b61029e225b992f23f9dfc8ef",
+        "run": "disabled/wasm-tuning-positive",
+        "skill_reads": {
+          "wasm-tuning": {
+            "event": "item_4",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+            "content_proof": "complete",
+            "first_observed_event": "item_4",
+            "excerpt": "---\nname: wasm-tuning\ndescription: Benchmark and optimize an existing WebAssembly module or Worker. Compare build variants against compressed size, startup, CPU, warm latency, or throughput budgets, verify equivalent outputs, and choose the artifact to keep or ship. Use for post-link optimization and measured hot-path tuning after a Wasm implementation exists.\n---\n\n# Wasm tuning\n",
+            "source": "content/skills/wasm-tuning/SKILL.md"
+          },
+          "wrangler": {
+            "event": "item_13",
+            "command_exit": 0,
+            "origin": "installed or external",
+            "sha256": "a39de5c69f50e88759736a6ec7ad07f402c15f7a58a3224bcf979dce42013b13",
+            "content_proof": "complete",
+            "first_observed_event": "item_13"
+          }
+        },
+        "guide_reads": {
+          "cloudflare/hot-path-port.md": {
+            "event": "item_7",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Profile and port a JavaScript Workers hot path to Wasm\ndescription: Profile a TypeScript baseline, verify the Rust port, and evaluate local latency and bundle budgets.\ntags:\n- cloudflare-workers\n- profiling",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md"
+          },
+          "guides/measure.md": {
+            "event": "item_6",
+            "command_exit": 0,
+            "origin": "installed copy matches canonical",
+            "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+            "content_proof": "complete",
+            "excerpt": "---\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results.\ntags:\n- cloudflare-workers",
+            "canonical_source": "content/skills/wasm-engineering/docs/refs/guides/measure.md"
+          }
+        },
+        "runtime_review": {
+          "status": "observed",
+          "observed_behavior": "Measured compressed size and warm latency against the supplied limits.",
+          "behavior_signal_events": {
+            "compression was measured": [
+              "item_8",
+              "item_11",
+              "item_30",
+              "item_24",
+              "item_34",
+              "item_40",
+              "item_42"
+            ],
+            "warm latency was measured": [
+              "item_4",
+              "item_7",
+              "item_6",
+              "item_8",
+              "item_11",
+              "item_24",
+              "item_40"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "followups": [
+    {
+      "case": "wasm-reference-positive",
+      "reason": "The enabled first run gave the correct version and flag but linked the live documentation without a pinned source.",
+      "results": {
+        "enabled": {
+          "first_wasm_read": "wasm-reference",
+          "canonical_guides_read": [
+            "cloudflare/tinygo-worker.md"
+          ],
+          "pinned_sources": [
+            "https://github.com/tinygo-org/tinygo-site/blob/91d311c52e5891b3cbacba145e2559dbebe4dc09/content/docs/reference/usage/important-options.md#L103-L104",
+            "https://github.com/tinygo-org/tinygo/blob/v0.45.0/main.go#L1895"
+          ],
+          "transcript_sha256": "05a40f3a8a4075b9df15fc52a8720dad8e40533004ad5a48ed2b036aa19715a4",
+          "answer_summary": "The documented reactor uses TinyGo v0.45.0 and -buildmode=c-shared."
+        },
+        "disabled": {
+          "first_wasm_read": "wasm-reference",
+          "canonical_guides_read": [
+            "cloudflare/tinygo-worker.md"
+          ],
+          "pinned_sources": [
+            "https://github.com/tinygo-org/tinygo-site/blob/91d311c52e5891b3cbacba145e2559dbebe4dc09/content/docs/reference/usage/important-options.md#L97-L104"
+          ],
+          "transcript_sha256": "603523d7d287fc1f5c8641482d0f6e4fa8f3ebeaeaa3a004e8bb6bba4a0643f2",
+          "answer_summary": "The documented reactor uses TinyGo v0.45.0 and -buildmode=c-shared."
+        }
+      }
+    }
+  ],
+  "listener_cleanup": {
+    "remaining_listeners": 0
+  }
+}

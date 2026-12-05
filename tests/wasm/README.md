@@ -6,6 +6,8 @@
 
 ## Skill family
 
+The [installed-skill acceptance rerun](family-discovery/2026-12-04-installed-family-rerun/README.md) replays the 24 published cases with and without the existing `wasm-engineering` skill eligible. The [per-case matrix](family-discovery/2026-12-04-installed-family-rerun/matrix.json) and [inventory comparison](family-discovery/2026-12-04-installed-family-rerun/comparison.json) record both groups.
+
 The [family acceptance report](family/README.md) and [matrix](family/matrix.json) record the frozen candidates, first attempts, follow-up runs, JavaScript control, and TinyGo build-and-invoke case. The [23-chat follow-up matrix](family-discovery/2026-12-04-final/README.md) records a separate frozen run. The [24-chat rerun](family-discovery/2026-12-04-full-matrix-rerun/README.md) and [updated integration acceptance](wasm-integration/acceptance-10/README.md) include the JavaScript control and the TinyGo replay.
 
 | Skill | QA |
