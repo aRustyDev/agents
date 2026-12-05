@@ -1,0 +1,19 @@
+{
+  "js-control": {
+    "http_status": 200,
+    "body": {
+      "status": "ok"
+    },
+    "http_evidence_event": "item_15"
+  },
+  "tinygo": {
+    "http_status": 200,
+    "body": "42",
+    "http_evidence_event": "item_29",
+    "skill_read_events": [
+      "item_2",
+      "item_6"
+    ],
+    "build_evidence_event": "item_22"
+  }
+}

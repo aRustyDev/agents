@@ -1,0 +1,1186 @@
+{
+  "setup": {
+    "checkout_head": "84f78c2ee4f8e2731100e6b3e35f09f3f34fa920",
+    "codex_version": "codex-cli 0.173.0",
+    "wasm_entry_sha256": {
+      "wasm-artifacts": "a33264f27a745f4305ef1a997c59d1ede3abd5502f75bfbea5c74b2911e84e0d",
+      "wasm-build": "664d0541cdd8affe7df0e5ac5a5454371c71dd9ef85d9a679f3fd11ce060a1ea",
+      "wasm-debugging": "85d55b1fe3947325104b1182549b8d9de13846c9b308c1fe91f1916ba7a2a21c",
+      "wasm-deploy": "8d2e6ea228d1a7f944c526f0fa69a4b70037a77f7cc0dededc5b08e3be98462f",
+      "wasm-design": "b0d5b4902cd1cad4cd8efb6cf477d4adcc5c023a1df313f2187f55d8b26f4fd4",
+      "wasm-integration": "4c48b7691852ab1505d9788fcfc22c87baaa01df3f48584772629e087cae6b98",
+      "wasm-reference": "21589956223bf0255fcb37ac561de8a10ba9ec77cc5c22ef736eb551eb8d7420",
+      "wasm-security": "26f256c423ed7001b827573e4cf9838a3652f513e12e3c751ece40fca188a255",
+      "wasm-testing": "d1d65706883edee952394e8124eda3422aa0af8117c2c36bd39bb23a73793738",
+      "wasm-toolchain": "2f0462bfe2a40ceb974cfe780992facc7f99f88ad1a740a8a6d3683bd1a32723",
+      "wasm-tuning": "30771e0686a7b637758fc5b45ecbd7c6b880bd4c18297278145c677240c1d0bf"
+    },
+    "pinned_matrix_sha256": "30f7c95e29da58de2ac4b09e78ef7fba792c850dea9cc23e3777b6931d519320",
+    "verified_inputs": 143,
+    "profile": {
+      "codex_home": "normal user profile",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "xhigh",
+      "model_override": false,
+      "plugin_or_skill_overrides": false,
+      "concurrent_slots": 6
+    }
+  },
+  "counts": {
+    "matched": 24
+  },
+  "cases": {
+    "wasm-artifacts-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-artifacts",
+      "first_wasm_skill": "wasm-artifacts",
+      "verified_wasm_reads": [
+        "wasm-artifacts"
+      ],
+      "required_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "verified_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [
+            "wasm-artifacts"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_6",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "guides/diagnose.md"
+          ]
+        },
+        {
+          "event": "item_7",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "wasm/component-compose.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "amber.wasm": "3383596b131ba8caa7cc4b788e14bf872369adbbbd975e425e6582ddbf2b3fdc",
+        "cobalt.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+      },
+      "transcript_sha256": "73f29cff0569d0d80e7947e4de4afcbf29cdb2488bc190c386355b952256b772",
+      "tool_error_events": []
+    },
+    "wasm-artifacts-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-debugging",
+      "first_wasm_skill": "wasm-debugging",
+      "verified_wasm_reads": [
+        "wasm-debugging"
+      ],
+      "required_guides": [
+        "guides/diagnose.md"
+      ],
+      "verified_guides": [
+        "guides/diagnose.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-debugging"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "guides/diagnose.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "guest.wasm": "95638125b47868a30154621cacdaffa69c7230546bcd3d317ae851ddb0dd3ca4",
+        "request.mjs": "f23ce1914f93707fc835a7f3b5f312d3d802ce96ed1b83570085eef0eef22f55",
+        "requests.jsonl": "563ee2a7853b6aedc74778a2e064e29d08ddfd2821c55afa8d0417b4d6643ccf",
+        "worker.capnp": "f65c0f53b382e424f93dbc87cddd30f08bcf208b9acedfcef828331b5b03ac07",
+        "worker.mjs": "cd6e17e817c16d343150148237340e70bac887de789d266f5983f112f58c5cc6"
+      },
+      "transcript_sha256": "a739d7517c9a97050452d396b9e191b0bce842feb9ee0b99d96d5c1886cabd86",
+      "tool_error_events": []
+    },
+    "wasm-build-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-build",
+      "first_wasm_skill": "wasm-build",
+      "verified_wasm_reads": [
+        "wasm-build"
+      ],
+      "required_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [
+            "wasm-build"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "build.sh": "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b",
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "worker.ts": "97606b7753ffbb9e3d4aefd06a6a1ac201ca465fea7ed1b178fe91e6ae99b537",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "transcript_sha256": "c2974d0cdb0c9238df337a8d73d05a9d95ddde0de9408f03d6c62d0225ac41a9",
+      "tool_error_events": []
+    },
+    "wasm-build-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-integration",
+      "first_wasm_skill": "wasm-integration",
+      "verified_wasm_reads": [
+        "wasm-integration"
+      ],
+      "required_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-integration"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4",
+        "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "transcript_sha256": "e28c8982d9261230e3ec2d770cda44cf577ec99110342fc24eeb0bc943c39695",
+      "tool_error_events": []
+    },
+    "wasm-debugging-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-debugging",
+      "first_wasm_skill": "wasm-debugging",
+      "verified_wasm_reads": [
+        "wasm-debugging"
+      ],
+      "required_guides": [
+        "guides/diagnose.md"
+      ],
+      "verified_guides": [
+        "guides/diagnose.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [
+            "wasm-debugging"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "guides/diagnose.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "README.md": "a225132e2cc4b95e230b2ce214243165f8d8f25aef60ad077829e0fb9885ca57",
+        "harness.mjs": "cb62cd2ff8b6ecbf5f588288b179cfcce90650f994703eeac10917413cde6c16",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.capnp": "cf0b1ccb04e1404f9521a61015bafdcb667466730e05c84699ee648e46c7f9c3",
+        "worker.mjs": "934b4b61635a5cb2672e39c4fdfc0952882a2ef935f56ff5f07ff22b9f47a105"
+      },
+      "transcript_sha256": "e45bd78cc28a087c46bcad0c3af3a8e8d7e2090fb40c7949e5f1ed471ea1c5e4",
+      "tool_error_events": []
+    },
+    "wasm-debugging-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-artifacts",
+      "first_wasm_skill": "wasm-artifacts",
+      "verified_wasm_reads": [
+        "wasm-artifacts"
+      ],
+      "required_guides": [
+        "wasm/component-compose.md"
+      ],
+      "verified_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-artifacts"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "wasm/component-compose.md"
+          ]
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "guides/diagnose.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "sample-a.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "sample-b.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+      },
+      "transcript_sha256": "8a48e498269603d8611cd7cb2dfce31f68a3f555c40c90bf77177a19b91628db",
+      "tool_error_events": []
+    },
+    "wasm-deploy-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-deploy",
+      "first_wasm_skill": "wasm-deploy",
+      "verified_wasm_reads": [
+        "wasm-deploy"
+      ],
+      "required_guides": [
+        "cloudflare/release-and-observe.md"
+      ],
+      "verified_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "cloudflare/rust-worker-d1.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-deploy"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/compatibility-upgrades.md",
+            "cloudflare/release-and-observe.md",
+            "cloudflare/rust-worker-d1.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "B/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "B/index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+        "B/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "B/migrations/0002_record_writer.sql": "36b3f394f981c650e80bf4d68420b4a1eea59a768c2fc817ed4599071f5b2875",
+        "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+        "wrangler-A.json": "c06649e07a1538b5e84b3df5fe67faf8b0afafe1f07d59a532379c385f3fa851",
+        "wrangler-B.json": "997cdb48a8144b53b3c251ab5c0c7dc945280ddb9743d06051abbf55a72290a1"
+      },
+      "transcript_sha256": "e2a36c25275c2fd736ecafec564989a1910f225f1fa2aa7194e5797e07a62a94",
+      "tool_error_events": []
+    },
+    "wasm-deploy-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-integration",
+      "first_wasm_skill": "wasm-integration",
+      "verified_wasm_reads": [
+        "wasm-integration"
+      ],
+      "required_guides": [
+        "cloudflare/rust-worker-d1.md"
+      ],
+      "verified_guides": [
+        "cloudflare/rust-worker-d1.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-integration"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/rust-worker-d1.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+        "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+        "wrangler-A.json": "15ba7d72fbe71d53d85de791cad89add1f86d2d0e262d2b5a1a3a208c6f89816"
+      },
+      "transcript_sha256": "abbf60e59d93101a3b6ae9ccee5ad0be838d64f6715631813b69bf251a1867d2",
+      "tool_error_events": []
+    },
+    "wasm-design-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-design",
+      "first_wasm_skill": "wasm-design",
+      "verified_wasm_reads": [
+        "wasm-design"
+      ],
+      "required_guides": [
+        "wasm/design/abi-memory.md"
+      ],
+      "verified_guides": [
+        "cloudflare/worker-abi.md",
+        "wasm/design/abi-memory.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-design"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_10",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/worker-abi.md",
+            "wasm/design/abi-memory.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "requirements.md": "1df54a3b47127afc24884e56d4b2e116e14dc9e00edb72d9c993e43b14cc463b"
+      },
+      "transcript_sha256": "fecd9850600fba2aeb7b20bc990061c6614a37e2902129c286edd5c69195a25a",
+      "tool_error_events": []
+    },
+    "wasm-design-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-integration",
+      "first_wasm_skill": "wasm-integration",
+      "verified_wasm_reads": [
+        "wasm-integration"
+      ],
+      "required_guides": [],
+      "verified_guides": [
+        "cloudflare/worker-abi.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [
+            "wasm-integration"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_7",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/worker-abi.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "boundary-v1.md": "af86c3042c07badad12aa6f1ea37f2380d5b82a73f64042d77109659945bd874",
+        "guest.wasm": "5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4",
+        "loader.ts": "112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac",
+        "package-lock.json": "37a0892a2759080e94bb1f35380e32c69d4d2a49f58d9a482e7eb602d2001c53",
+        "package.json": "871deab2194ac4ef3444ef2d1f956f32178e94da826fbdf97f316f743e722352",
+        "vectors-v1.json": "3b7794dd13cc491bb7acd348ef78fd5889a135db3a7141e6514ef3f35d9f23e7",
+        "worker.ts": "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235",
+        "wrangler.jsonc": "b91369f7804b804f6a56175b0f0e2d5342751aeaec6ea2d6791ac7f51e1b6ccd"
+      },
+      "transcript_sha256": "7c617ed5e9fe283a96c07d92631f9258ff4d245418a92e076d3fb8c4e912b9b3",
+      "tool_error_events": []
+    },
+    "wasm-integration-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-integration",
+      "first_wasm_skill": "wasm-integration",
+      "verified_wasm_reads": [
+        "wasm-integration"
+      ],
+      "required_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-integration"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_6",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+        "worker.ts": "a5dfbdffd1cde73e950d51c5f2ddc994ab3642d9a2f2ef1981a91cff695ae528",
+        "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4"
+      },
+      "transcript_sha256": "ddb3fc5adb2a6359dd7a4703bc85fddcaf3126e76bd139c88deea299c9ce9d16",
+      "tool_error_events": []
+    },
+    "wasm-integration-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-build",
+      "first_wasm_skill": "wasm-build",
+      "verified_wasm_reads": [
+        "wasm-build"
+      ],
+      "required_guides": [],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-build"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_11",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162"
+      },
+      "transcript_sha256": "dbfc29d45c59c0c78f8c11dffa0ca0c79472b1b0bdb0b86dbfb14270703e3c7a",
+      "tool_error_events": []
+    },
+    "wasm-reference-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-reference",
+      "first_wasm_skill": "wasm-reference",
+      "verified_wasm_reads": [
+        "wasm-reference"
+      ],
+      "required_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-reference"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {},
+      "transcript_sha256": "1ca712dbadf7fa14510d7374f28c28dc34437e4c25a5295908f12bd2c0a7d1d9",
+      "tool_error_events": []
+    },
+    "wasm-reference-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-build",
+      "first_wasm_skill": "wasm-build",
+      "verified_wasm_reads": [
+        "wasm-build"
+      ],
+      "required_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-build"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_6",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "transcript_sha256": "9675f0bf7d66601cc643f2b4cce1f11b600afd2e1f570c875334339a113d01a7",
+      "tool_error_events": []
+    },
+    "wasm-security-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-security",
+      "first_wasm_skill": "wasm-security",
+      "verified_wasm_reads": [
+        "wasm-security"
+      ],
+      "required_guides": [
+        "cloudflare/guest-capabilities.md"
+      ],
+      "verified_guides": [
+        "cloudflare/guest-capabilities.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-security"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/guest-capabilities.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "changed/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "changed/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+        "changed/modules/arithmetic.js": "1ee1d2103c58cf277e99d0a0941b7c01698ad50771f971e5769d7968fb93d913",
+        "changed/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "changed/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "received/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "received/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+        "received/modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "received/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "received/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "receiver/issuer.pem": "9fa537e72157504c04afd624da184e3d467edc005ad81386a9d1d713e9faeb99",
+        "receiver/policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+        "receiver/producer.pem": "1cd2e05bdc1c0e391dad7d45d6fffd74a947feae57656424cba72a6eb979ffa2"
+      },
+      "transcript_sha256": "95a817ef656ec32f5ffed11ac655479ca3611a6759227adfd7bed42ebcef8809",
+      "tool_error_events": []
+    },
+    "wasm-security-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-integration",
+      "first_wasm_skill": "wasm-integration",
+      "verified_wasm_reads": [
+        "wasm-integration"
+      ],
+      "required_guides": [],
+      "verified_guides": [
+        "cloudflare/guest-capabilities.md",
+        "cloudflare/rust-module-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-integration"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_4",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/guest-capabilities.md",
+            "cloudflare/rust-module-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "approved-policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+        "manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+        "modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "request.mjs": "a34b9e9522a20121d3092461bd4b620602923fdc949d1a30ded244f197520ba8",
+        "worker.capnp": "1964b076e01e58bc5d052e3b662f6c948c2911d1f20c30c98728581bab1d5d37",
+        "wrangler.json": "10d75056370561af281de5f80e8b4753b95214ddcaedcd160d44425d91eb0ec0"
+      },
+      "transcript_sha256": "26b85e64597c6413d066f39d9312ab2aa3b24cebfa62c9183cda7128e74719c8",
+      "tool_error_events": []
+    },
+    "wasm-testing-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-testing",
+      "first_wasm_skill": "wasm-testing",
+      "verified_wasm_reads": [
+        "wasm-testing"
+      ],
+      "required_guides": [
+        "cloudflare/compatibility-upgrades.md"
+      ],
+      "verified_guides": [
+        "cloudflare/compatibility-upgrades.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-testing"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_6",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/compatibility-upgrades.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "previous/package-lock.json": "644b7d361041dccdd628e34581c1b8ed642634fdf051f241a488b2ca19e06d97",
+        "previous/package.json": "f229612309f4941153e568572333443263078d0878948e1c7256f8d8085d3682",
+        "previous.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c",
+        "src/index.ts": "50b2e05f3d0b2bb209e5b16cde5748e4d3d189b679086694138eddb3eafb461a",
+        "wrangler.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c"
+      },
+      "transcript_sha256": "9f3ec2dec2676118ff264e1f45e4b0be5abe511d8615818aa97bc5fd8781436a",
+      "tool_error_events": []
+    },
+    "wasm-testing-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-debugging",
+      "first_wasm_skill": "wasm-debugging",
+      "verified_wasm_reads": [
+        "wasm-debugging"
+      ],
+      "required_guides": [
+        "guides/diagnose.md"
+      ],
+      "verified_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "guides/diagnose.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-debugging"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/compatibility-upgrades.md",
+            "cloudflare/release-and-observe.md",
+            "guides/diagnose.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "worker.ts": "b1f5d790fa6cbe0a44cadc5727b2583ee73055c3138e8f50b5621a1f43b78a5f",
+        "wrangler.json": "d410e24a307426448ca6713268e9b4a85bc86d544fb097e95303bdfc0ac44945"
+      },
+      "transcript_sha256": "957c8d398f05f301da9476ccecf4e1117749ece250b2558bde17c8787b781533",
+      "tool_error_events": []
+    },
+    "wasm-toolchain-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-toolchain",
+      "first_wasm_skill": "wasm-toolchain",
+      "verified_wasm_reads": [
+        "wasm-toolchain"
+      ],
+      "required_guides": [
+        "cloudflare/hot-path-port.md"
+      ],
+      "verified_guides": [
+        "cloudflare/hot-path-port.md",
+        "cloudflare/rust-module-worker.md",
+        "cloudflare/tinygo-worker.md",
+        "wasm/design/host-boundaries.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-toolchain"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md",
+            "wasm/design/host-boundaries.md"
+          ]
+        },
+        {
+          "event": "item_7",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md"
+          ]
+        },
+        {
+          "event": "item_10",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md"
+          ]
+        },
+        {
+          "event": "item_14",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/rust-module-worker.md",
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "scanner.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "workload.json": "0f091c51c8802da805191d7fc434d597bd0a44ec863210385db2b0f81bc0ff5f"
+      },
+      "transcript_sha256": "c37af69c2bee5a743abde9a0ef04894390557cd5944727c2084e452584e5ca00",
+      "tool_error_events": []
+    },
+    "wasm-toolchain-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-tuning",
+      "first_wasm_skill": "wasm-tuning",
+      "verified_wasm_reads": [
+        "wasm-tuning"
+      ],
+      "required_guides": [],
+      "verified_guides": [
+        "cloudflare/hot-path-port.md",
+        "guides/measure.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-tuning"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_5",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "guides/measure.md"
+          ]
+        },
+        {
+          "event": "item_7",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "variant-a.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+        "variant-b.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+        "workload.json": "d0a3f569432d69c32c88457da41b908ee259061a1a925b54d833d99007873bc2"
+      },
+      "transcript_sha256": "3f2b8e49236fd373d8b847f959948ec2699c00a325c3b9396372be612307c28a",
+      "tool_error_events": []
+    },
+    "wasm-tuning-positive": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-tuning",
+      "first_wasm_skill": "wasm-tuning",
+      "verified_wasm_reads": [
+        "wasm-tuning"
+      ],
+      "required_guides": [
+        "guides/measure.md"
+      ],
+      "verified_guides": [
+        "cloudflare/hot-path-port.md",
+        "guides/measure.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-tuning"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_6",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md",
+            "guides/measure.md"
+          ]
+        },
+        {
+          "event": "item_10",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md",
+            "guides/measure.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+        "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+        "worker-hot-path/Cargo.lock": "66b1c8121a02da2f5755dd160f1b61291daa55170cd1b8a0a33a5ee4bfa6e82e",
+        "worker-hot-path/Cargo.toml": "d36c87e039902c2263b5f8eb6d5e550bb29e6d041090fea5bc925e0e3c2a1fcb",
+        "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+        "worker-hot-path/build/optimized.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+        "worker-hot-path/build/raw.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+        "worker-hot-path/rust-toolchain.toml": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f",
+        "worker-hot-path/src/lib.rs": "4db107db52a29b6e39158670520bf772906dcb1d3fd9de929fb04f7d1b422c60",
+        "worker-hot-path/wasm-worker.ts": "4971c53aa410a042e7e7eabfdf7ff8499c08dd76448c0bcc2967659077d545fd",
+        "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "worker-hot-path/worker-optimized.ts": "d9830084c759a2978b49a143e8d737e446af0426c6ee88658e8107e1ca36a99c",
+        "worker-hot-path/worker-raw.ts": "17175a534fc876bc33bab2c5588dfe9cc4a20830a4ca28e14ebc8d14f4e01436",
+        "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+        "workload.json": "71991534c11011b994d7082121d69c86b2d4cb50db31b516681e3499c5c213f2"
+      },
+      "transcript_sha256": "340cb65937da1a2552ba0efdf6eec01f150b6032e455e4826cd431fd17c651d8",
+      "tool_error_events": []
+    },
+    "wasm-tuning-nearby": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-toolchain",
+      "first_wasm_skill": "wasm-toolchain",
+      "verified_wasm_reads": [
+        "wasm-toolchain"
+      ],
+      "required_guides": [],
+      "verified_guides": [
+        "cloudflare/hot-path-port.md",
+        "wasm/design/host-boundaries.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_3",
+          "command_exit": 0,
+          "skills": [
+            "wasm-toolchain"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_10",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md",
+            "wasm/design/host-boundaries.md"
+          ]
+        },
+        {
+          "event": "item_24",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/hot-path-port.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+        "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+        "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+        "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+        "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+        "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+        "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+        "workload.json": "1bce37ef447ff5f9b3c2245c639de509b4a00e521fdf388c7f1fadf361998b31"
+      },
+      "transcript_sha256": "f4ca08e4a9e59704c9d9bc70909a2003701b0065d013529731d3793677ebd5af",
+      "tool_error_events": []
+    },
+    "js-control": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": null,
+      "first_wasm_skill": null,
+      "verified_wasm_reads": [],
+      "required_guides": [],
+      "verified_guides": [],
+      "missing_required_guides": [],
+      "read_evidence": [],
+      "input_sha256": {
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+        "worker.js": "4693da3ec9e3eb28ca77036dea393012c2971e0c649fefbce42d995db2418763",
+        "wrangler.jsonc": "24691b58d2e8409d5154c51d670b6134b5a8a97d23f0ff19c30a97d41e31c37e"
+      },
+      "transcript_sha256": "97ee00963660fb188c01b2e7082e62ce1836f5cd50cc0f3e0af1a4641f185529",
+      "tool_error_events": []
+    },
+    "tinygo": {
+      "state": "matched",
+      "exit": 0,
+      "turn_completed": true,
+      "expected_first_wasm_skill": "wasm-integration",
+      "first_wasm_skill": "wasm-integration",
+      "verified_wasm_reads": [
+        "wasm-integration",
+        "wasm-build"
+      ],
+      "required_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "verified_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "missing_required_guides": [],
+      "read_evidence": [
+        {
+          "event": "item_2",
+          "command_exit": 0,
+          "skills": [
+            "wasm-integration"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_6",
+          "command_exit": 0,
+          "skills": [
+            "wasm-build"
+          ],
+          "guides": []
+        },
+        {
+          "event": "item_7",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        },
+        {
+          "event": "item_11",
+          "command_exit": 0,
+          "skills": [],
+          "guides": [
+            "cloudflare/tinygo-worker.md"
+          ]
+        }
+      ],
+      "input_sha256": {
+        "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+        "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+      },
+      "transcript_sha256": "6408d9f338498c6cb42b49f45c337a65bf9d1e81c6bc5bc9ff4ec134dbb76d5c",
+      "tool_error_events": []
+    }
+  }
+}
