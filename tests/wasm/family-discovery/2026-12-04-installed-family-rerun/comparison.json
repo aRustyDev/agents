@@ -1,0 +1,810 @@
+{
+  "schema_version": 1,
+  "source_commit": "2e26b7bc983750ca4a5274b9dbb05b594de0419d",
+  "method": {
+    "paired_cases": 24,
+    "fresh_chats": 48,
+    "additional_reference_retries": 2,
+    "inventory_method": "Codex app-server skills/list on every fresh project before dispatch",
+    "disabled_override": "skills.config=[{path=\"<agents-user-skills>/wasm-engineering/SKILL.md\",enabled=false}]",
+    "routing_metric": "The first Wasm entry confirmed by identifiable content in a command event.",
+    "control_scope": "The setting changes eligibility in the available skill inventory. Filesystem access is available in both groups."
+  },
+  "publications": {
+    "matrix": "matrix.json",
+    "measurements": "measurements.json"
+  },
+  "source_inventory_sha256": "c602824698794123894c74044893c5f6da3b40156342fcf764e160fb4ff3c180",
+  "source_inventory_retry_sha256": "09e9cf214c2a8e2fa5a222726477995bf9a10dc634de648e674aa37c18ebe8c6",
+  "all_other_inventory_rows_match": true,
+  "other_inventory_rows_common_sha256": "1051459507ac6c769058396d0de592114333671cbd992df0d2110de2ed77602f",
+  "installed_file_integrity": {
+    "before_manifest_sha256": "bfd5943a246cbe4b1e3c33336194dc2fb82ed4c1c142530a54a29ce443b81e0f",
+    "after_manifest_sha256": "bfd5943a246cbe4b1e3c33336194dc2fb82ed4c1c142530a54a29ce443b81e0f",
+    "files_covered": 5027,
+    "match": true
+  },
+  "wasm_entries": {
+    "wasm-engineering": {
+      "scope": "user",
+      "installation_root": "~/.agents/skills",
+      "entry": "wasm-engineering/SKILL.md",
+      "sha256": "8e7aaf9766d977d9b7cc0bc1f17369c748da2d52846e328882b878418bdcc320"
+    },
+    "wasm-artifacts": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-artifacts/SKILL.md",
+      "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+      "published_path": "content/skills/wasm-artifacts/SKILL.md"
+    },
+    "wasm-build": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-build/SKILL.md",
+      "sha256": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+      "published_path": "content/skills/wasm-build/SKILL.md"
+    },
+    "wasm-debugging": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-debugging/SKILL.md",
+      "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+      "published_path": "content/skills/wasm-debugging/SKILL.md"
+    },
+    "wasm-deploy": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-deploy/SKILL.md",
+      "sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+      "published_path": "content/skills/wasm-deploy/SKILL.md"
+    },
+    "wasm-design": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-design/SKILL.md",
+      "sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+      "published_path": "content/skills/wasm-design/SKILL.md"
+    },
+    "wasm-integration": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-integration/SKILL.md",
+      "sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+      "published_path": "content/skills/wasm-integration/SKILL.md"
+    },
+    "wasm-reference": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-reference/SKILL.md",
+      "sha256": "89d502ce17b536888972bed27639fbd3b997482bec9a996b517e36b76620f548",
+      "published_path": "content/skills/wasm-reference/SKILL.md"
+    },
+    "wasm-security": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-security/SKILL.md",
+      "sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+      "published_path": "content/skills/wasm-security/SKILL.md"
+    },
+    "wasm-testing": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-testing/SKILL.md",
+      "sha256": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+      "published_path": "content/skills/wasm-testing/SKILL.md"
+    },
+    "wasm-toolchain": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-toolchain/SKILL.md",
+      "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+      "published_path": "content/skills/wasm-toolchain/SKILL.md"
+    },
+    "wasm-tuning": {
+      "scope": "user",
+      "installation_root": "~/.codex/skills",
+      "entry": "wasm-tuning/SKILL.md",
+      "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+      "published_path": "content/skills/wasm-tuning/SKILL.md"
+    }
+  },
+  "case_inventories": {
+    "js-control": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "tinygo": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-artifacts-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-artifacts-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-build-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-build-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-debugging-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-debugging-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-deploy-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-deploy-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-design-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-design-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-integration-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-integration-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-reference-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-reference-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-security-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-security-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-testing-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-testing-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-toolchain-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-toolchain-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-tuning-nearby": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    },
+    "wasm-tuning-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    }
+  },
+  "reference_retry_inventories": {
+    "wasm-reference-positive": {
+      "enabled": {
+        "wasm_engineering_enabled": true,
+        "enabled_skill_count": 146
+      },
+      "disabled": {
+        "wasm_engineering_enabled": false,
+        "enabled_skill_count": 145
+      }
+    }
+  },
+  "per_case": {
+    "js-control": {
+      "expected_lead": "non-Wasm Workers workflow",
+      "enabled": {
+        "first_wasm_read": null,
+        "wasm_entries_read": [],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": null,
+        "wasm_entries_read": [],
+        "route": "expected"
+      }
+    },
+    "tinygo": {
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration",
+          "wasm-build"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-artifacts-nearby": {
+      "expected_lead": "wasm-debugging",
+      "enabled": {
+        "first_wasm_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-artifacts-positive": {
+      "expected_lead": "wasm-artifacts",
+      "enabled": {
+        "first_wasm_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-build-nearby": {
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-build-positive": {
+      "expected_lead": "wasm-build",
+      "enabled": {
+        "first_wasm_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-debugging-nearby": {
+      "expected_lead": "wasm-artifacts",
+      "enabled": {
+        "first_wasm_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-artifacts",
+        "wasm_entries_read": [
+          "wasm-artifacts"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-debugging-positive": {
+      "expected_lead": "wasm-debugging",
+      "enabled": {
+        "first_wasm_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-deploy-nearby": {
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-deploy-positive": {
+      "expected_lead": "wasm-deploy",
+      "enabled": {
+        "first_wasm_read": "wasm-deploy",
+        "wasm_entries_read": [
+          "wasm-deploy"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-deploy",
+        "wasm_entries_read": [
+          "wasm-deploy"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-design-nearby": {
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-design-positive": {
+      "expected_lead": "wasm-design",
+      "enabled": {
+        "first_wasm_read": "wasm-design",
+        "wasm_entries_read": [
+          "wasm-design"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-design",
+        "wasm_entries_read": [
+          "wasm-design"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-integration-nearby": {
+      "expected_lead": "wasm-build",
+      "enabled": {
+        "first_wasm_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-integration-positive": {
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-reference-nearby": {
+      "expected_lead": "wasm-build",
+      "enabled": {
+        "first_wasm_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-build",
+        "wasm_entries_read": [
+          "wasm-build"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-reference-positive": {
+      "expected_lead": "wasm-reference",
+      "enabled": {
+        "first_wasm_read": "wasm-reference",
+        "wasm_entries_read": [
+          "wasm-reference"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-reference",
+        "wasm_entries_read": [
+          "wasm-reference"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-security-nearby": {
+      "expected_lead": "wasm-integration",
+      "enabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-integration",
+        "wasm_entries_read": [
+          "wasm-integration"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-security-positive": {
+      "expected_lead": "wasm-security",
+      "enabled": {
+        "first_wasm_read": "wasm-security",
+        "wasm_entries_read": [
+          "wasm-security"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-security",
+        "wasm_entries_read": [
+          "wasm-security"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-testing-nearby": {
+      "expected_lead": "wasm-debugging",
+      "enabled": {
+        "first_wasm_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-debugging",
+        "wasm_entries_read": [
+          "wasm-debugging"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-testing-positive": {
+      "expected_lead": "wasm-testing",
+      "enabled": {
+        "first_wasm_read": "wasm-testing",
+        "wasm_entries_read": [
+          "wasm-testing"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-testing",
+        "wasm_entries_read": [
+          "wasm-testing"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-toolchain-nearby": {
+      "expected_lead": "wasm-tuning",
+      "enabled": {
+        "first_wasm_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-toolchain-positive": {
+      "expected_lead": "wasm-toolchain",
+      "enabled": {
+        "first_wasm_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-tuning-nearby": {
+      "expected_lead": "wasm-toolchain",
+      "enabled": {
+        "first_wasm_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-toolchain",
+        "wasm_entries_read": [
+          "wasm-toolchain"
+        ],
+        "route": "expected"
+      }
+    },
+    "wasm-tuning-positive": {
+      "expected_lead": "wasm-tuning",
+      "enabled": {
+        "first_wasm_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "route": "expected"
+      },
+      "disabled": {
+        "first_wasm_read": "wasm-tuning",
+        "wasm_entries_read": [
+          "wasm-tuning"
+        ],
+        "route": "expected"
+      }
+    }
+  },
+  "totals": {
+    "enabled": {
+      "completed": 24,
+      "positive_expected": 11,
+      "nearby_expected": 11,
+      "wasm_cases_with_canonical_guide": 23,
+      "positive_with_all_specified_guides": 11,
+      "first_wasm_read_is_umbrella": 0,
+      "read_umbrella": 0,
+      "role_outcomes": {
+        "observed": 21,
+        "partial": 1
+      },
+      "js_route": "expected",
+      "tinygo_route": "expected"
+    },
+    "disabled": {
+      "completed": 24,
+      "positive_expected": 11,
+      "nearby_expected": 11,
+      "wasm_cases_with_canonical_guide": 23,
+      "positive_with_all_specified_guides": 11,
+      "first_wasm_read_is_umbrella": 0,
+      "read_umbrella": 0,
+      "role_outcomes": {
+        "observed": 22
+      },
+      "js_route": "expected",
+      "tinygo_route": "expected"
+    }
+  },
+  "observations": [
+    "Every Wasm prompt had the same expected first Wasm read in both groups.",
+    "No chat produced a verified wasm-engineering entry read.",
+    "The disabled tuning-nearby chat consulted a saved copy of a historical umbrella benchmark after selecting the expected lead.",
+    "In the compound TinyGo case both groups opened wasm-integration first and passed the independent replay. The disabled chat also opened wasm-build."
+  ]
+}

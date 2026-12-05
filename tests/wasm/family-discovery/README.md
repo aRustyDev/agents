@@ -1,5 +1,7 @@
 # Full-family Wasm discovery
 
+The [installed-skill acceptance rerun](2026-12-04-installed-family-rerun/README.md) compares the existing `wasm-engineering` skill enabled and disabled across 48 fresh chats.
+
 The [final matrix](2026-12-04-final/README.md) records the subsequent full-family rerun from the 19:38 EST candidate snapshot.
 
 The December 4, 2026 run used Codex CLI 0.173.0 and GPT-6.2 Sol. The app-server reported all eleven workspace Wasm candidates and the installed user-scope `wasm-engineering` umbrella enabled in every disposable project. The inputs came from the existing fixture recipes. The extra integration case used the recipe's existing combined TinyGo build-and-run prompt. [Inventory](inventory.json) · [Raw fixture hashes](fixture-sha256.json) · [Tool versions](tools.txt)
