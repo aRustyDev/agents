@@ -58,8 +58,7 @@ repos:
           (?x)^(
             content/plugins/.*/\..*\.json$|
             content/plugins/.*/hooks/hooks\.json$|
-            content/\.content/.*|
-            \.zed/.*
+            content/\.content/.*
           )$
 
       - id: check-yaml

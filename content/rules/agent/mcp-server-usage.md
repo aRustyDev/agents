@@ -22,19 +22,6 @@ This project has several MCP servers available. Use them appropriately based on 
 
 **Tools:** `md`, `html`, `screenshot`, `pdf`, `execute_js`, `crawl`
 
-## devrag
-
-**When to use:**
-- Searching project documentation semantically
-- Finding relevant agents, skills, commands, or rules
-- Need context about how this project works
-- Looking for similar patterns or examples in the codebase
-
-**When NOT to use:**
-- Searching for specific file paths (use Glob)
-- Searching for exact text matches (use Grep)
-- External documentation (use WebFetch or crawl4ai)
-
 ## smart-tree
 
 **When to use:**
@@ -87,5 +74,4 @@ This project has several MCP servers available. Use them appropriately based on 
 ## Priority Order for Project Search
 
 1. **Glob/Grep** - Exact matches, known patterns
-2. **devrag** - Semantic search across docs
-3. **kg-search** - Semantic search with embeddings (if populated)
+2. **kg-search** - Semantic search with embeddings (if populated)

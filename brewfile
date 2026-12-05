@@ -22,7 +22,6 @@ brew "mdq"                            # Structured markdown querying
 
 # MCP servers
 brew "smart-tree"
-brew "devrag"
 
 # Pre-commit and linting
 brew "pre-commit"
