@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 WORKSPACE = Path(__file__).resolve().parents[3]
-ENTRY = re.compile(r"(?P<path>(?:[/~.\w-]+/)?skills/[-:\w]+/SKILL\.md)")
+ENTRY = re.compile(r"(?P<path>(?:[/~.\w-]+/)?skills/(?:wasm/)?[-:\w]+/SKILL\.md)")
 GUIDE = re.compile(r"(?P<path>docs/refs/[\w/-]+\.md|examples/[\w/-]+/README\.md)")
 BRACE = re.compile(r"([\w/-]*)\{([\w,-]+)\}([\w./-]*)")
 READ = re.compile(r"\b(?:cat|sed|head|tail|nl|awk|rg|grep)\s|\.read_text\(")
@@ -21,9 +21,16 @@ def unique(items):
     return list(dict.fromkeys(items))
 
 
+def entry_name(path):
+    entry = Path(path).parent
+    if entry.parent.name == "wasm" and not entry.name.startswith("wasm-"):
+        return "wasm-" + entry.name
+    return entry.name
+
+
 def guide_evidence(relative, output):
     relative = relative.replace("examples/", "assets/examples/", 1) if relative.startswith("examples/") else relative
-    candidates = sorted((WORKSPACE / "content/skills/wasm").glob(f"wasm-*/{relative}"))
+    candidates = sorted((WORKSPACE / ".agents/skills").glob(f"wasm-*/{relative}"))
     for path in candidates:
         if not path.is_file():
             continue
@@ -56,7 +63,7 @@ def inspect(root, identity, job):
         entries = []
         for match in ENTRY.finditer(paths):
             path = match["path"]
-            name = Path(path).parent.name
+            name = entry_name(path)
             if re.search(rf"^name:\s*{re.escape(name)}\s*$", output, re.M):
                 entries.append(path)
         if not entries and "SKILL.md" in command:
@@ -69,7 +76,7 @@ def inspect(root, identity, job):
             reads.append({"event": item["id"], "command": command, "command_exit": item["exit_code"],
                           "entries": unique(entries), "guides": guides})
     entry_paths = unique(path for read in reads for path in read["entries"])
-    entries = unique(path.rsplit("/", 2)[-2] for path in entry_paths)
+    entries = unique(entry_name(path) for path in entry_paths)
     guides = unique(guide for read in reads for guide in read["guides"])
     final = next((item["text"] for item in reversed(items) if item["type"] == "agent_message"), None)
     return {

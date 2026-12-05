@@ -14,7 +14,6 @@ import sys
 
 WORKSPACE = Path(__file__).resolve().parents[3]
 QA = WORKSPACE / "tests/wasm"
-SKILL_ROOT = WORKSPACE / "content/skills/wasm"
 NAMES = set("wasm-" + part for part in (
     "artifacts build debugging deploy design integration reference security testing toolchain tuning"
 ).split())
@@ -57,9 +56,10 @@ def freeze(root):
 def prepare(root, prior, overrides, testing, snapshot):
     jobs = {}
     for name in sorted(NAMES):
-        case = read(SKILL_ROOT / name / "docs/reports/case.json")
+        reports = snapshot / name / "docs/reports"
+        case = read(reports / "case.json")
         assert case["schema_version"] == 1 and case["skill"] == name
-        (SKILL_ROOT / name / "docs/reports" / case["fixture_recipe"]).read_text()
+        (reports / case["fixture_recipe"]).read_text()
         for lane in ("positive", "nearby"):
             identity = f"{name}-{lane}"
             if name == "wasm-testing":
@@ -70,7 +70,7 @@ def prepare(root, prior, overrides, testing, snapshot):
                 assert source_row["prompt"] == case[lane]
             jobs[identity] = {**source_row, "prompt": case[lane],
                               "expected_lead": name if lane == "positive" else case["nearby_expected"]}
-    tinygo = SKILL_ROOT / "wasm-build/assets/examples/tinygo"
+    tinygo = snapshot / "wasm-build/assets/examples/tinygo"
     js = root / "js-raw"
     js.mkdir()
     (js / "worker.js").write_text('export default {fetch() {return new Response("ready");}};\n')
