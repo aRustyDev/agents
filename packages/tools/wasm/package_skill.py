@@ -5,12 +5,13 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
-from layout import CHECKOUT, PACKAGE
+from layout import PACKAGE, catalog_skill_root
 
 SKILLS = tuple("wasm-" + role for role in (
     "artifacts", "build", "debugging", "deploy", "design", "integration",
     "reference", "security", "testing", "toolchain", "tuning",
 ))
+BOOK_PREPROCESSOR = "book_examples.py"
 # Guest-capabilities is reachable from several roles. They share the same
 # small verifier chain and each carries the matching public example.
 VERIFIER_TOOLS = (
@@ -22,7 +23,7 @@ VERIFIER_TOOLS = (
 def assemble(name, output):
     if name not in SKILLS:
         raise ValueError(f"Unknown Wasm skill: {name}")
-    source = CHECKOUT / "content/skills/wasm" / name
+    source = catalog_skill_root(name)
     destination = output / name
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
@@ -35,9 +36,10 @@ def assemble(name, output):
         shutil.copytree(source, candidate, ignore=shutil.ignore_patterns(
             "__pycache__", "node_modules", ".cache", ".venv", ".wrangler",
         ))
+        bundled = candidate / "tools/shared"
+        bundled.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(PACKAGE / BOOK_PREPROCESSOR, bundled / BOOK_PREPROCESSOR)
         if (candidate / "assets/examples/worker-security/signed").is_dir():
-            bundled = candidate / "tools/shared"
-            bundled.mkdir(parents=True, exist_ok=True)
             for helper in VERIFIER_TOOLS:
                 shutil.copy2(PACKAGE / helper, bundled / helper)
         candidate.rename(destination)

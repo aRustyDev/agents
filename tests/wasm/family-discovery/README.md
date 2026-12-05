@@ -16,7 +16,7 @@ The initial run had ten candidates. During it, the integration and security entr
 - 21 of 23 cases opened a canonical guide.
 - 23 of 23 chats exited 0.
 
-In this run, the design and security nearby cases both opened `wasm-integration`. Their traces contain no verified canonical guide read. The targeted reruns verified the shared guide reads after the integration entry was updated. The deploy nearby case also opened the installed umbrella and read both Rust Worker guides. [Targeted reruns](../../../content/skills/wasm/wasm-integration/docs/reports/guide-routing/README.md)
+In this run, the design and security nearby cases both opened `wasm-integration`. Their traces contain no verified canonical guide read. The targeted reruns verified the shared guide reads after the integration entry was updated. The deploy nearby case also opened the installed umbrella and read both Rust Worker guides. [Targeted reruns](../../../content/skills/wasm/integration/docs/reports/guide-routing/README.md)
 
 ## Observed skill and guide reads
 

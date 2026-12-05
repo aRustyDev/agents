@@ -31,18 +31,28 @@ elif [[ -e "$destination" && ! -d "$destination" ]]; then
     exit 1
 fi
 
+skill_name() {
+    local skill=$1 name
+    name="${skill##*/}"
+    if [[ "$skill" == "$catalog"/wasm/* ]]; then
+        name="wasm-$name"
+    fi
+    printf '%s\n' "$name"
+}
+
 managed_link() {
-    local link=$1 expected=$2 legacy=$3 actual
+    local link=$1 skill=$2 name=$3 actual
     [[ -L "$link" ]] || return 1
     actual=$(readlink "$link")
-    [[ "$actual" == "$expected" || "$actual" == "$legacy" ]]
+    [[ "$actual" == "$target_prefix/${skill#"$catalog"/}" || "$actual" == "$target_prefix/$name" ||
+        ( "$skill" == "$catalog"/wasm/* && "$actual" == "$target_prefix/wasm/$name" ) ]]
 }
 
 if [[ "$action" == uninstall ]]; then
     for skill in "${skills[@]}"; do
-        name="${skill##*/}"
+        name=$(skill_name "$skill")
         link="$destination/$name"
-        if managed_link "$link" "$target_prefix/${skill#"$catalog"/}" "$target_prefix/$name"; then
+        if managed_link "$link" "$skill" "$name"; then
             unlink "$link"
         fi
     done
@@ -51,7 +61,7 @@ fi
 
 seen='|'
 for skill in "${skills[@]}"; do
-    name="${skill##*/}"
+    name=$(skill_name "$skill")
     link="$destination/$name"
     if [[ "$seen" == *"|$name|"* ]]; then
         printf 'More than one catalog skill is named %s.\n' "$name" >&2
@@ -59,7 +69,7 @@ for skill in "${skills[@]}"; do
     fi
     seen+="$name|"
     if [[ "$legacy_project_link" == false && ( -e "$link" || -L "$link" ) ]] &&
-        ! managed_link "$link" "$target_prefix/${skill#"$catalog"/}" "$target_prefix/$name"; then
+        ! managed_link "$link" "$skill" "$name"; then
         printf '%s already exists. Move it aside before installing skills.\n' "$link" >&2
         exit 1
     fi
@@ -71,12 +81,12 @@ if [[ "$legacy_project_link" == true ]]; then
 fi
 mkdir -p "$destination"
 for skill in "${skills[@]}"; do
-    name="${skill##*/}"
+    name=$(skill_name "$skill")
     link="$destination/$name"
     target="$target_prefix/${skill#"$catalog"/}"
     if [[ -L "$link" ]]; then
         [[ "$(readlink "$link")" == "$target" ]] && continue
-        if ! managed_link "$link" "$target" "$target_prefix/$name"; then
+        if ! managed_link "$link" "$skill" "$name"; then
             printf '%s changed during installation.\n' "$link" >&2
             exit 1
         fi

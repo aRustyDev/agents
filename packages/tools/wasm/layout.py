@@ -24,13 +24,17 @@ EXAMPLE_OWNERS = {
 }
 
 
+def catalog_skill_root(name):
+    return CHECKOUT / "content/skills/wasm" / name.removeprefix("wasm-")
+
+
 def skill_root(name):
     explicit = os.environ.get("WASM_SKILL_ROOT")
     if explicit:
         return Path(explicit).resolve()
     if (BUNDLED_SKILL / "SKILL.md").is_file():
         return BUNDLED_SKILL
-    return CHECKOUT / "content/skills/wasm" / name
+    return catalog_skill_root(name)
 
 
 def example(relative):
@@ -40,5 +44,4 @@ def example(relative):
 
 def receipt(skill, relative):
     # A hosted study can consume a receipt owned by a different skill.
-    root = CHECKOUT / "content/skills/wasm" / skill
-    return root / "docs/reports/umbrella" / relative
+    return catalog_skill_root(skill) / "docs/reports/umbrella" / relative

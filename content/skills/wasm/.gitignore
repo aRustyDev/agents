@@ -1,0 +1,5 @@
+# The repository ignores build directories. Keep the build skill and pinned handoff.
+!/build/
+!/build/docs/reports/handoff/build/
+
+*/docs/.cache/

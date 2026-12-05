@@ -14,9 +14,14 @@ agents add skill "$output/wasm-security"
 ```
 
 The assembled folder is also suitable for direct Codex installation. The
-packager copies the small verifier dependency set for skills that include the
-public signed package. The installed scripts are under `tools/shared/`.
-From the repository, use the original scripts in this package.
+packager includes the mdBook example preprocessor and the verifier dependencies
+needed by skills that carry the public signed package. Installed scripts are
+under `tools/shared/`. From the repository, use the original scripts in this
+package.
+
+To render a skill's reference book with its linked examples, run
+`just docs-build` or `just docs-serve` from the skill directory with mdBook and
+Python 3 on your PATH. This works in the checkout and in a standalone package.
 
 ## Verify a corpus
 
@@ -27,7 +32,7 @@ Run `official_okf.py --fetch` once to cache that validator, or set
 `OKF_VALIDATOR` to a verified copy.
 
 ```sh
-export WASM_SKILL_ROOT="$PWD/content/skills/wasm/wasm-reference"
+export WASM_SKILL_ROOT="$PWD/content/skills/wasm/reference"
 output="$(mktemp -d)"
 uv run --project packages/tools/wasm --locked python packages/tools/wasm/official_okf.py --output "$output/okf.json"
 uv run --project packages/tools/wasm --locked python packages/tools/wasm/corpus.py validate --output "$output"
