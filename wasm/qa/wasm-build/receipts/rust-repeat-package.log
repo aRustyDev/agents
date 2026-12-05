@@ -1,0 +1,33 @@
+
+ ⛅️ wrangler 4.170.0 (update available 4.171.0)
+───────────────────────────────────────────────
+[custom build] Running: npm run build
+[custom build] 
+[custom build] > workers-rust-module-example@0.1.0 build
+[custom build] > cargo build --locked --release --target wasm32-unknown-unknown && wasm-bindgen --target web --out-dir generated --out-name arithmetic target/wasm32-unknown-unknown/release/workers_rust_module.wasm
+[custom build] 
+[custom build] 
+[custom build]    Compiling wasm-bindgen-shared v0.2.130
+[custom build]    Compiling
+[custom build]  proc-macro2 v1.0.107
+[custom build]    Compiling unicode-ident v1.0.27
+[custom build]    Compiling quote v1.0.47
+[custom build]    Compiling rustversion v1.0.23
+[custom build]    Compiling bumpalo v3.20.4
+[custom build]    Compiling cfg-if v1.0.5
+[custom build] 
+[custom build]    Compiling wasm-bindgen v0.2.130
+[custom build] 
+[custom build]    Compiling syn v3.0.10
+[custom build] 
+[custom build]    Compiling wasm-bindgen-macro-support v0.2.130
+[custom build] 
+[custom build]    Compiling wasm-bindgen-macro v0.2.130
+[custom build] 
+[custom build]    Compiling workers-rust-module v0.1.0 (/private/tmp/wasm-build-rust-1.100.1-repeat.NrelKKvC/fixture)
+[custom build] 
+[custom build]     Finished `release` profile [optimized] target(s) in 3.87s
+[custom build] 
+Total Upload: 22.74 KiB / gzip: 8.93 KiB
+No bindings found.
+--dry-run: exiting now.

@@ -1,0 +1,26 @@
+{
+  "installed": {
+    "root": "/Users/asmith/.agents/skills/wasm-engineering",
+    "before_count": 587,
+    "after_count": 587,
+    "before_tree_sha256": "eb4e3f8b660c29dc67c5b87740673f3408c8542f18ffbb72cd7385412d64b39b",
+    "after_tree_sha256": "eb4e3f8b660c29dc67c5b87740673f3408c8542f18ffbb72cd7385412d64b39b",
+    "changed_paths": []
+  },
+  "workspace_umbrella": {
+    "root": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering",
+    "before_count": 97816,
+    "after_count": 97816,
+    "before_tree_sha256": "7f30343c72a635180021439b4e06dde6a629681e3cdcce00d0f085cea0143b66",
+    "after_tree_sha256": "7f30343c72a635180021439b4e06dde6a629681e3cdcce00d0f085cea0143b66",
+    "changed_paths": []
+  },
+  "canonical_okf": {
+    "root": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs",
+    "before_count": 276,
+    "after_count": 276,
+    "before_tree_sha256": "d9ed9865328eb4f6e038aa370761d43fac2d1f7af4f08c0f46928fbb92578589",
+    "after_tree_sha256": "d9ed9865328eb4f6e038aa370761d43fac2d1f7af4f08c0f46928fbb92578589",
+    "changed_paths": []
+  }
+}

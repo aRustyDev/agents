@@ -1,0 +1,9 @@
+{
+  "orphans": [
+    {
+      "bundle": "/docs/refs",
+      "isolated": false,
+      "path": "cloudflare/host.md"
+    }
+  ]
+}

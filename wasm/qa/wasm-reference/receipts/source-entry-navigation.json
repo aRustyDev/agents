@@ -1,0 +1,206 @@
+{
+  "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md": [
+    {
+      "link": "docs/refs/cloudflare/go-worker.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+      "sha256": "f76d3534767b212b7e2c21b5931b300e453ae610aa0f033d104b27534bc05329"
+    },
+    {
+      "link": "docs/refs/cloudflare/tinygo-worker.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+      "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9"
+    },
+    {
+      "link": "docs/refs/cloudflare/rust-module-worker.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+      "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b"
+    },
+    {
+      "link": "docs/refs/cloudflare/rust-worker.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+      "sha256": "a04c1cc790b224f3664ce4cdd10b3fb28995f870946f0793fe348dd4b236ef07"
+    },
+    {
+      "link": "docs/refs/cloudflare/compatibility-upgrades.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+      "sha256": "caa7045d3bab95c8cdcdbf88c337115f77988700bff6adb52e331f865443a468"
+    },
+    {
+      "link": "docs/refs/cloudflare/rust-worker-d1.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+      "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13"
+    },
+    {
+      "link": "docs/refs/cloudflare/release-and-observe.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "sha256": "3a3f07091c2804e988eed4e51bde0101fccd254956f884cc975d0cab3963c748"
+    },
+    {
+      "link": "docs/refs/guides/diagnose.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7"
+    },
+    {
+      "link": "docs/refs/wasm/design/abi-memory.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+      "sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88"
+    },
+    {
+      "link": "docs/refs/cloudflare/worker-abi.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+      "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb"
+    },
+    {
+      "link": "docs/refs/cloudflare/guest-capabilities.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+      "sha256": "a2f1022bdcebd840594f5efa1e4ef908b8c2d56fb1fc406ab2e7360fc4b352af"
+    },
+    {
+      "link": "docs/refs/wasm/design/host-boundaries.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md",
+      "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6"
+    },
+    {
+      "link": "docs/refs/guides/measure.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+      "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8"
+    },
+    {
+      "link": "docs/refs/cloudflare/hot-path-port.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+      "sha256": "afbae028d3f473d38d38f7cb2828398c2e32572570bfdfd64b7fdb1a74df94bb"
+    },
+    {
+      "link": "docs/refs/wasm/hosts.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/hosts.md",
+      "sha256": "a80ad26b1c1fc98f2aa1335bd58ce398dbb1667e33f9776fa833192b15a5adc6"
+    },
+    {
+      "link": "docs/refs/wasm/toolchains.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/toolchains.md",
+      "sha256": "ff0a86b33372e9188ce27eacc8d0effe65d0ac190777a6951256a184ac084dc8"
+    },
+    {
+      "link": "docs/refs/wasm/tools/maintenance.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/tools/maintenance.md",
+      "sha256": "88a520760aeca66565e991e1e3fe82b943ea708bf0e39d5be0670d27a29c41e2"
+    },
+    {
+      "link": "docs/refs/wasm/browser-bun.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/browser-bun.md",
+      "sha256": "a2d4b456cea4d877ea415e45c81cceb91813cc015a8853b7a8ce899f89f648c5"
+    },
+    {
+      "link": "docs/refs/wasm/wasmtime-preview1.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+      "sha256": "858a4989438c9e19765d5cd502d383769679932cd28b17b6dc14cef9ca365077"
+    },
+    {
+      "link": "docs/refs/wasm/component-compose.md",
+      "resolved": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+      "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a"
+    }
+  ],
+  "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/SKILL.md": [
+    {
+      "link": "docs/refs/cloudflare/go-worker.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md",
+      "sha256": "f76d3534767b212b7e2c21b5931b300e453ae610aa0f033d104b27534bc05329"
+    },
+    {
+      "link": "docs/refs/cloudflare/tinygo-worker.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md",
+      "sha256": "d3585d5b3884dba902e9ff776d2f95fbb94ab06698650c9b999f0d3fdc71d3f9"
+    },
+    {
+      "link": "docs/refs/cloudflare/rust-module-worker.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+      "sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b"
+    },
+    {
+      "link": "docs/refs/cloudflare/rust-worker.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+      "sha256": "a04c1cc790b224f3664ce4cdd10b3fb28995f870946f0793fe348dd4b236ef07"
+    },
+    {
+      "link": "docs/refs/cloudflare/compatibility-upgrades.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+      "sha256": "caa7045d3bab95c8cdcdbf88c337115f77988700bff6adb52e331f865443a468"
+    },
+    {
+      "link": "docs/refs/cloudflare/rust-worker-d1.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+      "sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13"
+    },
+    {
+      "link": "docs/refs/cloudflare/release-and-observe.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "sha256": "3a3f07091c2804e988eed4e51bde0101fccd254956f884cc975d0cab3963c748"
+    },
+    {
+      "link": "docs/refs/guides/diagnose.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7"
+    },
+    {
+      "link": "docs/refs/wasm/design/abi-memory.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+      "sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88"
+    },
+    {
+      "link": "docs/refs/cloudflare/worker-abi.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+      "sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb"
+    },
+    {
+      "link": "docs/refs/cloudflare/guest-capabilities.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+      "sha256": "a2f1022bdcebd840594f5efa1e4ef908b8c2d56fb1fc406ab2e7360fc4b352af"
+    },
+    {
+      "link": "docs/refs/wasm/design/host-boundaries.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/design/host-boundaries.md",
+      "sha256": "47dc8ec8c678ce3e3971c546fc04e6c91a5f7efa6d1781677c5b9d57adc418f6"
+    },
+    {
+      "link": "docs/refs/guides/measure.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/measure.md",
+      "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8"
+    },
+    {
+      "link": "docs/refs/cloudflare/hot-path-port.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+      "sha256": "afbae028d3f473d38d38f7cb2828398c2e32572570bfdfd64b7fdb1a74df94bb"
+    },
+    {
+      "link": "docs/refs/wasm/hosts.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md",
+      "sha256": "a80ad26b1c1fc98f2aa1335bd58ce398dbb1667e33f9776fa833192b15a5adc6"
+    },
+    {
+      "link": "docs/refs/wasm/toolchains.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/toolchains.md",
+      "sha256": "ff0a86b33372e9188ce27eacc8d0effe65d0ac190777a6951256a184ac084dc8"
+    },
+    {
+      "link": "docs/refs/wasm/tools/maintenance.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/tools/maintenance.md",
+      "sha256": "88a520760aeca66565e991e1e3fe82b943ea708bf0e39d5be0670d27a29c41e2"
+    },
+    {
+      "link": "docs/refs/wasm/browser-bun.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/browser-bun.md",
+      "sha256": "a2d4b456cea4d877ea415e45c81cceb91813cc015a8853b7a8ce899f89f648c5"
+    },
+    {
+      "link": "docs/refs/wasm/wasmtime-preview1.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+      "sha256": "858a4989438c9e19765d5cd502d383769679932cd28b17b6dc14cef9ca365077"
+    },
+    {
+      "link": "docs/refs/wasm/component-compose.md",
+      "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+      "sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a"
+    }
+  ]
+}

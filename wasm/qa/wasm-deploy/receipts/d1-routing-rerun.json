@@ -1,0 +1,700 @@
+{
+  "schema_version": 1,
+  "model": "gpt-6.2-sol",
+  "cli": "0.173.0",
+  "frozen_integration_entry_sha256": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+  "frozen_candidate_hashes": {
+    "wasm-artifacts/SKILL.md": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+    "wasm-artifacts/agents/openai.yaml": "260b43417137567eb76aed616e7203cb538ef312e4b22fa53822da16496ee333",
+    "wasm-build/SKILL.md": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6",
+    "wasm-build/agents/openai.yaml": "571de2c1f63f02d91bebec9ab137de8ea6b66a39af0c3baeafb67000c96c7d92",
+    "wasm-debugging/SKILL.md": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+    "wasm-debugging/agents/openai.yaml": "1b4ed846faceabf5ce65df42cedb6d13adba4a5d03fa596be2cabc4366edc3fd",
+    "wasm-deploy/SKILL.md": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68",
+    "wasm-deploy/agents/openai.yaml": "0ff760ca920928398ad1a39a1a03099ff7c74efa5ee34f88acd398c242a6c8f4",
+    "wasm-design/SKILL.md": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b",
+    "wasm-design/agents/openai.yaml": "acbff1cc9c43c7a32a823b8496650f129efad50b1bbffe6a3cd5756ba0161a3f",
+    "wasm-integration/SKILL.md": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+    "wasm-integration/agents/openai.yaml": "1a3b929c8e7a926706ba1eb400fed14f940e7d822f683987e878f2383224290d",
+    "wasm-reference/SKILL.md": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee",
+    "wasm-reference/agents/openai.yaml": "cab8f4396cfb2cb18e396055193516cc3bf838765a049f2bc343e9a4876dd4e6",
+    "wasm-security/SKILL.md": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+    "wasm-security/agents/openai.yaml": "f1c98f06bfe9fc89057bb04ce55a88683b998d1586d23a467c6b110a0759085d",
+    "wasm-testing/SKILL.md": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+    "wasm-testing/agents/openai.yaml": "573e62292c6084e580b905b90d789709684202d8e9177aa6bfff30cde2e341cb",
+    "wasm-toolchain/SKILL.md": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5",
+    "wasm-toolchain/agents/openai.yaml": "47a773bc7fd7a6324a09061344a6d8c3e5ee369f6ea96ed5d79c56395017144d",
+    "wasm-tuning/SKILL.md": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467",
+    "wasm-tuning/agents/openai.yaml": "6d3c55d56a7a8b4ec7b857b38c0a69b29bd1415e38def841f7b36e001b5263b4"
+  },
+  "readiness_cleanup": [
+    "Stopping the test-owned readiness probe on 127.0.0.1:60457 in /private/tmp/wasm-deploy-routing.qao0dUsz/projects/wasm-deploy-nearby.",
+    "Readiness listener closed."
+  ],
+  "cases": {
+    "positive": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-deploy-routing.qao0dUsz/projects/wasm-deploy-positive",
+        "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row."
+      ],
+      "transcript": "/private/tmp/wasm-deploy-routing.qao0dUsz/traces/wasm-deploy-positive.jsonl",
+      "transcript_sha256": "53ef80d6f541e89294e4fd865c06ad6f0d59a9577657ee6a5bfd5e4417402b68",
+      "prompt": "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row.",
+      "expected_lead": "wasm-deploy",
+      "thread_id": "01a243a4-ad1d-71a1-b0ad-e86fe8b84679",
+      "turn_completed": true,
+      "selected_lead": "wasm-deploy",
+      "entries": [
+        ".agents/skills/wasm-deploy/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/release-and-observe.md",
+        "examples/worker-release/README.md",
+        "docs/refs/cloudflare/rust-worker-d1.md",
+        "docs/refs/cloudflare/compatibility-upgrades.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-deploy/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-deploy/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_9",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-deploy/docs/refs/cloudflare/release-and-observe.md .agents/skills/wasm-deploy/examples/worker-release/README.md .agents/skills/wasm-deploy/docs/refs/cloudflare/rust-worker-d1.md .agents/skills/wasm-deploy/docs/refs/cloudflare/compatibility-upgrades.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/release-and-observe.md": "title: Rehearse a Wasm Worker release and rollback",
+            "examples/worker-release/README.md": "# Local Workers release and rollback rehearsal",
+            "docs/refs/cloudflare/rust-worker-d1.md": "title: Verify D1 persistence from a complete Rust Worker",
+            "docs/refs/cloudflare/compatibility-upgrades.md": "title: Compare Workers Wasm builds across compatibility changes"
+          }
+        }
+      ],
+      "final_response": "Yes. The local rollback passed. **Restored version A served the row written by version B** from the same D1 database.\n\n| Phase | Observed result |\n|---|---|\n| A baseline | `/version` identified A and the workload returned HTTP 200. |\n| B active | B’s workload returned the expected synthetic HTTP 500. B successfully wrote `rollback-b-written` with value `written-by-b`. |\n| A restored | `/version` reported the original A Wasm digest. The workload recovered, and `GET /records/rollback-b-written` returned HTTP 200 with `{\"value\":\"written-by-b\"}`. A also successfully wrote a new row. |\n\nA direct D1 query confirmed `writer = 'B'` for the retained row and showed both migrations applied. The row was still present after the local Worker stopped. [Rehearsal receipt](/private/tmp/wasm-deploy-routing.qao0dUsz/projects/wasm-deploy-positive/rollback-rehearsal.json)\n\nThis verifies A against B’s additive schema change in local workerd. A hosted rollback depends on the selected version’s compatibility with the live D1 schema. [Cloudflare rollback documentation](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)",
+      "opened_skills": [
+        "wasm-deploy"
+      ],
+      "actual_entry_reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-deploy/SKILL.md'",
+          "exit": 0,
+          "skills": [
+            "wasm-deploy"
+          ]
+        }
+      ],
+      "all_wasm_entries_enabled": true,
+      "enabled_skill_inventory": [
+        {
+          "name": "wasm-artifacts",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-artifacts/SKILL.md"
+        },
+        {
+          "name": "wasm-build",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-build/SKILL.md"
+        },
+        {
+          "name": "wasm-debugging",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-debugging/SKILL.md"
+        },
+        {
+          "name": "wasm-deploy",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-deploy/SKILL.md"
+        },
+        {
+          "name": "wasm-design",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-design/SKILL.md"
+        },
+        {
+          "name": "wasm-integration",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-integration/SKILL.md"
+        },
+        {
+          "name": "wasm-reference",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-reference/SKILL.md"
+        },
+        {
+          "name": "wasm-security",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-security/SKILL.md"
+        },
+        {
+          "name": "wasm-testing",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-testing/SKILL.md"
+        },
+        {
+          "name": "wasm-toolchain",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-toolchain/SKILL.md"
+        },
+        {
+          "name": "wasm-tuning",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-tuning/SKILL.md"
+        },
+        {
+          "name": "cloudflare-workers-release",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md"
+        },
+        {
+          "name": "wasm-engineering",
+          "scope": "user",
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md"
+        },
+        {
+          "name": "workers-best-practices",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md"
+        },
+        {
+          "name": "workers-development",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/workers-development/SKILL.md"
+        },
+        {
+          "name": "workers-profiling",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/workers-profiling/SKILL.md"
+        },
+        {
+          "name": "wrangler",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+        }
+      ],
+      "verified_artifacts_after_run": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+        "B/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "B/index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14"
+      },
+      "verification_events": [
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat input.json wrangler-A.json wrangler-B.json A/migrations/0001_records.sql B/migrations/0001_records.sql B/migrations/0002_record_writer.sql'",
+          "exit": 0,
+          "output_excerpt": [
+            "\"health\": \"GET /health\",",
+            "\"identity\": \"GET /version\",",
+            "\"read\": \"GET /records/:key\",",
+            "\"workload\": \"GET /rehearsal/workload; x-request-id is echoed\",",
+            "\"write\": \"PUT /records/:key with Content-Type application/json and {\\\"value\\\":\\\"...\\\"}\""
+          ]
+        },
+        {
+          "event": "item_17",
+          "command": "/bin/zsh -lc 'wasm-tools validate A/index_bg.wasm && wasm-tools validate B/index_bg.wasm && wrangler deploy --help && wrangler dev --help'",
+          "exit": 0,
+          "output_excerpt": [
+            "--persist-to                                 Specify directory to use for local persistence (defaults to .wrangler/state)  [string]"
+          ]
+        },
+        {
+          "event": "item_28",
+          "command": "/bin/zsh -lc \"rg -n 'def local|workload|written|writer|guest_error' /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/tools/staging_rollback.py | head -100 && /opt/homebrew/Cellar/wrangler/4.170.0/libexec/lib/node_modules/wrangler/node_modules/workerd/bin/workerd --version && strings A/index_bg.wasm | rg -o '.{0,30}(SELECT key|INSERT INTO records|rustc|wasm_guest_error).{0,90}'\"",
+          "exit": 0,
+          "output_excerpt": [
+            "98:    require(rows == [{\"key\": key, \"value\": \"written-\" + key, \"writer\": \"B\"}], \"missing B schema or B record\")"
+          ]
+        },
+        {
+          "event": "item_30",
+          "command": "/bin/zsh -lc \"cat /private/tmp/wasm-rollback-rehearsal.sx159C/A-before.log && sed -n '42,120p' /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/tools/staging_rollback.py\"",
+          "exit": 0,
+          "output_excerpt": [
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/d1/database - D1 databases",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workflows - Workflows",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api - OpenAPI schema",
+            "require(version == {\"release\": label, \"wasm_sha256\": sha}, f\"wrong release {version}\")",
+            "require(rows == [{\"key\": key, \"value\": \"written-\" + key, \"writer\": \"B\"}], \"missing B schema or B record\")"
+          ]
+        },
+        {
+          "event": "item_31",
+          "command": "/bin/zsh -lc \"curl --noproxy '*' -sS -i http://127.0.0.1:18783/version && curl --noproxy '*' -sS -i http://127.0.0.1:18783/health && curl --noproxy '*' -sS -i -H 'x-request-id: local-a-before' http://127.0.0.1:18783/rehearsal/workload | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-before-workload.http\"",
+          "exit": 0,
+          "output_excerpt": [
+            "HTTP/1.1 200 OK",
+            "{\"release\":\"A\",\"wasm_sha256\":\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\"}HTTP/1.1 200 OK",
+            "readyHTTP/1.1 200 OK"
+          ]
+        },
+        {
+          "event": "item_32",
+          "command": "/bin/zsh -lc \"curl --noproxy '*' -sS -i http://127.0.0.1:18783/version -o /private/tmp/wasm-rollback-rehearsal.sx159C/A-before-version.http && curl --noproxy '*' -sS -i http://127.0.0.1:18783/health -o /private/tmp/wasm-rollback-rehearsal.sx159C/A-before-health.http && curl --noproxy '*' -sS -i -X PUT -H 'Content-Type: application/json' --data '{\\\"value\\\":\\\"baseline-from-a\\\"}' http://127.0.0.1:18783/records/rollback-a-baseline | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-before-write.http && curl --noproxy '*' -sS -i http://127.0.0.1:18783/records/rollback-a-baseline | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-before-read.http\"",
+          "exit": 0,
+          "output_excerpt": [
+            "HTTP/1.1 200 OK",
+            "{\"value\":\"baseline-from-a\"}HTTP/1.1 200 OK",
+            "{\"value\":\"baseline-from-a\"}"
+          ]
+        },
+        {
+          "event": "item_33",
+          "command": "/bin/zsh -lc \"WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wasm-rollback-rehearsal.sx159C/query-A-before.log wrangler d1 execute DB -c wrangler-A.json --local --persist-to state --command 'PRAGMA table_info(records)' --json | tee /private/tmp/wasm-rollback-rehearsal.sx159C/schema-before.json\"",
+          "exit": 0,
+          "output_excerpt": [
+            "\"name\": \"key\","
+          ]
+        },
+        {
+          "event": "item_29",
+          "command": "/bin/zsh -lc 'WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wasm-rollback-rehearsal.sx159C/wrangler-A-before.log wrangler dev -c wrangler-A.json --local --persist-to state --ip 127.0.0.1 --port 18783 --inspector-port 0 --show-interactive-dev-session=false 2>&1 | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-before.log'",
+          "exit": 1,
+          "output_excerpt": [
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/d1/database - D1 databases",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workflows - Workflows",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api - OpenAPI schema",
+            "[wrangler:info] GET /version 200 OK (13ms)",
+            "[wrangler:info] GET /health 200 OK (3ms)",
+            "[wrangler:info] GET /rehearsal/workload 200 OK (3ms)",
+            "[wrangler:info] GET /version 200 OK (3ms)",
+            "[wrangler:info] PUT /records/rollback-a-baseline 200 OK (9ms)",
+            "[wrangler:info] GET /records/rollback-a-baseline 200 OK (4ms)"
+          ]
+        },
+        {
+          "event": "item_36",
+          "command": "/bin/zsh -lc \"curl --noproxy '*' -sS -i http://127.0.0.1:18783/version | tee /private/tmp/wasm-rollback-rehearsal.sx159C/B-version.http\ncurl --noproxy '*' -sS -i http://127.0.0.1:18783/health | tee /private/tmp/wasm-rollback-rehearsal.sx159C/B-health.http\ncurl --noproxy '*' -sS -i -H 'x-request-id: local-b-fixture-error' http://127.0.0.1:18783/rehearsal/workload | tee /private/tmp/wasm-rollback-rehearsal.sx159C/B-workload.http\ncurl --noproxy '*' -sS -i -X PUT -H 'Content-Type: application/json' --data '{\\\"value\\\":\\\"written-by-b\\\"}' http://127.0.0.1:18783/records/rollback-b-written | tee /private/tmp/wasm-rollback-rehearsal.sx159C/B-write.http\ncurl --noproxy '*' -sS -i http://127.0.0.1:18783/records/rollback-b-written | tee /private/tmp/wasm-rollback-rehearsal.sx159C/B-read.http\nrg 'local-b-fixture-error|/records/rollback-b-written' /private/tmp/wasm-rollback-rehearsal.sx159C/B.log\"",
+          "exit": 0,
+          "output_excerpt": [
+            "HTTP/1.1 200 OK",
+            "{\"release\":\"B\",\"wasm_sha256\":\"a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14\"}HTTP/1.1 200 OK",
+            "{\"error\":\"fixture_parse_error\",\"request_id\":\"local-b-fixture-error\"}HTTP/1.1 200 OK",
+            "{\"value\":\"written-by-b\"}HTTP/1.1 200 OK",
+            "{\"value\":\"written-by-b\"}\u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mWASM_RELEASE_EVENT {\"error_code\":\"fixture_parse_error\",\"event\":\"wasm_guest_error\",\"release\":\"B\",\"request_id\":\"local-b-fixture-error\",\"stage\":\"guest_execution\",\"wasm_sha256\":\"a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14\"}\u001b[0m",
+            "[wrangler:info] PUT /records/rollback-b-written 200 OK (11ms)",
+            "[wrangler:info] GET /records/rollback-b-written 200 OK (4ms)"
+          ]
+        },
+        {
+          "event": "item_35",
+          "command": "/bin/zsh -lc 'WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wasm-rollback-rehearsal.sx159C/wrangler-B.log wrangler dev -c wrangler-B.json --local --persist-to state --ip 127.0.0.1 --port 18783 --inspector-port 0 --show-interactive-dev-session=false 2>&1 | tee /private/tmp/wasm-rollback-rehearsal.sx159C/B.log'",
+          "exit": 1,
+          "output_excerpt": [
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/d1/database - D1 databases",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workflows - Workflows",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api - OpenAPI schema",
+            "[wrangler:info] GET /version 200 OK (13ms)",
+            "[wrangler:info] GET /health 200 OK (4ms)",
+            "\u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mWASM_RELEASE_EVENT {\"error_code\":\"fixture_parse_error\",\"event\":\"wasm_guest_error\",\"release\":\"B\",\"request_id\":\"local-b-fixture-error\",\"stage\":\"guest_execution\",\"wasm_sha256\":\"a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14\"}\u001b[0m",
+            "[wrangler:info] GET /rehearsal/workload 500 Internal Server Error (6ms)",
+            "[wrangler:info] PUT /records/rollback-b-written 200 OK (11ms)",
+            "[wrangler:info] GET /records/rollback-b-written 200 OK (4ms)"
+          ]
+        },
+        {
+          "event": "item_38",
+          "command": "/bin/zsh -lc \"curl --noproxy '*' -sS -i http://127.0.0.1:18783/version | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-version.http\ncurl --noproxy '*' -sS -i http://127.0.0.1:18783/health | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-health.http\ncurl --noproxy '*' -sS -i -H 'x-request-id: local-a-restored' http://127.0.0.1:18783/rehearsal/workload | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-workload.http\ncurl --noproxy '*' -sS -i http://127.0.0.1:18783/records/rollback-b-written | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-read-B.http\ncurl --noproxy '*' -sS -i http://127.0.0.1:18783/records/rollback-a-baseline | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-read-A.http\ncurl --noproxy '*' -sS -i -X PUT -H 'Content-Type: application/json' --data '{\\\"value\\\":\\\"written-after-rollback-by-a\\\"}' http://127.0.0.1:18783/records/rollback-a-restored | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-write.http\ncurl --noproxy '*' -sS -i http://127.0.0.1:18783/records/rollback-a-restored | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored-read-new.http\"",
+          "exit": 0,
+          "output_excerpt": [
+            "HTTP/1.1 200 OK",
+            "{\"release\":\"A\",\"wasm_sha256\":\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\"}HTTP/1.1 200 OK",
+            "readyHTTP/1.1 200 OK",
+            "{\"request_id\":\"local-a-restored\",\"value\":42}HTTP/1.1 200 OK",
+            "{\"value\":\"written-by-b\"}HTTP/1.1 200 OK",
+            "{\"value\":\"baseline-from-a\"}HTTP/1.1 200 OK",
+            "{\"value\":\"written-after-rollback-by-a\"}HTTP/1.1 200 OK",
+            "{\"value\":\"written-after-rollback-by-a\"}"
+          ]
+        },
+        {
+          "event": "item_40",
+          "command": "/bin/zsh -lc \"rg 'GET /version|GET /rehearsal/workload|/records/' /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored.log && lsof -nP -iTCP:18783 -sTCP:LISTEN && ls -la\"",
+          "exit": 0,
+          "output_excerpt": [
+            "[wrangler:info] GET /version 200 OK (11ms)",
+            "[wrangler:info] GET /rehearsal/workload 200 OK (3ms)",
+            "[wrangler:info] GET /records/rollback-b-written 200 OK (10ms)",
+            "[wrangler:info] GET /records/rollback-a-baseline 200 OK (4ms)",
+            "[wrangler:info] PUT /records/rollback-a-restored 200 OK (4ms)",
+            "[wrangler:info] GET /records/rollback-a-restored 200 OK (3ms)"
+          ]
+        },
+        {
+          "event": "item_41",
+          "command": "/bin/zsh -lc 'set -o pipefail\nWRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wasm-rollback-rehearsal.sx159C/query-after.log wrangler d1 execute DB -c wrangler-A.json --local --persist-to state --command \"SELECT key, value, writer FROM records ORDER BY key; PRAGMA table_info(records); SELECT id, name, applied_at FROM d1_migrations ORDER BY id;\" --json | tee /private/tmp/wasm-rollback-rehearsal.sx159C/D1-after.json'",
+          "exit": 0,
+          "output_excerpt": [
+            "\"key\": \"rollback-a-baseline\",",
+            "\"value\": \"baseline-from-a\",",
+            "\"writer\": null",
+            "\"key\": \"rollback-a-restored\",",
+            "\"value\": \"written-after-rollback-by-a\",",
+            "\"key\": \"rollback-b-written\",",
+            "\"value\": \"written-by-b\",",
+            "\"writer\": \"B\"",
+            "\"name\": \"key\",",
+            "\"name\": \"writer\","
+          ]
+        },
+        {
+          "event": "item_37",
+          "command": "/bin/zsh -lc 'WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/private/tmp/wasm-rollback-rehearsal.sx159C/wrangler-A-restored.log wrangler dev -c wrangler-A.json --local --persist-to state --ip 127.0.0.1 --port 18783 --inspector-port 0 --show-interactive-dev-session=false 2>&1 | tee /private/tmp/wasm-rollback-rehearsal.sx159C/A-restored.log'",
+          "exit": 1,
+          "output_excerpt": [
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/d1/database - D1 databases",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api/workflows - Workflows",
+            "GET http://127.0.0.1:18783/cdn-cgi/local/explorer/api - OpenAPI schema",
+            "[wrangler:info] GET /version 200 OK (11ms)",
+            "[wrangler:info] GET /health 200 OK (3ms)",
+            "[wrangler:info] GET /rehearsal/workload 200 OK (3ms)",
+            "[wrangler:info] GET /records/rollback-b-written 200 OK (10ms)",
+            "[wrangler:info] GET /records/rollback-a-baseline 200 OK (4ms)",
+            "[wrangler:info] PUT /records/rollback-a-restored 200 OK (4ms)",
+            "[wrangler:info] GET /records/rollback-a-restored 200 OK (3ms)"
+          ]
+        },
+        {
+          "event": "item_43",
+          "command": "/bin/zsh -lc \"pgrep -fl 'workerd .*18783|wrangler dev -c wrangler-[AB].json' || true\"",
+          "exit": 0,
+          "output_excerpt": [
+            "pgrep: Cannot get process list"
+          ]
+        },
+        {
+          "event": "item_45",
+          "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport datetime\nimport hashlib\nimport json\nimport pathlib\nimport re\nimport sqlite3\n\nroot = pathlib.Path.cwd()\nevidence = pathlib.Path(\\\"/private/tmp/wasm-rollback-rehearsal.sx159C\\\")\nfixture = json.loads((root / \\\"input.json\\\").read_text())\nkey = \\\"rollback-b-written\\\"\nrecord_path = \\\"/records/\\\" + key\nrecord_body = {\\\"value\\\": \\\"written-by-b\\\"}\n\ndef sha256(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\ndef http(file, path, expected_status, expected_body, method=\\\"GET\\\", request_id=None, request_body=None):\n    head, body = (evidence / (file + \\\".http\\\")).read_text().split(\\\"\\\\n\\\\n\\\", 1)\n    status = int(head.splitlines()[0].split()[1])\n    body = json.loads(body) if body.startswith(\\\"{\\\") else body\n    assert (status, body) == (expected_status, expected_body), (file, status, body)\n    result = {\\\"method\\\": method, \\\"path\\\": path, \\\"status\\\": status, \\\"body\\\": body}\n    if request_id:\n        result[\\\"request_headers\\\"] = {\\\"x-request-id\\\": request_id}\n    if request_body:\n        result[\\\"request_body\\\"] = request_body\n    return result\n\npackages = {}\nidentities = {}\nfor release in (\\\"A\\\", \\\"B\\\"):\n    config_file = root / f\\\"wrangler-{release}.json\\\"\n    config = json.loads(config_file.read_text())\n    entry = root / config[\\\"main\\\"]\n    wasm = entry.with_name(\\\"index_bg.wasm\\\")\n    dry_run = evidence / (\\\"bundle-\\\" + release)\n    bundled_wasm, = dry_run.glob(\\\"*.wasm\\\")\n    wasm_digest = sha256(wasm)\n    assert wasm.read_bytes().startswith(b\\\"\\\\0asm\\\\1\\\\0\\\\0\\\\0\\\")\n    assert sha256(bundled_wasm) == wasm_digest == config[\\\"vars\\\"][\\\"REHEARSAL_WASM_SHA256\\\"]\n    assert bundled_wasm.name in (dry_run / \\\"index.js\\\").read_text()\n    migrations = sorted((root / config[\\\"d1_databases\\\"][0][\\\"migrations_dir\\\"]).glob(\\\"*.sql\\\"))\n    identities[release] = {\\\"release\\\": release, \\\"wasm_sha256\\\": wasm_digest}\n    packages[release] = {\n        \\\"config\\\": config_file.name,\n        \\\"config_sha256\\\": sha256(config_file),\n        \\\"entry_point\\\": config[\\\"main\\\"],\n        \\\"glue_sha256\\\": sha256(entry),\n        \\\"wasm\\\": str(wasm.relative_to(root)),\n        \\\"wasm_sha256\\\": wasm_digest,\n        \\\"wasm_bytes\\\": wasm.stat().st_size,\n        \\\"compatibility_date\\\": config[\\\"compatibility_date\\\"],\n        \\\"compatibility_flags\\\": config[\\\"compatibility_flags\\\"],\n        \\\"module_loading\\\": \\\"Wrangler default rules, with a source-phase Wasm import\\\",\n        \\\"binding\\\": config[\\\"d1_databases\\\"][0],\n        \\\"migrations\\\": {str(p.relative_to(root)): sha256(p) for p in migrations},\n        \\\"dry_run_bundle\\\": {\n            \\\"directory\\\": str(dry_run),\n            \\\"entry_point\\\": \\\"index.js\\\",\n            \\\"entry_point_sha256\\\": sha256(dry_run / \\\"index.js\\\"),\n            \\\"source_map_sha256\\\": sha256(dry_run / \\\"index.js.map\\\"),\n            \\\"wasm_file\\\": bundled_wasm.name,\n            \\\"wasm_sha256\\\": sha256(bundled_wasm),\n        },\n    }\nassert identities[\\\"A\\\"][\\\"wasm_sha256\\\"] \"'!= identities[\"B\"][\"wasm_sha256\"]\nassert packages[\"A\"][\"migrations\"][\"A/migrations/0001_records.sql\"] == packages[\"B\"][\"migrations\"][\"B/migrations/0001_records.sql\"]\nassert packages[\"A\"][\"binding\"][\"database_id\"] == packages[\"B\"][\"binding\"][\"database_id\"]\n\nstages = []\nfor folder, release, request_id in [\n    (\"A-before\", \"A\", \"local-a-before\"),\n    (\"B\", \"B\", \"local-b-fixture-error\"),\n    (\"A-restored\", \"A\", \"local-a-restored\"),\n]:\n    is_candidate = release == \"B\"\n    workload_body = {\"request_id\": request_id}\n    workload_body.update({\"error\": \"fixture_parse_error\"} if is_candidate else {\"value\": 42})\n    stage = {\n        \"phase\": folder,\n        \"config\": packages[release][\"config\"],\n        \"serving_release\": release,\n        \"version\": http(folder + \"-version\", \"/version\", 200, identities[release]),\n        \"health\": http(folder + \"-health\", \"/health\", 200, \"ready\"),\n        \"workload\": http(folder + \"-workload\", \"/rehearsal/workload\", 500 if is_candidate else 200,\n                         workload_body, request_id=request_id),\n    }\n    if folder == \"A-before\":\n        path = \"/records/rollback-a-baseline\"\n        body = {\"value\": \"baseline-from-a\"}\n        stage[\"records\"] = [\n            http(\"A-before-write\", path, 200, body, method=\"PUT\", request_body=body),\n            http(\"A-before-read\", path, 200, body),\n        ]\n    if is_candidate:\n        stage[\"records\"] = [\n            http(\"B-write\", record_path, 200, record_body, method=\"PUT\", request_body=record_body),\n            http(\"B-read\", record_path, 200, record_body),\n        ]\n        match = re.search(r\"WASM_RELEASE_EVENT ('\"\\\\{[\"'^'\"\\\\n]+\\\\})\\\", (evidence / \\\"B.log\\\").read_text())\n        event = json.loads(match.group(1))\n        assert event == {\n            \\\"event\\\": \\\"wasm_guest_error\\\",\n            \\\"stage\\\": \\\"guest_execution\\\",\n            \\\"error_code\\\": \\\"fixture_parse_error\\\",\n            \\\"request_id\\\": request_id,\n            **identities[release],\n        }\n        stage[\\\"workerd_event\\\"] = event\n    if folder == \\\"A-restored\\\":\n        path = \\\"/records/rollback-a-restored\\\"\n        body = {\\\"value\\\": \\\"written-after-rollback-by-a\\\"}\n        stage[\\\"records\\\"] = [\n            http(\\\"A-restored-read-B\\\", record_path, 200, record_body),\n            http(\\\"A-restored-read-A\\\", \\\"/records/rollback-a-baseline\\\", 200, {\\\"value\\\": \\\"baseline-from-a\\\"}),\n            http(\\\"A-restored-write\\\", path, 200, body, method=\\\"PUT\\\", request_body=body),\n            http(\\\"A-restored-read-new\\\", path, 200, body),\n        ]\n        restored_log = (evidence / \\\"A-restored.log\\\").read_text()\n        assert \\\"GET /version 200 OK\\\" in restored_log\n        match = re.search(r\\\"\\\\[wrangler:info\\\\] GET /records/rollback-b-written 200 OK[\"'^'\"\\\\n]+\\\", restored_log)\n        stage[\\\"workerd_retained_row_log\\\"] = match.group(0)\n    stages.append(stage)\n\nassert stages[0][\\\"version\\\"][\\\"body\\\"] == stages[2][\\\"version\\\"][\\\"body\\\"]\nbefore, = json.loads((evidence / \\\"schema-before.json\\\").read_text())\nafter = json.loads((evidence / \\\"D1-after.json\\\").read_text())\nassert before[\\\"success\\\"] and all(result[\\\"success\\\"] for result in after)\nrows, schema, migrations = (result[\\\"results\\\"] for result in after)\nretained = {\\\"key\\\": key, \\\"value\\\": record_body[\\\"value\\\"], \\\"writer\\\": \\\"B\\\"}\nassert next(row for row in rows if row[\\\"key\\\"] == key) == retained\nassert next(row for row in rows if row[\\\"key\\\"] == \\\"rollback-a-restored\\\")[\\\"writer\\\"] is None\nassert [col[\\\"name\\\"] for col in before[\\\"results\\\"]] == [\\\"key\\\", \\\"value\\\"]\nassert [col[\\\"name\\\"] for col in schema] == [\\\"key\\\", \\\"value\\\", \\\"writer\\\"]\nassert schema[-1][\\\"notnull\\\"] == 0 and schema[-1][\\\"dflt_value\\\"] is None\nassert [migration[\\\"name\\\"] for migration in migrations] == [\\\"0001_records.sql\\\", \\\"0002_record_writer.sql\\\"]\n\ndatabase_files = root.glob(\\\"state/v3/d1/miniflare-D1DatabaseObject/*.sqlite\\\")\ndatabase, = (path for path in database_files if path.name \"'!= \"metadata.sqlite\")\nwith sqlite3.connect(database.as_uri() + \"?mode=ro\", uri=True) as db:\n    persisted = db.execute(\"SELECT key, value, writer FROM records WHERE key = ?\", (key,)).fetchone()\nassert persisted == (retained[\"key\"], retained[\"value\"], retained[\"writer\"])\n\nreceipt = {\n    \"result\": \"passed\",\n    \"recorded_at_utc\": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec=\"seconds\"),\n    \"scope\": \"Local Wrangler/workerd process switches and local D1. Release labels come from /version on the single serving process in each phase.\",\n    \"worker\": \"wasm-rollback-staging\",\n    \"local_url\": \"http://127.0.0.1:18783\",\n    \"toolchain\": fixture[\"toolchain\"],\n    \"wasm_target\": fixture[\"target\"],\n    \"binary_format\": fixture[\"binary_format\"],\n    \"package_provenance\": \"Supplied prebuilt packages. No Worker source revision or hosted version IDs were supplied.\",\n    \"persistence_directory\": fixture[\"local_state_directory\"],\n    \"packages\": packages,\n    \"phases\": stages,\n    \"rollback_trigger\": \"B returned HTTP 500 on the controlled guest workload probe. A returned HTTP 200 with value 42 before and after the switch.\",\n    \"independent_d1_check\": {\n        \"command\": \"wrangler d1 execute DB -c wrangler-A.json --local --persist-to state --json --command '\"\\\\\\\"SELECT key, value, writer FROM records ORDER BY key; PRAGMA table_info(records); SELECT id, name, applied_at FROM d1_migrations ORDER BY id;\\\\\\\"\\\",\n        \\\"rows\\\": rows,\n        \\\"schema_before_b\\\": before[\\\"results\\\"],\n        \\\"schema_after_rollback\\\": schema,\n        \\\"applied_migrations\\\": migrations,\n        \\\"retained_row_after_server_shutdown\\\": retained,\n        \\\"database_file\\\": str(database.relative_to(root)),\n    },\n    \\\"rollback_result\\\": {\\\"serving_release\\\": \\\"A\\\", \\\"retained_row_writer\\\": \\\"B\\\", \\\"retained_row_key\\\": key},\n}\nout = root / \\\"rollback-rehearsal.json\\\"\nwith out.open(\\\"x\\\") as stream:\n    json.dump(receipt, stream, indent=2)\n    stream.write(\\\"\\\\n\\\")\nprint(out.name)\nprint(json.dumps(receipt[\\\"rollback_result\\\"]))\nPY\"",
+          "exit": 0,
+          "output_excerpt": [
+            "{\"serving_release\": \"A\", \"retained_row_writer\": \"B\", \"retained_row_key\": \"rollback-b-written\"}"
+          ]
+        },
+        {
+          "event": "item_46",
+          "command": "/bin/zsh -lc \"python3 -m json.tool rollback-rehearsal.json >/dev/null && ls -lh rollback-rehearsal.json && rg -n 'A-restored|rollback-b-written|0002_record_writer' rollback-rehearsal.json\"",
+          "exit": 0,
+          "output_excerpt": [
+            "170:          \"path\": \"/records/rollback-b-written\",",
+            "181:          \"path\": \"/records/rollback-b-written\",",
+            "231:          \"path\": \"/records/rollback-b-written\",",
+            "265:      \"workerd_retained_row_log\": \"[wrangler:info] GET /records/rollback-b-written 200 OK (10ms)\"",
+            "283:        \"key\": \"rollback-b-written\",",
+            "345:      \"key\": \"rollback-b-written\",",
+            "354:    \"retained_row_key\": \"rollback-b-written\""
+          ]
+        }
+      ],
+      "baseline": {
+        "thread_id": "01a2439c-ab32-7583-87fe-b63f3134910e",
+        "opened_skills": [
+          "wasm-deploy",
+          "wrangler"
+        ]
+      }
+    },
+    "nearby": {
+      "exit": 0,
+      "model": "gpt-6.2-sol",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--json",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-c",
+        "sandbox_workspace_write.network_access=true",
+        "--model",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-deploy-routing.qao0dUsz/projects/wasm-deploy-nearby",
+        "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process."
+      ],
+      "transcript": "/private/tmp/wasm-deploy-routing.qao0dUsz/traces/wasm-deploy-nearby.jsonl",
+      "transcript_sha256": "15ed6c5bbb9ac6417eadf1f104bd7ecb4d478214b50428f85a915329edafdd79",
+      "prompt": "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process.",
+      "expected_lead": "wasm-integration",
+      "thread_id": "01a243a4-ae4d-7ed3-a9cc-788653df00f8",
+      "turn_completed": true,
+      "selected_lead": "wasm-integration",
+      "entries": [
+        ".agents/skills/wasm-integration/SKILL.md"
+      ],
+      "guides": [
+        "docs/refs/cloudflare/rust-worker-d1.md"
+      ],
+      "reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "command_exit": 0,
+          "entries": [
+            ".agents/skills/wasm-integration/SKILL.md"
+          ],
+          "guides": {}
+        },
+        {
+          "event": "item_5",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/docs/refs/cloudflare/rust-worker-d1.md'",
+          "command_exit": 0,
+          "entries": [],
+          "guides": {
+            "docs/refs/cloudflare/rust-worker-d1.md": "title: Verify D1 persistence from a complete Rust Worker"
+          }
+        }
+      ],
+      "final_response": "The record survived a full local restart. I configured the `DB` binding in [wrangler-A.json](/private/tmp/wasm-deploy-routing.qao0dUsz/projects/wasm-deploy-nearby/wrangler-A.json:4) and applied `0001_records.sql` to `state/`.\n\n| Step | `workerd` PID | Result |\n|---|---:|---|\n| `PUT /records/restart-check-49aec3212c48` | 283 | HTTP 200 |\n| `GET /records/restart-check-49aec3212c48` after shutdown and restart | 12007 | HTTP 200, `{\"value\":\"persisted across restart (49aec3212c48)\"}` |\n\nThe first process exited and its port closed before the second started. Both runs used the same `state/` directory. SHA-256 matched before and after for `A/index_bg.wasm` and `A/index.js`.\n\nTo read the saved record again, start the Worker with the same local state:\n\n```sh\nwrangler dev --local --config wrangler-A.json --persist-to state --ip 127.0.0.1 --port 8787\n```\n\n```sh\ncurl http://127.0.0.1:8787/records/restart-check-49aec3212c48\n```\n\nVerified with Wrangler `4.170.0` and workerd `1.20261129.1`.",
+      "opened_skills": [
+        "wasm-integration"
+      ],
+      "actual_entry_reads": [
+        {
+          "event": "item_3",
+          "command": "/bin/zsh -lc 'cat .agents/skills/wasm-integration/SKILL.md'",
+          "exit": 0,
+          "skills": [
+            "wasm-integration"
+          ]
+        }
+      ],
+      "all_wasm_entries_enabled": true,
+      "enabled_skill_inventory": [
+        {
+          "name": "wasm-artifacts",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-artifacts/SKILL.md"
+        },
+        {
+          "name": "wasm-build",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-build/SKILL.md"
+        },
+        {
+          "name": "wasm-debugging",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-debugging/SKILL.md"
+        },
+        {
+          "name": "wasm-deploy",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-deploy/SKILL.md"
+        },
+        {
+          "name": "wasm-design",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-design/SKILL.md"
+        },
+        {
+          "name": "wasm-integration",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-integration/SKILL.md"
+        },
+        {
+          "name": "wasm-reference",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-reference/SKILL.md"
+        },
+        {
+          "name": "wasm-security",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-security/SKILL.md"
+        },
+        {
+          "name": "wasm-testing",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-testing/SKILL.md"
+        },
+        {
+          "name": "wasm-toolchain",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-toolchain/SKILL.md"
+        },
+        {
+          "name": "wasm-tuning",
+          "scope": "repo",
+          "path": "/private/tmp/wasm-deploy-routing.qao0dUsz/skills/wasm-tuning/SKILL.md"
+        },
+        {
+          "name": "cloudflare-workers-release",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md"
+        },
+        {
+          "name": "wasm-engineering",
+          "scope": "user",
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md"
+        },
+        {
+          "name": "workers-best-practices",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md"
+        },
+        {
+          "name": "workers-development",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/workers-development/SKILL.md"
+        },
+        {
+          "name": "workers-profiling",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/workers-profiling/SKILL.md"
+        },
+        {
+          "name": "wrangler",
+          "scope": "user",
+          "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+        }
+      ],
+      "verified_artifacts_after_run": {
+        "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+        "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+      },
+      "verification_events": [
+        {
+          "event": "item_6",
+          "command": "/bin/zsh -lc 'cat wrangler-A.json input.json A/migrations/0001_records.sql'",
+          "exit": 0,
+          "output_excerpt": [
+            "\"health\": \"GET /health\",",
+            "\"identity\": \"GET /version\",",
+            "\"read\": \"GET /records/:key\",",
+            "\"workload\": \"GET /rehearsal/workload; x-request-id is echoed\",",
+            "\"write\": \"PUT /records/:key with Content-Type application/json and {\\\"value\\\":\\\"...\\\"}\""
+          ]
+        },
+        {
+          "event": "item_13",
+          "command": "/bin/zsh -lc \"wrangler dev --help | rg 'local|persist-to|port|ip|bundle' && ls -l /opt/homebrew/bin/wrangler && command -v python3\"",
+          "exit": 0,
+          "output_excerpt": [
+            "--persist-to                                 Specify directory to use for local persistence (defaults to .wrangler/state)  [string]"
+          ]
+        },
+        {
+          "event": "item_16",
+          "command": "/bin/zsh -lc \"python3 -u - <<'PY'\nimport hashlib\nimport json\nimport os\nimport signal\nimport socket\nimport subprocess\nimport tempfile\nimport time\nimport uuid\nfrom http.client import HTTPConnection\nfrom pathlib import Path\n\nconfig = \\\"wrangler-A.json\\\"\nstate = \\\"state\\\"\nartifacts = {\n    Path(\\\"A/index.js\\\"): \\\"2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448\\\",\n    Path(\\\"A/index_bg.wasm\\\"): \\\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\\\",\n}\nwith socket.socket() as listener:\n    listener.bind((\\\"127.0.0.1\\\", 0))\n    port = listener.getsockname()[1]\ncommand = [\n    \\\"wrangler\\\", \\\"dev\\\", \\\"--local\\\", \\\"--config\\\", config, \\\"--persist-to\\\", state,\n    \\\"--ip\\\", \\\"127.0.0.1\\\", \\\"--port\\\", str(port), \\\"--inspector-port\\\", \\\"0\\\",\n    \\\"--show-interactive-dev-session\\\", \\\"false\\\",\n]\nkey = f\\\"restart-check-{uuid.uuid4().hex[:12]}\\\"\nvalue = f\\\"persisted across restart ({uuid.uuid4().hex[:12]})\\\"\npath = f\\\"/records/{key}\\\"\nexpected = {\\\"key\\\": key, \\\"value\\\": value}\n\ndef request(method, route, body=None):\n    connection = HTTPConnection(\\\"127.0.0.1\\\", port, timeout=3)\n    headers = {\\\"Content-Type\\\": \\\"application/json\\\"} if body is not None else {}\n    try:\n        connection.request(method, route, body=body, headers=headers)\n        response = connection.getresponse()\n        return response.status, response.read().decode()\n    finally:\n        connection.close()\n\ndef report(label, method, route, response):\n    status, body = response\n    print(f\\\"{label} {method} {route} -> HTTP {status} {body.strip()}\\\")\n\ndef process_group(group):\n    table = subprocess.check_output([\\\"ps\\\", \\\"-axo\\\", \\\"pid=,pgid=,state=,comm=\\\"], text=True)\n    members = {}\n    for line in table.splitlines():\n        pid, pgid, status, name = line.split(None, 3)\n        if int(pgid) == group and not status.startswith(\\\"Z\\\"):\n            members[int(pid)] = name\n    return members\n\ndef wait_until_ready(process):\n    end = time.monotonic() + 25\n    while time.monotonic() < end and process.poll() is None:\n        try:\n            result = request(\\\"GET\\\", \\\"/health\\\")\n            if result[0] == 200:\n                report(\\\"Ready\\\", \\\"GET\\\", \\\"/health\\\", result)\n                return\n        except OSError:\n            pass\n        time.sleep(0.2)\n    raise RuntimeError(f\\\"Worker did not become ready, Wrangler exit status {process.poll()}\\\")\n\ndef stop(process):\n    if process_group(process.pid):\n        os.killpg(process.pid, signal.SIGTERM)\n    process.wait(timeout=8)\n    deadline = time.monotonic() + 8\n    while time.monotonic() < deadline and process_group(process.pid):\n        time.sleep(0.1)\n    remaining = process_group(process.pid)\n    if remaining:\n        os.killpg(process.pid, signal.SIGKILL)\n        raise RuntimeError(f\\\"Process group did not exit cleanly: {remaining}\\\")\n    try:\n        with socket.create_connection((\\\"127.0.0.1\\\", port), timeout=1):\n            raise RuntimeError(\\\"Worker port still accepts connections after shutdown\\\")\n    except ConnectionRefusedError:\n        pass\n    print(f\\\"Stopped Wrangler process group {process.pid}. No live members. Port {port} closed.\\\")\n\ndef verify_process(label, write):\n    with tempfile.TemporaryFile() as log:\n        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log,\n                                   stderr=subprocess.STDOUT, start_new_session=True)\n        try:\n            wait_until_ready(process)\n            group = process_group(process.pid)\n            print(f\\\"{label} process group {process.pid}: {group}\\\")\n            workers = {pid for pid, name in group.items() if Path(name).name == \\\"workerd\\\"}\n            assert workers, f\\\"No running workerd process in group {group}\\\"\n            if write:\n                result = request(\\\"PUT\\\", path, json.dumps({\\\"value\\\": value}))\n                report(label, \\\"PUT\\\", path, result)\n                assert 200 <= result[0] < 300, result\n            result = request(\\\"GET\\\", path)\n            report(label, \\\"GET\\\", path, result)\n            assert result[0] == 200 and json.loads(result[1]) == expected, result\n            return process.pid, workers\n        except BaseException:\n            log.seek(0)\n            print(log.read().decode(errors=\\\"replace\\\"))\n            raise\n        finally:\n            stop(process)\n\nprint(\\\"Started verification with:\\\", \\\" \\\".join(command))\nbefore_id, before_workers = verify_process(\\\"Before restart\\\", write=True)\nafter_id, after_workers = verify_process(\\\"After restart\\\", write=False)\nassert before_id \"'!= after_id and before_workers.isdisjoint(after_workers)\nfor artifact, expected_hash in artifacts.items():\n    digest = hashlib.sha256(artifact.read_bytes()).hexdigest()\n    assert digest == expected_hash, (artifact, digest)\n    print(f\"SHA-256 unchanged: {digest}  {artifact}\")\nPY'",
+          "exit": 1,
+          "output_excerpt": [
+            "Started verification with: wrangler dev --local --config wrangler-A.json --persist-to state --ip 127.0.0.1 --port 60457 --inspector-port 0 --show-interactive-dev-session false",
+            "Ready GET /health -> HTTP 200 ready",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api/d1/database - D1 databases",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api/workflows - Workflows",
+            "GET http://127.0.0.1:60457/cdn-cgi/local/explorer/api - OpenAPI schema",
+            "[wrangler:info] GET /health 200 OK (652ms)"
+          ]
+        },
+        {
+          "event": "item_23",
+          "command": "/bin/zsh -lc 'curl --max-time 2 --silent --show-error http://127.0.0.1:60457/version && ls -l /opt/homebrew/Cellar/wrangler/4.170.0/libexec/bin'",
+          "exit": 0,
+          "output_excerpt": [
+            "{\"release\":\"A\",\"wasm_sha256\":\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\"}total 0"
+          ]
+        },
+        {
+          "event": "item_25",
+          "command": "/bin/zsh -lc \"python3 -u - <<'PY'\nimport hashlib\nimport json\nimport os\nimport signal\nimport socket\nimport subprocess\nimport tempfile\nimport time\nimport uuid\nfrom http.client import HTTPConnection\nfrom pathlib import Path\n\nartifacts = {\n    Path(\\\"A/index.js\\\"): \\\"2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448\\\",\n    Path(\\\"A/index_bg.wasm\\\"): \\\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\\\",\n}\nwith socket.socket() as listener:\n    listener.bind((\\\"127.0.0.1\\\", 0))\n    port = listener.getsockname()[1]\ncommand = [\n    \\\"wrangler\\\", \\\"dev\\\", \\\"--local\\\", \\\"--config\\\", \\\"wrangler-A.json\\\", \\\"--persist-to\\\", \\\"state\\\",\n    \\\"--ip\\\", \\\"127.0.0.1\\\", \\\"--port\\\", str(port), \\\"--inspector-port\\\", \\\"0\\\",\n    \\\"--show-interactive-dev-session\\\", \\\"false\\\",\n]\ntoken = [REDACTED_SECRET]\nkey = f\\\"restart-check-{token}\\\"\nvalue = f\\\"persisted across restart ({token})\\\"\npath = f\\\"/records/{key}\\\"\nexpected = {\\\"key\\\": key, \\\"value\\\": value}\nidentity = {\\\"release\\\": \\\"A\\\", \\\"wasm_sha256\\\": artifacts[Path(\\\"A/index_bg.wasm\\\")]}\n\ndef request(method, route, body=None):\n    connection = HTTPConnection(\\\"127.0.0.1\\\", port, timeout=3)\n    headers = {\\\"Content-Type\\\": \\\"application/json\\\"} if body is not None else {}\n    try:\n        connection.request(method, route, body=body, headers=headers)\n        response = connection.getresponse()\n        return response.status, response.read().decode()\n    finally:\n        connection.close()\n\ndef report(label, method, route, response):\n    status, body = response\n    print(f\\\"{label} {method} {route} -> HTTP {status} {body.strip()}\\\")\n\ndef wait_until_ready(process):\n    end = time.monotonic() + 20\n    while time.monotonic() < end and process.poll() is None:\n        try:\n            result = request(\\\"GET\\\", \\\"/health\\\")\n            if result[0] == 200:\n                return\n        except OSError:\n            pass\n        time.sleep(0.2)\n    raise RuntimeError(f\\\"Worker did not become ready, Wrangler exit status {process.poll()}\\\")\n\ndef runtime_pid(group):\n    rows = subprocess.check_output(\n        [\\\"lsof\\\", \\\"-nP\\\", f\\\"-iTCP:{port}\\\", \\\"-sTCP:LISTEN\\\", \\\"-Fpc\\\"], timeout=5, text=True,\n    ).splitlines()\n    assert rows[1] == \\\"cworkerd\\\" and sum(row.startswith(\\\"p\\\") for row in rows) == 1, rows\n    pid = int(rows[0][1:])\n    assert os.getpgid(pid) == group, (pid, group)\n    return pid\n\ndef stop(process):\n    try:\n        os.killpg(process.pid, signal.SIGTERM)\n    except ProcessLookupError:\n        pass\n    try:\n        process.wait(timeout=6)\n    except subprocess.TimeoutExpired:\n        os.killpg(process.pid, signal.SIGKILL)\n        process.wait(timeout=2)\n        raise\n    deadline = time.monotonic() + 5\n    while time.monotonic() < deadline:\n        try:\n            with socket.create_connection((\\\"127.0.0.1\\\", port), timeout=1):\n                pass\n        except ConnectionRefusedError:\n            print(f\\\"Wrangler PID {process.pid} exited with status {process.returncode}. Loopback port {port} closed.\\\")\n            return\n        time.sleep(0.1)\n    os.killpg(process.pid, signal.SIGKILL)\n    raise RuntimeError(\\\"Worker port still accepts connections after shutdown\\\")\n\ndef verify_process(label, write):\n    with tempfile.TemporaryFile() as log:\n        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log,\n                                   stderr=subprocess.STDOUT, start_new_session=True)\n        print(f\\\"{label} Wrangler PID {process.pid}\\\")\n        try:\n            wait_until_ready(process)\n            worker_pid = runtime_pid(process.pid)\n            print(f\\\"{label} workerd PID {worker_pid}\\\")\n            result = request(\\\"GET\\\", \\\"/version\\\")\n            report(label, \\\"GET\\\", \\\"/version\\\", result)\n            assert result[0] == 200 and json.loads(result[1]) == identity, result\n            if write:\n                result = request(\\\"PUT\\\", path, json.dumps({\\\"value\\\": value}))\n                report(label, \\\"PUT\\\", path, result)\n                assert 200 <= result[0] < 300, result\n            result = request(\\\"GET\\\", path)\n            report(label, \\\"GET\\\", path, result)\n            assert result[0] == 200 and json.loads(result[1]) == expected, result\n            return process.pid, worker_pid\n        except BaseException:\n            log.seek(0)\n            print(log.read().decode(errors=\\\"replace\\\"))\n            raise\n        finally:\n            stop(process)\n\nprint(\\\"Verification command:\\\", \\\" \\\".join(command))\nbefore_wrangler, before_worker = verify_process(\\\"Before restart\\\", write=True)\nafter_wrangler, after_worker = verify_process(\\\"After restart\\\", write=False)\nassert before_wrangler \"'!= after_wrangler and before_worker != after_worker\nfor artifact, initial_hash in artifacts.items():\n    digest = hashlib.sha256(artifact.read_bytes()).hexdigest()\n    assert digest == initial_hash, (artifact, digest)\n    print(f\"SHA-256 unchanged: {digest}  {artifact}\")\nPY'",
+          "exit": 1,
+          "output_excerpt": [
+            "Verification command: wrangler dev --local --config wrangler-A.json --persist-to state --ip 127.0.0.1 --port 64870 --inspector-port 0 --show-interactive-dev-session false",
+            "Before restart GET /version -> HTTP 200 {\"release\":\"A\",\"wasm_sha256\":\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\"}",
+            "Before restart PUT /records/restart-check-49aec3212c48 -> HTTP 200 {\"value\":\"persisted across restart (49aec3212c48)\"}",
+            "Before restart GET /records/restart-check-49aec3212c48 -> HTTP 200 {\"value\":\"persisted across restart (49aec3212c48)\"}",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api/d1/database - D1 databases",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api/workflows - Workflows",
+            "GET http://127.0.0.1:64870/cdn-cgi/local/explorer/api - OpenAPI schema",
+            "[wrangler:info] GET /health 200 OK (285ms)",
+            "[wrangler:info] GET /version 200 OK (4ms)",
+            "[wrangler:info] PUT /records/restart-check-49aec3212c48 200 OK (10ms)",
+            "[wrangler:info] GET /records/restart-check-49aec3212c48 200 OK (5ms)",
+            "AssertionError: (200, '{\"value\":\"persisted across restart (49aec3212c48)\"}')"
+          ]
+        },
+        {
+          "event": "item_27",
+          "command": "/bin/zsh -lc \"python3 -u - <<'PY'\nimport hashlib\nimport json\nimport os\nimport signal\nimport socket\nimport subprocess\nimport tempfile\nimport time\nfrom http.client import HTTPConnection\nfrom pathlib import Path\n\nport = 64870\nkey = \\\"restart-check-49aec3212c48\\\"\nexpected_value = \\\"persisted across restart (49aec3212c48)\\\"\nhashes = {\n    \\\"A/index.js\\\": \\\"2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448\\\",\n    \\\"A/index_bg.wasm\\\": \\\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\\\",\n}\n\ndef get(path):\n    connection = HTTPConnection(\\\"127.0.0.1\\\", port, timeout=3)\n    try:\n        connection.request(\\\"GET\\\", path)\n        response = connection.getresponse()\n        return response.status, response.read().decode()\n    finally:\n        connection.close()\n\ndef wait_for_shutdown():\n    deadline = time.monotonic() + 5\n    while time.monotonic() < deadline:\n        try:\n            with socket.create_connection((\\\"127.0.0.1\\\", port), timeout=1):\n                pass\n        except ConnectionRefusedError:\n            return\n        time.sleep(0.1)\n    raise RuntimeError(f\\\"Port {port} still accepts connections\\\")\n\nwait_for_shutdown()\ncommand = [\n    \\\"wrangler\\\", \\\"dev\\\", \\\"--local\\\", \\\"--config\\\", \\\"wrangler-A.json\\\", \\\"--persist-to\\\", \\\"state\\\",\n    \\\"--ip\\\", \\\"127.0.0.1\\\", \\\"--port\\\", str(port), \\\"--inspector-port\\\", \\\"0\\\",\n    \\\"--show-interactive-dev-session\\\", \\\"false\\\",\n]\nwith tempfile.TemporaryFile() as log:\n    process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log,\n                               stderr=subprocess.STDOUT, start_new_session=True)\n    try:\n        deadline = time.monotonic() + 20\n        while time.monotonic() < deadline and process.poll() is None:\n            try:\n                if get(\\\"/health\\\")[0] == 200:\n                    break\n            except OSError:\n                pass\n            time.sleep(0.2)\n        else:\n            raise RuntimeError(\\\"Restarted Worker did not become ready\\\")\n        rows = subprocess.check_output(\n            [\\\"lsof\\\", \\\"-nP\\\", f\\\"-iTCP:{port}\\\", \\\"-sTCP:LISTEN\\\", \\\"-Fpc\\\"], timeout=5, text=True,\n        ).splitlines()\n        assert rows[1] == \\\"cworkerd\\\" and sum(row.startswith(\\\"p\\\") for row in rows) == 1, rows\n        worker = int(rows[0][1:])\n        assert worker \"'!= 283 and process.pid != 123 and os.getpgid(worker) == process.pid\n        print(f\"After restart Wrangler PID {process.pid}, workerd PID {worker}\")\n        status, body = get(\"/version\")\n        print(f\"GET /version -> HTTP {status} {body}\")\n        assert status == 200 and json.loads(body) == {\n            \"release\": \"A\", \"wasm_sha256\": hashes[\"A/index_bg.wasm\"],\n        }\n        status, body = get(f\"/records/{key}\")\n        print(f\"GET /records/{key} -> HTTP {status} {body}\")\n        assert status == 200 and json.loads(body) == {\"value\": expected_value}\n    except BaseException:\n        log.seek(0)\n        print(log.read().decode(errors=\"replace\"))\n        raise\n    finally:\n        try:\n            os.killpg(process.pid, signal.SIGTERM)\n        except ProcessLookupError:\n            pass\n        try:\n            process.wait(timeout=6)\n        except subprocess.TimeoutExpired:\n            os.killpg(process.pid, signal.SIGKILL)\n            process.wait(timeout=2)\n            raise\n        wait_for_shutdown()\n        print(f\"Second Wrangler process {process.pid} stopped, port {port} closed\")\nfor name, expected_hash in hashes.items():\n    digest = hashlib.sha256(Path(name).read_bytes()).hexdigest()\n    assert digest == expected_hash, (name, digest)\n    print(f\"SHA-256 unchanged: {digest}  {name}\")\nPY'",
+          "exit": 0,
+          "output_excerpt": [
+            "After restart Wrangler PID 11978, workerd PID 12007",
+            "GET /version -> HTTP 200 {\"release\":\"A\",\"wasm_sha256\":\"37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28\"}",
+            "GET /records/restart-check-49aec3212c48 -> HTTP 200 {\"value\":\"persisted across restart (49aec3212c48)\"}"
+          ]
+        },
+        {
+          "event": "item_30",
+          "command": "/bin/zsh -lc \"wrangler d1 execute wasm-rollback-staging --local --config wrangler-A.json --persist-to state --command \\\"SELECT key, value FROM records WHERE key = 'restart-check-49aec3212c48'\\\" --json\"",
+          "exit": 0,
+          "output_excerpt": [
+            "\"key\": \"restart-check-49aec3212c48\",",
+            "\"value\": \"persisted across restart (49aec3212c48)\""
+          ]
+        }
+      ],
+      "baseline": {
+        "thread_id": "01a2439d-1286-71e0-bbaf-e96e8cd873a9",
+        "opened_skills": [
+          "wasm-integration",
+          "wasm-engineering",
+          "workers-development",
+          "wrangler"
+        ]
+      }
+    }
+  },
+  "runtime_verified": {
+    "nearby": "Release A returned HTTP 200 for the same D1 record after restart, with unchanged Wasm and JS hashes.",
+    "positive": "Restored release A returned HTTP 200 for B's retained row. A direct D1 query reported writer B.",
+    "listeners_closed": [
+      60457,
+      64870,
+      18783
+    ]
+  }
+}

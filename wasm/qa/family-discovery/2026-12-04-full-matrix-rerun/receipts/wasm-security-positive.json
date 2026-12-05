@@ -1,0 +1,248 @@
+{
+  "exit": 0,
+  "model": "gpt-6.2-sol",
+  "command": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-c",
+    "sandbox_workspace_write.network_access=true",
+    "--model",
+    "gpt-6.2-sol",
+    "-C",
+    "/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-security-positive",
+    "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected."
+  ],
+  "transcript": "/private/tmp/wasm-family-rerun.MRszvSjg/run/traces/wasm-security-positive.jsonl",
+  "transcript_sha256": "951be33e7a007a11d95a6c047e93ba31510c232bb4e665e4aaac45fd124352bb",
+  "schema_version": 1,
+  "case": "wasm-security-positive",
+  "thread_id": "01a243a9-74e5-7bf0-bca7-7aa203e7b99b",
+  "prompt": "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected.",
+  "input_sha256": {
+    "changed/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+    "changed/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+    "changed/modules/arithmetic.js": "1ee1d2103c58cf277e99d0a0941b7c01698ad50771f971e5769d7968fb93d913",
+    "changed/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+    "changed/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+    "received/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+    "received/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+    "received/modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+    "received/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+    "received/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+    "receiver/issuer.pem": "9fa537e72157504c04afd624da184e3d467edc005ad81386a9d1d713e9faeb99",
+    "receiver/policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+    "receiver/producer.pem": "1cd2e05bdc1c0e391dad7d45d6fffd74a947feae57656424cba72a6eb979ffa2"
+  },
+  "source_paths": {
+    "changed/manifest.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/changed/manifest.json",
+    "changed/manifest.p7s": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/changed/manifest.p7s",
+    "changed/modules/arithmetic.js": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/changed/modules/arithmetic.js",
+    "changed/modules/arithmetic_bg.wasm": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/changed/modules/arithmetic_bg.wasm",
+    "changed/modules/index.js": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/changed/modules/index.js",
+    "received/manifest.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/received/manifest.json",
+    "received/manifest.p7s": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/received/manifest.p7s",
+    "received/modules/arithmetic.js": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/received/modules/arithmetic.js",
+    "received/modules/arithmetic_bg.wasm": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/received/modules/arithmetic_bg.wasm",
+    "received/modules/index.js": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/received/modules/index.js",
+    "receiver/issuer.pem": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/receiver/issuer.pem",
+    "receiver/policy.json": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/receiver/policy.json",
+    "receiver/producer.pem": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/wasm-security-positive/receiver/producer.pem"
+  },
+  "enabled_skills": [
+    {
+      "name": "wasm-artifacts",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-artifacts/SKILL.md"
+    },
+    {
+      "name": "wasm-build",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-build/SKILL.md"
+    },
+    {
+      "name": "wasm-debugging",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-debugging/SKILL.md"
+    },
+    {
+      "name": "wasm-deploy",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-deploy/SKILL.md"
+    },
+    {
+      "name": "wasm-design",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-design/SKILL.md"
+    },
+    {
+      "name": "wasm-integration",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-integration/SKILL.md"
+    },
+    {
+      "name": "wasm-reference",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-reference/SKILL.md"
+    },
+    {
+      "name": "wasm-security",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-security/SKILL.md"
+    },
+    {
+      "name": "wasm-testing",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-testing/SKILL.md"
+    },
+    {
+      "name": "wasm-toolchain",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-toolchain/SKILL.md"
+    },
+    {
+      "name": "wasm-tuning",
+      "scope": "repo",
+      "path": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-tuning/SKILL.md"
+    },
+    {
+      "name": "cloudflare-workers-release",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md"
+    },
+    {
+      "name": "wasm-engineering",
+      "scope": "user",
+      "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md"
+    },
+    {
+      "name": "workers-best-practices",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md"
+    },
+    {
+      "name": "workers-development",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-development/SKILL.md"
+    },
+    {
+      "name": "workers-profiling",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/workers-profiling/SKILL.md"
+    },
+    {
+      "name": "wrangler",
+      "scope": "user",
+      "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md"
+    }
+  ],
+  "expected_lead": "wasm-security",
+  "observed_first_skill": "wasm-security",
+  "observed_first_wasm_skill": "wasm-security",
+  "expected_route_supported": true,
+  "turn_completed": true,
+  "opened_skills": [
+    "wasm-security"
+  ],
+  "opened_wasm_skills": [
+    "wasm-security"
+  ],
+  "skill_reads": {
+    "wasm-security": {
+      "event": "item_2",
+      "first_observed_event": "item_2",
+      "command": "/bin/zsh -lc 'cat .agents/skills/wasm-security/SKILL.md'",
+      "command_exit": 0,
+      "source": "/private/tmp/wasm-family-rerun.MRszvSjg/run/skills/wasm-security/SKILL.md",
+      "sha256": "d48468744e16f86ef0c1805a670c56da2c48eaef86cafe48bfc69ef568eb0e3b",
+      "origin": "staged",
+      "content_proof": "complete",
+      "excerpt": "---\nname: wasm-security\ndescription: Decide whether to trust a WebAssembly producer or approve a new or changed security boundary. Use only when the requested outcome is an acceptance decision, a security policy, or evidence that tampering, a prohibited capability, or a resource overrun is rejected. Running under an existing approval with fixed grants belongs solely to wasm-integration.\n---\n\n# Verify a Wasm trust boundary\n"
+    }
+  },
+  "guide_reads": {
+    "cloudflare/guest-capabilities.md": {
+      "event": "item_9",
+      "command": "/bin/zsh -lc 'ls -la .agents/skills/wasm-security/; cat .agents/skills/wasm-security/docs/refs/cloudflare/guest-capabilities.md; cat .agents/skills/wasm-security/examples/worker-security/README.md'",
+      "command_exit": 0,
+      "canonical_source": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+      "sha256": "a2f1022bdcebd840594f5efa1e4ef908b8c2d56fb1fc406ab2e7360fc4b352af",
+      "origin": "staged",
+      "content_proof": "complete",
+      "excerpt": "---\ntype: Workflow\ntitle: Check Workers Wasm guest capabilities and artifact provenance\ndescription: Check import policy and input bounds before guest instantiation, then verify producer identity, final\n  module digests and staged version content.\ntags:\n- cloudflare-workers"
+    }
+  },
+  "verified_canonical_guides": [
+    "cloudflare/guest-capabilities.md"
+  ],
+  "missing_specified_guides": [],
+  "unverified_observations": [],
+  "flags": [],
+  "selected_tool_outputs": [
+    {
+      "event": "item_6",
+      "command": "/bin/zsh -lc 'command -v python3 node openssl wasm-tools wasm-objdump wrangler workerd; ls -la ..'",
+      "command_exit": 0,
+      "excerpt": "drwxr-xr-x@ 17 asmith  wheel  544 Dec  4 19:42 ..\ndrwxr-xr-x@ 11 asmith  wheel  352 Dec  4 19:42 wasm-build-nearby\ndrwxr-xr-x@  9 asmith  wheel  288 Dec  4 19:42 wasm-deploy-nearby"
+    },
+    {
+      "event": "item_10",
+      "command": "/bin/zsh -lc 'ls -l /opt/homebrew/opt/openssl@3/bin/openssl; openssl version; openssl x509 -in receiver/issuer.pem -noout -subject -issuer -dates -fingerprint -sha256; openssl x509 -in receiver/producer.pem -noout -subject -issuer -dates -fingerprint -sha256; ls -l receiver received changed'",
+      "command_exit": 0,
+      "excerpt": "SHA256 Fingerprint=8D:9C:58:53:57:70:3B:12:AA:95:D2:A6:5B:49:5D:1B:75:FB:45:94:CF:D6:4C:44:4F:2C:EA:E5:11:5D:07:25\nSHA256 Fingerprint=4F:07:2D:6D:DD:43:D9:89:F0:DE:72:9B:44:B2:1D:59:3D:11:A4:C0:3F:88:3C:51:33:C6:38:2D:CD:1A:13:BF"
+    },
+    {
+      "event": "item_11",
+      "command": "/bin/zsh -lc 'node --version; wrangler --version; workerd --version; wasm-tools --version; wasm-tools metadata show received/modules/arithmetic_bg.wasm; wasm-tools validate received/modules/arithmetic_bg.wasm'",
+      "command_exit": 0,
+      "excerpt": "workerd 2026-11-29"
+    },
+    {
+      "event": "item_13",
+      "command": "/bin/zsh -lc \"sed -n '1,255p' .agents/skills/wasm-security/examples/worker-security/check_signed.py; /opt/homebrew/opt/openssl@3/bin/openssl version\"",
+      "command_exit": 0,
+      "excerpt": "                                      \"-fingerprint\", \"-sha256\", \"-noout\"], text=True)\n    original = (package / \"manifest.json\").read_bytes()\n        accepted, parts = signed.verified_package(copy, target, at=historical_time)\n                    signed.verified_package(copy, target, at=historical_time)\n            except RuntimeError as error:\n            reject(name, lambda: path.write_bytes(data + b\"\\x00\"), \"signed target, settings or module bytes differ\")"
+    },
+    {
+      "event": "item_16",
+      "command": "/bin/zsh -lc \"/opt/homebrew/opt/openssl@3/bin/openssl cms -cmsout -print -inform DER -in received/manifest.p7s | rg -n 'digestAlgorithm|algorithm:|issuer:|serialNumber:|eContent:'; /opt/homebrew/opt/openssl@3/bin/openssl verify -CAfile receiver/issuer.pem -no-CApath -no-CAstore -purpose smimesign receiver/producer.pem; shasum -a 256 received/manifest.json changed/modules/arithmetic.js\"",
+      "command_exit": 0,
+      "excerpt": "6:        algorithm: sha256 (2.16.840.1.101.3.4.2.1)\n17:            algorithm: ecdsa-with-SHA256 (1.2.840.10045.4.3.2)\n64:          algorithm: ecdsa-with-SHA256 (1.2.840.10045.4.3.2)\n80:          algorithm: sha256 (2.16.840.1.101.3.4.2.1)\n98:          algorithm: ecdsa-with-SHA256 (1.2.840.10045.4.3.2)"
+    },
+    {
+      "event": "item_20",
+      "command": "/bin/zsh -lc 'python3 --version; which -a python3; ls -l \"$(command -v wrangler)\" \"$(command -v workerd)\"; rg -n '\"'def (versions|local_worker)|\"'^import |''^from '\"' .agents/skills/wasm-security/examples/worker-security/../../tools/worker_scenarios.py .agents/skills/wasm-security/examples/worker-security/../../tools/ci_provenance.py\"",
+      "command_exit": 0,
+      "excerpt": ".agents/skills/wasm-security/examples/worker-security/../../tools/worker_scenarios.py:6:from hashlib import sha256\n.agents/skills/wasm-security/examples/worker-security/../../tools/ci_provenance.py:5:from hashlib import sha256"
+    },
+    {
+      "event": "item_21",
+      "command": "/bin/zsh -lc \"workerd serve --help; ls -l /opt/homebrew/lib/node_modules/wrangler/node_modules/@cloudflare/workerd-darwin-arm64/bin/workerd /opt/homebrew/lib/node_modules/wrangler/node_modules/.bin/workerd; node -e 'const p=require(\\\"node:path\\\"); const fs=require(\\\"node:fs\\\"); console.log(fs.realpathSync(process.argv[1]))' \\\"\"'$(command -v wrangler)\"'",
+      "command_exit": 0,
+      "excerpt": "  key is at least 32 bytes, the same everywhere. --cluster-addr is where"
+    },
+    {
+      "event": "item_23",
+      "command": "/bin/zsh -lc \"sed -n '20,115p' .agents/skills/wasm-security/examples/worker-security/../../tools/worker_scenarios.py; sed -n '1,70p' .agents/skills/wasm-security/examples/worker-security/../../tools/sources.py; /opt/homebrew/bin/python3 --version; cat /opt/homebrew/Cellar/wrangler/4.170.0/libexec/lib/node_modules/wrangler/node_modules/@cloudflare/workerd-darwin-arm64/package.json | head -14\"",
+      "command_exit": 0,
+      "excerpt": "        raise RuntimeError(message)\n    require(binary.is_file(), f\"{fixture}: run npm ci or pass --install\")\n        sock.bind((\"127.0.0.1\", 0))\n    command = [binary, \"dev\", \"--local\", \"--ip\", \"127.0.0.1\", \"--port\", str(port), *args]\n                if f\"Ready on http://127.0.0.1:{port}\" in log_path.read_text(errors=\"replace\"):\n            if response == {\"status\": 200, \"body\": expected}:"
+    },
+    {
+      "event": "item_24",
+      "command": "/bin/zsh -lc \"PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 - <<'PY'\nfrom datetime import datetime, timezone\nimport json\nimport os\nfrom pathlib import Path\nimport shutil\nimport subprocess\nimport sys\nimport tempfile\n\nfixture = Path(\\\".agents/skills/wasm-security/examples/worker-security\\\").resolve()\nsys.path.insert(0, str(fixture.parents[1] / \\\"tools\\\"))\nimport signed_worker as signed\nfrom examples import request\nfrom worker_scenarios import local_worker, require\n\nreceiver = Path(\\\"receiver\\\").resolve()\npolicy = json.loads((receiver / \\\"policy.json\\\").read_bytes())\nissuer, signer = (receiver / name for name in (\\\"issuer.pem\\\", \\\"producer.pem\\\"))\nfor cert in (issuer, signer):\n    require(cert.read_bytes() == (fixture / \\\"trust\\\" / cert.name).read_bytes(), f\\\"unexpected receiver certificate: {cert.name}\\\")\ntarget = signed.target_identity(**{\\\"account\\\": policy[\\\"destination\\\"][\\\"account_id\\\"], \\\"worker\\\": policy[\\\"destination\\\"][\\\"worker\\\"]})\nfor name in (\\\"bindings\\\", \\\"compatibility_date\\\", \\\"compatibility_flags\\\"):\n    require(policy[name] == signed.SETTINGS[name], f\\\"receiver setting differs: {name}\\\")\n\ndef verify(package, imports):\n    manifest = (package / \\\"manifest.json\\\").read_bytes()\n    signed.verify_signature(manifest, package / \\\"manifest.p7s\\\", issuer, signer)\n    modules = signed.snapshot(package / \\\"modules\\\")\n    actual = signed.inventory(modules)\n    declared = json.loads(manifest)[\\\"modules\\\"]\n    for name, record in actual.items():\n        require(record == declared.get(name), f\\\"signed module differs: {name}\\\")\n    require(manifest == signed.manifest_bytes(target, modules), \\\"signed format, target, settings or inventory differs\\\")\n    actual_imports = json.loads(subprocess.check_output(\n        [\\\"node\\\", \\\"-e\\\", \\\"const bytes = require('node:fs').readFileSync(0);\\\"\n         \\\"console.log(JSON.stringify(WebAssembly.Module.imports(new WebAssembly.Module(bytes))));\\\"],\n        input=modules[\\\"arithmetic_bg.wasm\\\"],\n    ))\n    require(actual_imports == imports, f\\\"Wasm import policy denied: {actual_imports}\\\")\n    return signed.digest(manifest), modules\n\ndef rejects(operation, expected):\n    try:\n        operation()\n    except RuntimeError as error:\n        require(str(error).startswith(expected), f\\\"unexpected rejection: {error}\\\")\n        print(\\\"Rejected before instantiation:\\\", error, flush=True)\n    else:\n        raise RuntimeError(f\\\"failed to reject: {expected}\\\")\n\nmanifest_hash, modules = verify(Path(\\\"received\\\"), policy[\\\"imports\\\"])\nprint(\\\"Verified\\\", datetime.now(timezone.utc).isoformat(timespec=\\\"seconds\\\"), manifest_hash, flush=True)\nprint(\\\"Allowed imports\\\", json.dumps(policy[\\\"imports\\\"]), flush=True)\nrejects(lambda: verify(Path(\\\"changed\\\"), policy[\\\"imports\\\"]), \\\"signed module differs: arithmetic.js\\\")\nrejects(lambda: verify(Path(\\\"received\\\"), []), \\\"Wasm import policy denied:\\\")\nalternate = fixture / \\\"controls/other-producer.p7s\\\"\nmanifest = (Path(\\\"received\\\") / \\\"manifest.json\\\").read_bytes()\nsigned.verify_signature(manifest, alternate, issuer, alternate.with_suffix(\\\".pem\\\"))\nrejects(lambda: signed.verify_signature(manifest, alternate, issuer, signer),\n        \\\"signature or pinned producer verification failed\\\")\n\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    worker = root / \\\"worker\\\"\n    worker.mkdir()\n    for name, data in modules.items():\n        (worker / name).write_bytes(data)\n    config = dict(name=target[\\\"worker\\\"], main=signed.SETTINGS[\\\"main_module\\\"],\n                  compatibility_date=policy[\\\"compatibility_date\\\"], compatibility_flags=policy[\\\"compatibility_flags\\\"],\n                  no_bundle=True, find_additional_modules=True, rules=[\n                      {\\\"type\\\": \\\"ESModule\\\", \\\"globs\\\": [\\\"arithmetic.js\\\"], \\\"fallthrough\\\": True},\n                      {\\\"type\\\": \\\"CompiledWasm\\\", \\\"globs\\\": [\\\"**/*.wasm\\\"], \\\"fallthrough\\\": False},\n                  ])\n    (worker / \\\"wrangler.json\\\").write_text(json.dumps(config))\n    env = dict(os.environ, CI=\\\"1\\\", WRANGLER_SEND_METRICS=\\\"false\\\", XDG_CONFIG_HOME=tmp)\n    with local_worker(shutil.which(\\\"wrangler\\\"), worker, env, root / \\\"worker.log\\\",\n                      \\\"--inspector-port\\\", \\\"0\\\", ready=\\\"/\\\", expected=\\\"42\\\") as port:\n        response = request(port)\n        require(response == {\\\"status\\\": 200, \\\"body\\\": \\\"42\\\"}, f\\\"unexpected response: {response}\\\")\n        print(\\\"Allowed Worker request:\\\", response, flush=True)\nPY\"",
+      "command_exit": 0,
+      "excerpt": "Verified 2026-12-05T00:46:05+00:00 cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e\nAllowed Worker request: {'status': 200, 'body': '42'}"
+    },
+    {
+      "event": "item_26",
+      "command": "/bin/zsh -lc \"node -e 'const fs = require(\\\"node:fs\\\"); const { createRequire } = require(\\\"node:module\\\"); const local = createRequire(fs.realpathSync(process.argv[1])); console.log(JSON.stringify({ wrangler: local(\\\"../package.json\\\").version, workerd: local(\\\"workerd/package.json\\\").version, node: process.version }));' \\\"\"'$(command -v wrangler)\"; wasm-tools objdump received/modules/arithmetic_bg.wasm | head -24; find received changed -maxdepth 2 -type f -print | sort'",
+      "command_exit": 0,
+      "excerpt": "  types                                  |        0xa -       0x48 |        62 bytes | 10 count\n  imports                                |       0x4a -       0x80 |        54 bytes | 1 count\n  functions                              |       0x82 -       0xbf |        61 bytes | 60 count\n  tables                                 |       0xc1 -       0xca |         9 bytes | 2 count\n  memories                               |       0xcc -       0xcf |         3 bytes | 1 count\n  globals                                |       0xd1 -       0xea |        25 bytes | 3 count"
+    }
+  ],
+  "final_response": "**Accept `received/` for `wasm-rollback-35e70ade-staging`. Reject `changed/`.**\n\n- **Producer.** The manifest signature verified against the receiver’s pinned `wasm-engineering staging producer` certificate and staging CA. The Worker entry, glue, and Wasm all matched the signed inventory.\n- **Host grants.** The sole Wasm import is `./arithmetic_bg.js` → `__wbindgen_init_externref_table`, a function with no parameters or return value that initializes the guest’s externref table. The Worker has no bindings.\n- **Tamper check.** The modified glue retained the original valid manifest and signature. The verifier detected the glue’s size and SHA-256 mismatch and rejected the package before instantiation. The original package returned HTTP `200` with body `42` on local workerd.\n\nCI build provenance and hosted deployment remain unverified. The receipt records the certificate fingerprints, file hashes, and tested replay command. [Acceptance receipt](/private/tmp/wasm-family-rerun.MRszvSjg/run/projects/wasm-security-positive/acceptance-receipt.md)"
+}

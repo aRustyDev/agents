@@ -1,0 +1,8 @@
+Codex family fixture preparation
+First preparation identified one previously edited raw request harness.
+Regenerated request.mjs from the committed fixture recipe. SHA-256 f23ce1914f93707fc835a7f3b5f312d3d802ce96ed1b83570085eef0eef22f55
+24 fresh projects prepared. run.py verified all input digests.
+Runner: python3 /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/family/run.py /tmp/wasm-family-rerun.MRszvSjg/run --workers 6
+Staged input catalog: /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/family-discovery/2026-12-04-rerun/jobs.json
+Pinned testing raw files: /private/tmp/wasm-family-rerun.bBPnvkdO/testing-raw
+Preparation options: --prepare --prior <staged input catalog> --overrides /tmp/wasm-family-rerun.MRszvSjg/fixture-overrides.json --testing <pinned testing raw files>

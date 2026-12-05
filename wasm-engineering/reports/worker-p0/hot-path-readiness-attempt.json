@@ -1,0 +1,174 @@
+{
+  "activations": [
+    {
+      "at": "2026-12-03T21:04:30+00:00",
+      "variant": "js",
+      "version": "a9a6dd01-f2ff-46dc-9c6f-81ac7a781ca6"
+    }
+  ],
+  "baseline": {
+    "d1_record": {
+      "value": "written-23065721c0f04b3195dc"
+    },
+    "release": {
+      "release": "A",
+      "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+    }
+  },
+  "bundle_bytes": {
+    "go": {
+      "gzip_bytes": 573705,
+      "raw_bytes": 1917765
+    },
+    "js": {
+      "gzip_bytes": 1145,
+      "raw_bytes": 3272
+    },
+    "rust": {
+      "gzip_bytes": 1894,
+      "raw_bytes": 4208
+    },
+    "tinygo": {
+      "gzip_bytes": 84975,
+      "raw_bytes": 385488
+    }
+  },
+  "completed": false,
+  "error": "no candidate-version tail stream observed the staging readiness probe",
+  "preflight": {
+    "compatibility_date": "2026-12-01",
+    "packages": {
+      "go": {
+        "config_hash": "b24755e98c048b4c63189ee1b31ed08c0cd0029224702845dd5cc1ab596aa746",
+        "glue_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+        "hashes": {
+          "1b81d6ed6f272a47cbe6529f33beb2e82b0edd59-guest.wasm": "d012ff9da9a3f9c282164d9f474927c4ca8b78e700a644254a1e87548edfd342",
+          "entry.js": "6513950bf893cbb7fc6c7844043040590db463e8374e8f722f95c4f35583fdef"
+        },
+        "local_oracle_passed": true
+      },
+      "js": {
+        "config_hash": "e852d2454a39e1a049dd1045e6a6b327efe73785ce048050ad095be4690b7a26",
+        "hashes": {
+          "entry.js": "e604db076f2746b57f2834e12c37fd57cf2bb676c7db35c9130055d539d4b628"
+        },
+        "local_oracle_passed": true
+      },
+      "rust": {
+        "config_hash": "44a6171ddcc15c013e7061a5cd8f4f3ade464f2845713ca7ab3be8fe88db64aa",
+        "hashes": {
+          "93e6be083b7cdfbf4437d9a5a25f34ad16b0594d-guest.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+          "entry.js": "121ddd2584da534ce2f79fda3304a655ca64267986a34572a75694c5593da048"
+        },
+        "local_oracle_passed": true
+      },
+      "tinygo": {
+        "config_hash": "5d7dd8af010860487bc1565ebdf696f0e37510924e1b7707d0e7c40088c2d084",
+        "glue_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "hashes": {
+          "032253588b3a2812486913644fc96b6b15ee7162-guest.wasm": "512e376d166ca9cc2839e44e90266d81887fae8c27f704428d67f14e57caa37e",
+          "entry.js": "1b7025f98c0672f637f5a3c18f4a01ae929d3542deb0cf989bc16abd96fe2cea"
+        },
+        "local_oracle_passed": true
+      }
+    },
+    "payloads": {
+      "large": {
+        "bytes": 146381,
+        "matches": 1025,
+        "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba"
+      },
+      "small": {
+        "bytes": 533,
+        "matches": 4,
+        "sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f"
+      }
+    },
+    "prepared_at": "2026-12-03T21:03:03+00:00",
+    "protocol_sha256": "992b9a00adf3c152a5271808f2d0d98eb7cbbf3f885bff4cf39e1b4535cfd0d8",
+    "toolchain": {
+      "go": "go version go1.27.4 darwin/arm64",
+      "node": "v26.14.0",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "tinygo": "tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)",
+      "workerd": "1.20261129.1",
+      "wrangler": "4.170.0"
+    }
+  },
+  "previous_version": "362071d2-8155-4d57-91e0-fef2c6454e41",
+  "protocol": {
+    "decision": "Require exact outputs and complete version-correlated per-request CPU evidence for all four variants. A port must pass all absolute budgets and all relative gates. Among eligible ports select lowest large warm CPU p95, then large warm latency p95, then shipped bytes. Otherwise keep JS if it meets the absolute budgets, or report that no port is justified and the baseline misses budget.",
+    "first_size": "large",
+    "large_cpu_p95_ratio_to_js_max": 0.8,
+    "large_cpu_p95_saving_ms_min": 1,
+    "large_first_p95_latency_ms_max": 500,
+    "large_latency_p95_ratio_to_js_max": 0.9,
+    "large_warm_p95_cpu_ms_max": 10,
+    "large_warm_p95_latency_ms_max": 350,
+    "order": [
+      [
+        "js",
+        "rust",
+        "go",
+        "tinygo"
+      ],
+      [
+        "rust",
+        "tinygo",
+        "js",
+        "go"
+      ],
+      [
+        "tinygo",
+        "go",
+        "rust",
+        "js"
+      ],
+      [
+        "go",
+        "js",
+        "tinygo",
+        "rust"
+      ]
+    ],
+    "profile": "Separate JS-only hosted CPU pprof window on the same version. Exercise the identical large POST under bounded concurrency. Exclude profiling requests from all timing distributions.",
+    "quantile": "nearest rank",
+    "rows": {
+      "large": 4097,
+      "small": 16
+    },
+    "samples_per_size_per_block": 8,
+    "schema": 1,
+    "small_latency_p95_ratio_to_js_max": 1.1,
+    "small_warm_p95_cpu_ms_max": 10,
+    "small_warm_p95_latency_ms_max": 200,
+    "timing": "Client-monotonic, immediately before private binding call through response parse and oracle check. First means first workload request per activation after routing readiness. Report isolate observations separately. Throughput is sequential completions divided by summed measured warm request time.",
+    "traffic": "One client, concurrency one, alternating small and large warm requests. Reuse the private service binding. Use a fresh Wasm instance and copy per request.",
+    "warmups_per_size_per_block": 2,
+    "workload": "Count UTF-8 log records starting with the five ASCII bytes WARN-space. LF delimits records. Include an unterminated last record."
+  },
+  "restored": {
+    "at": "2026-12-03T21:05:28+00:00",
+    "d1_record": {
+      "value": "written-23065721c0f04b3195dc"
+    },
+    "identity": {
+      "release": "A",
+      "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+    },
+    "traffic_percent": 100,
+    "version": "362071d2-8155-4d57-91e0-fef2c6454e41"
+  },
+  "samples": [],
+  "scenario": "hosted-four-language-hot-path",
+  "schema": 1,
+  "started_at": "2026-12-03T21:04:06+00:00",
+  "target_worker": "wasm-rollback-35e70ade-staging",
+  "transport": "remote-service-binding",
+  "versions": {
+    "go": "15be9137-0554-4075-bdca-57a009bd97cd",
+    "js": "a9a6dd01-f2ff-46dc-9c6f-81ac7a781ca6",
+    "rust": "81df60cf-ca48-46f0-8298-6193cff438e3",
+    "tinygo": "96a11024-73da-4656-9356-6db0084b9942"
+  }
+}

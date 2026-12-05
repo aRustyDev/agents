@@ -1,0 +1,66 @@
+{
+  "artifact_type": "Rust core module with direct TypeScript ABI",
+  "checks": {
+    "growth": {
+      "growthBytes": 65536,
+      "inputBytes": 12,
+      "outstandingAllocations": 0,
+      "overlapObserved": false,
+      "value": "CAFé 東京"
+    },
+    "guest_rejection": {
+      "error": "guest_rejected_input",
+      "growthBytes": 0,
+      "inputBytes": 1,
+      "outstandingAllocations": 0,
+      "overlapObserved": false
+    },
+    "javascript_reference": "CAFé 東京",
+    "normal": {
+      "growthBytes": 0,
+      "inputBytes": 12,
+      "outstandingAllocations": 0,
+      "overlapObserved": false,
+      "value": "CAFé 東京"
+    },
+    "output_decode_error": {
+      "error": "guest_output_error",
+      "growthBytes": 0,
+      "inputBytes": 12,
+      "outstandingAllocations": 0,
+      "overlapObserved": false
+    },
+    "overlap": [
+      {
+        "growthBytes": 0,
+        "inputBytes": 5,
+        "outstandingAllocations": 0,
+        "overlapObserved": true,
+        "value": "ALPHA"
+      },
+      {
+        "growthBytes": 0,
+        "inputBytes": 4,
+        "outstandingAllocations": 0,
+        "overlapObserved": false,
+        "value": "BETA"
+      }
+    ]
+  },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "fixture": "worker-abi",
+  "host": "local workerd",
+  "passed": true,
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "recorded_at": "2026-12-03T15:58:20+00:00",
+  "scenario": "worker-abi",
+  "schema": 1,
+  "target": "wasm32-unknown-unknown",
+  "toolchain": {
+    "node": "v26.14.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "workerd": "1.20261129.1",
+    "wrangler": "4.170.0"
+  }
+}

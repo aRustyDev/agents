@@ -1,0 +1,4322 @@
+[
+  {
+    "trial": 1,
+    "pair": 1,
+    "position": 2,
+    "ms": 5.33775,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 2,
+    "position": 2,
+    "ms": 5.064458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 3,
+    "position": 2,
+    "ms": 4.947709,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 4,
+    "position": 2,
+    "ms": 4.772875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 5,
+    "position": 2,
+    "ms": 4.73525,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 6,
+    "position": 2,
+    "ms": 5.115833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 7,
+    "position": 2,
+    "ms": 6.172791,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 8,
+    "position": 2,
+    "ms": 5.291625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 9,
+    "position": 2,
+    "ms": 6.04175,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 10,
+    "position": 2,
+    "ms": 7.344166,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 11,
+    "position": 2,
+    "ms": 7.85025,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 12,
+    "position": 2,
+    "ms": 6.067792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 13,
+    "position": 2,
+    "ms": 7.625667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 14,
+    "position": 2,
+    "ms": 6.49125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 15,
+    "position": 2,
+    "ms": 6.764208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 16,
+    "position": 2,
+    "ms": 7.836,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 17,
+    "position": 2,
+    "ms": 8.261416,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 18,
+    "position": 2,
+    "ms": 7.651375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 19,
+    "position": 2,
+    "ms": 6.588292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 20,
+    "position": 2,
+    "ms": 7.018125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 21,
+    "position": 2,
+    "ms": 5.843667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 22,
+    "position": 2,
+    "ms": 4.907334,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 23,
+    "position": 2,
+    "ms": 5.033,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 1,
+    "pair": 24,
+    "position": 2,
+    "ms": 4.937583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 1,
+    "position": 1,
+    "ms": 4.812083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 2,
+    "position": 1,
+    "ms": 4.487583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 3,
+    "position": 1,
+    "ms": 5.630708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 4,
+    "position": 1,
+    "ms": 4.875125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 5,
+    "position": 1,
+    "ms": 4.882875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 6,
+    "position": 1,
+    "ms": 4.751417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 7,
+    "position": 1,
+    "ms": 4.849791,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 8,
+    "position": 1,
+    "ms": 4.628084,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 9,
+    "position": 1,
+    "ms": 4.779333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 10,
+    "position": 1,
+    "ms": 5.620084,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 11,
+    "position": 1,
+    "ms": 5.369708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 12,
+    "position": 1,
+    "ms": 5.37925,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 13,
+    "position": 1,
+    "ms": 5.319167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 14,
+    "position": 1,
+    "ms": 5.501291,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 15,
+    "position": 1,
+    "ms": 5.077333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 16,
+    "position": 1,
+    "ms": 4.709209,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 17,
+    "position": 1,
+    "ms": 4.909417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 18,
+    "position": 1,
+    "ms": 5.102042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 19,
+    "position": 1,
+    "ms": 5.111167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 20,
+    "position": 1,
+    "ms": 4.794125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 21,
+    "position": 1,
+    "ms": 4.734584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 22,
+    "position": 1,
+    "ms": 4.712583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 23,
+    "position": 1,
+    "ms": 5.074667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 2,
+    "pair": 24,
+    "position": 1,
+    "ms": 4.908375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 1,
+    "position": 2,
+    "ms": 5.448458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 2,
+    "position": 2,
+    "ms": 4.776625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 3,
+    "position": 2,
+    "ms": 4.75875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 4,
+    "position": 2,
+    "ms": 4.861,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 5,
+    "position": 2,
+    "ms": 5.055125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 6,
+    "position": 2,
+    "ms": 4.619208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 7,
+    "position": 2,
+    "ms": 4.887958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 8,
+    "position": 2,
+    "ms": 5.14875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 9,
+    "position": 2,
+    "ms": 4.734625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 10,
+    "position": 2,
+    "ms": 7.328125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 11,
+    "position": 2,
+    "ms": 5.732334,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 12,
+    "position": 2,
+    "ms": 4.7655,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 13,
+    "position": 2,
+    "ms": 5.342709,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 14,
+    "position": 2,
+    "ms": 4.6825,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 15,
+    "position": 2,
+    "ms": 4.697875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 16,
+    "position": 2,
+    "ms": 4.563458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 17,
+    "position": 2,
+    "ms": 4.7375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 18,
+    "position": 2,
+    "ms": 4.755583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 19,
+    "position": 2,
+    "ms": 4.703709,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 20,
+    "position": 2,
+    "ms": 4.634958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 21,
+    "position": 2,
+    "ms": 5.0125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 22,
+    "position": 2,
+    "ms": 4.753333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 23,
+    "position": 2,
+    "ms": 4.57125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 3,
+    "pair": 24,
+    "position": 2,
+    "ms": 5.162375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 1,
+    "position": 1,
+    "ms": 5.022,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 2,
+    "position": 1,
+    "ms": 5.054167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 3,
+    "position": 1,
+    "ms": 5.187459,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 4,
+    "position": 1,
+    "ms": 4.777625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 5,
+    "position": 1,
+    "ms": 4.843375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 6,
+    "position": 1,
+    "ms": 4.517833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 7,
+    "position": 1,
+    "ms": 4.728458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 8,
+    "position": 1,
+    "ms": 4.951792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 9,
+    "position": 1,
+    "ms": 4.583375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 10,
+    "position": 1,
+    "ms": 4.885125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 11,
+    "position": 1,
+    "ms": 4.681417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 12,
+    "position": 1,
+    "ms": 5.187708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 13,
+    "position": 1,
+    "ms": 4.8375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 14,
+    "position": 1,
+    "ms": 4.936792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 15,
+    "position": 1,
+    "ms": 4.982791,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 16,
+    "position": 1,
+    "ms": 4.875875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 17,
+    "position": 1,
+    "ms": 4.487041,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 18,
+    "position": 1,
+    "ms": 4.818084,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 19,
+    "position": 1,
+    "ms": 4.997709,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 20,
+    "position": 1,
+    "ms": 4.396917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 21,
+    "position": 1,
+    "ms": 4.811792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 22,
+    "position": 1,
+    "ms": 4.558,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 23,
+    "position": 1,
+    "ms": 4.668208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 4,
+    "pair": 24,
+    "position": 1,
+    "ms": 4.61475,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 1,
+    "position": 2,
+    "ms": 6.557542,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 2,
+    "position": 2,
+    "ms": 6.067041,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 3,
+    "position": 2,
+    "ms": 6.979,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 4,
+    "position": 2,
+    "ms": 5.924958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 5,
+    "position": 2,
+    "ms": 7.1545,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 6,
+    "position": 2,
+    "ms": 6.958166,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 7,
+    "position": 2,
+    "ms": 7.596125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 8,
+    "position": 2,
+    "ms": 6.602916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 9,
+    "position": 2,
+    "ms": 6.176708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 10,
+    "position": 2,
+    "ms": 5.828333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 11,
+    "position": 2,
+    "ms": 7.263416,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 12,
+    "position": 2,
+    "ms": 7.2795,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 13,
+    "position": 2,
+    "ms": 7.807458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 14,
+    "position": 2,
+    "ms": 6.961667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 15,
+    "position": 2,
+    "ms": 6.00775,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 16,
+    "position": 2,
+    "ms": 6.266,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 17,
+    "position": 2,
+    "ms": 6.153667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 18,
+    "position": 2,
+    "ms": 6.308958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 19,
+    "position": 2,
+    "ms": 5.01925,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 20,
+    "position": 2,
+    "ms": 6.224375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 21,
+    "position": 2,
+    "ms": 6.094,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 22,
+    "position": 2,
+    "ms": 7.274583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 23,
+    "position": 2,
+    "ms": 7.632,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 5,
+    "pair": 24,
+    "position": 2,
+    "ms": 9.243917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 1,
+    "position": 1,
+    "ms": 6.184125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 2,
+    "position": 1,
+    "ms": 6.05125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 3,
+    "position": 1,
+    "ms": 7.138292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 4,
+    "position": 1,
+    "ms": 6.829375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 5,
+    "position": 1,
+    "ms": 7.687375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 6,
+    "position": 1,
+    "ms": 6.965125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 7,
+    "position": 1,
+    "ms": 5.444833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 8,
+    "position": 1,
+    "ms": 5.556917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 9,
+    "position": 1,
+    "ms": 5.7315,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 10,
+    "position": 1,
+    "ms": 5.596042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 11,
+    "position": 1,
+    "ms": 5.97925,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 12,
+    "position": 1,
+    "ms": 6.039042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 13,
+    "position": 1,
+    "ms": 5.281625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 14,
+    "position": 1,
+    "ms": 5.8305,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 15,
+    "position": 1,
+    "ms": 5.424791,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 16,
+    "position": 1,
+    "ms": 5.936167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 17,
+    "position": 1,
+    "ms": 5.052958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 18,
+    "position": 1,
+    "ms": 4.815458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 19,
+    "position": 1,
+    "ms": 5.065834,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 20,
+    "position": 1,
+    "ms": 4.545334,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 21,
+    "position": 1,
+    "ms": 4.709875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 22,
+    "position": 1,
+    "ms": 4.991875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 23,
+    "position": 1,
+    "ms": 5.010917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 6,
+    "pair": 24,
+    "position": 1,
+    "ms": 5.424542,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 1,
+    "position": 2,
+    "ms": 5.52525,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 2,
+    "position": 2,
+    "ms": 5.13275,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 3,
+    "position": 2,
+    "ms": 5.765792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 4,
+    "position": 2,
+    "ms": 5.315625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 5,
+    "position": 2,
+    "ms": 5.489292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 6,
+    "position": 2,
+    "ms": 5.188041,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 7,
+    "position": 2,
+    "ms": 5.121792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 8,
+    "position": 2,
+    "ms": 5.525,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 9,
+    "position": 2,
+    "ms": 6.420875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 10,
+    "position": 2,
+    "ms": 5.314875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 11,
+    "position": 2,
+    "ms": 4.997833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 12,
+    "position": 2,
+    "ms": 5.186,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 13,
+    "position": 2,
+    "ms": 5.3695,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 14,
+    "position": 2,
+    "ms": 5.306708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 15,
+    "position": 2,
+    "ms": 5.558375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 16,
+    "position": 2,
+    "ms": 4.796042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 17,
+    "position": 2,
+    "ms": 5.3835,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 18,
+    "position": 2,
+    "ms": 4.652083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 19,
+    "position": 2,
+    "ms": 4.6485,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 20,
+    "position": 2,
+    "ms": 5.006667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 21,
+    "position": 2,
+    "ms": 4.715125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 22,
+    "position": 2,
+    "ms": 4.992792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 23,
+    "position": 2,
+    "ms": 4.820958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 7,
+    "pair": 24,
+    "position": 2,
+    "ms": 5.09925,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 1,
+    "position": 1,
+    "ms": 4.992083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 2,
+    "position": 1,
+    "ms": 4.585625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 3,
+    "position": 1,
+    "ms": 6.116541,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 4,
+    "position": 1,
+    "ms": 4.7615,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 5,
+    "position": 1,
+    "ms": 4.98475,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 6,
+    "position": 1,
+    "ms": 4.961708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 7,
+    "position": 1,
+    "ms": 4.639208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 8,
+    "position": 1,
+    "ms": 4.769292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 9,
+    "position": 1,
+    "ms": 4.551583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 10,
+    "position": 1,
+    "ms": 4.705708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 11,
+    "position": 1,
+    "ms": 4.85725,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 12,
+    "position": 1,
+    "ms": 5.39725,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 13,
+    "position": 1,
+    "ms": 4.738375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 14,
+    "position": 1,
+    "ms": 5.037833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 15,
+    "position": 1,
+    "ms": 4.681542,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 16,
+    "position": 1,
+    "ms": 4.652209,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 17,
+    "position": 1,
+    "ms": 4.788292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 18,
+    "position": 1,
+    "ms": 5.21325,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 19,
+    "position": 1,
+    "ms": 5.738834,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 20,
+    "position": 1,
+    "ms": 5.315042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 21,
+    "position": 1,
+    "ms": 5.174584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 22,
+    "position": 1,
+    "ms": 5.086084,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 23,
+    "position": 1,
+    "ms": 4.587292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 8,
+    "pair": 24,
+    "position": 1,
+    "ms": 4.870916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 1,
+    "position": 2,
+    "ms": 4.990375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 2,
+    "position": 2,
+    "ms": 4.635125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 3,
+    "position": 2,
+    "ms": 4.732208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 4,
+    "position": 2,
+    "ms": 4.757958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 5,
+    "position": 2,
+    "ms": 4.909292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 6,
+    "position": 2,
+    "ms": 4.465208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 7,
+    "position": 2,
+    "ms": 4.859875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 8,
+    "position": 2,
+    "ms": 5.392334,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 9,
+    "position": 2,
+    "ms": 4.68725,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 10,
+    "position": 2,
+    "ms": 4.744542,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 11,
+    "position": 2,
+    "ms": 4.854083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 12,
+    "position": 2,
+    "ms": 4.769834,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 13,
+    "position": 2,
+    "ms": 5.209959,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 14,
+    "position": 2,
+    "ms": 4.689416,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 15,
+    "position": 2,
+    "ms": 5.20375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 16,
+    "position": 2,
+    "ms": 4.891792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 17,
+    "position": 2,
+    "ms": 4.806125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 18,
+    "position": 2,
+    "ms": 5.170958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 19,
+    "position": 2,
+    "ms": 4.867084,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 20,
+    "position": 2,
+    "ms": 5.100667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 21,
+    "position": 2,
+    "ms": 5.054375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 22,
+    "position": 2,
+    "ms": 5.079542,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 23,
+    "position": 2,
+    "ms": 4.808,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 9,
+    "pair": 24,
+    "position": 2,
+    "ms": 5.13175,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 1,
+    "position": 1,
+    "ms": 4.8185,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 2,
+    "position": 1,
+    "ms": 4.931,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 3,
+    "position": 1,
+    "ms": 5.229292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 4,
+    "position": 1,
+    "ms": 5.104083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 5,
+    "position": 1,
+    "ms": 4.810958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 6,
+    "position": 1,
+    "ms": 4.987625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 7,
+    "position": 1,
+    "ms": 4.882666,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 8,
+    "position": 1,
+    "ms": 4.706625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 9,
+    "position": 1,
+    "ms": 4.758166,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 10,
+    "position": 1,
+    "ms": 4.869958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 11,
+    "position": 1,
+    "ms": 4.981542,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 12,
+    "position": 1,
+    "ms": 5.228584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 13,
+    "position": 1,
+    "ms": 5.054208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 14,
+    "position": 1,
+    "ms": 5.300375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 15,
+    "position": 1,
+    "ms": 4.811709,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 16,
+    "position": 1,
+    "ms": 4.90975,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 17,
+    "position": 1,
+    "ms": 4.722458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 18,
+    "position": 1,
+    "ms": 4.917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 19,
+    "position": 1,
+    "ms": 5.747875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 20,
+    "position": 1,
+    "ms": 4.890209,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 21,
+    "position": 1,
+    "ms": 5.026458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 22,
+    "position": 1,
+    "ms": 5.096875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 23,
+    "position": 1,
+    "ms": 4.901458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 10,
+    "pair": 24,
+    "position": 1,
+    "ms": 5.186167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 1,
+    "position": 2,
+    "ms": 5.638083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 2,
+    "position": 2,
+    "ms": 5.167666,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 3,
+    "position": 2,
+    "ms": 4.971917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 4,
+    "position": 2,
+    "ms": 4.922208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 5,
+    "position": 2,
+    "ms": 4.962584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 6,
+    "position": 2,
+    "ms": 4.787834,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 7,
+    "position": 2,
+    "ms": 4.706792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 8,
+    "position": 2,
+    "ms": 22.52975,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 9,
+    "position": 2,
+    "ms": 5.414792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 10,
+    "position": 2,
+    "ms": 5.497417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 11,
+    "position": 2,
+    "ms": 5.367167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 12,
+    "position": 2,
+    "ms": 5.165917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 13,
+    "position": 2,
+    "ms": 5.1125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 14,
+    "position": 2,
+    "ms": 4.924042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 15,
+    "position": 2,
+    "ms": 5.103417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 16,
+    "position": 2,
+    "ms": 4.894916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 17,
+    "position": 2,
+    "ms": 4.749875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 18,
+    "position": 2,
+    "ms": 4.877667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 19,
+    "position": 2,
+    "ms": 4.715417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 20,
+    "position": 2,
+    "ms": 4.68975,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 21,
+    "position": 2,
+    "ms": 13.017083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 22,
+    "position": 2,
+    "ms": 6.04375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 23,
+    "position": 2,
+    "ms": 5.105667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 11,
+    "pair": 24,
+    "position": 2,
+    "ms": 4.67975,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 1,
+    "position": 1,
+    "ms": 10.113792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 2,
+    "position": 1,
+    "ms": 8.790459,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 3,
+    "position": 1,
+    "ms": 9.845083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 4,
+    "position": 1,
+    "ms": 8.821042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 5,
+    "position": 1,
+    "ms": 9.464208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 6,
+    "position": 1,
+    "ms": 9.055375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 7,
+    "position": 1,
+    "ms": 8.244708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 8,
+    "position": 1,
+    "ms": 8.262584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 9,
+    "position": 1,
+    "ms": 10.462125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 10,
+    "position": 1,
+    "ms": 15.424709,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 11,
+    "position": 1,
+    "ms": 10.874041,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 12,
+    "position": 1,
+    "ms": 10.729625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 13,
+    "position": 1,
+    "ms": 12.430167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 14,
+    "position": 1,
+    "ms": 10.977833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 15,
+    "position": 1,
+    "ms": 7.093083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 16,
+    "position": 1,
+    "ms": 8.931916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 17,
+    "position": 1,
+    "ms": 8.020333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 18,
+    "position": 1,
+    "ms": 7.340916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 19,
+    "position": 1,
+    "ms": 7.319167,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 20,
+    "position": 1,
+    "ms": 8.899,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 21,
+    "position": 1,
+    "ms": 7.477,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 22,
+    "position": 1,
+    "ms": 8.164083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 23,
+    "position": 1,
+    "ms": 8.085458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 12,
+    "pair": 24,
+    "position": 1,
+    "ms": 8.32925,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 1,
+    "position": 2,
+    "ms": 7.877792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 2,
+    "position": 2,
+    "ms": 7.77825,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 3,
+    "position": 2,
+    "ms": 8.011583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 4,
+    "position": 2,
+    "ms": 7.917625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 5,
+    "position": 2,
+    "ms": 8.813292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 6,
+    "position": 2,
+    "ms": 8.051125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 7,
+    "position": 2,
+    "ms": 7.855041,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 8,
+    "position": 2,
+    "ms": 7.889541,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 9,
+    "position": 2,
+    "ms": 7.725459,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 10,
+    "position": 2,
+    "ms": 7.347375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 11,
+    "position": 2,
+    "ms": 8.33775,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 12,
+    "position": 2,
+    "ms": 7.119,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 13,
+    "position": 2,
+    "ms": 7.656667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 14,
+    "position": 2,
+    "ms": 7.127333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 15,
+    "position": 2,
+    "ms": 7.1935,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 16,
+    "position": 2,
+    "ms": 6.538333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 17,
+    "position": 2,
+    "ms": 6.875042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 18,
+    "position": 2,
+    "ms": 7.233917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 19,
+    "position": 2,
+    "ms": 7.160042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 20,
+    "position": 2,
+    "ms": 7.345958,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 21,
+    "position": 2,
+    "ms": 6.444916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 22,
+    "position": 2,
+    "ms": 6.17875,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 23,
+    "position": 2,
+    "ms": 7.608166,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 13,
+    "pair": 24,
+    "position": 2,
+    "ms": 6.454292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 1,
+    "position": 1,
+    "ms": 4.525333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 2,
+    "position": 1,
+    "ms": 4.720792,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 3,
+    "position": 1,
+    "ms": 5.259166,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 4,
+    "position": 1,
+    "ms": 4.824125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 5,
+    "position": 1,
+    "ms": 4.628583,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 6,
+    "position": 1,
+    "ms": 4.820375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 7,
+    "position": 1,
+    "ms": 4.894,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 8,
+    "position": 1,
+    "ms": 4.982083,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 9,
+    "position": 1,
+    "ms": 5.109833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 10,
+    "position": 1,
+    "ms": 4.639917,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 11,
+    "position": 1,
+    "ms": 4.752375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 12,
+    "position": 1,
+    "ms": 5.734334,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 13,
+    "position": 1,
+    "ms": 5.000625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 14,
+    "position": 1,
+    "ms": 4.72225,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 15,
+    "position": 1,
+    "ms": 4.634834,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 16,
+    "position": 1,
+    "ms": 5.294291,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 17,
+    "position": 1,
+    "ms": 4.81675,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 18,
+    "position": 1,
+    "ms": 4.699334,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 19,
+    "position": 1,
+    "ms": 5.064833,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 20,
+    "position": 1,
+    "ms": 5.390417,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 21,
+    "position": 1,
+    "ms": 4.758208,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 22,
+    "position": 1,
+    "ms": 4.662459,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 23,
+    "position": 1,
+    "ms": 4.479125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 14,
+    "pair": 24,
+    "position": 1,
+    "ms": 4.459541,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 1,
+    "position": 2,
+    "ms": 6.536666,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 2,
+    "position": 2,
+    "ms": 5.469042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 3,
+    "position": 2,
+    "ms": 5.261708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 4,
+    "position": 2,
+    "ms": 5.289291,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 5,
+    "position": 2,
+    "ms": 5.288375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 6,
+    "position": 2,
+    "ms": 5.293834,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 7,
+    "position": 2,
+    "ms": 5.617625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 8,
+    "position": 2,
+    "ms": 5.857042,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 9,
+    "position": 2,
+    "ms": 5.013458,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 10,
+    "position": 2,
+    "ms": 5.568625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 11,
+    "position": 2,
+    "ms": 5.045375,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 12,
+    "position": 2,
+    "ms": 5.007292,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 13,
+    "position": 2,
+    "ms": 6.556584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 14,
+    "position": 2,
+    "ms": 4.850666,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 15,
+    "position": 2,
+    "ms": 4.766333,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 16,
+    "position": 2,
+    "ms": 4.912667,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 17,
+    "position": 2,
+    "ms": 5.0405,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 18,
+    "position": 2,
+    "ms": 5.080291,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 19,
+    "position": 2,
+    "ms": 5.119584,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 20,
+    "position": 2,
+    "ms": 5.094708,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 21,
+    "position": 2,
+    "ms": 5.022916,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 22,
+    "position": 2,
+    "ms": 4.974791,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 23,
+    "position": 2,
+    "ms": 4.641625,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  },
+  {
+    "trial": 15,
+    "pair": 24,
+    "position": 2,
+    "ms": 4.669125,
+    "status": 200,
+    "arm": "noop",
+    "result": {
+      "matches": 1025,
+      "bytes": 146381
+    }
+  }
+]

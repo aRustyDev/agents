@@ -1,0 +1,9 @@
+/private/tmp/wasm-tuning.8w3BXMZA/validate-v03.py: OK
+{
+  "bundle": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs",
+  "okf_version": "0.3",
+  "files_checked": 276,
+  "errors": 0,
+  "warnings": 0,
+  "info": 274
+}

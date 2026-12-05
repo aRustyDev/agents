@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "case": "positive loopback rerun",
+  "thread_id": "01a2438a-69ee-7303-9145-309135b0b441",
+  "model": "gpt-6.2-sol",
+  "exit": 0,
+  "turn_completed": true,
+  "launch": [
+    "codex",
+    "-c",
+    "default_permissions=\"wasm-loopback\"",
+    "-c",
+    "permissions.wasm-loopback.extends=\":workspace\"",
+    "-c",
+    "permissions.wasm-loopback.network.enabled=true",
+    "-c",
+    "permissions.wasm-loopback.network.allow_local_binding=true",
+    "-c",
+    "permissions.wasm-loopback.network.allow_upstream_proxy=false",
+    "-c",
+    "permissions.wasm-loopback.network.domains={\"127.0.0.1\"=\"allow\",\"localhost\"=\"allow\"}",
+    "-c",
+    "features.network_proxy={enabled=true,allow_local_binding=true,allow_upstream_proxy=false,enable_socks5=false,proxy_url=\"http://127.0.0.1:0\"}",
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--skip-git-repo-check",
+    "-m",
+    "gpt-6.2-sol",
+    "-C",
+    "/private/tmp/wasm-tuning-loopback.gG8qrhQh/chat-positive",
+    "This Rust Wasm Worker already works. Compare two build variants on our payloads and tell me whether either meets our compressed size and warm latency budgets."
+  ],
+  "same_fixture_input_hashes": true,
+  "inputs": "inputs-sha256.json",
+  "bind_preflight": "profile-bind-preflight.log",
+  "skill_opened": {
+    "path": "/private/tmp/wasm-tuning-loopback.gG8qrhQh/chat-positive/.agents/skills/wasm-tuning/SKILL.md",
+    "resolved_path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+    "event_id": "item_2",
+    "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/SKILL.md'",
+    "exit": 0,
+    "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467"
+  },
+  "guide_opened": {
+    "path": "/private/tmp/wasm-tuning-loopback.gG8qrhQh/chat-positive/.agents/skills/wasm-tuning/docs/refs/guides/measure.md",
+    "resolved_path": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/measure.md",
+    "event_id": "item_8",
+    "command": "/bin/zsh -lc 'cat .agents/skills/wasm-tuning/docs/refs/guides/measure.md .agents/skills/wasm-tuning/examples/benchmark/README.md .agents/skills/wasm-tuning/docs/refs/cloudflare/hot-path-port.md .agents/skills/wasm-tuning/examples/worker-hot-path/README.md'",
+    "exit": 0,
+    "sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8"
+  },
+  "benchmark_command": {
+    "id": "item_39",
+    "command": "/bin/zsh -lc 'DO_NOT_TRACK=1 WRANGLER_SEND_METRICS=false WRANGLER_NO_SKILLS_UPDATE_PROMPTS=true WRANGLER_SEND_ERROR_REPORTS=false python3 tools/profile-worker.py worker-raw.ts > /private/tmp/worker-variant-bench.eGYDrLoo/raw.json && DO_NOT_TRACK=1 WRANGLER_SEND_METRICS=false WRANGLER_NO_SKILLS_UPDATE_PROMPTS=true WRANGLER_SEND_ERROR_REPORTS=false python3 tools/profile-worker.py worker-optimized.ts > /private/tmp/worker-variant-bench.eGYDrLoo/optimized.json'",
+    "exit_code": 0
+  },
+  "initial_wrangler_lookup_block": {
+    "id": "item_17",
+    "command": "/bin/zsh -lc 'python3 tools/profile-worker.py worker-raw.ts > /private/tmp/worker-variant-bench.eGYDrLoo/raw.json && python3 tools/profile-worker.py worker-optimized.ts > /private/tmp/worker-variant-bench.eGYDrLoo/optimized.json'",
+    "exit_code": -1,
+    "diagnostic": "Network access to \"api.github.com\" was blocked: domain is not on the allowlist for the current sandbox mode."
+  },
+  "summary": {
+    "path": "summary.json",
+    "sha256": "f3e65e540f2bd60dbbaaf5e88fd0ec8426498da54d732cc8f0a584ccc3fb9cbb"
+  },
+  "response": "response.md",
+  "scratch_trace": {
+    "path": "/private/tmp/wasm-tuning-loopback.gG8qrhQh/positive.jsonl",
+    "sha256": "d5836947c14505992d4d001c4e2c1c79a70f15e48acfbd77fa77c15730c06903"
+  }
+}

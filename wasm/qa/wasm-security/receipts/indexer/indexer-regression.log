@@ -1,0 +1,4 @@
++ uv run regression.py check /private/tmp/wasm-security.Pic1dNIa/indexer/v1/bundle
+error: Could not acquire lock
+  cause: Could not create temporary file
+  cause: Operation not permitted (os error 1) at path "/Users/asmith/.cache/uv/.tmp9RSKM6"

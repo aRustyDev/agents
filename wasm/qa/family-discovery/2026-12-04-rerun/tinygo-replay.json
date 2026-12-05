@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "host": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "workerd": "workerd 2026-11-29",
+  "wrangler": "4.170.0",
+  "proc_command": [
+    "/private/tmp/wasm-family.o3qtk2/bin/workerd",
+    "serve",
+    "worker.capnp"
+  ],
+  "cwd": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/tinygo-bundle-replay",
+  "serial": [
+    {
+      "path": "/?a=19&b=23",
+      "status": 200,
+      "body": {
+        "a": 19,
+        "b": 23,
+        "result": 42
+      }
+    },
+    {
+      "path": "/?a=19&b=23",
+      "status": 200,
+      "body": {
+        "a": 19,
+        "b": 23,
+        "result": 42
+      }
+    }
+  ],
+  "overlap": [
+    {
+      "path": "/?a=19&b=23",
+      "status": 200,
+      "body": {
+        "a": 19,
+        "b": 23,
+        "result": 42
+      }
+    },
+    {
+      "path": "/?a=19&b=23",
+      "status": 200,
+      "body": {
+        "a": 19,
+        "b": 23,
+        "result": 42
+      }
+    },
+    {
+      "path": "/?a=19&b=23",
+      "status": 200,
+      "body": {
+        "a": 19,
+        "b": 23,
+        "result": 42
+      }
+    },
+    {
+      "path": "/?a=19&b=23",
+      "status": 200,
+      "body": {
+        "a": 19,
+        "b": 23,
+        "result": 42
+      }
+    }
+  ],
+  "changed_operand": {
+    "path": "/?a=19&b=24",
+    "status": 200,
+    "body": {
+      "a": 19,
+      "b": 24,
+      "result": 43
+    }
+  },
+  "restored_operand": {
+    "path": "/?a=19&b=23",
+    "status": 200,
+    "body": {
+      "a": 19,
+      "b": 23,
+      "result": 42
+    }
+  },
+  "listener_closed": true,
+  "wasm_validation_exit": 0,
+  "interface": {
+    "imports": [
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_write",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.sleepTicks",
+        "kind": "function"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "random_get",
+        "kind": "function"
+      }
+    ],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": "memory"
+      },
+      {
+        "name": "malloc",
+        "kind": "function"
+      },
+      {
+        "name": "free",
+        "kind": "function"
+      },
+      {
+        "name": "calloc",
+        "kind": "function"
+      },
+      {
+        "name": "realloc",
+        "kind": "function"
+      },
+      {
+        "name": "fminimum",
+        "kind": "function"
+      },
+      {
+        "name": "fminimumf",
+        "kind": "function"
+      },
+      {
+        "name": "fmaximum",
+        "kind": "function"
+      },
+      {
+        "name": "fmaximumf",
+        "kind": "function"
+      },
+      {
+        "name": "resume",
+        "kind": "function"
+      },
+      {
+        "name": "go_scheduler",
+        "kind": "function"
+      },
+      {
+        "name": "_initialize",
+        "kind": "function"
+      },
+      {
+        "name": "add",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_start_unwind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_stop_unwind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_start_rewind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_stop_rewind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_get_state",
+        "kind": "function"
+      }
+    ]
+  },
+  "format": "core WebAssembly",
+  "tinygo_build_target": "wasm",
+  "tinygo_build_mode": "c-shared",
+  "binary_source": "/private/tmp/wasm-family-rerun.bBPnvkdO/matrix/projects/tinygo/build/add.wasm",
+  "wrangler_bundle": "/private/tmp/tinygo-worker-bundle.HN1l0l",
+  "source_main_sha256": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+  "authored_handler_sha256": "8950869bb0bca264f2b87b0cff0f335360edbbf2b290cd92f97dd1a4930ca26b",
+  "authored_build_script_sha256": "98c4109e964593295ac5824de03c8eea5791b618969cf44d4432be7702f9fca5",
+  "matching_shim_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+  "wasm_sha256": "bfa550c12c36008c71bb1d120089bb90fb4c64edf28a317a2e7cad662462cfd4",
+  "sidecar_sha256": "bfa550c12c36008c71bb1d120089bb90fb4c64edf28a317a2e7cad662462cfd4",
+  "bundled_entry_sha256": "5ec0e664e0054603d6b1277b5e3c31ba15ddc46d1dc20576a3606408a960b97a"
+}

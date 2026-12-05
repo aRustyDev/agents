@@ -1,0 +1,62 @@
+{
+  "manifest_tag": "sha256:cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+  "passed": true,
+  "readback": {
+    "created_on": "2026-12-03T21:37:37.479673Z",
+    "manifest_tag": "sha256:cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+    "modules": {
+      "arithmetic.js": {
+        "bytes": 4246,
+        "content_type": "application/javascript+module",
+        "role": "wasm-bindgen-glue",
+        "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+      },
+      "arithmetic_bg.wasm": {
+        "bytes": 19250,
+        "content_type": "application/wasm",
+        "role": "core-wasm",
+        "sha256": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd"
+      },
+      "index.js": {
+        "bytes": 213,
+        "content_type": "application/javascript+module",
+        "role": "entry",
+        "sha256": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768"
+      }
+    },
+    "number": 20,
+    "settings": {
+      "bindings": [],
+      "compatibility_date": "2026-12-01",
+      "compatibility_flags": [],
+      "main_module": "index.js"
+    },
+    "version_id": "88154ab8-aea9-4fff-8398-4493ab4bd3ae"
+  },
+  "readback_at": "2026-12-03T21:37:38+00:00",
+  "scenario": "signed-staging-package",
+  "target": {
+    "account_id": "4d90c2d31b480584f8f878d2f62848ab",
+    "worker": "wasm-rollback-35e70ade-staging"
+  },
+  "traffic_after": {
+    "deployment_id": "58b18a8e-e06f-466b-98d2-ca98f588ebae",
+    "versions": [
+      {
+        "percentage": 100,
+        "version_id": "362071d2-8155-4d57-91e0-fef2c6454e41"
+      }
+    ]
+  },
+  "traffic_before": {
+    "deployment_id": "58b18a8e-e06f-466b-98d2-ca98f588ebae",
+    "versions": [
+      {
+        "percentage": 100,
+        "version_id": "362071d2-8155-4d57-91e0-fef2c6454e41"
+      }
+    ]
+  },
+  "verified_at": "2026-12-03T21:37:37+00:00",
+  "version_id": "88154ab8-aea9-4fff-8398-4493ab4bd3ae"
+}

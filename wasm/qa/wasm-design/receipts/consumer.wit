@@ -1,0 +1,12 @@
+package root:component;
+
+world root {
+  import example:math/arithmetic@0.1.0;
+
+  export answer: func(input: s32) -> s32;
+}
+package example:math@0.1.0 {
+  interface arithmetic {
+    double: func(input: s32) -> s32;
+  }
+}

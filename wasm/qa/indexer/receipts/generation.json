@@ -1,0 +1,262 @@
+{
+  "tools": {
+    "host": "macOS 27.3 (26C5035r) arm64",
+    "kind": "local HTML/Markdown Document Search fixture",
+    "codex_cli": "0.173.0",
+    "python": "3.15.2",
+    "uv": "0.13.12",
+    "node": "26.14.0",
+    "playwright": "1.58.0",
+    "chromium_headless_shell": "145.0.7632.6, Playwright revision 1208"
+  },
+  "stage": {
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/stage_skill.py",
+      "microservice-seams",
+      "/private/tmp/wasm-reference.PbQ0Awqb/microservice-seams"
+    ],
+    "exit": 0,
+    "script_sha256": "b3665bcd72fc2230f125e66ef6fa8210fa2cc6b7122525b8bc4665eec8c181d3"
+  },
+  "browser": {
+    "command": [
+      "uv",
+      "run",
+      "--with",
+      "playwright==1.58.0",
+      "python",
+      "-m",
+      "playwright",
+      "install",
+      "--only-shell",
+      "chromium"
+    ],
+    "exit": 0
+  },
+  "source_revisions": {
+    "staged-seams": {
+      "files": 16,
+      "manifest_sha256": "b352aa45bb99e0c422ca243ad623923b7ee4d1a694392954a4a772150ed70ebd",
+      "file_sha256": {
+        "SKILL.md": "b05f984944d6def357100462338a58e49178f1788b7604760924f83ab13217ea",
+        "agents/openai.yaml": "e5a4135a1ff8bc86fda4a460ccc5f09a9b5605a5689c04f006f73928f2a6d5e5",
+        "assets/inventory.md": "da0bcd2af51dd2027f3c46d506cc74315c0c683ff84c7f96fd0896a504b15833",
+        "references/bundle-format.md": "3f18e8af86ff6dc9848ac3192a6a9fddb46c52da05938666d07b5f24efa709a2",
+        "references/diagram-output.md": "d60f2ebdc5f516c7bd9a815479d3b3f231afd2f5c5f7587d32afd11eb9d7d83d",
+        "references/domain-discovery.md": "e8e052466cceb7b39d36bf05e4d4dcb05a28cac1fe986cdc00c73e68d946aa22",
+        "references/seam-analysis.md": "da5ec3122c13c00c16a29d5e99a2abaab08948e0b67e3490b9c9a25e16c9313a",
+        "references/service-collaborations.md": "d7f349c796b65ba55f0c5a43bcae58471c95829223b39fd24b581cc624900a2f",
+        "scripts/build_bundle.py": "6e4930105b0c29a0b8637cae219a268b0c0261c5fe2f22e051349e1808e7b347",
+        "scripts/finish_bundle.py": "161f268881f8032fb6cfc1b415eaa3e7eaedffb52b9001e602a0e0f57f76378d",
+        "scripts/start_bundle.py": "7bf585166ed21b3569f363bba6252cf93091ba0de377e71b0f045e80012aa0f4",
+        "scripts/validate_bundle.py": "4290b7dd5214c29def80bc0221570054dfca566ac23c1b2ddf929535f02e3eed",
+        "tests/indexer/application.md": "84668903191e6b6ef0a8aea8f07c1c5288708dbde01bbbf8e31decaf8483f648",
+        "tests/indexer/regression.py": "efd4bacfab38ace8b7084b2cde2c2cc08033906b62d9262c746b8f07da68308f",
+        "tests/indexer/test-guide.md": "ce574db78ad534d9bb9b140344dd0f29b0dbb627ff0a04ee2eefb7944da3008a",
+        "tests/indexer/visible-criteria.js": "882ac8651c29b181ff188f5c04aad2615b9dd839f2a27e2624cf651a134f4443"
+      }
+    },
+    "microservice-architecture": {
+      "files": 9,
+      "manifest_sha256": "df7bd07ee163a5a380dbe12afb3653e06687b8e23cbfae820ca3cb79e0a45b9d",
+      "file_sha256": {
+        "SKILL.md": "c985cca5b46deaea368a616cf3985b691190d211919fc8b1ec87942f0c81bc1f",
+        "agents/openai.yaml": "807a7ceccd2eb97c5e08079196ef4be6999cdd82a7457bb0c7e552460d9b67f6",
+        "references/bundle-format.md": "20407ddf90134815f428b80b4801cb0eaffcb0495be3e3b5bae1c86038bf8b43",
+        "references/modes.md": "d0fb4fbd84d40452598062aac675ea66bba643288521a3d9b79d8effd8f4a17d",
+        "tests/check_handoffs.py": "0f7681de4c03264b655b0d1d5aef9e1c1aeb7fb9ebf80b6b69b889ffe580e6a0",
+        "tests/fixtures/feedback-delivery.md": "2abf17666caa74133fbe133c0ba83abfa4767a7e1122de966f276422e8ba76fd",
+        "tests/fixtures/field-reports.md": "638c80d5d71fc699e432ec129e483c23c696fabb3ef14a54da7c0d1ca8fd25b0",
+        "tests/fixtures/indexer-refactor-constraints.md": "1f5ac578164cdaedcf2b648ec689d5774f487e6cb9e420fc2cf38bbe00f7eb51",
+        "tests/verification.md": "63f0bf592f63c3c6bf4bd1ca7b11db644326697890fc638c382b0d4ab15b2bb6"
+      }
+    },
+    "microservice-planning": {
+      "files": 7,
+      "manifest_sha256": "cfabbaf2005af372933a09b9c03429000c0baba7235a9a3b52c995844c0b0850",
+      "file_sha256": {
+        "SKILL.md": "9edfd34027f953fcdb45d7841141a0e1631f6ce856916e13397cbd043a86e186",
+        "agents/openai.yaml": "335376fb483a726ab631bcad59599fcfbebc611873b4f27b03f36cf08f168607",
+        "references/plan.md": "b252ee57ccb50a8305c713cdb69e9ea2bb94ba600826f572b71fc0d494836229",
+        "references/roadmap.md": "2ae6cb9135de1b3e45dd2b330d170acac7ca1f830844927e7c912aa0e61f2546",
+        "scripts/start_bundle.py": "f02bf8d710eeecadef213a12c04ca521fb94e2a6e0b4a3bc2194a632a0d44bee",
+        "tests/check_handoff.py": "4a00487bbb029391ca152021ddbf4b63b0bd8c7fc7e43de112fae10d1d79d069",
+        "tests/status-release.md": "421ad0726f7823e7d6996ad1f50f0059800ae1ecb873ff5e4af9bda815ffed62"
+      }
+    },
+    "shared_validator_sha256": "4290b7dd5214c29def80bc0221570054dfca566ac23c1b2ddf929535f02e3eed",
+    "bundle_format_sha256": "3f18e8af86ff6dc9848ac3192a6a9fddb46c52da05938666d07b5f24efa709a2",
+    "diagram_design_entry_sha256": "a7f05d4349b1747c7c01044ba168307dc77a2c693f174449589a0b434fad9e84",
+    "diagram_design_self_check_sha256": "b5f798725d4a76693b6d1c2ff5ecfc0aa162c69ffe38cd63c32bb192f49afd13"
+  },
+  "legacy": {
+    "source": "/private/var/folders/x3/zy8gv4lj46g96_x4mg4_xkj00000gp/T/microservice-seams-indexer-dwtx1ou2",
+    "kind": "authentic envelope-free pre-v1 Indexer input used for earlier architecture verification",
+    "compatibility_derived": false,
+    "index_sha256": "f1f84b20934272bed5e54955b6b1a0b73820fa83c493415e1a39eea1d6bcc01c"
+  },
+  "raw_input_sha256": {
+    "v1/application.md": "84668903191e6b6ef0a8aea8f07c1c5288708dbde01bbbf8e31decaf8483f648",
+    "legacy/application.md": "84668903191e6b6ef0a8aea8f07c1c5288708dbde01bbbf8e31decaf8483f648",
+    "refactor/constraints.md": "1f5ac578164cdaedcf2b648ec689d5774f487e6cb9e420fc2cf38bbe00f7eb51",
+    "greenfield/requirements.md": "638c80d5d71fc699e432ec129e483c23c696fabb3ef14a54da7c0d1ca8fd25b0",
+    "sparse/design.md": "b0cbd2c61c59dd259b4b6680cfb19b114abf06d94d1a5802c4d7cfbf1e7edd28",
+    "greenfield/docs/microservices/architecture/greenfield/index.md": "66d59d0507a1184cb1a23791010bd8641633ef6a317b3515fbbeddacc882acc8"
+  },
+  "generation": [
+    {
+      "case": "v1",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a24342-4ef4-7481-a08e-14ccbc934871",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/native/microservice-seams-indexer-wu6qdrln",
+        "Read and follow /private/tmp/wasm-reference.PbQ0Awqb/microservice-seams/SKILL.md on application.md. Use that exact skill file and the resources beside it for this run. Generate the full production bundle in the bundle directory of this workspace. Use the default diagram style. Use application.md as the sole application evidence."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/indexer-native-external.log",
+      "raw_log_sha256": "0aa936cfeb1ad50b46fa8d5947cb77e749753c1525feed41efdbc75c363ff5d4",
+      "exit": 0,
+      "harness_command": [
+        "uv",
+        "run",
+        "regression.py",
+        "run"
+      ],
+      "harness_cwd": "/private/tmp/wasm-reference.PbQ0Awqb/microservice-seams/tests/indexer",
+      "diagnostics": "native-run.log"
+    },
+    {
+      "case": "current-state",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a24343-b994-7650-80ae-142a22aa9cba",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-m",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/current-state",
+        "Use the microservice-architecture candidate at \"/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/SKILL.md\". Read that exact SKILL.md and its linked references. Document the current-state architecture for Document Search from the pre-v1 seam inventory at \"/private/tmp/wasm-reference.PbQ0Awqb/snapshot/legacy/bundle/index.md\", keeping its paths intact. Use the inventory as the sole application evidence. Produce a Markdown bundle in the default destination in this scratch workspace. Report the path."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/gen-current-state.log",
+      "raw_log_sha256": "03487943dc999457b6505ba287818bb4a3f054164c22a8672d4c9c5a8b964210",
+      "exit": 0
+    },
+    {
+      "case": "greenfield",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a24343-b994-72e0-b1f5-12bba839d8c1",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-m",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/greenfield",
+        "Use the microservice-architecture candidate at \"/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/SKILL.md\". Read that exact SKILL.md and its linked references. Design the greenfield architecture for Field Reports from requirements.md. Use the default output location. An older report already occupies it, so preserve it and create a fresh bundle. Treat the specified evidence as the sole application input. Write the bundle in this scratch workspace and report its path."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/gen-greenfield.log",
+      "raw_log_sha256": "6c9f0237b8e63f1a13130fd39d7862ececf711257ccbf68a09f0fbc24085e13e",
+      "exit": 0
+    },
+    {
+      "case": "sparse",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a24343-b994-7911-b345-a0e5a898034c",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-m",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/sparse",
+        "Use the microservice-architecture candidate at \"/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/SKILL.md\". Read that exact SKILL.md and its linked references. Evaluate the supplied Feedback Delivery design in design.md. Honor the explicit destination assessment. Treat the specified evidence as the sole application input. Write the bundle in this scratch workspace and report its path."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/gen-sparse.log",
+      "raw_log_sha256": "468408b4fbedf0ab52444838ef963251d1a1ad8605845fc6531fc288409ba536",
+      "exit": 0
+    },
+    {
+      "case": "evaluate",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a24349-d7bd-7982-94a8-88e9afc50b76",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-m",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/evaluate",
+        "Use the microservice-architecture candidate at \"/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/SKILL.md\". Read that exact SKILL.md and its linked references. Evaluate the proposed Document Search architecture, using the seam bundle at \"/private/tmp/wasm-reference.PbQ0Awqb/snapshot/v1/bundle\" as the supplied design. Write a Markdown bundle in the default destination of this scratch workspace and report its path."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/gen-evaluate.log",
+      "raw_log_sha256": "d634d9e3fc1c7d7298a04fb936fb7c5b6b276408fac65ad207519efae203dd30",
+      "exit": 0
+    },
+    {
+      "case": "refactor",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a24349-d7bd-7071-938d-293a9e7ff83a",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-m",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/refactor",
+        "Use the microservice-architecture candidate at \"/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/SKILL.md\". Read that exact SKILL.md and its linked references. Refactor the Document Search design from the baseline seam bundle at \"/private/tmp/wasm-reference.PbQ0Awqb/snapshot/v1/bundle\" using this scratch workspace's constraints.md. Write a Markdown bundle in the default destination of this scratch workspace and report its path."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/gen-refactor.log",
+      "raw_log_sha256": "7c165353530804dd723d4d9fec1ee1e5bf127924eae2e9ce29f6cf78f83e54af",
+      "exit": 0
+    },
+    {
+      "case": "planning",
+      "model": "gpt-6.2-sol",
+      "thread_id": "01a2434c-791d-7f70-ba14-0a953b665300",
+      "command": [
+        "codex",
+        "exec",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "workspace-write",
+        "-m",
+        "gpt-6.2-sol",
+        "-C",
+        "/private/tmp/wasm-reference.PbQ0Awqb/snapshot/planning",
+        "Use the microservice-planning candidate at \"/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/SKILL.md\". Read that exact SKILL.md and its linked references. Create an implementation plan for the Document Search refactor documented in the architecture bundle at \"/private/tmp/wasm-reference.PbQ0Awqb/snapshot/refactor/docs/microservices/architecture/refactor\". Include the release gates that depend on unresolved design constraints. Use the default output location in this scratch workspace and report the bundle path."
+      ],
+      "raw_log_path": "/private/tmp/wasm-reference.PbQ0Awqb/gen-planning.log",
+      "raw_log_sha256": "9a8f56c0278a8c06accc9b8bbb714d5483ef4af5d04b1c3e4e73908404644a9b",
+      "exit": 0
+    }
+  ]
+}

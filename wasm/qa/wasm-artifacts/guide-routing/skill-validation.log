@@ -1,0 +1,4 @@
+python3.14 /Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py /Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts
+Skill is valid!
+python3.14 /Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py /private/tmp/wasm-artifact-guides.2VAXae/projects/artifacts/positive/.agents/skills/wasm-artifacts
+Skill is valid!

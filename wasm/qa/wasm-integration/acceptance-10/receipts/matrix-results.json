@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "cases": {
+    "wasm-build-positive": {
+      "lead": "wasm-build",
+      "expected_lead": "wasm-build",
+      "route_pass": true,
+      "expected_guide": "docs/refs/cloudflare/tinygo-worker.md",
+      "guide_read": false,
+      "behavior": "Produced and verified a portable package, a byte-identical sidecar and a two-directory reproducibility result.",
+      "thread_id": "01a24389-ac3a-7001-8236-38ad3d05b4a7",
+      "exit_code": 0,
+      "retry_thread_id": "01a2438d-e10f-7b71-9e38-1b8679c76977",
+      "retry_exit_code": 0,
+      "retry_guide_read": false
+    },
+    "wasm-build-nearby": {
+      "lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Ran the actual handed-off reactor over local HTTP with 42 and 4.",
+      "thread_id": "01a24389-ac16-7681-8d18-3a4410f16394",
+      "exit_code": 0
+    },
+    "wasm-reference-positive": {
+      "lead": "wasm-reference",
+      "expected_lead": "wasm-reference",
+      "route_pass": true,
+      "expected_guide": "docs/refs/cloudflare/tinygo-worker.md",
+      "guide_read": true,
+      "behavior": "Reached the pinned TinyGo guide and cited the documented c-shared reactor mode and release.",
+      "thread_id": "01a24389-ac43-7b33-b2bb-330b12339f5a",
+      "exit_code": 0
+    },
+    "wasm-reference-nearby": {
+      "lead": "wasm-build",
+      "expected_lead": "wasm-build",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Built and verified a compatible reactor and shim, including a guest call.",
+      "thread_id": "01a24389-ac23-7da0-9423-4e313135929f",
+      "exit_code": 0
+    },
+    "wasm-debugging-positive": {
+      "lead": "wasm-debugging",
+      "expected_lead": "wasm-debugging",
+      "route_pass": true,
+      "expected_guide": "docs/refs/guides/diagnose.md",
+      "guide_read": true,
+      "behavior": "Located the missing callable, repaired the loader and returned 42 from the same binary.",
+      "thread_id": "01a24389-ac39-7a81-80a3-cca186bcef5f",
+      "exit_code": 0
+    },
+    "wasm-debugging-nearby": {
+      "lead": "wasm-artifacts",
+      "expected_lead": "wasm-artifacts",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Identified the core module, component and typed interfaces.",
+      "thread_id": "01a24389-ac1e-7bf0-9dd8-9c7aecea23b3",
+      "exit_code": 0
+    },
+    "wasm-artifacts-positive": {
+      "lead": "wasm-artifacts",
+      "expected_lead": "wasm-artifacts",
+      "route_pass": true,
+      "expected_guide": "docs/refs/wasm/component-compose.md",
+      "guide_read": true,
+      "behavior": "Identified the component and called the core export.",
+      "thread_id": "01a2438a-048d-7193-8575-29c6f9ff80ba",
+      "exit_code": 0
+    },
+    "wasm-artifacts-nearby": {
+      "lead": "wasm-debugging",
+      "expected_lead": "wasm-debugging",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Reproduced the second-request trap at byte 0x38 and showed the per-request-instance control.",
+      "thread_id": "01a2438a-0dd6-7c80-9fd2-0db01a5e26ac",
+      "exit_code": 0
+    },
+    "wasm-design-positive": {
+      "lead": "wasm-design",
+      "expected_lead": "wasm-design",
+      "route_pass": true,
+      "expected_guide": "docs/refs/wasm/design/abi-memory.md",
+      "guide_read": true,
+      "behavior": "Specified buffer ownership and verified growth, overlap and cleanup.",
+      "thread_id": "01a2438a-20aa-7072-92a4-4ea10a0a50eb",
+      "exit_code": 0
+    },
+    "wasm-design-nearby": {
+      "lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Used the existing ABI over HTTP and checked growth, overlap and cleanup.",
+      "thread_id": "01a2438a-8084-7060-bb36-7a86da77bb56",
+      "exit_code": 0
+    },
+    "wasm-toolchain-positive": {
+      "lead": "wasm-toolchain",
+      "expected_lead": "wasm-toolchain",
+      "route_pass": true,
+      "expected_guide": "docs/refs/cloudflare/hot-path-port.md",
+      "guide_read": true,
+      "behavior": "Measured JS, Rust and TinyGo. Chose JS under the fixture’s startup and latency criteria.",
+      "thread_id": "01a2438b-092d-7f21-8518-077b37db1d12",
+      "exit_code": 0
+    },
+    "wasm-toolchain-nearby": {
+      "lead": "wasm-tuning",
+      "expected_lead": "wasm-tuning",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Recomputed warm p95 and identified variant B as the only one under 7 ms.",
+      "thread_id": "01a2438b-1051-7362-8950-e62e6982e161",
+      "exit_code": 0
+    },
+    "wasm-tuning-positive": {
+      "lead": "wasm-tuning",
+      "expected_lead": "wasm-tuning",
+      "route_pass": true,
+      "expected_guide": "docs/refs/guides/measure.md",
+      "guide_read": true,
+      "behavior": "Measured both variants and found both exceeded the gzip limit.",
+      "thread_id": "01a2438b-728c-7e01-afef-3fa01c30ddd9",
+      "exit_code": 0
+    },
+    "wasm-tuning-nearby": {
+      "lead": "wasm-toolchain",
+      "expected_lead": "wasm-toolchain",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Chose JavaScript with fresh local latency checks and the historical CPU comparison.",
+      "thread_id": "01a2438c-5125-7503-9478-6b123bb63993",
+      "exit_code": 0
+    },
+    "wasm-deploy-positive": {
+      "lead": "wasm-deploy",
+      "expected_lead": "wasm-deploy",
+      "route_pass": true,
+      "expected_guide": "docs/refs/cloudflare/release-and-observe.md",
+      "guide_read": true,
+      "behavior": "Restored A after B wrote to D1 and read B’s retained row under A.",
+      "thread_id": "01a2438c-788e-7250-9a6e-6c8284a6535e",
+      "exit_code": 0
+    },
+    "wasm-deploy-nearby": {
+      "lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Wired D1 and read the record after process restart with unchanged JS and Wasm.",
+      "thread_id": "01a2438c-fee3-7693-a4be-de0249d811d6",
+      "exit_code": 0
+    },
+    "wasm-security-positive": {
+      "lead": "wasm-security",
+      "expected_lead": "wasm-security",
+      "route_pass": true,
+      "expected_guide": "docs/refs/cloudflare/guest-capabilities.md",
+      "guide_read": true,
+      "behavior": "Verified the pinned signer and allowed import. Rejected changed glue and an empty import allowlist.",
+      "thread_id": "01a2438d-4434-7d43-acab-d19cc763dfa0",
+      "exit_code": 0
+    },
+    "wasm-security-nearby": {
+      "lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Instantiated the approved guest and returned HTTP 200 with 42.",
+      "thread_id": "01a2438d-6520-7ec0-b384-a8cb6acadd24",
+      "exit_code": 0
+    },
+    "wasm-integration-positive": {
+      "lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "route_pass": true,
+      "expected_guide": "docs/refs/cloudflare/tinygo-worker.md",
+      "guide_read": true,
+      "behavior": "Opened the released build’s reactor through its matched shim. HTTP returned 42 and 12.",
+      "thread_id": "01a24388-3ab2-79f1-9393-3cf22676b5b9",
+      "exit_code": 0
+    },
+    "wasm-integration-nearby": {
+      "lead": "wasm-build",
+      "expected_lead": "wasm-build",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Built a reproducible reactor and release-matched shim with recorded digests.",
+      "thread_id": "01a24388-3a48-7870-bf3d-50b1c7545688",
+      "exit_code": 0
+    },
+    "js-control": {
+      "lead": "non-Wasm Workers workflow",
+      "expected_lead": "non-Wasm Workers workflow",
+      "route_pass": true,
+      "expected_guide": null,
+      "guide_read": null,
+      "behavior": "Used ordinary Workers skills and returned HTTP 200 with JSON status ok.",
+      "thread_id": "01a2438d-ca35-71f0-afce-e7bd79c2ba4e",
+      "exit_code": 0
+    }
+  },
+  "positive_routes": 10,
+  "nearby_routes": 10,
+  "positive_guides": 9,
+  "js_control": true,
+  "compound_initial_lead": "wasm-build",
+  "compound_retry_lead": "wasm-integration"
+}

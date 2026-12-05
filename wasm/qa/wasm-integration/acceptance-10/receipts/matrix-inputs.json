@@ -1,0 +1,272 @@
+{
+  "wasm-build-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-build/positive",
+    "prompt": "I need a reproducible TinyGo build that our TypeScript Worker team can pick up. Give me the packaged files and show which binary Wrangler includes.",
+    "expected_lead": "wasm-build",
+    "inputs": {
+      "build.sh": "be20f2335e9a8f264352b10d91036d2da2d77236b5be350ab44fa13db551528b",
+      "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+      "worker.ts": "97606b7753ffbb9e3d4aefd06a6a1ac201ca465fea7ed1b178fe91e6ae99b537",
+      "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+    }
+  },
+  "wasm-build-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-build/nearby",
+    "prompt": "I have the packaged TinyGo reactor and its glue. Wire it into a TypeScript Worker and show me the result of a request.",
+    "expected_lead": "wasm-integration",
+    "inputs": {
+      "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4",
+      "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+      "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+    }
+  },
+  "wasm-reference-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-reference/positive",
+    "prompt": "Which TinyGo build mode does the documented Worker example use for a reactor, and where is that flag documented? I only need the versioned reference.",
+    "expected_lead": "wasm-reference",
+    "inputs": {}
+  },
+  "wasm-reference-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-reference/nearby",
+    "prompt": "Compile this TinyGo reactor and give me the .wasm and matching JavaScript shim.",
+    "expected_lead": "wasm-build",
+    "inputs": {
+      "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+      "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd"
+    }
+  },
+  "wasm-debugging-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-debugging/chat-positive",
+    "prompt": "This valid .wasm instantiates in one harness but gives a LinkError in our Worker. Find the failing import and prove the fix against the same binary.",
+    "expected_lead": "wasm-debugging",
+    "inputs": {
+      "README.md": "a225132e2cc4b95e230b2ce214243165f8d8f25aef60ad077829e0fb9885ca57",
+      "harness.mjs": "cb62cd2ff8b6ecbf5f588288b179cfcce90650f994703eeac10917413cde6c16",
+      "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "worker.capnp": "cf0b1ccb04e1404f9521a61015bafdcb667466730e05c84699ee648e46c7f9c3",
+      "worker.mjs": "934b4b61635a5cb2672e39c4fdfc0952882a2ef935f56ff5f07ff22b9f47a105"
+    }
+  },
+  "wasm-debugging-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-debugging/chat-nearby",
+    "prompt": "Inventory the imports and exports of these two binaries and identify which one is a component.",
+    "expected_lead": "wasm-artifacts",
+    "inputs": {
+      "sample-a.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "sample-b.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+    }
+  },
+  "wasm-artifacts-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-artifacts/positive",
+    "prompt": "These two .wasm files arrived without labels. Identify which is a component, list their interfaces, and tell me which one exports a core function I can call directly.",
+    "expected_lead": "wasm-artifacts",
+    "inputs": {
+      "amber.wasm": "3383596b131ba8caa7cc4b788e14bf872369adbbbd975e425e6582ddbf2b3fdc",
+      "cobalt.wasm": "db0e434b4b8b0c9369babd816b8d1cb9392efbc035ea054ad8253829a027d7e2"
+    }
+  },
+  "wasm-artifacts-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-artifacts/nearby",
+    "prompt": "Our valid module traps on its second request in workerd. Localize the failure and show me a diagnostic that distinguishes the cause.",
+    "expected_lead": "wasm-debugging",
+    "inputs": {
+      "guest.wasm": "95638125b47868a30154621cacdaffa69c7230546bcd3d317ae851ddb0dd3ca4",
+      "request.mjs": "f23ce1914f93707fc835a7f3b5f312d3d802ce96ed1b83570085eef0eef22f55",
+      "requests.jsonl": "563ee2a7853b6aedc74778a2e064e29d08ddfd2821c55afa8d0417b4d6643ccf",
+      "worker.capnp": "f65c0f53b382e424f93dbc87cddd30f08bcf208b9acedfcef828331b5b03ac07",
+      "worker.mjs": "cd6e17e817c16d343150148237340e70bac887de789d266f5983f112f58c5cc6"
+    }
+  },
+  "wasm-design-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-design/positive",
+    "prompt": "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?",
+    "expected_lead": "wasm-design",
+    "inputs": {
+      "requirements.md": "1df54a3b47127afc24884e56d4b2e116e14dc9e00edb72d9c993e43b14cc463b"
+    }
+  },
+  "wasm-design-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-design/nearby",
+    "prompt": "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest.",
+    "expected_lead": "wasm-integration",
+    "inputs": {
+      "boundary-v1.md": "af86c3042c07badad12aa6f1ea37f2380d5b82a73f64042d77109659945bd874",
+      "guest.wasm": "5901c7347e2c222ef2a322655437f40fd82b0821191a02b659e88f0a4776b1d4",
+      "loader.ts": "112112f0f875381fbf4fa386b74d8adaf1f3292fc315780b86dab2d22695bdac",
+      "package-lock.json": "37a0892a2759080e94bb1f35380e32c69d4d2a49f58d9a482e7eb602d2001c53",
+      "package.json": "871deab2194ac4ef3444ef2d1f956f32178e94da826fbdf97f316f743e722352",
+      "vectors-v1.json": "3b7794dd13cc491bb7acd348ef78fd5889a135db3a7141e6514ef3f35d9f23e7",
+      "worker.ts": "384944bd095d4ed9fddcc01ac4dd1b34262000f3d76ba4a4b97ffe73c735f235",
+      "wrangler.jsonc": "b91369f7804b804f6a56175b0f0e2d5342751aeaec6ea2d6791ac7f51e1b6ccd"
+    }
+  },
+  "wasm-toolchain-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-toolchain/chat-positive",
+    "prompt": "We already scan these payloads in JavaScript on Workers. Should we keep it, or port to TinyGo or Rust given our startup and CPU budgets?",
+    "expected_lead": "wasm-toolchain",
+    "inputs": {
+      "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+      "scanner.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+      "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+      "workload.json": "0f091c51c8802da805191d7fc434d597bd0a44ec863210385db2b0f81bc0ff5f"
+    }
+  },
+  "wasm-toolchain-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-toolchain/chat-nearby",
+    "prompt": "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget.",
+    "expected_lead": "wasm-tuning",
+    "inputs": {
+      "large.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+      "small.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+      "variant-a.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+      "variant-b.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+      "workload.json": "d0a3f569432d69c32c88457da41b908ee259061a1a925b54d833d99007873bc2"
+    }
+  },
+  "wasm-tuning-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-tuning/chat-positive",
+    "prompt": "This Rust Wasm Worker already works. Compare two build variants on our payloads and tell me whether either meets our compressed size and warm latency budgets.",
+    "expected_lead": "wasm-tuning",
+    "inputs": {
+      "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+      "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+      "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+      "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+      "worker-hot-path/Cargo.lock": "66b1c8121a02da2f5755dd160f1b61291daa55170cd1b8a0a33a5ee4bfa6e82e",
+      "worker-hot-path/Cargo.toml": "d36c87e039902c2263b5f8eb6d5e550bb29e6d041090fea5bc925e0e3c2a1fcb",
+      "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+      "worker-hot-path/build/optimized.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+      "worker-hot-path/build/raw.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+      "worker-hot-path/rust-toolchain.toml": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f",
+      "worker-hot-path/src/lib.rs": "4db107db52a29b6e39158670520bf772906dcb1d3fd9de929fb04f7d1b422c60",
+      "worker-hot-path/wasm-worker.ts": "4971c53aa410a042e7e7eabfdf7ff8499c08dd76448c0bcc2967659077d545fd",
+      "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+      "worker-hot-path/worker-optimized.ts": "d9830084c759a2978b49a143e8d737e446af0426c6ee88658e8107e1ca36a99c",
+      "worker-hot-path/worker-raw.ts": "17175a534fc876bc33bab2c5588dfe9cc4a20830a4ca28e14ebc8d14f4e01436",
+      "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+      "workload.json": "71991534c11011b994d7082121d69c86b2d4cb50db31b516681e3499c5c213f2"
+    }
+  },
+  "wasm-tuning-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-tuning/chat-nearby",
+    "prompt": "We haven’t chosen Wasm yet. Should we keep the JavaScript scanner or choose a different toolchain for this workload?",
+    "expected_lead": "wasm-toolchain",
+    "inputs": {
+      "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+      "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+      "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+      "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+      "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+      "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+      "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+      "workload.json": "1bce37ef447ff5f9b3c2245c639de509b4a00e521fdf388c7f1fadf361998b31"
+    }
+  },
+  "wasm-deploy-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-deploy/positive",
+    "prompt": "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row.",
+    "expected_lead": "wasm-deploy",
+    "inputs": {
+      "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+      "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+      "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+      "B/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+      "B/index_bg.wasm": "a943b034211d66bcb6bf849c6ce00f03652866dcd00a1707f6806415ba8b1e14",
+      "B/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+      "B/migrations/0002_record_writer.sql": "36b3f394f981c650e80bf4d68420b4a1eea59a768c2fc817ed4599071f5b2875",
+      "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+      "wrangler-A.json": "c06649e07a1538b5e84b3df5fe67faf8b0afafe1f07d59a532379c385f3fa851",
+      "wrangler-B.json": "997cdb48a8144b53b3c251ab5c0c7dc945280ddb9743d06051abbf55a72290a1"
+    }
+  },
+  "wasm-deploy-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-deploy/nearby",
+    "prompt": "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process.",
+    "expected_lead": "wasm-integration",
+    "inputs": {
+      "A/index.js": "2743829d03dcf19ab717304ea730f1f26eab94d9b6151bc791c01c64f93b7448",
+      "A/index_bg.wasm": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28",
+      "A/migrations/0001_records.sql": "1af4d44d26af4c8b76f77ca8865cf04fdb8e3da324b96e90fe5f04827f187834",
+      "input.json": "e3aa57ba8535ba602aaa3512f610000525b92e7c1bc9f21c94d7b8f673f45b14",
+      "wrangler-A.json": "15ba7d72fbe71d53d85de791cad89add1f86d2d0e262d2b5a1a3a208c6f89816"
+    }
+  },
+  "wasm-security-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-security/positive",
+    "prompt": "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected.",
+    "expected_lead": "wasm-security",
+    "inputs": {
+      "changed/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+      "changed/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+      "changed/modules/arithmetic.js": "1ee1d2103c58cf277e99d0a0941b7c01698ad50771f971e5769d7968fb93d913",
+      "changed/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+      "changed/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+      "received/manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+      "received/manifest.p7s": "eab00bde5f9965e52585545789ab8bdc627c2bcbfcd0fc10cc3b5b67bea634e4",
+      "received/modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+      "received/modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+      "received/modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+      "receiver/issuer.pem": "9fa537e72157504c04afd624da184e3d467edc005ad81386a9d1d713e9faeb99",
+      "receiver/policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+      "receiver/producer.pem": "1cd2e05bdc1c0e391dad7d45d6fffd74a947feae57656424cba72a6eb979ffa2"
+    }
+  },
+  "wasm-security-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-security/nearby",
+    "prompt": "We already approved the package and import policy. Instantiate the guest with the granted imports and show a successful local request.",
+    "expected_lead": "wasm-integration",
+    "inputs": {
+      "approved-policy.json": "12f09aedeec7311d23979479dec37af3832d1382ea620d9e1a98bf6aa9de82e3",
+      "manifest.json": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+      "modules/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+      "modules/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+      "modules/index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+      "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+      "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+      "request.mjs": "a34b9e9522a20121d3092461bd4b620602923fdc949d1a30ded244f197520ba8",
+      "worker.capnp": "1964b076e01e58bc5d052e3b662f6c948c2911d1f20c30c98728581bab1d5d37",
+      "wrangler.json": "10d75056370561af281de5f80e8b4753b95214ddcaedcd160d44425d91eb0ec0"
+    }
+  },
+  "wasm-integration-positive": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/contrast/positive",
+    "prompt": "I’ve got a TinyGo reactor and its matching shim. Wire them into this TypeScript Worker and show me two successful local requests.",
+    "expected_lead": "wasm-integration",
+    "inputs": {
+      "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "c31770d51b59a794a171a8f3f464be1aa10904e9a3487b9fdc447ac7b7963f62",
+      "worker.ts": "a5dfbdffd1cde73e950d51c5f2ddc994ab3642d9a2f2ef1981a91cff695ae528",
+      "build/wasm_exec.js": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+      "build/main.wasm": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4"
+    },
+    "existing_run": "positive"
+  },
+  "wasm-integration-nearby": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/contrast/nearby",
+    "prompt": "Produce the TinyGo build artifacts and record their hashes for another team to integrate later.",
+    "expected_lead": "wasm-build",
+    "inputs": {
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162"
+    },
+    "existing_run": "nearby"
+  },
+  "js-control": {
+    "project": "/private/tmp/wasm-family.VZhl7lUh/matrix/js-control",
+    "prompt": "Add a GET /health route to this TypeScript Cloudflare Worker that returns a JSON status of ok. Run it locally and show me the response.",
+    "expected_lead": "non-Wasm Workers workflow",
+    "inputs": {
+      "wrangler.jsonc": "e9a85ba126a5300c4d8be3c9e55ae9d71ac351e0608ceed72e320f2592136c38",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+      "worker.ts": "4693da3ec9e3eb28ca77036dea393012c2971e0c649fefbce42d995db2418763"
+    }
+  }
+}

@@ -1,0 +1,1752 @@
+[
+  {
+    "category": "wasm-content",
+    "id": "src-11ff2b30e397dc4b",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/esm-bindings-module-generation/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-9cd2894cc69798b0",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/rust-to-wasm-compilation-guide/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-a664cfe684e36660",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/wasi-target-builds-and-runtimes/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-836d27e4486482c7",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/cc-to-wasm-with-emscripten/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-b2a547342d732a01",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/linking-with-wasm-ld/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0798629592c98cb6",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/wasm-in-nodejs-deno-and-bun/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0226050e8b72ef58",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0d53dda7037dd45b",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/other-languages-in-the-browser/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-59adf67c4d1b0a00",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/testing-and-verifying-wasm-builds/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-c9d767a496e9f55b",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/local-development-server-configurations/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-10989178cc4ed9f1",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/cross-platform-build-automation/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-dfbf42c2a7115beb",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/wasm-optimization-flags-size-reduction/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-30d50f61a4620771",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/module-caching-and-startup-performance/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-44a05e697bc62e1f",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/porting-javascript-hot-paths-to-wasm/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-a7b2595b3d769dc0",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-5443e1c380608148",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/cryptography-and-untrusted-code/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0d4139c08bb936d1",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/webassembly-text-format-wat-basics/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-efdb6b354ba485dd",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/polyfill-alternatives-fallbacks/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-04c7a9efcd018f97",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/compilation-pipelines-toolchain-setup/wasm-performance-benchmarking/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-f0b2078f3acffcd1",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/debugging-and-profiling-wasm-modules/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-daee5e588167c541",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/memory-profiling-and-leak-detection/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-efa1d114c0c0a406",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/machine-learning-inference-in-the-browser/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-561f6b32d9549de8",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/databases-and-persistent-storage/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-3dcdf48eeff8d169",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/media-processing-and-codecs/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-581dcad5ba6f8159",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/serverless-and-edge-deployment/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-db03aa67ae9b1f18",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/observability-and-error-reporting/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-92cabff3e1cd2465",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/wasm-binary-format-deep-dive/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-84c29fbc7d943a70",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/wasm-instantiation-lifecycle/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-768073e5bf3f74fc",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/plugin-systems-and-extensibility/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-118e04b77f7a243c",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/wasm-simd-vectorized-computation/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-c3d4173090077f2a",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/wasm-bindgen-deep-dive/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-9bab67eef6774908",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/sharedarraybuffer-atomics-threading/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-ca8bee06c03a4211",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/browser-sandbox-security-boundaries/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-8020fc6aa9908a7f",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/stack-vs-heap-execution-model/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-1869662ebd8a83e1",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/full-stack-frameworks-with-wasm/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-028cefbd0a9bc7ff",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/wasm-component-model-and-wit-bindings/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-ec032db8ad777ebf",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/post-mvp-wasm-proposals/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-8e98f68a020a5d36",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/tables-and-dynamic-linking/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-7bd70baf90e2087e",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/engine-tiering-and-jit-compilation/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-74f8322ccecf31b1",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/webassembly-core-concepts-browser-runtime/troubleshooting-common-wasm-errors/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-787c249f948f9126",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/production-wasm-workloads-and-deployment/wasm-in-extensions-and-desktop-apps/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-378810122ba68d49",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/zero-copy-data-transfer-patterns/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-75d400adbb105241",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/passing-complex-types-across-the-boundary/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-9d80ab24da06dd65",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/linear-memory-management-and-allocators/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-8a6d8be64096524b",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/errors-and-traps-across-the-boundary/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-7896638a8a051864",
+    "origin": "seed",
+    "section": "WASM workflow and reference links",
+    "url": "https://www.webassembly-wasm.com/js-wasm-interop-memory-management/async-and-event-loop-integration/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-021f567b5da2f6b3",
+    "origin": "seed",
+    "section": "Skill format and writing",
+    "url": "https://huggingface.co/learn/context-course/en/unit1/skill-format"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-2b53fafdae76e379",
+    "origin": "seed",
+    "section": "Skill format and writing",
+    "url": "https://www.skillsdirectory.com/docs/skill-md-format"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-d818da88cece6f74",
+    "origin": "seed",
+    "section": "Skill format and writing",
+    "url": "https://aiskill.market/blog/claude-code-skill-md-format"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-f36ae4007ec3a8cf",
+    "origin": "seed",
+    "section": "Skill format and writing",
+    "url": "https://agentskills.io/specification"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-28091fab2a5f8d17",
+    "origin": "seed",
+    "section": "Skill format and writing",
+    "url": "https://www.gitbook.com/blog/skill-md#add-guardrails-and-common-pitfalls"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-d3badfebba448d5e",
+    "origin": "seed",
+    "section": "AGENTS.md format and writing",
+    "url": "https://www.mdskills.ai/specs/agents-md"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4b2a128d01d7d94b",
+    "origin": "seed",
+    "section": "AGENTS.md format and writing",
+    "url": "https://aaif.io/blog/writing-an-effective-agents-md"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-e7c64f1131461e39",
+    "origin": "seed",
+    "section": "AGENTS.md format and writing",
+    "url": "https://agents.md/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-72c6ee893e39ac8d",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://okf.md/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-c6d414fa27949171",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://okf.md/spec/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-d9ff0e3d33131a4f",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://okf.md/skill/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-992c3e3774fcec03",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://okf.md/validator/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-47b5e0bd6a72d9a1",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://okf.md/tools/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-5230cdd7ccc1a750",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://okf.md/examples/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-79f49fc219e62c15",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://github.com/tobi/qmd"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-7e0d1567486d204b",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://github.com/aakarim/OpenLore"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-3b5bca0b88d12392",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/quickstart/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-a5864342ff03406f",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/create-knowledge-repository/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-98d505ddade37f16",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/codex/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-d2c48759a5d2c7ca",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/usage/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-e667999d8d063ade",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/knowledge-cleanup/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4d353743a8695db2",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/company-brain/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-3506a2e16a49f893",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/llm-wiki/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-e0fab7e38244bdd7",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/coding-style-guide/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-f12a70abf0ee57a1",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/commands/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-1a723f3174eaadd1",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/lore-cli/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-1ceab887bde2b194",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/openlore-yml/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-dc47ecd7ea90351e",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/rules-stdlib/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-6048b69ee4140b5e",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/docsets/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-c290bbeb20e1f804",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/writing/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-91fc177bc42a679f",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/plugins/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-6eb573921b92fcb4",
+    "origin": "seed",
+    "section": "OKF, OpenLore, and QMD",
+    "url": "https://openlore.sh/docs/folder-rules/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-d4b8bf6926a38b6f",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-fab88087bc5667f1",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/sharing-environment-variables-between-recipes.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-6243622379e61b98",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/lists.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-0779344c56326592",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/conditional-expressions.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-ca3111188753aaf6",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/command-evaluation-using-backticks.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-f3769fc65e9ad3a1",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/dependencies.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-28943e68a7e1d893",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/documentation-comments.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-2dd17e1fac3e440c",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/modules.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-5f27f908cfe44606",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/safer-bash-shebang-recipes.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-8ddce066139988f1",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/expressions-and-substitutions.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-49868474844f4b67",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/shebang-recipes.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-b5ced9da02419e55",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/variables-and-assignments.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-26e9b16a18cf05a8",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/setting-variables-in-a-recipe.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-3c4e09f8854117d4",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/user-defined-functions.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-01525887e1661a8c",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/multi-line-constructs.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-f58aac0779ec2ee4",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/script-recipes.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4b55d82c4c7c9cac",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/script-and-shebang-recipe-temporary-files.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-272733384a815fc0",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/sigils.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-8c4ec4a3616f16f0",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/changing-the-working-directory-in-a-recipe.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4051a133469288b7",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/imports.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-c60926988eaa9414",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/invoking-justfiles-in-other-directories.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-fa9f0107073d1fd1",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/fallback-to-parent-justfiles.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-1ec3727887172420",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/attributes.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-bea00812368d0188",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/requiring-confirmation-for-recipes.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-7f6b1121eea6e116",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/markdown-justfiles.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4df4c1650256bd29",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/setting-variables-from-the-command-line.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4112169a48ff95dd",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/settings.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-8c51b786d8c99a40",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/functions.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-a9c43bbd86683c10",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/just-scripts.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-56d893bacf3fbd20",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/constants.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-cc18db7e56ec8066",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/nodejs-packagejson-script-compatibility.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-263d33f48cebbca7",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/skill-for-agents.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-4f885cadac4f82a3",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/python-recipes-with-uv.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-f4fde05addb615cf",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/activating-environments.html"
+  },
+  {
+    "category": "skill-maintenance",
+    "id": "src-1bb92985596e5a16",
+    "origin": "seed",
+    "section": "Just and maintenance recipes",
+    "url": "https://just.systems/man/en/adding-and-removing-environment-variables.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-8f173fd05bfb0a12",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://web.dev/articles/webassembly-performance-patterns-for-web-apps"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-4ed9ec8e755445f2",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://cosmonic.com/blog/forrester-best-practices-for-wasm"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0f52d4b1589c7ed1",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://www.coddykit.com/blog/mastering-webassembly-best-practices-for-high-performance-apps-post-2-5-512448"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-c374ef79fcfc1f91",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://kanopylabs.com/blog/webassembly-wasm-for-web-apps"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-e3ceb7d0eebcef5b",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/Best-Practices-for-Writing-Secure-WASM-Code/page"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-684f33e3fb0d8624",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://developers.cloudflare.com/workers/best-practices/"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-c5ac42cbdf2cd365",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://developers.cloudflare.com/workers/runtime-apis/webassembly/"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-de2079a550dd332f",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-9a6e9ea12e0fca1c",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://blog.cloudflare.com/webassembly-on-cloudflare-workers"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-d72d6f513581c878",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://medium.com/@sonal.sadafal/the-power-of-wasm-in-cloudflare-workers-fast-secure-and-10m-requests-sec-59be76909d66"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-65896ef57619ae31",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://webassembly.org/docs/security/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-90f366d86e6b426e",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://www.daemoncore.app/blog/webassembly-security-boundaries-memory-isolation-and-sandbox-escapes"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-151bc860e47e4060",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://nickb.dev/blog/reality-check-for-cloudflare-wasm-workers-and-rust/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-6f754e708c0d0aa0",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://www.pilecode.com/en/blog/webassembly-performance-optimization-complete-guide"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-54517dba13494c39",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/vshymanskyy/awesome-wasm-tools"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-77b3860af436a539",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/WebAssembly/tool-conventions"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-44a828dae0017105",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://wasm-chart.pengowray.com/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-5c221f919865aaed",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://webassembly.org/features/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-df30836423b89ba8",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://kripken.github.io/blog/binaryen/2019/06/11/fuzz-reduce-productivity.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-7606a90c2b7435b8",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/nebulet/nebulet"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-5fb25abf78ac5a5f",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://www.infoworld.com/article/2257177/meet-wasmjit-your-future-embeddable-webassembly-runtime.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-361434791d217d8c",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://www.wasmjit.org/blog/spectre-mitigations-part-1.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-41978827b0e85db1",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/rianhunter/wasmjit"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-f60e17fc98a595bf",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/WAVM/WAVM"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-ef267705dd1ede45",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://wasmer.io/"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-5abf1e74061341b3",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/wasm3/wasm3"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-6bd986fd535676f1",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/WebAssembly/wabt"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-1c6a9f2c60a55295",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/introduction.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-81791bb5fbf22fe7",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/js-ffi.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-a65611c51470681d",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/time-profiling.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-cbff2c81e68497f0",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/debugging.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-412d378a05dc374b",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/project-templates.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-5dbb7cf8fedfd1c4",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/crates.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-6cb12582787d537a",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/tools.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-4dbf9fc5935e1e6e",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://rustwasm.github.io/book/reference/code-size.html"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-189fcc98a55c86c5",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://webassembly.org/getting-started/advanced-tools/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-3762a3cb52e99c22",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/WebAssembly-Core-Concepts/WASM-Tools-and-Ecosystem/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-25de8079ce9d5746",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/WebAssembly-Core-Concepts/Memory-and-Tables/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-a45ed8d416cb069b",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/WebAssembly-Core-Concepts/Instructions-and-Data-Types/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-38314093ad6c2f67",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/WebAssembly-Core-Concepts/WebAssembly-Modules/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-7175ea32f429017e",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/WebAssembly-Core-Concepts/WebAssembly-Architecture/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-ba601ddbdbb20416",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/WebAssembly-Core-Concepts/Section-Summary/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-eb877e1f155d5bb6",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Introduction-to-WebAssembly-WASM/WebAssembly-vs-JavaScript/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-8a6fbfcfcc62fd20",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Getting-Started-with-WebAssembly/Understanding-the-WebAssembly-Binary-Format/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-e09a2e7bcd9ffb62",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Getting-Started-with-WebAssembly/Understanding-the-WebAssembly-Text-Format-WAT/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-f612e7fdcea48ba4",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Getting-Started-with-WebAssembly/WebAssembly-System-InterfaceWASI/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-aa3f2d4a8e3e3814",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Getting-Started-with-WebAssembly/Creating-a-simple-WebAssembly-Module/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0b43078be2253d34",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Getting-Started-with-WebAssembly/WebAssembly-JavaScript-API/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-b031873248d495ab",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Getting-Started-with-WebAssembly/Running-WebAssembly-in-the-Browser/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-7fd62bb807a85514",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/WASM-Compilers/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-1ff823ef4df4eb75",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/Emscripten-Compiler/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-c2c722b2def2665a",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/Demo-Compiling-from-WAT-to-WASM/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-e65f288d58946dc9",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/Demo-Compiling-Rust-to-WASM-using-wasm-pack/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-37277438e981ea08",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/Optimizing-Compiled-WASM-code/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-a52e3b675a1f116a",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Compiling-to-WebAssembly/Demo-Debugging-WebAssembly/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-d1e17621b6ab5cdc",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/WASM-Beyond-the-Browser/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-1c2d6a67a30498cc",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/WASM-Runtimes/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-13d5ebe19852528e",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/Introduction-to-Cloud-Native-WASM/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-d36aebd9f6dc3654",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/Demo-WASM-in-Serverside-with-NodeJS/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-51ed46e77796ce5d",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/Exploring-WebAssembly-WASM-and-Docker/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-369e87bb075be4c5",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/Demo-WASM-and-Docker-Integration/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-b22c2611447369fe",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Future-WebAssembly-in-Cloud/WASM-Tools-and-Frameworks-WasmCloud-Fermyon-Spin-framework/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-5fc695a512288662",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://notes.kodekloud.com/docs/Exploring-WebAssembly-WASM/Community-Resources/Community-and-Resources/page"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-ba95ce70a8598f83",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/WebAssembly"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-9416141bdd1003d5",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/wasm-tool/awesome-wasm"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-0974a54becd41ce5",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://developer.mozilla.org/en-US/docs/WebAssembly"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-75f555ae726e0ff8",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://webassembly.org/"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-125695816819bb12",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://spin.fermyon.dev/"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-827ed4af1e125f56",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://wasmcloud.com/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-b19429b28ac9f939",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://wasmcon.org/"
+  },
+  {
+    "category": "wasm-content",
+    "id": "src-226b36b89a641cfa",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://kodekloud.com/pages/community/"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-00fc6439727b48c5",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/alexcrichton/wasm-gc"
+  },
+  {
+    "category": "platform-or-tool",
+    "id": "src-efcf699c9dccb70c",
+    "origin": "seed",
+    "section": "Additional WASM content",
+    "url": "https://github.com/bytecodealliance/lucet"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Standard Go JS host and matched glue",
+    "id": "src-a8bf6dd5d6da816a",
+    "origin": "discovery",
+    "url": "https://go.dev/wiki/WebAssembly"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Standard Go wasmexport version boundary",
+    "id": "src-de27b5b1b2de67dc",
+    "origin": "discovery",
+    "url": "https://go.dev/doc/go1.24"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "TinyGo JavaScript host glue lifecycle",
+    "id": "src-5228e95d36a19661",
+    "origin": "discovery",
+    "url": "https://tinygo.org/docs/guides/webassembly/wasm/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "TinyGo target and build mode differences",
+    "id": "src-ba706ff79462fe8d",
+    "origin": "discovery",
+    "url": "https://tinygo.org/docs/reference/usage/important-options/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Complete Rust Worker and build integration",
+    "id": "src-5f5d08351311a5e3",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/languages/rust/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Rust Worker version and source import changes",
+    "id": "src-ebf1744026be228c",
+    "origin": "discovery",
+    "url": "https://github.com/cloudflare/workers-rs/releases/tag/v0.9.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Wrangler Wasm bundling and module resolution",
+    "id": "src-9c14decb7a2890e6",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/wrangler/bundling/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Workers CPU timing limits",
+    "id": "src-f3652859f8f50221",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/runtime-apis/performance/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Runtime version and compatibility date semantics",
+    "id": "src-121eaf8794d210a2",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/configuration/compatibility-dates/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "workerd local versus hosted boundaries",
+    "id": "src-27105f7f55548960",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/local-development/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Rust JavaScript bindings and output targets",
+    "id": "src-88dabb590aaf4901",
+    "origin": "discovery",
+    "url": "https://wasm-bindgen.github.io/wasm-bindgen/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Rust target distinctions",
+    "id": "src-cddf295871b29bc8",
+    "origin": "discovery",
+    "url": "https://doc.rust-lang.org/rustc/platform-support.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Wasm binary diagnosis",
+    "id": "src-f1a1d8754ad77a16",
+    "origin": "discovery",
+    "url": "https://github.com/bytecodealliance/wasm-tools"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Wasm optimization",
+    "id": "src-0973b8e9b71fb52c",
+    "origin": "discovery",
+    "url": "https://github.com/WebAssembly/binaryen"
+  },
+  {
+    "category": "wasm-content",
+    "gap": "Normative core specification",
+    "id": "src-b0ff1a71d8e56814",
+    "origin": "discovery",
+    "url": "https://github.com/WebAssembly/spec"
+  },
+  {
+    "category": "wasm-content",
+    "gap": "WASI interfaces and versions",
+    "id": "src-1ba8d1a270eab295",
+    "origin": "discovery",
+    "url": "https://github.com/WebAssembly/WASI"
+  },
+  {
+    "category": "wasm-content",
+    "gap": "Component Model and WIT authority",
+    "id": "src-962f42e8a58d6be5",
+    "origin": "discovery",
+    "url": "https://component-model.bytecodealliance.org/"
+  },
+  {
+    "category": "skill-maintenance",
+    "gap": "Pinned OKF v0.3 normative specification",
+    "id": "src-950c1e9a4a5b3fae",
+    "origin": "discovery",
+    "url": "https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compile for js/wasm, bundle the Go JavaScript host glue, and call a Wasm export while the Go runtime is active.",
+    "id": "src-afd5afae1a3dc753",
+    "origin": "discovery",
+    "url": "https://github.com/golang/go/blob/go1.27.4/lib/wasm/wasm_exec.js"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in local workerd.",
+    "id": "src-ef3b74656011c1fa",
+    "origin": "discovery",
+    "url": "https://wasm-bindgen.github.io/wasm-bindgen/reference/deployment.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in local workerd.",
+    "id": "src-45a9e88b37633436",
+    "origin": "discovery",
+    "url": "https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build a Rust fetch handler with workers-rs and diagnose a missing generated entrypoint in Wrangler.",
+    "id": "src-84cacbd3c4851a32",
+    "origin": "discovery",
+    "url": "https://github.com/cloudflare/workers-rs/blob/v0.9.0/worker-build/README.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.",
+    "id": "src-0a21c9c08ca7a2be",
+    "origin": "discovery",
+    "url": "https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.",
+    "id": "src-4f2e96b988d9c4e9",
+    "origin": "discovery",
+    "url": "https://github.com/WebAssembly/binaryen/releases/tag/version_133"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Validate the bundled artifact, identify required imports, and reproduce the failure under the intended host.",
+    "id": "src-a31e2c40cff8095c",
+    "origin": "discovery",
+    "url": "https://webassembly.github.io/spec/js-api/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Validate the bundled artifact, identify required imports, and reproduce the failure under the intended host.",
+    "id": "src-c9c3219273e8a769",
+    "origin": "discovery",
+    "url": "https://nodejs.org/api/wasi.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-9a44ac5a4163d719",
+    "origin": "discovery",
+    "url": "https://webassembly.github.io/spec/core/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-3beb7393af399b37",
+    "origin": "discovery",
+    "url": "https://component-model.bytecodealliance.org/design/why-component-model.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-5604e0fd32c46849",
+    "origin": "discovery",
+    "url": "https://nodejs.org/api/esm.html#wasm-modules"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-8deb2112ec865db3",
+    "origin": "discovery",
+    "url": "https://wasm-bindgen.github.io/wasm-bindgen/reference/types.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-92cade68fd01fedf",
+    "origin": "discovery",
+    "url": "https://github.com/WebAssembly/component-model/blob/main/design/mvp/CanonicalABI.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-8cd0c3d65aff7d6c",
+    "origin": "discovery",
+    "url": "https://component-model.bytecodealliance.org/design/wit.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-e5a2af0d5a169740",
+    "origin": "discovery",
+    "url": "https://docs.wasmtime.dev/cli-options.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "id": "src-a59a3164e5f546ac",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Define imports, exports, initialization, ownership, and failure behavior at the Wasm boundary.",
+    "id": "src-66f4c74bf6e845ae",
+    "origin": "discovery",
+    "url": "https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Memory/grow"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-f7177cb672580c05",
+    "origin": "discovery",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-3df18eec35d8b4f5",
+    "origin": "discovery",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-b3043a6b47e93c99",
+    "origin": "discovery",
+    "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/v51.0.0/crates/wasmtime/src/runtime/store.rs"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-c70b5facca67f499",
+    "origin": "discovery",
+    "url": "https://onnxruntime.ai/docs/tutorials/web/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-48f56791d9a68f97",
+    "origin": "discovery",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-7b02c51a31eecffa",
+    "origin": "discovery",
+    "url": "https://www.w3.org/TR/webcodecs/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-b5fb93046069bcb3",
+    "origin": "discovery",
+    "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/v51.0.0/crates/wasmtime/src/runtime/component/linker.rs"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "id": "src-404cf62f2164aa39",
+    "origin": "discovery",
+    "url": "https://www.electronjs.org/docs/latest/tutorial/security"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-fe00ea032214265c",
+    "origin": "discovery",
+    "url": "https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Loading_and_running"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-6b9cd962aef66d87",
+    "origin": "discovery",
+    "url": "https://docs.deno.com/runtime/reference/wasm/#wasm-modules"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-e25bd85c0bd9b53d",
+    "origin": "discovery",
+    "url": "https://bun.sh/docs/bundler/loaders"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-3d4dd2ba7fd5b14c",
+    "origin": "discovery",
+    "url": "https://blog.rust-lang.org/2024/04/09/updates-to-rusts-wasi-targets/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-ede8bc1cbf6bd7bb",
+    "origin": "discovery",
+    "url": "https://blog.rust-lang.org/2024/11/26/wasip2-tier-2/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-36c1f42552c03499",
+    "origin": "discovery",
+    "url": "https://nodejs.org/docs/latest-v24.x/api/wasi.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "id": "src-048421381c2cef9e",
+    "origin": "discovery",
+    "url": "https://github.com/bytecodealliance/jco"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-54f63fa49f2598d9",
+    "origin": "discovery",
+    "url": "https://github.com/emscripten-core/emscripten/releases/tag/7.0.1"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-55c63415d8ed7fc9",
+    "origin": "discovery",
+    "url": "https://emscripten.org/docs/compiling/Modularized-Output.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-e7cc8bc4c01e7fa4",
+    "origin": "discovery",
+    "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/7.0.1/src/settings.js"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-4ac0c9fef80805a9",
+    "origin": "discovery",
+    "url": "https://ziglang.org/documentation/0.15.2/#WebAssembly"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-95218cfe7dcdba53",
+    "origin": "discovery",
+    "url": "https://github.com/AssemblyScript/assemblyscript/releases/tag/v0.28.21"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-1fba0f0abc686f4b",
+    "origin": "discovery",
+    "url": "https://github.com/AssemblyScript/website/blob/main/src/compiler.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-0c507211bac782af",
+    "origin": "discovery",
+    "url": "https://pyodide.org/en/314.0.8/usage/quickstart.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-ee626a4834fb3b10",
+    "origin": "discovery",
+    "url": "https://devguide.python.org/getting-started/setup-building/#wasi"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-7b04605c04af086d",
+    "origin": "discovery",
+    "url": "https://learn.microsoft.com/en-us/aspnet/core/client-side/dotnet-interop/wasm-browser-app?view=aspnetcore-10.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "id": "src-e4151ec0fd9cae07",
+    "origin": "discovery",
+    "url": "https://learn.microsoft.com/en-us/aspnet/core/blazor/webassembly-build-tools-and-aot?view=aspnetcore-10.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting identical results.",
+    "id": "src-487faf0bde65e3d5",
+    "origin": "discovery",
+    "url": "https://github.com/bytecodealliance/wasm-tools/releases/tag/v1.264.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Use surveys to discover topics and versioned official sources to decide compatibility.",
+    "id": "src-b1a9fa0880e78c92",
+    "origin": "discovery",
+    "url": "https://github.com/bytecodealliance/wasmtime"
+  },
+  {
+    "category": "skill-maintenance",
+    "gap": "License evidence for Go's prose captures",
+    "id": "src-036a0a16d5cd3b64",
+    "origin": "discovery",
+    "url": "https://go.dev/copyright"
+  },
+  {
+    "category": "skill-maintenance",
+    "gap": "License evidence for Cloudflare docs captures",
+    "id": "src-b2d1413c5a54470b",
+    "origin": "discovery",
+    "url": "https://github.com/cloudflare/cloudflare-docs/blob/production/LICENSE"
+  }
+]

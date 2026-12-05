@@ -1,0 +1,6 @@
++ python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/tests/check_handoffs.py --seams /private/tmp/wasm-family-updated.tXPUTkzC/indexer/v1/bundle --legacy /private/tmp/wasm-family-updated.tXPUTkzC/indexer/legacy/bundle --evaluate /private/tmp/wasm-family-updated.tXPUTkzC/indexer/evaluate/docs/microservices/architecture/evaluate --refactor /private/tmp/wasm-family-updated.tXPUTkzC/indexer/refactor/docs/microservices/architecture/refactor --current-state /private/tmp/wasm-family-updated.tXPUTkzC/indexer/current-state/docs/microservices/architecture/current-state --greenfield /private/tmp/wasm-family-updated.tXPUTkzC/indexer/greenfield/docs/microservices/architecture/greenfield-2 --requirements /private/tmp/wasm-family-updated.tXPUTkzC/indexer/greenfield/requirements.md --sparse-evaluate /private/tmp/wasm-family-updated.tXPUTkzC/indexer/sparse/assessment --plan /private/tmp/wasm-family-updated.tXPUTkzC/indexer/planning/docs/microservices/planning/plan
+PASS v1 seams to evaluate and refactor, including linked finding and decision evidence
+PASS legacy seams to current-state, including retained record IDs
+PASS requirements-only greenfield input and output
+PASS independent deployment reported as insufficient evidence
+PASS refactor to plan, including task and gate links

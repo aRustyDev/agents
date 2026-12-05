@@ -1,0 +1,21 @@
+{
+  "bun": "1.4.5",
+  "bundled": {
+    "absolute": false,
+    "answer": 42,
+    "asset": "core-pmaqk6sy.wasm"
+  },
+  "direct": {
+    "absolute": true,
+    "answer": 42,
+    "asset": "core.wasm"
+  },
+  "passed": true,
+  "platform": "Darwin arm64",
+  "recorded_at": "2026-12-03T15:46:11+00:00",
+  "scenario": "bun",
+  "schema_version": 1,
+  "target": "wasm32 core with a JS import; bundled JavaScript target bun",
+  "wasm_sha256": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+  "wasm_tools": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)"
+}

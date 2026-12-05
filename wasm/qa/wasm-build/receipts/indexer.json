@@ -1,0 +1,94 @@
+{
+  "publication_commit": "929d4dd61a2fa7e9dd2526b3ef429e779cf20553",
+  "manifest_sha256": "5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9",
+  "manifest_file_count": 50,
+  "matches_reference_fixture": true,
+  "fixture_mapping": "../../indexer/fixtures.json",
+  "provenance": "The checksum-pinned download supplied the fixture input; all 50 listed files also matched wasm-reference's verified workspace snapshot.",
+  "runtime": {
+    "os": "macOS 27.3 arm64",
+    "uv": "0.13.12",
+    "python": "3.15.2",
+    "playwright": "1.58.0",
+    "chromium_shell": "145.0.7632.6"
+  },
+  "checks": [
+    {
+      "check": "download-attempt",
+      "command": "curl -fsSL --retry 2 --max-time 180 https://codeload.github.com/aRustyDev/agents/tar.gz/929d4dd61a2fa7e9dd2526b3ef429e779cf20553 -o agents.tar.gz",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb",
+      "exit": 6,
+      "diagnostic": "Could not resolve host"
+    },
+    {
+      "check": "download-retry",
+      "command": "curl -fsSL --retry 2 --max-time 180 https://codeload.github.com/aRustyDev/agents/tar.gz/929d4dd61a2fa7e9dd2526b3ef429e779cf20553 -o agents.tar.gz",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb",
+      "exit": 0,
+      "diagnostic": null
+    },
+    {
+      "check": "extract",
+      "command": "tar -xzf agents.tar.gz --strip-components 3 agents-929d4dd61a2fa7e9dd2526b3ef429e779cf20553/tests/wasm/indexer",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb",
+      "exit": 0,
+      "diagnostic": null
+    },
+    {
+      "check": "manifest-digest",
+      "command": "printf '%s  SHA256SUMS\\n' 5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9 | shasum -a 256 -c -",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb/indexer",
+      "exit": 0,
+      "diagnostic": "manifest-digest.log"
+    },
+    {
+      "check": "manifest-files",
+      "command": "shasum -a 256 -c SHA256SUMS",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb/indexer",
+      "exit": 0,
+      "diagnostic": "manifest-files.log"
+    },
+    {
+      "check": "indexer-stage",
+      "command": "python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/stage_skill.py microservice-seams /private/tmp/wasm-build.7UV4O3vb/microservice-seams",
+      "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+      "exit": 0,
+      "diagnostic": null
+    },
+    {
+      "check": "indexer-replay",
+      "command": "uv run regression.py check /private/tmp/wasm-build.7UV4O3vb/indexer/v1/bundle",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb/microservice-seams/tests/indexer",
+      "exit": 1,
+      "diagnostic": "Offline cache missing Playwright wheel."
+    },
+    {
+      "check": "indexer-browser-retry",
+      "command": "uv run regression.py check /private/tmp/wasm-build.7UV4O3vb/indexer/v1/bundle",
+      "cwd": "/private/tmp/wasm-build.7UV4O3vb/microservice-seams/tests/indexer",
+      "exit": 0,
+      "diagnostic": "indexer-browser-retry.log"
+    },
+    {
+      "check": "indexer-manifest",
+      "command": "python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-build.7UV4O3vb/indexer/v1/bundle",
+      "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+      "exit": 0,
+      "diagnostic": "indexer-manifest.log"
+    },
+    {
+      "check": "architecture-handoff",
+      "command": "python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/tests/check_handoffs.py --seams /private/tmp/wasm-build.7UV4O3vb/indexer/v1/bundle --legacy /private/tmp/wasm-build.7UV4O3vb/indexer/legacy/bundle --evaluate /private/tmp/wasm-build.7UV4O3vb/indexer/evaluate/docs/microservices/architecture/evaluate --refactor /private/tmp/wasm-build.7UV4O3vb/indexer/refactor/docs/microservices/architecture/refactor --current-state /private/tmp/wasm-build.7UV4O3vb/indexer/current-state/docs/microservices/architecture/current-state --greenfield /private/tmp/wasm-build.7UV4O3vb/indexer/greenfield/docs/microservices/architecture/greenfield-2 --requirements /private/tmp/wasm-build.7UV4O3vb/indexer/greenfield/requirements.md --sparse-evaluate /private/tmp/wasm-build.7UV4O3vb/indexer/sparse/assessment --plan /private/tmp/wasm-build.7UV4O3vb/indexer/planning/docs/microservices/planning/plan",
+      "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+      "exit": 0,
+      "diagnostic": "architecture-handoff.log"
+    },
+    {
+      "check": "planning-handoff",
+      "command": "python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-build.7UV4O3vb/indexer/planning/docs/microservices/planning/plan /private/tmp/wasm-build.7UV4O3vb/indexer/refactor/docs/microservices/architecture/refactor/index.md",
+      "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+      "exit": 0,
+      "diagnostic": "planning-handoff.log"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "boundary_version": "worker-utf8-core-v1",
+  "initialization": "Worker creates one initialized, import-free Wasm instance per accepted request",
+  "allocator": "Rust guest",
+  "cleanup": {
+    "success": "Worker releases output and input through the same guest instance",
+    "guest_rejection": "Worker releases input through the same guest instance"
+  },
+  "vectors": [
+    {
+      "id": "growth",
+      "path": "/transform?mode=grow",
+      "input_hex": "636166c3a920e69db1e4baac",
+      "status": 200,
+      "response": {
+        "value": "CAFé 東京",
+        "inputBytes": 12,
+        "growthBytes": 65536,
+        "outstandingAllocations": 0,
+        "overlapObserved": false
+      }
+    },
+    {
+      "id": "guest_rejection",
+      "path": "/transform",
+      "input_hex": "ff",
+      "status": 422,
+      "response": {
+        "error": "guest_rejected_input",
+        "inputBytes": 1,
+        "growthBytes": 0,
+        "outstandingAllocations": 0,
+        "overlapObserved": false
+      }
+    }
+  ]
+}

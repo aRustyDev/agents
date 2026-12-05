@@ -1,0 +1,13 @@
+cwd: /tmp/wasm-artifacts.jmy9Pf8t/microservice-seams/tests/indexer
+command: uv run regression.py check /tmp/wasm-artifacts.jmy9Pf8t/indexer/v1/bundle
+exit: 2
+WARN Retry attempt #0. Sleeping 1.501196051s before the next attempt
+WARN Retry attempt #1. Sleeping 3.290496934s before the next attempt
+WARN Retry attempt #2. Sleeping 1.96093011s before the next attempt
+error: Request failed after 3 retries in 6.8s
+  cause: Failed to fetch: https://pypi.org/simple/playwright/
+  cause: error sending request for url (https://pypi.org/simple/playwright/)
+  cause: client error (Connect)
+  cause: dns error
+  cause: error resolving DNS
+  cause: failed to lookup address information: nodename nor servname provided, or not known

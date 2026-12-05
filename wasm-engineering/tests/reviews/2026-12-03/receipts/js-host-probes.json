@@ -1,0 +1,19 @@
+{
+  "scenario": "js-host-probes",
+  "passed": true,
+  "source": "docs/refs/wasm/refined/js-host-probes.md",
+  "identical_code_blocks": true,
+  "exit": 0,
+  "observations": [
+    {
+      "runtime": "v26.14.0",
+      "result": 42,
+      "priorViewBytes": 0
+    },
+    {
+      "runtime": "2.9.8",
+      "result": 42
+    }
+  ],
+  "stderr": "(node:56345) ExperimentalWarning: Importing WebAssembly module instances is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nCheck file:///var/folders/x3/zy8gv4lj46g96_x4mg4_xkj00000gp/T/tmp.K2gPneA5Cz/deno.ts\n"
+}

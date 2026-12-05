@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": null,
+  "inputs": [
+    "discovery-release-receipt.json",
+    "operator-release-receipt.json"
+  ],
+  "artifacts": [
+    "index.md",
+    "discovery-release-receipt.json",
+    "operator-release-receipt.json"
+  ]
+}

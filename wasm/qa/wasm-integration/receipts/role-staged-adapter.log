@@ -1,0 +1,8 @@
++zsh:12> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/format-adapter/evaluation
+Valid v1 evaluation bundle: /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/format-adapter/evaluation
++zsh:13> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/format-adapter/plan
+Valid v1 plan bundle: /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/format-adapter/plan
++zsh:14> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/format-adapter/plan /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-integration/format-adapter/evaluation/index.md /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer/v1/bundle/index.md
+PASS source citations for 2 tasks
+PASS direct requirement or decision citations for 0 gates
+PASS 2 local links reach existing files and record anchors or sections

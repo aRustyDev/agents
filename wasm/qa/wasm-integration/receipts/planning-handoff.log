@@ -1,0 +1,4 @@
++ python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-integration.aNKFXovj/indexer/planning/docs/microservices/planning/plan /private/tmp/wasm-integration.aNKFXovj/indexer/refactor/docs/microservices/architecture/refactor/index.md
+PASS source citations for 29 tasks
+PASS direct requirement or decision citations for 12 gates
+PASS 81 local links reach existing files and record anchors or sections

@@ -1,0 +1,2243 @@
+{
+  "/private/tmp/wasm-family.o3qtk2/projects/artifacts/positive": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/artifacts/nearby": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/build/positive": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/build/nearby": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/debugging/chat-positive": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/debugging/chat-nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/deploy/positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/deploy/nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/design/positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/design/nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/integration/positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/integration/nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/integration/family": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/reference/positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/reference/nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/security/positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/security/nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/toolchain/chat-positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/toolchain/chat-nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/tuning/chat-positive": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family.o3qtk2/projects/tuning/chat-nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family-frozen.ja3U3B/projects/artifacts/positive": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family-frozen.ja3U3B/projects/artifacts/nearby": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family-frozen.ja3U3B/projects/build/positive": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family-frozen.ja3U3B/projects/build/nearby": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family-frozen.ja3U3B/projects/debugging/chat-positive": {
+    "skill_count": 145,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  "/private/tmp/wasm-family-frozen.ja3U3B/projects/debugging/chat-nearby": {
+    "skill_count": 170,
+    "wasm_and_related": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family-frozen.ja3U3B/snapshot/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "cloudflare-workers-release",
+        "path": "/Users/asmith/.codex/skills/cloudflare-workers-release/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      },
+      {
+        "name": "wrangler",
+        "path": "/Users/asmith/.codex/skills/wrangler/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  }
+}

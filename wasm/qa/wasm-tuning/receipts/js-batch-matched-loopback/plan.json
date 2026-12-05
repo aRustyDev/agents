@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "trials": 15,
+  "concurrency": 1,
+  "warmup_pairs": 5,
+  "timed_pairs": 24,
+  "payload": {
+    "file": "batch.txt",
+    "bytes": 146381,
+    "matches": 1025,
+    "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba"
+  },
+  "budget_ms": 20.0,
+  "order": "Strict alternation in each trial. Scan first on odd trials, fixed answer first on even trials.",
+  "decision": "Compare p95 budget misses per trial and count scanner-only, fixed-answer-only, and shared misses. Assess scan contribution using paired scanner-minus-control times.",
+  "timed_scope": "Monotonic client HTTP latency through response body and JSON parse over TCP loopback",
+  "controls": "Untimed same-length nonmatching payload after the measured requests, with scan expected to return 0 and fixed answer 1025.",
+  "command": [
+    "python3",
+    "fixture/tools/profile-matched.py",
+    "plan.json"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": "production",
+  "inputs": [
+    "../../../../../v1/bundle/index.md",
+    "../../../../../v1/application.md"
+  ],
+  "artifacts": [
+    "index.md"
+  ]
+}

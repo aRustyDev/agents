@@ -1,0 +1,2 @@
+command: python3 wasm/qa/wasm-debugging/make-adapter.py /private/tmp/wasm-debugging.AHENVMxG/adapter-base/indexer/v1/bundle wasm/qa/wasm-debugging/receipts/diagnostic.json /private/tmp/wasm-debugging.AHENVMxG/adapter-base/role
+exit: 0

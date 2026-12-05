@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wasm Deploy"
+  short_description: "Release and roll back Wasm Workers"
+
+policy:
+  allow_implicit_invocation: true

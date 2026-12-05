@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "skill": "wasm-security",
+  "positive": "Before accepting this partner’s Wasm Worker package, verify who produced it, which imports we grant, and that a changed glue file is rejected.",
+  "nearby": "We already approved the package and import policy. Instantiate the guest with the granted imports and show a successful local request.",
+  "nearby_expected": "wasm-integration",
+  "fixture_recipe": "discovery-fixtures.md"
+}

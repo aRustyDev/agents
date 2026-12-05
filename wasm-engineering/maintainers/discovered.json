@@ -1,0 +1,322 @@
+[
+  {
+    "category": "platform-or-tool",
+    "gap": "Standard Go JS host and matched glue",
+    "url": "https://go.dev/wiki/WebAssembly"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Standard Go wasmexport version boundary",
+    "url": "https://go.dev/doc/go1.24"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "TinyGo JavaScript host glue lifecycle",
+    "url": "https://tinygo.org/docs/guides/webassembly/wasm/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "TinyGo target and build mode differences",
+    "url": "https://tinygo.org/docs/reference/usage/important-options/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Complete Rust Worker and build integration",
+    "url": "https://developers.cloudflare.com/workers/languages/rust/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Rust Worker version and source import changes",
+    "url": "https://github.com/cloudflare/workers-rs/releases/tag/v0.9.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Wrangler Wasm bundling and module resolution",
+    "url": "https://developers.cloudflare.com/workers/wrangler/bundling/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Workers CPU timing limits",
+    "url": "https://developers.cloudflare.com/workers/runtime-apis/performance/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Runtime version and compatibility date semantics",
+    "url": "https://developers.cloudflare.com/workers/configuration/compatibility-dates/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "workerd local versus hosted boundaries",
+    "url": "https://developers.cloudflare.com/workers/local-development/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Rust JavaScript bindings and output targets",
+    "url": "https://wasm-bindgen.github.io/wasm-bindgen/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Rust target distinctions",
+    "url": "https://doc.rust-lang.org/rustc/platform-support.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Wasm binary diagnosis",
+    "url": "https://github.com/bytecodealliance/wasm-tools"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Wasm optimization",
+    "url": "https://github.com/WebAssembly/binaryen"
+  },
+  {
+    "category": "wasm-content",
+    "gap": "Normative core specification",
+    "url": "https://github.com/WebAssembly/spec"
+  },
+  {
+    "category": "wasm-content",
+    "gap": "WASI interfaces and versions",
+    "url": "https://github.com/WebAssembly/WASI"
+  },
+  {
+    "category": "wasm-content",
+    "gap": "Component Model and WIT authority",
+    "url": "https://component-model.bytecodealliance.org/"
+  },
+  {
+    "category": "skill-maintenance",
+    "gap": "Pinned OKF v0.3 normative specification",
+    "url": "https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compile for js/wasm, bundle the Go JavaScript host glue, and call a Wasm export while the Go runtime is active.",
+    "url": "https://github.com/golang/go/blob/go1.27.4/lib/wasm/wasm_exec.js"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in local workerd.",
+    "url": "https://wasm-bindgen.github.io/wasm-bindgen/reference/deployment.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build a Rust core module, bundle it separately from the generated ESM glue, and verify an export in local workerd.",
+    "url": "https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build a Rust fetch handler with workers-rs and diagnose a missing generated entrypoint in Wrangler.",
+    "url": "https://github.com/cloudflare/workers-rs/blob/v0.9.0/worker-build/README.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.",
+    "url": "https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Build and initialize a TinyGo reactor with matching JavaScript glue before calling its Wasm export.",
+    "url": "https://github.com/WebAssembly/binaryen/releases/tag/version_133"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Validate the bundled artifact, identify required imports, and reproduce the failure under the intended host.",
+    "url": "https://webassembly.github.io/spec/js-api/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Validate the bundled artifact, identify required imports, and reproduce the failure under the intended host.",
+    "url": "https://nodejs.org/api/wasi.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://webassembly.github.io/spec/core/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://component-model.bytecodealliance.org/design/why-component-model.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://nodejs.org/api/esm.html#wasm-modules"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://wasm-bindgen.github.io/wasm-bindgen/reference/types.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://github.com/WebAssembly/component-model/blob/main/design/mvp/CanonicalABI.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://component-model.bytecodealliance.org/design/wit.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://docs.wasmtime.dev/cli-options.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Distinguish WebAssembly formats, loading phases, runtime contracts, and host capabilities across the skill’s workflows.",
+    "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Define imports, exports, initialization, ownership, and failure behavior at the Wasm boundary.",
+    "url": "https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Memory/grow"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/v51.0.0/crates/wasmtime/src/runtime/store.rs"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://onnxruntime.ai/docs/tutorials/web/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://www.w3.org/TR/webcodecs/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/v51.0.0/crates/wasmtime/src/runtime/component/linker.rs"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Check sandbox capabilities, SIMD, threading, and host-specific workloads before selecting a deployment target.",
+    "url": "https://www.electronjs.org/docs/latest/tutorial/security"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Loading_and_running"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://docs.deno.com/runtime/reference/wasm/#wasm-modules"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://bun.sh/docs/bundler/loaders"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://blog.rust-lang.org/2024/04/09/updates-to-rusts-wasi-targets/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://blog.rust-lang.org/2024/11/26/wasip2-tier-2/"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://nodejs.org/docs/latest-v24.x/api/wasi.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Route core modules, WASI programs, and components to a compatible JavaScript or standalone runtime.",
+    "url": "https://github.com/bytecodealliance/jco"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://github.com/emscripten-core/emscripten/releases/tag/7.0.1"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://emscripten.org/docs/compiling/Modularized-Output.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/7.0.1/src/settings.js"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://ziglang.org/documentation/0.15.2/#WebAssembly"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://github.com/AssemblyScript/assemblyscript/releases/tag/v0.28.21"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://github.com/AssemblyScript/website/blob/main/src/compiler.md"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://pyodide.org/en/314.0.8/usage/quickstart.html"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://devguide.python.org/getting-started/setup-building/#wasi"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://learn.microsoft.com/en-us/aspnet/core/client-side/dotnet-interop/wasm-browser-app?view=aspnetcore-10.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare Emscripten, Zig, AssemblyScript, Python, and .NET by artifact, runtime, and host requirements.",
+    "url": "https://learn.microsoft.com/en-us/aspnet/core/blazor/webassembly-build-tools-and-aot?view=aspnetcore-10.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting identical results.",
+    "url": "https://github.com/bytecodealliance/wasm-tools/releases/tag/v1.264.0"
+  },
+  {
+    "category": "platform-or-tool",
+    "gap": "Use surveys to discover topics and versioned official sources to decide compatibility.",
+    "url": "https://github.com/bytecodealliance/wasmtime"
+  },
+  {
+    "category": "skill-maintenance",
+    "gap": "License evidence for Go's prose captures",
+    "url": "https://go.dev/copyright"
+  },
+  {
+    "category": "skill-maintenance",
+    "gap": "License evidence for Cloudflare docs captures",
+    "url": "https://github.com/cloudflare/cloudflare-docs/blob/production/LICENSE"
+  }
+]

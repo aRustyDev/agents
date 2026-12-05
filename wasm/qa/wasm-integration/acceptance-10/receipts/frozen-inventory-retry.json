@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "expected_candidates": 11,
+  "staged_candidates": {
+    "wasm-artifacts": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-artifacts/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-artifacts/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab"
+        },
+        "agents/openai.yaml": {
+          "sha256": "260b43417137567eb76aed616e7203cb538ef312e4b22fa53822da16496ee333"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-build": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-build/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-build/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "2e3c61a45225e919d7108765f328bb6999ffe9a6d8cf5efee5beb3576fef3459"
+        },
+        "agents/openai.yaml": {
+          "sha256": "571de2c1f63f02d91bebec9ab137de8ea6b66a39af0c3baeafb67000c96c7d92"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-debugging": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-debugging/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739"
+        },
+        "agents/openai.yaml": {
+          "sha256": "1b4ed846faceabf5ce65df42cedb6d13adba4a5d03fa596be2cabc4366edc3fd"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-deploy": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-deploy/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-deploy/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "e9efa84f9d335aae1a67efa67e76517330cd98f446599ca50aa920793350ac68"
+        },
+        "agents/openai.yaml": {
+          "sha256": "0ff760ca920928398ad1a39a1a03099ff7c74efa5ee34f88acd398c242a6c8f4"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-design": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-design/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-design/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "6b21b491fc6d445f3f27878a52c5593fb417a9529eb72fbe6d01870da82b628b"
+        },
+        "agents/openai.yaml": {
+          "sha256": "acbff1cc9c43c7a32a823b8496650f129efad50b1bbffe6a3cd5756ba0161a3f"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-integration": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-integration/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-integration/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "588680e5e8b033f47402ce7bf7494ddf257b688550eb2d683aec1c17c3f2a73f"
+        },
+        "agents/openai.yaml": {
+          "sha256": "1a3b929c8e7a926706ba1eb400fed14f940e7d822f683987e878f2383224290d"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-reference": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-reference/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "05abf7873a8f898cdd1af38f976c3d2ce6346802cd7a34a4694239f2bad12cee"
+        },
+        "agents/openai.yaml": {
+          "sha256": "cab8f4396cfb2cb18e396055193516cc3bf838765a049f2bc343e9a4876dd4e6"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-security": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-security/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-security/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "b77003036c14ec03bf64864dcb810d6f7788fd7c77111af4662bf5484e4b3b3a"
+        },
+        "agents/openai.yaml": {
+          "sha256": "e298fdb27f889bcc6ad3c792d09b4f8e9217443689c40b2ce473eddfe695a1cd"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        },
+        "tools": {
+          "link": "../../../wasm-engineering/tools",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/tools"
+        }
+      }
+    },
+    "wasm-toolchain": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-toolchain/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-toolchain/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "72ac64064447cf0cb91f5d442bade9422cfa693cc1b5bab0437ff1e65e53f7c5"
+        },
+        "agents/openai.yaml": {
+          "sha256": "47a773bc7fd7a6324a09061344a6d8c3e5ee369f6ea96ed5d79c56395017144d"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    },
+    "wasm-tuning": {
+      "workspace_entry": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-tuning/SKILL.md",
+      "staged": "/private/tmp/wasm-family.VZhl7lUh/compound-retry/.agents/skills/wasm-tuning/SKILL.md",
+      "files": {
+        "SKILL.md": {
+          "sha256": "4f7ff9c75725bf76c58f583bcd3b658a5b3ef6f419b1434568b0a315eb043467"
+        },
+        "agents/openai.yaml": {
+          "sha256": "6d3c55d56a7a8b4ec7b857b38c0a69b29bd1415e38def841f7b36e001b5263b4"
+        },
+        "docs/refs": {
+          "link": "../../../../wasm-engineering/docs/refs",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs"
+        },
+        "examples": {
+          "link": "../../../wasm-engineering/examples",
+          "resolved": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples"
+        }
+      }
+    }
+  },
+  "missing_candidates": [
+    "wasm-testing"
+  ],
+  "clean_project_files": {
+    "wrangler.jsonc": "21d0bb79a58a64dfbe728141e12d787187b3401b764b3d0dc7db7a5455cf9ecd",
+    "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+    "package.json": "1d520f8ba61a67e2a981be304c70834c0aacb51f6ba42f265a604dc0e270a0bf",
+    "main.go": "53a19dcaedf8ddb7b1b7036ac51fbe0512a70d326b9ccfe4ee7032fb98627162"
+  }
+}

@@ -1,0 +1,2 @@
++run:3> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-security.Pic1dNIa/format-adapter-negative/plan /private/tmp/wasm-security.Pic1dNIa/format-adapter-negative/evaluation/index.md /private/tmp/wasm-security.Pic1dNIa/indexer/v1/bundle/index.md
+FAIL /private/tmp/wasm-security.Pic1dNIa/format-adapter-negative/plan/index.md: ../evaluation/index.md#finding-wasm-package-approved has no matching anchor or section

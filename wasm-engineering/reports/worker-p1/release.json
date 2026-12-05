@@ -1,0 +1,71 @@
+{
+  "artifact_type": "generated Rust Worker Wasm and JavaScript plus D1 binding",
+  "bundles": {
+    "A": {
+      "81f0e258ef061ef179a8d0376498d30fee08ed58-index_bg.wasm": "3177955bf14666a1647d332cd84b3c74b53edc335f702e50a6cb1461775a6202",
+      "README.md": "4cb771d111f82beba2af8cea7d5441109ab0aeee3ff2fc337cbe5fc9a40f871b",
+      "index.js": "60cbfed55589f1027b08221054826dc3de98c782907bb85b01c767f03169dec3",
+      "index.js.map": "143d86a5287c5e5b6984180c83716573b958f2194a172dc2281f8daff55ed613"
+    },
+    "B": {
+      "81f0e258ef061ef179a8d0376498d30fee08ed58-index_bg.wasm": "3177955bf14666a1647d332cd84b3c74b53edc335f702e50a6cb1461775a6202",
+      "README.md": "034c43bd3dece78ce0d549996221e690d0cf374fad8618f870b8c81429d5a4c7",
+      "index.js": "60cbfed55589f1027b08221054826dc3de98c782907bb85b01c767f03169dec3",
+      "index.js.map": "ca3786fd7735f0cd8e8e568328d32df9bc1b1738a59b3e16320360ec2f268cf8"
+    }
+  },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "correlated_log": {
+    "error_code": "fixture_parse_error",
+    "event": "wasm_guest_error",
+    "release": "B",
+    "request_id": "candidate",
+    "stage": "guest_execution",
+    "wasm_sha256": "3177955bf14666a1647d332cd84b3c74b53edc335f702e50a6cb1461775a6202"
+  },
+  "exercise": "local process and configuration switch A → B → A",
+  "fixture": "rust-worker-d1",
+  "host": "local workerd",
+  "observations": [
+    {
+      "step": "initial",
+      "version": {
+        "release": "A",
+        "wasm_sha256": "3177955bf14666a1647d332cd84b3c74b53edc335f702e50a6cb1461775a6202"
+      },
+      "workload": 200
+    },
+    {
+      "step": "candidate",
+      "version": {
+        "release": "B",
+        "wasm_sha256": "3177955bf14666a1647d332cd84b3c74b53edc335f702e50a6cb1461775a6202"
+      },
+      "workload": 500
+    },
+    {
+      "d1_after_restart": {
+        "value": "written-by-B"
+      },
+      "step": "rollback",
+      "version": {
+        "release": "A",
+        "wasm_sha256": "3177955bf14666a1647d332cd84b3c74b53edc335f702e50a6cb1461775a6202"
+      },
+      "workload": 200
+    }
+  ],
+  "passed": true,
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "recorded_at": "2026-12-03T15:33:29+00:00",
+  "scenario": "release",
+  "schema": 1,
+  "target": "wasm32-unknown-unknown",
+  "toolchain": {
+    "node": "v26.14.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "workerd": "1.20261129.1",
+    "wrangler": "4.170.0"
+  }
+}

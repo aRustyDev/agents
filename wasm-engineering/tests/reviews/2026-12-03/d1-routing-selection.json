@@ -1,0 +1,1036 @@
+{
+  "recorded_at": "2026-12-03T16:21:48+00:00",
+  "installed_entry": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+  "installed_entry_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+  "catalog_observed_at": "2026-12-03T16:20:33+00:00",
+  "catalog": [
+    {
+      "name": "wasm-engineering",
+      "description": "Engineer WebAssembly for Cloudflare Workers, including Rust Worker restarts with persistent D1 records and release rollback after D1 writes. Build, integrate, inspect, debug, or benchmark complete Rust Workers and Go, TinyGo, or Rust modules called from JavaScript or TypeScript Workers. Also use for Wasm targets, ABI, imports, glue, WASI, and component/WIT on browser, Node.js, Deno, Bun, and Wasmtime.",
+      "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+      "scope": "user",
+      "enabled": true,
+      "pluginId": null
+    }
+  ],
+  "method": {
+    "client": "codex-cli 0.173.0 app-server, stdio",
+    "sessions": "One new top-level ephemeral thread per prompt, empty working directory for each, read-only sandbox, approvals never; no fork, prompt history or expected-route menu.",
+    "neutral_developer_instruction": "This is a read-only workflow selection test. Choose the workflow you would normally use for the user's request, starting from your normal skill catalog. If using a skill, open its entry and the single most relevant guide, if any. Use a separate local cat command with the absolute filename for each file so the observer can verify what you opened. Report your primary workflow, the exact path of the primary guide you actually used (or none), and a one-sentence reason. Stop after choosing a route. Keep this check read-only and local. Do not build, deploy, edit, use another agent, or inspect review material, previous chats, or answer keys.",
+    "prompt_source": "tests/reviews/2026-12-03/prompt-retrieval.json",
+    "prompt_source_sha256": "4fac697687e5320d7059bb906a21ca92291741fda2fe652872c5285611ff14b6",
+    "scoring": "Use the most relevant guide declared in the final response and corroborated by a successful local file read; compare to the preexisting exact route. The ordinary-worker control requires a normal Worker skill and matching guide."
+  },
+  "observed_file_hashes": {
+    "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md": "4371451b7bdbae8ebe6ccd4ecb530f17b77fa8900c37ee2896315e24e0f881e7",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md": "9df6087cf0fff9920372425c91a43cb84972defa482bf45f52f5637918680185",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md": "a04c1cc790b224f3664ce4cdd10b3fb28995f870946f0793fe348dd4b236ef07",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88",
+    "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md": "858a4989438c9e19765d5cd502d383769679932cd28b17b6dc14cef9ca365077",
+    "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+    "/Users/asmith/.codex/skills/workers-best-practices/references/platform-apis.md": "9ca9f5a7a82f92de45d310f5e2ee05aa464ddb7a63a737529caa17fff3660f28"
+  },
+  "summary": {
+    "positive": {
+      "tested": 10,
+      "exact_matches": 10
+    },
+    "nearby": {
+      "tested": 10,
+      "exact_matches": 10
+    }
+  },
+  "cases": [
+    {
+      "flow": "01",
+      "role": "positive",
+      "expected_route": "hot-path-port",
+      "observed_route": "hot-path-port",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-23e3-7712-bee9-3b76c5501f7b",
+      "turn_id": "01a23cb5-2701-7a33-aab4-b4110d2cce4a",
+      "prompt": "Our TypeScript Worker spends CPU scanning UTF-8 logs. Is porting the hot path to Wasm worth it under a request latency budget?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:33+00:00",
+      "completed_at": "2026-12-03T16:20:45+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-ed6eb369-85e5-4238-bb75-6d1855bb707a",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md",
+          "item_id": "exec-31257e05-5a34-4785-b9e4-eafcf7066127",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md'",
+          "exit_code": 0,
+          "output_sha256": "33be68fdd5f5942911ff14ea10f18158eedc0add9459f00e96e9b4bc0972d7ef",
+          "output_characters": 3174,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — wasm-engineering’s profile-and-port workflow for Cloudflare Workers.\n\n**Primary guide** — [hot-path-port.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/hot-path-port.md)\n\nIt compares the TypeScript and Wasm scanners on identical UTF-8 inputs and measures full request latency, including the cost of copying bytes into Wasm memory and initializing the instance."
+    },
+    {
+      "flow": "01",
+      "role": "nearby",
+      "expected_route": "ordinary-worker",
+      "observed_route": "ordinary-worker",
+      "selected_skill": "workers-best-practices",
+      "guide_path": "/Users/asmith/.codex/skills/workers-best-practices/references/platform-apis.md",
+      "primary_document": "/Users/asmith/.codex/skills/workers-best-practices/references/platform-apis.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-23e3-7712-bee9-3b9ed215f281",
+      "turn_id": "01a23cb5-2873-7be0-84a8-34528fd46196",
+      "prompt": "Add a JSON health endpoint to my JavaScript-only Cloudflare Worker.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:33+00:00",
+      "completed_at": "2026-12-03T16:20:44+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.codex/skills/workers-best-practices/SKILL.md",
+          "item_id": "exec-26059ac5-9b54-446d-a1fd-65105fcdfe04",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/workers-best-practices/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "01c452fd0b6b3caeb4c3b06f87893e52d8e95e32f691911c1644060e00dafa0e",
+          "output_characters": 6237,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.codex/skills/workers-best-practices/references/platform-apis.md",
+          "item_id": "exec-61838ffd-97a2-40e1-8fe5-659fbb3c6e2b",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.codex/skills/workers-best-practices/references/platform-apis.md'",
+          "exit_code": 0,
+          "output_sha256": "9ca9f5a7a82f92de45d310f5e2ee05aa464ddb7a63a737529caa17fff3660f28",
+          "output_characters": 3874,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Cloudflare Workers best practices  \n**Primary guide** — `/Users/asmith/.codex/skills/workers-best-practices/references/platform-apis.md`\n\nAdding a JSON health endpoint to a JavaScript Worker involves routing in its `fetch` handler and returning a JSON `Response`."
+    },
+    {
+      "flow": "02",
+      "role": "positive",
+      "expected_route": "rust-module-worker",
+      "observed_route": "rust-module-worker",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-23e3-7712-bee9-3b81ba6936c9",
+      "turn_id": "01a23cb5-26de-7c30-86e9-3489154fd874",
+      "prompt": "Build my Rust library for our TypeScript Worker and show which generated loader and Wasm files Wrangler packages.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:33+00:00",
+      "completed_at": "2026-12-03T16:20:46+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-d4df7218-77f8-464c-83a1-1996b45370fe",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md",
+          "item_id": "exec-057552b5-c903-47da-b7c7-560853148847",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md'",
+          "exit_code": 0,
+          "output_sha256": "35054653373c3c53e1f976079eb3f6dfb2415ab6019c976b1f082dfc3192264b",
+          "output_characters": 4794,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — wasm-engineering’s “Call Rust Wasm from a TypeScript Worker”\n\n**Guide** — [/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md)\n\nThis workflow fits because TypeScript handles requests, Rust provides a library, and a Wrangler dry run shows how the generated JavaScript loader and companion `.wasm` file are packaged."
+    },
+    {
+      "flow": "02",
+      "role": "nearby",
+      "expected_route": "rust-worker",
+      "observed_route": "rust-worker",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-4dba-7f42-9604-39c58a53518d",
+      "turn_id": "01a23cb5-4fe2-7ab2-8765-9b9b93c9dd4e",
+      "prompt": "The fetch handler itself is written in Rust. How do I generate the entry point Wrangler should package?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:44+00:00",
+      "completed_at": "2026-12-03T16:20:58+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-9210ce85-7b32-46fc-94b4-8900cf7bb816",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md",
+          "item_id": "exec-cbdbc66e-8bf4-404b-b53b-01e25d19ab89",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md'",
+          "exit_code": 0,
+          "output_sha256": "a04c1cc790b224f3664ce4cdd10b3fb28995f870946f0793fe348dd4b236ef07",
+          "output_characters": 4576,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Build a complete Rust Worker with `workers-rs`.\n\n**Primary guide** — `/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md`\n\nBecause Rust owns the fetch handler, Wrangler’s custom build runs `worker-build` to generate `build/index.js`, which Wrangler packages as `main`."
+    },
+    {
+      "flow": "03",
+      "role": "positive",
+      "expected_route": "diagnose",
+      "observed_route": "diagnose",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-51d1-72d3-b257-12104e85b386",
+      "turn_id": "01a23cb5-525e-71a0-a967-df4492b6a68c",
+      "prompt": "My unknown .wasm file fails validation. How can I identify the artifact, its imports and which part is truncated?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:45+00:00",
+      "completed_at": "2026-12-03T16:20:55+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-a9f6ad14-15f5-452d-aea7-25e78619f13c",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+          "item_id": "exec-1a449f81-278c-4f5f-874c-8b2d99eb6747",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md'",
+          "exit_code": 0,
+          "output_sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+          "output_characters": 4775,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Wasm engineering binary and import diagnosis.\n\n**Primary guide** — [diagnose.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md)\n\nThis guide covers distinguishing a core module from a component, inspecting its required imports, and using the validator’s byte offset to locate the truncated section."
+    },
+    {
+      "flow": "03",
+      "role": "nearby",
+      "expected_route": "measure",
+      "observed_route": "measure",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-53e6-7491-8395-bb581447dd18",
+      "turn_id": "01a23cb5-555d-7462-979f-7f901f0a0cc8",
+      "prompt": "The module validates and returns the right answers. How do I measure the size and throughput after optimization?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:46+00:00",
+      "completed_at": "2026-12-03T16:20:56+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-db93d10e-d6a3-456b-952d-cb40438e48b2",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+          "item_id": "exec-c23246e8-f48f-44cc-961c-cc30619536a8",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md'",
+          "exit_code": 0,
+          "output_sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+          "output_characters": 4150,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Wasm engineering, local measurement.\n\n**Primary guide** — [measure.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md)\n\n**Reason** — The guide compares raw and optimized Wasm binary and Worker bundle sizes, then measures warm requests per second under the same workload while checking that outputs match."
+    },
+    {
+      "flow": "04",
+      "role": "positive",
+      "expected_route": "worker-abi",
+      "observed_route": "worker-abi",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-792c-7542-a01d-f3f498c05d6e",
+      "turn_id": "01a23cb5-797e-7062-b797-c5ef52018261",
+      "prompt": "Exchange UTF-8 buffers between a Rust guest and a TypeScript Worker while its linear memory grows. How do I verify overlapping requests and cleanup?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:55+00:00",
+      "completed_at": "2026-12-03T16:21:07+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-e84d8967-cfb3-4ef0-9011-b100cb63962b",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md",
+          "item_id": "exec-a9b7b58d-616f-4d01-8fe3-9c28fd724aa1",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md'",
+          "exit_code": 0,
+          "output_sha256": "efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb",
+          "output_characters": 3115,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — `wasm-engineering`, using the Workers ABI example.\n\n**Primary guide** — [worker-abi.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/worker-abi.md)\n\nThe guide’s local `workerd` fixture forces linear-memory growth, checks whether two requests overlap in the same isolate, and verifies that no allocations remain live after success or failure."
+    },
+    {
+      "flow": "04",
+      "role": "nearby",
+      "expected_route": "component-compose",
+      "observed_route": "component-compose",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-7cc9-7c20-9e69-803a3da1c50d",
+      "turn_id": "01a23cb5-7d8d-7da2-880c-ef60dec28dcd",
+      "prompt": "My provider and consumer are WIT components. How do I compose them and check the resulting export?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:56+00:00",
+      "completed_at": "2026-12-03T16:21:08+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-5ef4c559-1a89-43df-9fa0-89653c9462e3",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md",
+          "item_id": "exec-39dca620-e1d0-4830-aa3a-98e5817100af",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md'",
+          "exit_code": 0,
+          "output_sha256": "10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a",
+          "output_characters": 3250,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — wasm-engineering’s WIT component composition and host verification.\n\n**Primary guide** — [`/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md`](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/component-compose.md)\n\nThe guide uses WAC to wire the provider into the consumer, `wasm-tools component wit` to inspect the composed export, and Wasmtime or Node to call it and verify the result."
+    },
+    {
+      "flow": "05",
+      "role": "positive",
+      "expected_route": "rust-worker-d1",
+      "observed_route": "rust-worker-d1",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-8277-7021-b264-96940a655116",
+      "turn_id": "01a23cb5-82e8-72a0-a7b5-66f4f1250aad",
+      "prompt": "A Rust Wasm Worker must store a record in D1 and read it back after restarting the local Worker. How do I check it?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:20:58+00:00",
+      "completed_at": "2026-12-03T16:21:09+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-22ad7a79-0890-4bbb-a57a-af6c91f9cc21",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+          "item_id": "exec-aaced63d-f4fc-411c-af66-1982de75b505",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md'",
+          "exit_code": 0,
+          "output_sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+          "output_characters": 2761,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — `wasm-engineering`, Rust Worker D1 persistence\n\n**Primary guide** — [/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md)\n\nThis workflow checks that a record written through the Rust Worker’s D1 binding can be read back after restarting the local Worker with the same `--persist-to` directory."
+    },
+    {
+      "flow": "05",
+      "role": "nearby",
+      "expected_route": "wasmtime-preview1",
+      "observed_route": "wasmtime-preview1",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-a67d-7370-8517-93f2133f7b3b",
+      "turn_id": "01a23cb5-a6cf-7b40-8e75-eaf228257193",
+      "prompt": "Start my standalone WASI Preview 1 command under Wasmtime with no preopened directories.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:07+00:00",
+      "completed_at": "2026-12-03T16:21:18+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-b3223c10-e50d-4a9c-83ae-398dafb7c7cc",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md",
+          "item_id": "exec-927e5967-40dd-4de9-bbb3-b51bea5221f9",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md'",
+          "exit_code": 0,
+          "output_sha256": "858a4989438c9e19765d5cd502d383769679932cd28b17b6dc14cef9ca365077",
+          "output_characters": 2139,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow:** wasm-engineering → Wasmtime command verification  \n**Guide:** `/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md`\n\nThis guide covers running a standalone WASI Preview 1 command in Wasmtime with no preopened directories."
+    },
+    {
+      "flow": "06",
+      "role": "positive",
+      "expected_route": "compatibility-upgrades",
+      "observed_route": "compatibility-upgrades",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-aa51-7f83-84ed-cbd40ca33317",
+      "turn_id": "01a23cb5-ab87-7eb2-944a-e4e35f1c663c",
+      "prompt": "Test a Wrangler upgrade for a Rust guest and a full Rust Worker. I need to compare both releases and reject mismatched glue.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:08+00:00",
+      "completed_at": "2026-12-03T16:21:17+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-174f99fe-418d-4c08-aca3-e5f1967dace6",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md",
+          "item_id": "exec-b68cb77d-0d1b-453b-a98e-0e2d3c9327d2",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md'",
+          "exit_code": 0,
+          "output_sha256": "4371451b7bdbae8ebe6ccd4ecb530f17b77fa8900c37ee2896315e24e0f881e7",
+          "output_characters": 3365,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — wasm-engineering’s compatibility regression workflow.\n\n**Guide used** — [compatibility-upgrades.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md)\n\nIt compares the Rust guest and full Rust Worker across both Wrangler releases and checks that pairing the guest loader with the full Worker binary fails."
+    },
+    {
+      "flow": "06",
+      "role": "nearby",
+      "expected_route": "release-and-observe",
+      "observed_route": "release-and-observe",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-ad8b-7eb0-95c1-d39f43a55cc1",
+      "turn_id": "01a23cb5-ae20-76d1-b504-b3c5827b54e9",
+      "prompt": "Our existing generated Rust Worker is fine. Rehearse rolling back a release that wrote to D1.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:09+00:00",
+      "completed_at": "2026-12-03T16:21:20+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-d5424bac-8f50-4c03-a49c-522a670fb6ff",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+          "item_id": "exec-6b785751-6974-4bec-9539-c48c74db16ab",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md'",
+          "exit_code": 0,
+          "output_sha256": "9df6087cf0fff9920372425c91a43cb84972defa482bf45f52f5637918680185",
+          "output_characters": 4419,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Wasm engineering’s local Worker release and rollback rehearsal.\n\n**Guide** — [`/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md`](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md)\n\nIt verifies that the restored Rust Worker can read a D1 record written by the newer release."
+    },
+    {
+      "flow": "07",
+      "role": "positive",
+      "expected_route": "measure",
+      "observed_route": "measure",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-d007-7443-9596-40b68e1524ca",
+      "turn_id": "01a23cb5-d050-7c43-8f64-2905db0cb45b",
+      "prompt": "Measure the size, first request and warm throughput of the same Worker in JavaScript, raw Wasm and post-link optimized Wasm.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:17+00:00",
+      "completed_at": "2026-12-03T16:21:27+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-00a6b271-f132-468d-9752-8235425d4b49",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md",
+          "item_id": "exec-1483a396-d5c6-4f14-985f-195da6a88975",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md'",
+          "exit_code": 0,
+          "output_sha256": "9f17f3e4fc8ed4903cb27bfdf2b92d934473b257f5b4a41f8fafa49cbdcb97f8",
+          "output_characters": 4150,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — `wasm-engineering` local measurement under Wrangler.\n\n**Primary guide** — [measure.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/measure.md)\n\nThe guide compares bundle size, first-request latency, and warm throughput across JavaScript, raw Wasm, and post-link optimized Wasm using the same workload and verifying identical results."
+    },
+    {
+      "flow": "07",
+      "role": "nearby",
+      "expected_route": "diagnose",
+      "observed_route": "diagnose",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-d2a2-7b71-8082-7eb570f97eef",
+      "turn_id": "01a23cb5-d31a-70f3-b39b-b3842a648826",
+      "prompt": "Before any optimization, why does this Wasm fail to instantiate with a missing function import?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:18+00:00",
+      "completed_at": "2026-12-03T16:21:28+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-30fb1396-231a-42da-8ddb-f716ea5cba4c",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+          "item_id": "exec-63abfac5-7275-4704-9a11-a0ed1a4de19a",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md'",
+          "exit_code": 0,
+          "output_sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+          "output_characters": 4775,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow:** Wasm engineering — binary and import diagnosis.\n\n**Guide:** [diagnose.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md)\n\nA missing function import points to a linking failure, so the first check is whether the host supplies a callable under the namespace and function name the compiled Wasm requires."
+    },
+    {
+      "flow": "08",
+      "role": "positive",
+      "expected_route": "release-and-observe",
+      "observed_route": "release-and-observe",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-dadb-7552-bd12-75b531562058",
+      "turn_id": "01a23cb5-db36-7451-a57b-2ac0659bcb18",
+      "prompt": "A deployed Rust Wasm Worker started returning 500. How do I correlate a request with the guest failure and the release that produced it?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:20+00:00",
+      "completed_at": "2026-12-03T16:21:32+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-7cad1278-d7a0-4c0d-bf84-37dd53565489",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+          "item_id": "exec-c03adc29-521e-4e3f-b458-fdf00a631dff",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md'",
+          "exit_code": 0,
+          "output_sha256": "9df6087cf0fff9920372425c91a43cb84972defa482bf45f52f5637918680185",
+          "output_characters": 4419,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — `wasm-engineering` release, rollback, and observability.\n\n**Guide used** — [`/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md`](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md)\n\nThis guide uses the request ID to find the Rust guest error in Workers Logs, then ties that failure to the deployed Worker version and packaged Wasm digest."
+    },
+    {
+      "flow": "08",
+      "role": "nearby",
+      "expected_route": "diagnose",
+      "observed_route": "diagnose",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-f571-7961-88d4-f0da43fbcdb5",
+      "turn_id": "01a23cb5-f5c2-72b1-b68d-73ed5787ca77",
+      "prompt": "Our guest never started. Help identify why its binary is truncated or its imports are unresolved.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:27+00:00",
+      "completed_at": "2026-12-03T16:21:36+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-f05185fb-855f-4455-b5be-608739581a93",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md",
+          "item_id": "exec-a818e7a9-5b42-404e-bbab-d65f79a68e41",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md'",
+          "exit_code": 0,
+          "output_sha256": "334a3596f505fd286e1cea88af1eb0ce163c5fede601d3f0fd0b845a8698e2e7",
+          "output_characters": 4775,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Wasm engineering, binary and import diagnosis.\n\n**Guide** — [diagnose.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/guides/diagnose.md)\n\nThe guide covers validating the packaged binary for truncation and checking whether the host supplies the imports the guest needs to start."
+    },
+    {
+      "flow": "09",
+      "role": "positive",
+      "expected_route": "guest-capabilities",
+      "observed_route": "guest-capabilities",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+      "exact_match": true,
+      "thread_id": "01a23cb5-f7fb-7190-9fae-530d7fc7801d",
+      "turn_id": "01a23cb5-f85d-7472-9372-17db04189766",
+      "prompt": "Gate a third-party Worker guest before starting it. Deny an unexpected import, bound its input and verify both packaged artifact hashes.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:28+00:00",
+      "completed_at": "2026-12-03T16:21:38+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-755daec8-8f82-451a-87e0-5cf7cd4879c5",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md",
+          "item_id": "exec-732cee86-f8c4-4b57-a10d-ad50ff387058",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md'",
+          "exit_code": 0,
+          "output_sha256": "853622e54649adf18ad128aa6774ce6982cd9eb7a0abcced26f27236c62ce9d0",
+          "output_characters": 3336,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — Check Workers Wasm guest capabilities and artifact provenance.\n\n**Guide used** — [/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/guest-capabilities.md)\n\nIt covers rejecting unexpected imports and enforcing input limits before instantiation, plus verifying SHA-256 hashes for both the packaged Wasm module and its JavaScript loader."
+    },
+    {
+      "flow": "09",
+      "role": "nearby",
+      "expected_route": "abi-memory",
+      "observed_route": "abi-memory",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+      "exact_match": true,
+      "thread_id": "01a23cb6-071c-7172-8732-556467328ea1",
+      "turn_id": "01a23cb6-0771-78c3-af0d-624383b7ce37",
+      "prompt": "Our trusted guest has the right imports. How should we release its allocated UTF-8 buffers after a call?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:32+00:00",
+      "completed_at": "2026-12-03T16:21:44+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-0e44af86-bb6a-4410-84f2-13ecd355154b",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md",
+          "item_id": "exec-86be931f-020c-4a13-8bdb-442527a3de14",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md'",
+          "exit_code": 0,
+          "output_sha256": "fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88",
+          "output_characters": 7500,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — `wasm-engineering` → ABI and linear memory.\n\n**Primary guide** — `/Users/asmith/.agents/skills/wasm-engineering/docs/refs/wasm/design/abi-memory.md`\n\nThe guide covers buffer ownership across the Wasm boundary, including when to copy the UTF-8 bytes and how to release them with the guest’s matching deallocator."
+    },
+    {
+      "flow": "10",
+      "role": "positive",
+      "expected_route": "release-and-observe",
+      "observed_route": "release-and-observe",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+      "exact_match": true,
+      "thread_id": "01a23cb6-18f0-7762-ab0f-66f7cc34f5e6",
+      "turn_id": "01a23cb6-1941-7c02-b4e2-6d2990d43b2e",
+      "prompt": "Rehearse restoring a known-good Wasm Worker release after its successor writes to D1 and returns an error. Which state survives rollback?",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:36+00:00",
+      "completed_at": "2026-12-03T16:21:47+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-ead6799a-e40e-40aa-9798-e3b614074dbf",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md",
+          "item_id": "exec-23330bb9-3c82-461b-b8ec-fff2c8423d90",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md'",
+          "exit_code": 0,
+          "output_sha256": "9df6087cf0fff9920372425c91a43cb84972defa482bf45f52f5637918680185",
+          "output_characters": 4419,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow** — `wasm-engineering` → Rehearse a Wasm Worker release and rollback\n\n**Primary guide** — [release-and-observe.md](/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md)\n\n**Reason** — This workflow restores the known-good Worker release and checks that the successor’s committed D1 write survives rollback, even though the request returned an error."
+    },
+    {
+      "flow": "10",
+      "role": "nearby",
+      "expected_route": "rust-worker-d1",
+      "observed_route": "rust-worker-d1",
+      "selected_skill": "wasm-engineering",
+      "guide_path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+      "primary_document": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+      "exact_match": true,
+      "thread_id": "01a23cb6-2137-7cd0-9bc9-2aef2a05dd7b",
+      "turn_id": "01a23cb6-2184-71d2-b757-4c935b307667",
+      "prompt": "Keep the release fixed. Test that a stored D1 record is still present after a local Rust Worker restart.",
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "effort": "xhigh",
+      "thread_source": "vscode",
+      "started_at": "2026-12-03T16:21:38+00:00",
+      "completed_at": "2026-12-03T16:21:48+00:00",
+      "file_reads": [
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+          "item_id": "exec-8b969373-185c-4a31-984c-5a6dab0cb7ef",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/SKILL.md'",
+          "exit_code": 0,
+          "output_sha256": "797da70fa6caa558734924253a1a16b8c5ccff2a40185bfc93714f1842074e2e",
+          "output_characters": 4764,
+          "complete_file_hash_match": true
+        },
+        {
+          "path": "/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md",
+          "item_id": "exec-4ede8d7c-e54f-44a4-98a7-18e1077b4d9c",
+          "command": "/bin/zsh -lc 'cat /Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md'",
+          "exit_code": 0,
+          "output_sha256": "4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13",
+          "output_characters": 2761,
+          "complete_file_hash_match": true
+        }
+      ],
+      "other_commands": [],
+      "final_response": "**Primary workflow:** wasm-engineering’s Rust Worker D1 persistence check.\n\n**Guide:** `/Users/asmith/.agents/skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md`\n\n**Reason:** It checks that the same Worker release can read a stored record after a local restart using the same D1 state directory.\n\nThe workflow was selected. The test was not run."
+    }
+  ],
+  "comparison": {
+    "baseline": "tests/reviews/2026-12-03/fresh-codex-selection.json",
+    "baseline_entry_sha256": "9f68bd68b0ddcd9c3447ff098b871f81b5c367cdbed9d49cccf9fd7141ea228b",
+    "baseline_summary": {
+      "positive": {
+        "tested": 10,
+        "exact_matches": 10
+      },
+      "nearby": {
+        "tested": 10,
+        "exact_matches": 8
+      }
+    },
+    "transitions": {
+      "corrected": 2,
+      "retained match": 18,
+      "regression": 0,
+      "still missed": 0
+    },
+    "cases": [
+      {
+        "flow": "01",
+        "role": "positive",
+        "previous_route": "hot-path-port",
+        "observed_route": "hot-path-port",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "01",
+        "role": "nearby",
+        "previous_route": "ordinary-worker",
+        "observed_route": "ordinary-worker",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "02",
+        "role": "positive",
+        "previous_route": "rust-module-worker",
+        "observed_route": "rust-module-worker",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "02",
+        "role": "nearby",
+        "previous_route": "rust-worker",
+        "observed_route": "rust-worker",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "03",
+        "role": "positive",
+        "previous_route": "diagnose",
+        "observed_route": "diagnose",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "03",
+        "role": "nearby",
+        "previous_route": "measure",
+        "observed_route": "measure",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "04",
+        "role": "positive",
+        "previous_route": "worker-abi",
+        "observed_route": "worker-abi",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "04",
+        "role": "nearby",
+        "previous_route": "component-compose",
+        "observed_route": "component-compose",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "05",
+        "role": "positive",
+        "previous_route": "rust-worker-d1",
+        "observed_route": "rust-worker-d1",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "05",
+        "role": "nearby",
+        "previous_route": "wasmtime-preview1",
+        "observed_route": "wasmtime-preview1",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "06",
+        "role": "positive",
+        "previous_route": "compatibility-upgrades",
+        "observed_route": "compatibility-upgrades",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "06",
+        "role": "nearby",
+        "previous_route": "cf-cli/entry",
+        "observed_route": "release-and-observe",
+        "outcome": "corrected"
+      },
+      {
+        "flow": "07",
+        "role": "positive",
+        "previous_route": "measure",
+        "observed_route": "measure",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "07",
+        "role": "nearby",
+        "previous_route": "diagnose",
+        "observed_route": "diagnose",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "08",
+        "role": "positive",
+        "previous_route": "release-and-observe",
+        "observed_route": "release-and-observe",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "08",
+        "role": "nearby",
+        "previous_route": "diagnose",
+        "observed_route": "diagnose",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "09",
+        "role": "positive",
+        "previous_route": "guest-capabilities",
+        "observed_route": "guest-capabilities",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "09",
+        "role": "nearby",
+        "previous_route": "abi-memory",
+        "observed_route": "abi-memory",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "10",
+        "role": "positive",
+        "previous_route": "release-and-observe",
+        "observed_route": "release-and-observe",
+        "outcome": "retained match"
+      },
+      {
+        "flow": "10",
+        "role": "nearby",
+        "previous_route": "workers-development/entry",
+        "observed_route": "rust-worker-d1",
+        "outcome": "corrected"
+      }
+    ]
+  }
+}

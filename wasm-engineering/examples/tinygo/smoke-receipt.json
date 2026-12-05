@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "tested_at": "2026-12-03T09:16:29-05:00",
+  "fixture": "tinygo",
+  "host": {
+    "runtime": "local workerd",
+    "os": "Darwin",
+    "arch": "arm64"
+  },
+  "toolchain": {
+    "node": "26.14.0",
+    "npm": "11.21.3",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "go": "1.27.4",
+    "tinygo": "0.45.0",
+    "llvm": "22.1.4",
+    "binaryen": "133"
+  },
+  "target": {
+    "goos": "js",
+    "goarch": "wasm",
+    "tinygo_target": "wasm",
+    "build_mode": "c-shared"
+  },
+  "worker": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "commands": {
+    "dependencies": "npm ci",
+    "build": "npm run build",
+    "bundle": "./node_modules/.bin/wrangler deploy --dry-run --outdir build/bundle",
+    "serve": "npm run dev -- --ip 127.0.0.1 --port 8872 --inspector-port 0"
+  },
+  "artifact": {
+    "path": "build/main.wasm",
+    "bytes": 359614,
+    "sha256": "f6f70b25da87680b0a5f548c19af01fe541d65dee511fb4cd8360c7128b2d7c8",
+    "glue_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+    "imports": [
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "fd_write",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.sleepTicks",
+        "kind": "function"
+      },
+      {
+        "module": "wasi_snapshot_preview1",
+        "name": "random_get",
+        "kind": "function"
+      }
+    ],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": "memory"
+      },
+      {
+        "name": "malloc",
+        "kind": "function"
+      },
+      {
+        "name": "free",
+        "kind": "function"
+      },
+      {
+        "name": "calloc",
+        "kind": "function"
+      },
+      {
+        "name": "realloc",
+        "kind": "function"
+      },
+      {
+        "name": "fminimum",
+        "kind": "function"
+      },
+      {
+        "name": "fminimumf",
+        "kind": "function"
+      },
+      {
+        "name": "fmaximum",
+        "kind": "function"
+      },
+      {
+        "name": "fmaximumf",
+        "kind": "function"
+      },
+      {
+        "name": "resume",
+        "kind": "function"
+      },
+      {
+        "name": "go_scheduler",
+        "kind": "function"
+      },
+      {
+        "name": "_initialize",
+        "kind": "function"
+      },
+      {
+        "name": "add",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_start_unwind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_stop_unwind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_start_rewind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_stop_rewind",
+        "kind": "function"
+      },
+      {
+        "name": "asyncify_get_state",
+        "kind": "function"
+      }
+    ]
+  },
+  "bundle": {
+    "wasm_path": "build/bundle/f0289730e6612364ee85cc0c0a4ca341f26e164a-main.wasm",
+    "byte_matches_input": true,
+    "entrypoint_imports_wasm": true
+  },
+  "http_smoke": {
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "body": "42",
+    "sequential_passes": 3,
+    "concurrent_passes": 4
+  },
+  "diagnostic": {
+    "host": "Node.js 26.14.0",
+    "build_mode": "default",
+    "observation": "//go:wasmexport call after main returned trapped"
+  }
+}
