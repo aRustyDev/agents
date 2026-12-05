@@ -132,14 +132,17 @@ install target='all':
 _install-all: _install-claude
 
 [private]
-_install-claude: _install-claude-commands _install-claude-rules _install-claude-skills _install-claude-hooks _install-claude-settings
-    @echo "✓ Claude Code components installed to {{ CLAUDE_DIR }}"
+_install-claude: _install-claude-commands _install-claude-rules _install-claude-skills _install-claude-hooks
+    #!/usr/bin/env bash
+    set -euo pipefail
 
-[private]
-_install-claude-settings:
-    @echo "Installing settings..."
-    @mkdir -p "{{ CLAUDE_DIR }}"
-    @ln -sf "$(pwd)/settings/claude.json" "{{ CLAUDE_DIR }}/settings.json" && echo "  → ~/claude/settings.json" || true
+    settings="{{ CLAUDE_DIR }}/settings.json"
+    # Clean up the dangling link made by older installs from this checkout.
+    if [[ -L "$settings" && ! -e "$settings" && "$(readlink "$settings")" == "$(pwd)/settings/claude.json" ]]; then
+        unlink "$settings"
+        echo "Removed stale settings link at $settings"
+    fi
+    echo "✓ Claude Code components installed to {{ CLAUDE_DIR }}"
 
 [private]
 _install-claude-commands:
