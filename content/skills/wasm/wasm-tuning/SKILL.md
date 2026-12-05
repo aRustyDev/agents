@@ -5,7 +5,7 @@ description: Benchmark and optimize an existing WebAssembly module or Worker. Co
 
 # Wasm tuning
 
-Read the [measurement workflow](docs/refs/guides/measure.md) for size, startup, and warm measurements. Use the [benchmark fixture](examples/benchmark/README.md) for a local correctness-checked comparison. For an existing Worker hot path, use the profiling and request-boundary methods in the [hot-path workflow](docs/refs/cloudflare/hot-path-port.md) and its [local scanner fixture](examples/worker-hot-path/README.md).
+Read the [measurement workflow](docs/refs/guides/measure.md) for size, startup, and warm measurements. Use the [benchmark fixture](assets/examples/benchmark/README.md) for a local correctness-checked comparison. For an existing Worker hot path, use the profiling and request-boundary methods in the [hot-path workflow](docs/refs/cloudflare/hot-path-port.md) and its [local scanner fixture](assets/examples/worker-hot-path/README.md).
 
 1. Record the baseline, the workload and its oracle, and the budget with units and a decision rule before changing flags or code. Pin the input distribution, concurrency, warmup, runtime, and package contents. For Workers, record the compatibility date and flags.
 2. Validate each build and compare the behavior at the normal entry point, including edge cases that would distinguish a shortcut from a correct implementation. Check the host-facing ABI when transforming bytes. Reject any output mismatch before ranking variants.

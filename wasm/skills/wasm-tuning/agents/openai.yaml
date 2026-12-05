@@ -1,3 +1,0 @@
-interface:
-  display_name: "Wasm Tuning"
-  short_description: "Benchmark and tune existing Wasm builds"

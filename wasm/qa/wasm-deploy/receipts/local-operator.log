@@ -1,2 +1,0 @@
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-deploy/rehearse.py /private/tmp/wasm-deploy-local.fFNt8y/umbrella /private/tmp/wasm-deploy-local.fFNt8y/verified-packages /private/tmp/wasm-deploy-local.fFNt8y/trial operator
-exit: 0

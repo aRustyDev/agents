@@ -1,3 +1,0 @@
-1:security: /private/tmp/wasm-security.Pic1dNIa/source/examples/worker-abi/node_modules/.bin/wrangler deploy --dry-run --outdir /var/folders/x3/zy8gv4lj46g96_x4mg4_xkj00000gp/T/wasm-p1-security-qhyvt1dk/bundle failed: [
-122:        "error[E0463]: can't find crate for `std`\n" +
-124:        '  = note: the `wasm32-unknown-unknown` target may not be installed\n' +

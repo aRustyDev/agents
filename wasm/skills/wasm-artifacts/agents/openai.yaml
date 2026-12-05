@@ -1,5 +1,0 @@
-interface:
-  display_name: "Wasm Artifacts"
-  short_description: "Inspect Wasm binaries and validate compatible rewrites"
-policy:
-  allow_implicit_invocation: true

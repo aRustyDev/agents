@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "skill": "wasm-testing",
-  "positive": "Can we upgrade Wrangler for this Wasm Worker? Run the old and proposed configurations, include a negative control, and give me a compatibility verdict.",
-  "nearby": "One request fails after our upgrade and we don’t know why. Find the earliest failing phase and the smallest change that restores it.",
-  "nearby_expected": "wasm-debugging",
-  "fixture_recipe": "discovery-fixtures.md"
-}

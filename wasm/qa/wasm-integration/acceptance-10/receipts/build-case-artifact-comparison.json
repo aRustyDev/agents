@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "fresh_build_case_package": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-build/positive/tinygo-worker-handoff",
-  "fresh_build_case_guest": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0",
-  "fresh_build_case_sidecar": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0",
-  "integration_led_cold_build_guest": "98d8694b195df29a1c8c7ce6e0da42ca776b17ee20a107b7d62b885f8dc1b1d0",
-  "published_earlier_package_guest": "6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4",
-  "all_shims": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45"
-}

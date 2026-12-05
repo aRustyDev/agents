@@ -1,2 +1,0 @@
-  -buildmode string
-    	build mode to use (default, c-shared, wasi-legacy)

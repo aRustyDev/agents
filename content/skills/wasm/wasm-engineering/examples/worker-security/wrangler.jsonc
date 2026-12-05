@@ -1,5 +1,0 @@
-{
-  "name": "wasm-engineering-security-probe",
-  "main": "probe.ts",
-  "compatibility_date": "2026-12-01"
-}

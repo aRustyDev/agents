@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "skill": "wasm-deploy",
-  "positive": "Can we roll back our Rust Wasm Worker after the newer version wrote to D1? Rehearse it locally and show which version serves the retained row.",
-  "nearby": "The Rust Worker binary stays the same. Wire up D1 locally and show that the record survives restarting the process.",
-  "nearby_expected": "wasm-integration",
-  "fixture_recipe": "discovery-fixtures.md"
-}

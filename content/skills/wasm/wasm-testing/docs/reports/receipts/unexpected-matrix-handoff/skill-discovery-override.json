@@ -1,0 +1,16 @@
+{
+  "temporary_override": "skills.config=[{path=\"/Users/asmith/.codex/skills/wasm-artifacts/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-build/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-debugging/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-deploy/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-design/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-integration/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-reference/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-security/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-testing/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-toolchain/SKILL.md\",enabled=false},{path=\"/Users/asmith/.codex/skills/wasm-tuning/SKILL.md\",enabled=false}]",
+  "duplicates": [
+    "/Users/asmith/.codex/skills/wasm-artifacts/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-build/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-debugging/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-deploy/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-design/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-integration/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-reference/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-security/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-testing/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-toolchain/SKILL.md",
+    "/Users/asmith/.codex/skills/wasm-tuning/SKILL.md"
+  ]
+}

@@ -1,3 +1,0 @@
-cwd=/Users/asmith/Documents/ChatGPT/Skills
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-deploy/make_adapter.py /private/tmp/wasm-deploy-indexer.nWEd0A/reused/v1/bundle /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-deploy/receipts/operator.json /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-deploy/receipts/discovery-positive-runtime.json /private/tmp/wasm-deploy-format.cjSThP/format-adapter
-exit: 0

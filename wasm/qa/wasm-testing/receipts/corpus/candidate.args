@@ -1,5 +1,0 @@
-env
-PYTHONPATH=/private/tmp/wasm-reference.PbQ0Awqb/uv/archive-v0/ItVTgwuMpRDebCn2/lib/python3.14/site-packages
-python3
-/Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py
-wasm/skills/wasm-testing

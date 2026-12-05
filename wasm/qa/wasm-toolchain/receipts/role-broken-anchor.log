@@ -1,3 +1,0 @@
-$ python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/format-adapter/plan /private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/format-adapter/evaluation/index.md /private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/indexer/v1/bundle/index.md
-FAIL /private/tmp/wasm-toolchain.rhOwAmJO/broken-handoff/format-adapter/plan/index.md: ../evaluation/index.md#finding-missing has no matching anchor or section
-exit 1

@@ -1,0 +1,116 @@
+{
+  "clean_checkout": {
+    "revision": "b0025d7b904f120ec7d12f90420b3bbd59555b9c",
+    "wasm_role_count": 11,
+    "installed_wasm_paths_disabled": 12,
+    "repo_scoped_roles": [
+      "wasm-artifacts",
+      "wasm-build",
+      "wasm-debugging",
+      "wasm-deploy",
+      "wasm-design",
+      "wasm-integration",
+      "wasm-reference",
+      "wasm-security",
+      "wasm-testing",
+      "wasm-toolchain",
+      "wasm-tuning"
+    ]
+  },
+  "okf_bundle_results": {
+    "wasm-artifacts": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-build": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-debugging": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-deploy": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-design": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-integration": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-reference": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-security": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-testing": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-toolchain": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "wasm-tuning": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "standalone_installs": [
+    "wasm-artifacts",
+    "wasm-build",
+    "wasm-debugging",
+    "wasm-deploy",
+    "wasm-design",
+    "wasm-integration",
+    "wasm-reference",
+    "wasm-security",
+    "wasm-testing",
+    "wasm-toolchain",
+    "wasm-tuning"
+  ],
+  "signed_fixture": {
+    "intact_verified": true,
+    "controls": {
+      "arithmetic.js": {
+        "rejected": true
+      },
+      "arithmetic_bg.wasm": {
+        "rejected": true
+      },
+      "index.js": {
+        "rejected": true
+      },
+      "manifest": {
+        "rejected": true
+      },
+      "valid-unexpected-signer": {
+        "rejected": true
+      }
+    },
+    "transport_connections": 0
+  },
+  "reference_corpus": {
+    "lore_okf_graph": true,
+    "openlore_read_scope_verified": true,
+    "qmd_retrieval_checks": 5
+  },
+  "indexer": {
+    "revision": "929d4dd61a2fa7e9dd2526b3ef429e779cf20553",
+    "files_verified": 50,
+    "checks": {
+      "indexer-regression": 0,
+      "indexer-manifest": 0,
+      "architecture-handoff": 0,
+      "planning-handoff": 0
+    },
+    "actual_wasm_to_plan_handoff_passed": true
+  }
+}

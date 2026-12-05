@@ -1,5 +1,0 @@
-# Corpus maintainer notes
-
-Consider adding a repeatability paragraph to [the TinyGo Worker guide](../../skills/wasm-build/docs/refs/cloudflare/tinygo-worker.md), OKF UUID `2d175770-cb1b-45b1-8b8a-6cdc5f72d133`. The existing build command leaves debug information enabled. In two clean macOS arm64 fixture builds with TinyGo 0.45.0, Go 1.27.4, LLVM 22.1.4 and Binaryen 133, only `.debug_info`, `.debug_line`, and `.debug_str` differed. Each Wrangler sidecar exactly matched its own input. The two `-trimpath` reruns shared a raw digest in this setup, and a separate discovery chat observed path-sensitive output in its initial attempt before obtaining a matching pair. Scope the flag to the actual compiler and inputs, and retain the raw comparison and emitted JS import. [Build comparison](receipts/packages.json) · [TinyGo 0.45.0 release](https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0) · [Wrangler bundling](https://developers.cloudflare.com/workers/wrangler/bundling/)
-
-The guide's existing source IDs, UUID, and verification events are the stable citation. The proposed wording and its evidence live here for maintainer review.

@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "skill": "wasm-design",
-  "positive": "Design the buffer contract between our Rust Wasm guest and TypeScript Worker. Who owns the bytes when memory grows and two requests overlap?",
-  "nearby": "The guest’s buffer ABI is already fixed. Connect this loader to the Worker and prove a request can call the guest.",
-  "nearby_expected": "wasm-integration",
-  "fixture_recipe": "discovery-fixtures.md"
-}

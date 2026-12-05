@@ -1,9 +1,0 @@
-command: /Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python /Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py /Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-debugging
-Skill is valid!
-exit: 0
-command: /Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python /Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py /private/tmp/wasm-debugging.AHENVMxG/discovery/chat-positive/.agents/skills/wasm-debugging
-Skill is valid!
-exit: 0
-command: /Users/asmith/Documents/ChatGPT/OKF/.venv/bin/python /Users/asmith/.codex/skills/.system/skill-creator/scripts/quick_validate.py /private/tmp/wasm-debugging.AHENVMxG/discovery/chat-nearby/.agents/skills/wasm-debugging
-Skill is valid!
-exit: 0

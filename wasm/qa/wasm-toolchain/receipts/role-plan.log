@@ -1,3 +1,0 @@
-$ python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-toolchain.rhOwAmJO/format-adapter/plan
-Valid v1 plan bundle: /private/tmp/wasm-toolchain.rhOwAmJO/format-adapter/plan
-exit 0

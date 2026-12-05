@@ -1,1 +1,0 @@
-This folder contains the built output assets for the worker "wasm-engineering-tinygo-example" generated at 2026-12-04T23:49:53.323Z.

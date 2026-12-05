@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "skill": "wasm-artifacts",
-  "positive": "These two .wasm files arrived without labels. Identify which is a component, list their interfaces, and tell me which one exports a core function I can call directly.",
-  "nearby": "Our valid module traps on its second request in workerd. Localize the failure and show me a diagnostic that distinguishes the cause.",
-  "nearby_expected": "wasm-debugging",
-  "fixture_recipe": "discovery-fixtures.md"
-}

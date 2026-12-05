@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "skill": "wasm-integration",
-  "positive": "I’ve got a TinyGo reactor and its matching shim. Wire them into this TypeScript Worker and show me two successful local requests.",
-  "nearby": "Produce the TinyGo build artifacts and record their hashes for another team to integrate later.",
-  "nearby_expected": "wasm-build",
-  "fixture_recipe": "discovery-fixtures.md"
-}

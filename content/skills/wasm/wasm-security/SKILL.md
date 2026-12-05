@@ -7,12 +7,12 @@ description: Decide whether to trust a WebAssembly producer or approve a new or 
 
 For a local call with an approved package and established grants, follow the integration workflow.
 
-Start by reading the [Workers guest capability and provenance workflow](docs/refs/cloudflare/guest-capabilities.md) for packaged Workers or the [host boundaries guide](docs/refs/wasm/design/host-boundaries.md) for another embedding. Identify the host, compiler and target, binary format, and runtime settings. For Workers, include Wrangler and workerd versions, compatibility date, flags, and bindings.
+For a packaged Worker, open the [Workers guest capability and provenance workflow](docs/refs/cloudflare/guest-capabilities.md) by resolving its path relative to this `SKILL.md` before opening examples or running a verifier. For another embedding, start with the [host boundaries guide](docs/refs/wasm/design/host-boundaries.md). Identify the host, compiler and target, binary format, and runtime settings. For Workers, include Wrangler and workerd versions, compatibility date, flags, and bindings.
 
 ## Verify the package and producer
 
 - Establish the expected producer, trust root, destination, and manifest or attestation policy from an independently trusted source. A SHA-256 digest compared with a trusted baseline identifies bytes. A digest supplied with the package cannot authenticate the producer. Use a verified signature or attestation when approval depends on producer identity. Pin the builder, revision, and reviewed inputs when the policy requires build provenance. Keep a reproducible input record when independent rebuilds are required.
-- Verify the manifest signature and signer, then compare the complete shipped inventory with the manifest, including the entry JavaScript, generated glue, and Wasm. Check the entry point, runtime settings, and destination against the receiving policy. Instantiate or hand off the same verified bytes. Repeat the check at the consumer boundary. The [signed arithmetic fixture and controls](examples/worker-security/README.md) and its [package verifier](tools/signed_worker.py) show this gate and a changed-glue check.
+- Verify the manifest signature and signer, then compare the complete shipped inventory with the manifest, including the entry JavaScript, generated glue, and Wasm. Check the entry point, runtime settings, and destination against the receiving policy. Instantiate or hand off the same verified bytes. Repeat the check at the consumer boundary. The [signed arithmetic fixture and controls](assets/examples/worker-security/README.md) and its package verifier (`tools/shared/signed_worker.py` in the packaged skill or `packages/tools/wasm/signed_worker.py` in an agents checkout) show this gate and a changed-glue check.
 
 ## Verify the host's grants
 

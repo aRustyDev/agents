@@ -1,9 +1,0 @@
-Skill is valid!
-Actual candidate validator exit 0
-Skill is valid!
-Staged validator exit 0
-docs/refs/cloudflare/release-and-observe.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/release-and-observe.md 3a3f07091c2804e988eed4e51bde0101fccd254956f884cc975d0cab3963c748
-examples/worker-release/README.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/worker-release/README.md fb2f3e01c3973067ce154f970bf10b47d7e4fa8760e8250bb1791df55f499741
-docs/refs/cloudflare/rust-worker-d1.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker-d1.md 4c385a5e2bee425cc1b9a9712fbafc5cbe54e43a6cc1ac3154c926a02d5c7e13
-docs/refs/cloudflare/compatibility-upgrades.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md caa7045d3bab95c8cdcdbf88c337115f77988700bff6adb52e331f865443a468
-Stage link and OKF root assertions exit 0

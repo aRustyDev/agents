@@ -1,3 +1,0 @@
-interface:
-  display_name: "Wasm Reference"
-  short_description: "Look up versioned WebAssembly facts and commands"

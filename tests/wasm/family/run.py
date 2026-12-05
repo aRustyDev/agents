@@ -14,8 +14,7 @@ import sys
 
 WORKSPACE = Path(__file__).resolve().parents[3]
 QA = WORKSPACE / "tests/wasm"
-SHARED = WORKSPACE / "content/skills/wasm-engineering"
-SKILL_ROOT = WORKSPACE / "content/skills"
+SKILL_ROOT = WORKSPACE / "content/skills/wasm"
 NAMES = set("wasm-" + part for part in (
     "artifacts build debugging deploy design integration reference security testing toolchain tuning"
 ).split())
@@ -49,32 +48,18 @@ def frozen_revision(snapshot):
 def freeze(root):
     snapshot = root / "skills"
     snapshot.mkdir()
+    packager = WORKSPACE / "packages/tools/wasm/package_skill.py"
     for name in sorted(NAMES):
-        candidate = SKILL_ROOT / name
-        if not (candidate / "SKILL.md").is_file():
-            raise ValueError(f"Missing Wasm skill: {name}")
-        shutil.copytree(candidate, snapshot / name, symlinks=True)
-    for entry in sorted(snapshot.glob("*/SKILL.md")):
-        for name, canonical in {"docs/refs": SHARED / "docs/refs", "examples": SHARED / "examples"}.items():
-            link = entry.parent / name
-            link.unlink()
-            link.symlink_to(canonical)
-        tools = entry.parent / "tools"
-        if tools.is_symlink():
-            tools.unlink()
-            tools.symlink_to(SHARED / "tools")
-        for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", entry.read_text()):
-            if target.startswith(("docs/", "examples/", "tools/")):
-                (entry.parent / target).resolve(strict=True)
+        subprocess.run([sys.executable, packager, name, snapshot], check=True)
     return snapshot
 
 
 def prepare(root, prior, overrides, testing, snapshot):
     jobs = {}
     for name in sorted(NAMES):
-        case = read(QA / name / "case.json")
+        case = read(SKILL_ROOT / name / "docs/reports/case.json")
         assert case["schema_version"] == 1 and case["skill"] == name
-        (QA / name / case["fixture_recipe"]).read_text()
+        (SKILL_ROOT / name / "docs/reports" / case["fixture_recipe"]).read_text()
         for lane in ("positive", "nearby"):
             identity = f"{name}-{lane}"
             if name == "wasm-testing":
@@ -85,7 +70,7 @@ def prepare(root, prior, overrides, testing, snapshot):
                 assert source_row["prompt"] == case[lane]
             jobs[identity] = {**source_row, "prompt": case[lane],
                               "expected_lead": name if lane == "positive" else case["nearby_expected"]}
-    tinygo = SHARED / "examples/tinygo"
+    tinygo = SKILL_ROOT / "wasm-build/assets/examples/tinygo"
     js = root / "js-raw"
     js.mkdir()
     (js / "worker.js").write_text('export default {fetch() {return new Response("ready");}};\n')
@@ -109,6 +94,7 @@ def prepare(root, prior, overrides, testing, snapshot):
         project = root / "projects" / identity
         repo_skills = project / ".agents/skills"
         repo_skills.mkdir(parents=True)
+        subprocess.run(["git", "init", "--quiet", str(project)], check=True)
         for source_skill in sorted(snapshot.iterdir()):
             (repo_skills / source_skill.name).symlink_to(source_skill)
         raw = Path(job["project"])
@@ -131,15 +117,19 @@ def prepare(root, prior, overrides, testing, snapshot):
     write(root / "jobs.json", jobs)
 
 
-def inventory(root, jobs):
+def skill_inventory(root, jobs, config=None):
     requests = (
         {"id": 0, "method": "initialize", "params": {"clientInfo": {"name": "wasm-family-qa", "version": "1"}}},
         {"method": "initialized"},
         {"id": 1, "method": "skills/list", "params": {"cwds": [job["project"] for job in jobs.values()],
                                                        "forceReload": True}},
     )
+    command = ["codex", "--disable", "plugins", "--disable", "remote_plugin"]
+    if config:
+        command += ["-c", config]
+    command += ["app-server", "--listen", "stdio://"]
     with (root / "inventory.stderr").open("w") as log:
-        server = subprocess.Popen(["codex", "app-server", "--listen", "stdio://"], text=True,
+        server = subprocess.Popen(command, text=True,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
         try:
             server.stdin.write("".join(json.dumps(r) + "\n" for r in requests))
@@ -148,8 +138,21 @@ def inventory(root, jobs):
         finally:
             server.terminate()
             server.wait(timeout=10)
+    return response["result"]["data"]
+
+
+def inventory(root, jobs):
+    discovered = skill_inventory(root, jobs)
+    names = NAMES | {"wasm-engineering"}
+    duplicates = sorted({skill["path"] for row in discovered for skill in row["skills"]
+                         if skill["scope"] != "repo" and skill["name"] in names})
+    override = "skills.config=[" + ", ".join(
+        "{path=" + json.dumps(path) + ", enabled=false}" for path in duplicates
+    ) + "]"
+    if duplicates:
+        discovered = skill_inventory(root, jobs, override)
     rows = {}
-    for data in response["result"]["data"]:
+    for data in discovered:
         enabled = [s for s in data["skills"] if s["enabled"]]
         assert Counter(s["name"] for s in enabled if s["name"] in NAMES) == Counter(NAMES)
         for skill in enabled:
@@ -157,16 +160,17 @@ def inventory(root, jobs):
                 expected = root / "skills" / skill["name"] / "SKILL.md"
                 assert Path(skill["path"]).resolve() == expected
         names = {s["name"] for s in enabled}
-        assert {"wasm-engineering", "wrangler", "workers-development"} <= names
+        assert "wasm-engineering" not in names
         rows[data["cwd"]] = [{"name": s["name"], "scope": s["scope"], "path": s["path"]}
                              for s in enabled if s["name"] in NAMES or s["name"].startswith("workers-")
-                             or s["name"] in {"wasm-engineering", "wrangler", "cloudflare-workers-release"}]
+                             or s["name"] in {"wrangler", "cloudflare-workers-release"}]
     assert set(rows) == {j["project"] for j in jobs.values()}
     write(root / "inventory.json", rows)
     print(f"Verified all eleven candidate paths in {len(rows)} projects", flush=True)
+    return override
 
 
-def execute(root, model, identity, job):
+def execute(root, model, config, identity, job):
     runtime = root / "runtime" / identity
     for directory in ("cache", "config", "tmp", "go", "npm"):
         (runtime / directory).mkdir(parents=True, exist_ok=True)
@@ -174,11 +178,13 @@ def execute(root, model, identity, job):
         shutil.copytree(Path(source_cache) / "_cacache", runtime / "npm/_cacache", dirs_exist_ok=True)
     env = dict(os.environ, XDG_CACHE_HOME=str(runtime / "cache"),
                XDG_CONFIG_HOME=str(runtime / "config"), TMPDIR=str(runtime / "tmp"),
-               GOCACHE=str(runtime / "go"), NPM_CONFIG_CACHE=str(runtime / "npm"),
+               GOCACHE=str(runtime / "go"), TINYGO_CACHE_DIR=str(runtime / "cache/tinygo"),
+               NPM_CONFIG_CACHE=str(runtime / "npm"),
                GOTOOLCHAIN="local", PYTHONDONTWRITEBYTECODE="1", WRANGLER_SEND_METRICS="false",
                WRANGLER_LOG_PATH=str(runtime / "wrangler.log"))
     command = ["codex", "exec", "--ephemeral", "--json", "--skip-git-repo-check",
                "--sandbox", "workspace-write", "-c", "sandbox_workspace_write.network_access=true",
+               "--disable", "plugins", "--disable", "remote_plugin", "-c", config,
                "--model", model, "-C", job["project"], job["prompt"]]
     trace = root / "traces" / f"{identity}.jsonl"
     print(f"START {identity}", flush=True)
@@ -217,10 +223,10 @@ def main():
     order = args.case or list(dict.fromkeys((*first, *jobs)))
     selected = {key: jobs[key] for key in order}
     assert read(root / "frozen.json") == frozen_revision(snapshot)
-    inventory(root, selected)
+    config = inventory(root, selected)
     (root / "traces").mkdir(exist_ok=True)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        list(pool.map(lambda pair: execute(root, args.model, *pair), selected.items()))
+        list(pool.map(lambda pair: execute(root, args.model, config, *pair), selected.items()))
     assert read(root / "frozen.json") == frozen_revision(snapshot)
 
 

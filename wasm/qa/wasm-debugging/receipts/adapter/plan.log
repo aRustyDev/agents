@@ -1,3 +1,0 @@
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-debugging.AHENVMxG/adapter-base/role/plan
-Valid v1 plan bundle: /private/tmp/wasm-debugging.AHENVMxG/adapter-base/role/plan
-exit: 0

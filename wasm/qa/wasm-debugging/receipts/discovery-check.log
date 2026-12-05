@@ -1,4 +1,0 @@
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-debugging/check-discovery.py /private/tmp/wasm-debugging.AHENVMxG/discovery --model gpt-6.2-sol
-PASS positive: 01a2437b-c5c3-7401-8533-1f56cab4401c
-PASS nearby: 01a2437b-c5c3-7290-95f5-16f4d71e7c0a
-exit: 0
