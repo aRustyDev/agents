@@ -13,7 +13,8 @@
  *   watch   - Planned
  */
 
-import { join, relative, resolve } from 'node:path'
+import { realpath } from 'node:fs/promises'
+import { join, relative, resolve, sep } from 'node:path'
 import { hashFile } from '@agents/core/hash'
 import { currentDir, readText } from '@agents/core/runtime'
 import { type EntityType, EXIT } from '@agents/core/types'
@@ -49,6 +50,7 @@ import { globalArgs } from './shared-args'
  * (packages/cli/src/commands/ -> ../../../..)
  */
 export const PROJECT_ROOT = resolve(currentDir(import.meta), '../../../..')
+const LEGACY_CONTEXT_DIR = resolve(PROJECT_ROOT, 'content/.context/legacy')
 
 /**
  * Glob patterns for discovering context entities by type.
@@ -210,6 +212,20 @@ const ingestCommand = defineCommand({
   },
   async run({ args }) {
     const out = createOutput({ json: args.json, quiet: args.quiet })
+    const absPath = resolve(PROJECT_ROOT, args.file ?? '')
+    if (args.file) {
+      const target = await realpath(absPath).catch(() => absPath)
+      const legacyPrefix = `${LEGACY_CONTEXT_DIR}${sep}`
+      if (
+        [absPath, target].some(
+          (path) => path === LEGACY_CONTEXT_DIR || path.startsWith(legacyPrefix)
+        )
+      ) {
+        out.info(`Skipping archived context: ${args.file}`)
+        return
+      }
+    }
+
     const spinner = out.spinner('Connecting to Meilisearch...')
 
     // Validate arguments
@@ -236,7 +252,6 @@ const ingestCommand = defineCommand({
 
     if (args.file) {
       const relPath = args.file
-      const absPath = resolve(PROJECT_ROOT, relPath)
       const entityType = detectEntityType(relPath)
       files = [{ type: entityType, absPath, relPath }]
     } else if (args.type) {

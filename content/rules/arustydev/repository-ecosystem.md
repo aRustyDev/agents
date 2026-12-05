@@ -9,7 +9,7 @@ When working in any of my repositories, be aware of these central resources:
 - **arustydev/agents** - Central AI configuration library and Claude plugin marketplace
   - Plugin marketplace at `ai.arusty.dev/plugins` (planned)
   - Components: skills, commands, agents, hooks, rules
-  - See `legacy/plugins/` for available plugin bundles
+  - See `content/plugins/` for plugin bundles and `.claude-plugin/marketplace.json` for published entries
 
 - **arustydev/dotfiles** - Central dotfiles repository
   - Exceptions: justfiles and AI configs managed separately (see below)
