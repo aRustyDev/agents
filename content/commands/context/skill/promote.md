@@ -60,7 +60,7 @@ AI_REPO="${AI_CONFIG_REPO:-$(git config --file .gitmodules --get submodule.ai.pa
 
 3. **Check for existing skill in ai repo**:
    - Search `$AI_REPO/content/skills/` for a skill with the same name
-   - Also check `$AI_REPO/legacy/skills/` for legacy versions
+   - Check `$AI_REPO/content/.context/legacy/skills/` for archived versions
    - If found, compare the content to determine relationship:
      - **Identical**: No promotion needed
      - **Extension**: New skill adds functionality to existing
@@ -241,6 +241,6 @@ If the SKILL.md contains triple backticks, they may break the issue/PR body form
 
 - The ai repo location is configurable (see Configuration section)
 - You must have push access to aRustyDev/agents
-- The skill will be added to `content/skills/` (not legacy/)
-- If promoting an upgrade, the old skill in legacy/ is preserved
+- Add the skill under `content/skills/`.
+- Preserve any existing archived copy under `content/.context/legacy/skills/` when promoting an upgrade.
 - All git commands use `-C "$AI_REPO"` to avoid working directory issues

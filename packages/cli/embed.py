@@ -26,6 +26,7 @@ from lib.embedder import get_embedder, serialize_embedding
 # Configuration
 DB_PATH = Path(".data/mcp/knowledge-graph.db")
 DUMP_PATH = Path(".data/mcp/knowledge-graph.sql")
+LEGACY_CONTEXT_DIR = Path("content/.context/legacy")
 
 # Entity type to file pattern mapping
 ENTITY_PATTERNS = {
@@ -81,7 +82,7 @@ def find_files(entity_type: str) -> list[Path]:
             if not any(part.startswith(".") or part == "node_modules" for part in path.parts[2:-1])
             and (len(path.parts) == 4 or not (path.parent.parent / "SKILL.md").is_file())
         ]
-    return sorted(set(files))
+    return sorted({path for path in files if not path.is_relative_to(LEGACY_CONTEXT_DIR)})
 
 
 def ingest_file(
@@ -96,6 +97,9 @@ def ingest_file(
     Returns True if file was processed, False if skipped (no changes).
     """
     path = path.resolve().relative_to(Path().resolve())
+    if path.is_relative_to(LEGACY_CONTEXT_DIR):
+        return False
+
     slug = path_to_slug(path, entity_type)
     file_hash = compute_file_hash(path)
 
@@ -218,14 +222,18 @@ def ingest_file(
 
 def cmd_ingest(args):
     """Ingest command handler."""
+    path = Path(args.file) if args.file else None
+    if path is not None and path.resolve().is_relative_to(LEGACY_CONTEXT_DIR.resolve()):
+        print(f"Skipping archived context: {path}")
+        return
+
     conn = get_connection()
     embedder = get_embedder(args.model)
 
     print(f"Using embedder: {embedder.model_name} ({embedder.dimensions} dims)")
 
-    if args.file:
+    if path is not None:
         # Single file
-        path = Path(args.file)
         if not path.exists():
             print(f"File not found: {path}")
             sys.exit(1)
