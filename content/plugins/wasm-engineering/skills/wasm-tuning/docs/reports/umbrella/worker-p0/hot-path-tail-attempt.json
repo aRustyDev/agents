@@ -1,0 +1,417 @@
+{
+  "activations": [
+    {
+      "at": "2026-12-03T21:07:37+00:00",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    }
+  ],
+  "baseline": {
+    "d1_record": {
+      "value": "written-23065721c0f04b3195dc"
+    },
+    "release": {
+      "release": "A",
+      "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+    }
+  },
+  "bundle_bytes": {
+    "go": {
+      "gzip_bytes": 573814,
+      "raw_bytes": 1918009
+    },
+    "js": {
+      "gzip_bytes": 1266,
+      "raw_bytes": 3516
+    },
+    "rust": {
+      "gzip_bytes": 2015,
+      "raw_bytes": 4452
+    },
+    "tinygo": {
+      "gzip_bytes": 85085,
+      "raw_bytes": 385732
+    }
+  },
+  "completed": false,
+  "error": "13 missing version-correlated request traces",
+  "preflight": {
+    "compatibility_date": "2026-12-01",
+    "packages": {
+      "go": {
+        "config_hash": "b24755e98c048b4c63189ee1b31ed08c0cd0029224702845dd5cc1ab596aa746",
+        "glue_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+        "hashes": {
+          "1b81d6ed6f272a47cbe6529f33beb2e82b0edd59-guest.wasm": "d012ff9da9a3f9c282164d9f474927c4ca8b78e700a644254a1e87548edfd342",
+          "entry.js": "25e762d0c1caaf93fa4da200d79d9260f1d021eaf06bb574be912971e9e135af"
+        },
+        "local_oracle_passed": true
+      },
+      "js": {
+        "config_hash": "e852d2454a39e1a049dd1045e6a6b327efe73785ce048050ad095be4690b7a26",
+        "hashes": {
+          "entry.js": "dd0ec702c2a0ad4350aa111588f4a93830c9998b54e343861417a7643ac6d075"
+        },
+        "local_oracle_passed": true
+      },
+      "rust": {
+        "config_hash": "44a6171ddcc15c013e7061a5cd8f4f3ade464f2845713ca7ab3be8fe88db64aa",
+        "hashes": {
+          "93e6be083b7cdfbf4437d9a5a25f34ad16b0594d-guest.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+          "entry.js": "74df2a00d8334d789609ca4aec541ddf77a04a59f70fb5eaf598ae86ec960e56"
+        },
+        "local_oracle_passed": true
+      },
+      "tinygo": {
+        "config_hash": "5d7dd8af010860487bc1565ebdf696f0e37510924e1b7707d0e7c40088c2d084",
+        "glue_sha256": "83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45",
+        "hashes": {
+          "c904a6da7466542d38fb4dfe784189fe6eb0d235-guest.wasm": "b13bb0def29ae6b8be16c113ff5bc338237d0bf626413ac35b9e2ce8367d7f58",
+          "entry.js": "091a31ca9b5f6fb79e2253d9b95a45061e5e6c0719d86edf51ed62f0cc8802c2"
+        },
+        "local_oracle_passed": true
+      }
+    },
+    "payloads": {
+      "large": {
+        "bytes": 146381,
+        "matches": 1025,
+        "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba"
+      },
+      "small": {
+        "bytes": 533,
+        "matches": 4,
+        "sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f"
+      }
+    },
+    "prepared_at": "2026-12-03T21:06:40+00:00",
+    "protocol_sha256": "992b9a00adf3c152a5271808f2d0d98eb7cbbf3f885bff4cf39e1b4535cfd0d8",
+    "toolchain": {
+      "go": "go version go1.27.4 darwin/arm64",
+      "node": "v26.14.0",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "tinygo": "tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)",
+      "workerd": "1.20261129.1",
+      "wrangler": "4.170.0"
+    }
+  },
+  "previous_version": "362071d2-8155-4d57-91e0-fef2c6454e41",
+  "protocol": {
+    "decision": "Require exact outputs and complete version-correlated per-request CPU evidence for all four variants. A port must pass all absolute budgets and all relative gates. Among eligible ports select lowest large warm CPU p95, then large warm latency p95, then shipped bytes. Otherwise keep JS if it meets the absolute budgets, or report that no port is justified and the baseline misses budget.",
+    "first_size": "large",
+    "large_cpu_p95_ratio_to_js_max": 0.8,
+    "large_cpu_p95_saving_ms_min": 1,
+    "large_first_p95_latency_ms_max": 500,
+    "large_latency_p95_ratio_to_js_max": 0.9,
+    "large_warm_p95_cpu_ms_max": 10,
+    "large_warm_p95_latency_ms_max": 350,
+    "order": [
+      [
+        "js",
+        "rust",
+        "go",
+        "tinygo"
+      ],
+      [
+        "rust",
+        "tinygo",
+        "js",
+        "go"
+      ],
+      [
+        "tinygo",
+        "go",
+        "rust",
+        "js"
+      ],
+      [
+        "go",
+        "js",
+        "tinygo",
+        "rust"
+      ]
+    ],
+    "profile": "Separate JS-only hosted CPU pprof window on the same version. Exercise the identical large POST under bounded concurrency. Exclude profiling requests from all timing distributions.",
+    "quantile": "nearest rank",
+    "rows": {
+      "large": 4097,
+      "small": 16
+    },
+    "samples_per_size_per_block": 8,
+    "schema": 1,
+    "small_latency_p95_ratio_to_js_max": 1.1,
+    "small_warm_p95_cpu_ms_max": 10,
+    "small_warm_p95_latency_ms_max": 200,
+    "timing": "Client-monotonic, immediately before private binding call through response parse and oracle check. First means first workload request per activation after routing readiness. Report isolate observations separately. Throughput is sequential completions divided by summed measured warm request time.",
+    "traffic": "One client, concurrency one, alternating small and large warm requests. Reuse the private service binding. Use a fresh Wasm instance and copy per request.",
+    "warmups_per_size_per_block": 2,
+    "workload": "Count UTF-8 log records starting with the five ASCII bytes WARN-space. LF delimits records. Include an unterminated last record."
+  },
+  "restored": {
+    "at": "2026-12-03T21:08:29+00:00",
+    "d1_record": {
+      "value": "written-23065721c0f04b3195dc"
+    },
+    "identity": {
+      "release": "A",
+      "wasm_sha256": "37707bee6d5dbae53efab08aad56bdb2e6c29fdfde0657b2efa13d42a628be28"
+    },
+    "traffic_percent": 100,
+    "version": "362071d2-8155-4d57-91e0-fef2c6454e41"
+  },
+  "samples": [
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "cpu_ms": 7,
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 336.677,
+      "matches": 1025,
+      "ordinal": 1,
+      "phase": "first",
+      "request_id": "round-1-js-first-large-1",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "cpu_ms": 0,
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 117.282,
+      "matches": 4,
+      "ordinal": 6,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-1",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "cpu_ms": 2,
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 131.7445,
+      "matches": 1025,
+      "ordinal": 7,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-1",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 119.5717,
+      "matches": 4,
+      "ordinal": 8,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-2",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 125.1288,
+      "matches": 1025,
+      "ordinal": 9,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-2",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 118.2652,
+      "matches": 4,
+      "ordinal": 10,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-3",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 127.4627,
+      "matches": 1025,
+      "ordinal": 11,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-3",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 126.5864,
+      "matches": 4,
+      "ordinal": 12,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-4",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 125.7326,
+      "matches": 1025,
+      "ordinal": 13,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-4",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 120.9624,
+      "matches": 4,
+      "ordinal": 14,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-5",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "cpu_ms": 2,
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 124.0361,
+      "matches": 1025,
+      "ordinal": 15,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-5",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 117.6607,
+      "matches": 4,
+      "ordinal": 16,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-6",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 130.2028,
+      "matches": 1025,
+      "ordinal": 17,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-6",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 117.2968,
+      "matches": 4,
+      "ordinal": 18,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-7",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 123.6725,
+      "matches": 1025,
+      "ordinal": 19,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-7",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 533,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 118.7868,
+      "matches": 4,
+      "ordinal": 20,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-small-8",
+      "size": "small",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    },
+    {
+      "block": 0,
+      "bytes": 146381,
+      "colo": "ARN",
+      "isolate": "b5e35562-89c8-4fac-9f5f-efd009906b48",
+      "latency_ms": 126.6518,
+      "matches": 1025,
+      "ordinal": 21,
+      "phase": "warm",
+      "request_id": "round-1-js-warm-large-8",
+      "size": "large",
+      "variant": "js",
+      "version": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278"
+    }
+  ],
+  "scenario": "hosted-four-language-hot-path",
+  "schema": 1,
+  "started_at": "2026-12-03T21:07:08+00:00",
+  "target_worker": "wasm-rollback-35e70ade-staging",
+  "transport": "remote-service-binding",
+  "versions": {
+    "go": "53cfefeb-ea73-4af8-b303-f8fa767fc47c",
+    "js": "ab372c2a-4d1f-4c03-bbe2-db9f6efd6278",
+    "rust": "7a1f68a5-67ac-4bd5-a816-4f26130bea37",
+    "tinygo": "4dce0a24-3dbd-4a0d-aec6-c3cf94684c59"
+  }
+}

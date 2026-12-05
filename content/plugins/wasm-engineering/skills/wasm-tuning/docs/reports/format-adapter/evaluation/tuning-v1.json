@@ -1,0 +1,507 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-04T18:55:29-05:00",
+  "fixture": {
+    "schema_version": 1,
+    "tested_at": "2026-12-04T18:55:20-05:00",
+    "host": {
+      "runtime": "local workerd",
+      "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+      "architecture": "arm64"
+    },
+    "toolchain": {
+      "node": "v26.14.0",
+      "python": "3.15.2",
+      "wrangler": "4.170.0",
+      "workerd": "1.20261129.1",
+      "wasm_tools": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)",
+      "wasm_opt": "wasm-opt version 133 (version_133)"
+    },
+    "worker": {
+      "compatibility_date": "2026-12-01",
+      "compatibility_flags": []
+    },
+    "target": "WebAssembly core module, i32 arithmetic, no host imports",
+    "workload": {
+      "iterations": 1000000,
+      "expected": 2721050389
+    },
+    "artifact_bytes": {
+      "raw": 95,
+      "optimized": 90
+    },
+    "emitted_bundle_bytes": {
+      "js": 729,
+      "raw": 737,
+      "optimized": 768
+    },
+    "optimizer_flags": [
+      "-O3"
+    ],
+    "http_smoke": {
+      "status": 200,
+      "body": "2721050389"
+    },
+    "trial_count": 6,
+    "warmup_requests_per_trial": 10,
+    "measured_requests_per_trial": 100
+  },
+  "fixture_input_sha256": {
+    ".gitignore": "6d5a8640c20e680e86d4a720f4ad9a3da61ecd7aaf2c70dc9b93b487a56621d0",
+    "README.md": "9289e75bf61e5c82b7aec162b84fb2ead2a6d88b12376928b3306a1855c9d427",
+    "benchmark.py": "1a4480e43db65dae58b8acf0f3a43246369025b69ae89077f1aa196b089141ee",
+    "checksum.wat": "1259efe99feba588bb84e7d94345a1a32e0fc1bc07be3ace88d76cd1387b19ec",
+    "package-lock.json": "796e902ca4e3feebd9aa51a3cdc4665a606b6b2ab8dc5dfa8e7d659b46f44636",
+    "package.json": "d44e9bd72c564e85a23343580505d8077429eb72d81b902e7b82b49fc91d4296",
+    "worker-js.mjs": "17cddee94f07b3ce977c70fd698915ba4863c8592ea02d868dacc0066895b83a",
+    "worker-optimized.mjs": "4ae5ffa3179758843a4138287f000a16c492d3fd4729a96237baf52c6a5342ce",
+    "worker-raw.mjs": "39158e9eaeb74afd6997068563461bb959529d5b64b9a3528e6ca5a5556c5733",
+    "workload.json": "16b4a0f28570e1da459300563a16c24238513794fc1b443a3d3cf24570363f27",
+    "workload.mjs": "7607db5552a7b054f477c334c6ee2dc513e98c43c10d7ae4159de4aaa3da8098",
+    "wrangler.jsonc": "d661fc8ccba9970539fc04e496a8af0f96ffc8b9ea3460ba53ccfd5d1e877bb7"
+  },
+  "budget": {
+    "schema_version": 1,
+    "declared_for": "Synthetic checksum fixture on local workerd",
+    "request": "GET / with one million wrapping i32 checksum iterations",
+    "expected_status": 200,
+    "expected_body": "2721050389",
+    "concurrency": 1,
+    "trials": 6,
+    "warmup_requests_per_trial": 10,
+    "warm_requests_per_trial": 100,
+    "gates": {
+      "raw_module_bytes_max": 92,
+      "emitted_js_and_wasm_bytes_max": 800,
+      "median_warm_requests_per_second_min": 100
+    },
+    "decision": "Require correctness and all three gates. The raw guest has priority only if both builds qualify. Startup and diagnostic gzip sizes are recorded independently."
+  },
+  "budget_sha256": "288054ba764cc5499a3c12b8fbd9c17206211aa84c8208d4bdc7e6b55f06b218",
+  "wrong_control_source_sha256": "dbd70cbb96da39c95b3d9b1c2ef15f649dabf642211b74160e313f44672cffa8",
+  "wrong_control_oracle_diagnostic": "Expected HTTP 200 with b'2721050389', got 200 with b'0'",
+  "compression": {
+    "method": "gzip per emitted JS or Wasm file, level 9, mtime 0",
+    "zlib": "1.2.12",
+    "scope": "diagnostic sum, excludes transport framing"
+  },
+  "timing": {
+    "main_order": [
+      "js,raw,optimized",
+      "raw,optimized,js",
+      "optimized,js,raw",
+      "js,raw,optimized",
+      "raw,optimized,js",
+      "optimized,js,raw"
+    ],
+    "control_order": "separate later cohort with identical workload, warmup and request count",
+    "warm_repetitions": "throughput of each persistent serial batch, no per-request latency recorded",
+    "uncertainty": "range and median absolute deviation across process trials, no production inference",
+    "guest_cpu": "unmeasured"
+  },
+  "commands": [
+    [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/benchmark.py",
+      "--wasm-tools",
+      "/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-tools",
+      "--wasm-opt",
+      "/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-opt",
+      "--trials",
+      "6",
+      "--warmup",
+      "10",
+      "--requests",
+      "100",
+      "--output",
+      "/private/tmp/wasm-tuning.8w3BXMZA/measurement-final/fixture-run.json"
+    ],
+    [
+      "/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-tools",
+      "strip",
+      "--all",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/fixtures/wrong-control.wat",
+      "-o",
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/build/control.wasm"
+    ],
+    [
+      "/private/tmp/wasm-tuning.8w3BXMZA/bin/wasm-tools",
+      "validate",
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/build/control.wasm"
+    ],
+    [
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/node_modules/.bin/wrangler",
+      "deploy",
+      "worker-js.mjs",
+      "--dry-run",
+      "--outdir",
+      "/private/tmp/wasm-tuning.8w3BXMZA/measurement-final/bundles/js"
+    ],
+    [
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/node_modules/.bin/wrangler",
+      "deploy",
+      "worker-raw.mjs",
+      "--dry-run",
+      "--outdir",
+      "/private/tmp/wasm-tuning.8w3BXMZA/measurement-final/bundles/raw"
+    ],
+    [
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/node_modules/.bin/wrangler",
+      "deploy",
+      "worker-optimized.mjs",
+      "--dry-run",
+      "--outdir",
+      "/private/tmp/wasm-tuning.8w3BXMZA/measurement-final/bundles/optimized"
+    ],
+    [
+      "/private/tmp/wasm-tuning.8w3BXMZA/benchmark/node_modules/.bin/wrangler",
+      "deploy",
+      "worker-control.mjs",
+      "--dry-run",
+      "--outdir",
+      "/private/tmp/wasm-tuning.8w3BXMZA/measurement-final/bundles/control"
+    ]
+  ],
+  "variants": {
+    "js": {
+      "module": null,
+      "module_sha256": null,
+      "bundle_files": {
+        "worker-js.js": {
+          "sha256": "374ce595ca3d50da4035801c07a3c5c4e2e128d2fcebfa9c44207fb82151e913",
+          "bytes": 729,
+          "gzip_bytes": 404
+        }
+      },
+      "bundle_bytes": 729,
+      "sum_per_file_gzip_bytes": 404,
+      "raw_trials": [
+        {
+          "startup_to_ready_ms": 4049.781375004386,
+          "first_request_ms": 67.64954100071918,
+          "warm_requests_per_second": 66.54828467695715
+        },
+        {
+          "startup_to_ready_ms": 839.5536249954603,
+          "first_request_ms": 12.860875001933891,
+          "warm_requests_per_second": 137.143852415666
+        },
+        {
+          "startup_to_ready_ms": 810.6381249963306,
+          "first_request_ms": 18.862542005081195,
+          "warm_requests_per_second": 138.11184975513913
+        },
+        {
+          "startup_to_ready_ms": 833.0014579987619,
+          "first_request_ms": 15.582166997774038,
+          "warm_requests_per_second": 121.01511710850316
+        },
+        {
+          "startup_to_ready_ms": 993.8699589984026,
+          "first_request_ms": 14.153707998048048,
+          "warm_requests_per_second": 146.75185856706298
+        },
+        {
+          "startup_to_ready_ms": 1203.9418749991455,
+          "first_request_ms": 19.563375004509,
+          "warm_requests_per_second": 84.92759831342312
+        }
+      ],
+      "summary": {
+        "startup_to_ready_ms": {
+          "n": 6,
+          "median": 916.7117919969314,
+          "median_absolute_deviation": 94.89200049938518,
+          "range": [
+            810.6381249963306,
+            4049.781375004386
+          ]
+        },
+        "first_request_ms": {
+          "n": 6,
+          "median": 17.222354501427617,
+          "median_absolute_deviation": 2.704833503230475,
+          "range": [
+            12.860875001933891,
+            67.64954100071918
+          ]
+        },
+        "warm_requests_per_second": {
+          "n": 6,
+          "median": 129.07948476208458,
+          "median_absolute_deviation": 13.352369399016482,
+          "range": [
+            66.54828467695715,
+            146.75185856706298
+          ]
+        }
+      },
+      "passes": {
+        "correctness": true,
+        "raw_module_bytes": false,
+        "emitted_js_and_wasm_bytes": true,
+        "median_warm_requests_per_second": true
+      }
+    },
+    "raw": {
+      "module": "bundles/raw/170955401ecef2a0c2788568af3d3efe3369b09c-raw.wasm",
+      "module_sha256": "c888725fc88cb4055306edde1f5205a48d7d3e62975986ae7b8d6da59fb3f96b",
+      "bundle_files": {
+        "170955401ecef2a0c2788568af3d3efe3369b09c-raw.wasm": {
+          "sha256": "c888725fc88cb4055306edde1f5205a48d7d3e62975986ae7b8d6da59fb3f96b",
+          "bytes": 95,
+          "gzip_bytes": 114
+        },
+        "worker-raw.js": {
+          "sha256": "3688ecc1102e7a4d954ed0c11d2c376bbe2cff940e4c940d74769911fd88e447",
+          "bytes": 642,
+          "gzip_bytes": 398
+        }
+      },
+      "bundle_bytes": 737,
+      "sum_per_file_gzip_bytes": 512,
+      "raw_trials": [
+        {
+          "startup_to_ready_ms": 1871.0728330042912,
+          "first_request_ms": 19.945166997786146,
+          "warm_requests_per_second": 71.65793866285291
+        },
+        {
+          "startup_to_ready_ms": 883.3790830030921,
+          "first_request_ms": 12.7814169973135,
+          "warm_requests_per_second": 247.4265572032537
+        },
+        {
+          "startup_to_ready_ms": 864.7510829978273,
+          "first_request_ms": 8.822000003419816,
+          "warm_requests_per_second": 288.0067163208262
+        },
+        {
+          "startup_to_ready_ms": 897.9363329999615,
+          "first_request_ms": 12.94775000133086,
+          "warm_requests_per_second": 205.16441549205223
+        },
+        {
+          "startup_to_ready_ms": 898.1305830020574,
+          "first_request_ms": 10.843042000487912,
+          "warm_requests_per_second": 229.88347206870245
+        },
+        {
+          "startup_to_ready_ms": 1166.6661250055768,
+          "first_request_ms": 11.163416995259468,
+          "warm_requests_per_second": 229.77085395812307
+        }
+      ],
+      "summary": {
+        "startup_to_ready_ms": {
+          "n": 6,
+          "median": 898.0334580010094,
+          "median_absolute_deviation": 23.968375000549713,
+          "range": [
+            864.7510829978273,
+            1871.0728330042912
+          ]
+        },
+        "first_request_ms": {
+          "n": 6,
+          "median": 11.972416996286483,
+          "median_absolute_deviation": 1.0523540004214738,
+          "range": [
+            8.822000003419816,
+            19.945166997786146
+          ]
+        },
+        "warm_requests_per_second": {
+          "n": 6,
+          "median": 229.82716301341276,
+          "median_absolute_deviation": 21.13107085560074,
+          "range": [
+            71.65793866285291,
+            288.0067163208262
+          ]
+        }
+      },
+      "passes": {
+        "correctness": true,
+        "raw_module_bytes": false,
+        "emitted_js_and_wasm_bytes": true,
+        "median_warm_requests_per_second": true
+      }
+    },
+    "optimized": {
+      "module": "bundles/optimized/58eaaf5b836a020eae553c31eaf865e54b8c2421-optimized.wasm",
+      "module_sha256": "124eb56a30819481d5d55d15f71d70e245cdf69a9dd7ff4c34b888672bb42f9e",
+      "bundle_files": {
+        "58eaaf5b836a020eae553c31eaf865e54b8c2421-optimized.wasm": {
+          "sha256": "124eb56a30819481d5d55d15f71d70e245cdf69a9dd7ff4c34b888672bb42f9e",
+          "bytes": 90,
+          "gzip_bytes": 110
+        },
+        "worker-optimized.js": {
+          "sha256": "e9b06371b40733b31e445d87bce6b2fbe83e4faf4252506d7ae1789ce1534299",
+          "bytes": 678,
+          "gzip_bytes": 402
+        }
+      },
+      "bundle_bytes": 768,
+      "sum_per_file_gzip_bytes": 512,
+      "raw_trials": [
+        {
+          "startup_to_ready_ms": 1269.4900409987895,
+          "first_request_ms": 30.57408399763517,
+          "warm_requests_per_second": 180.00396019481266
+        },
+        {
+          "startup_to_ready_ms": 1017.6099589953083,
+          "first_request_ms": 10.473833004652988,
+          "warm_requests_per_second": 227.73572486984784
+        },
+        {
+          "startup_to_ready_ms": 1058.6576249988866,
+          "first_request_ms": 17.16583300003549,
+          "warm_requests_per_second": 252.65399887633785
+        },
+        {
+          "startup_to_ready_ms": 1130.3705419995822,
+          "first_request_ms": 12.313999999605585,
+          "warm_requests_per_second": 193.40439452991475
+        },
+        {
+          "startup_to_ready_ms": 926.0341249973862,
+          "first_request_ms": 14.583000003767665,
+          "warm_requests_per_second": 228.51891257582645
+        },
+        {
+          "startup_to_ready_ms": 794.4256250048056,
+          "first_request_ms": 13.22795799933374,
+          "warm_requests_per_second": 196.4514804066847
+        }
+      ],
+      "summary": {
+        "startup_to_ready_ms": {
+          "n": 6,
+          "median": 1038.1337919970974,
+          "median_absolute_deviation": 102.16820850109798,
+          "range": [
+            794.4256250048056,
+            1269.4900409987895
+          ]
+        },
+        "first_request_ms": {
+          "n": 6,
+          "median": 13.905479001550702,
+          "median_absolute_deviation": 2.425916500214953,
+          "range": [
+            10.473833004652988,
+            30.57408399763517
+          ]
+        },
+        "warm_requests_per_second": {
+          "n": 6,
+          "median": 212.09360263826628,
+          "median_absolute_deviation": 17.557259022955847,
+          "range": [
+            180.00396019481266,
+            252.65399887633785
+          ]
+        }
+      },
+      "passes": {
+        "correctness": true,
+        "raw_module_bytes": true,
+        "emitted_js_and_wasm_bytes": true,
+        "median_warm_requests_per_second": true
+      }
+    },
+    "control": {
+      "module": "bundles/control/75fdd10772c345f111873f32c78552dc1f2bf590-control.wasm",
+      "module_sha256": "abcb562f00eadd67c5f5e213318de507047ac6c84d57c43e5815fb3dff6b71e9",
+      "bundle_files": {
+        "75fdd10772c345f111873f32c78552dc1f2bf590-control.wasm": {
+          "sha256": "abcb562f00eadd67c5f5e213318de507047ac6c84d57c43e5815fb3dff6b71e9",
+          "bytes": 42,
+          "gzip_bytes": 62
+        },
+        "worker-control.js": {
+          "sha256": "5db2431a490e0a44b83847d233b2ba1e3ddbdce464c486ce4063d7dcfb7c346f",
+          "bytes": 666,
+          "gzip_bytes": 401
+        }
+      },
+      "bundle_bytes": 708,
+      "sum_per_file_gzip_bytes": 463,
+      "raw_trials": [
+        {
+          "startup_to_ready_ms": 668.9901670033578,
+          "first_request_ms": 8.93579099647468,
+          "warm_requests_per_second": 457.74909272075126
+        },
+        {
+          "startup_to_ready_ms": 755.0007500030915,
+          "first_request_ms": 10.39479199971538,
+          "warm_requests_per_second": 428.457734255718
+        },
+        {
+          "startup_to_ready_ms": 814.2496670043329,
+          "first_request_ms": 12.326333002420142,
+          "warm_requests_per_second": 447.60252896249847
+        },
+        {
+          "startup_to_ready_ms": 771.6405000028317,
+          "first_request_ms": 5.735459002607968,
+          "warm_requests_per_second": 620.0545803049755
+        },
+        {
+          "startup_to_ready_ms": 765.5550420022337,
+          "first_request_ms": 7.4323749940958805,
+          "warm_requests_per_second": 405.4484832087118
+        },
+        {
+          "startup_to_ready_ms": 703.6487920049694,
+          "first_request_ms": 7.286624997504987,
+          "warm_requests_per_second": 527.7271122990196
+        }
+      ],
+      "summary": {
+        "startup_to_ready_ms": {
+          "n": 6,
+          "median": 760.2778960026626,
+          "median_absolute_deviation": 32.66718750091968,
+          "range": [
+            668.9901670033578,
+            814.2496670043329
+          ]
+        },
+        "first_request_ms": {
+          "n": 6,
+          "median": 8.18408299528528,
+          "median_absolute_deviation": 1.5540835011051968,
+          "range": [
+            5.735459002607968,
+            12.326333002420142
+          ]
+        },
+        "warm_requests_per_second": {
+          "n": 6,
+          "median": 452.67581084162487,
+          "median_absolute_deviation": 35.722702109409965,
+          "range": [
+            405.4484832087118,
+            620.0545803049755
+          ]
+        }
+      },
+      "passes": {
+        "correctness": false,
+        "raw_module_bytes": true,
+        "emitted_js_and_wasm_bytes": true,
+        "median_warm_requests_per_second": true
+      }
+    }
+  },
+  "build_handoff": {
+    "baseline": "raw",
+    "chosen": "optimized",
+    "verdict": "accept"
+  }
+}

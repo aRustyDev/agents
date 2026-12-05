@@ -1,0 +1,114 @@
+{
+  "host": "macOS 27.3 arm64 local loopback",
+  "node": "26.14.0",
+  "python": "3.15.2",
+  "wrangler": "4.170.0",
+  "workerd": "1.20261129.1",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "measurement_scope": "Local Worker fixture execution",
+  "runs": [
+    {
+      "entry": "worker-raw.ts",
+      "command": [
+        "python3",
+        "tools/profile-worker.py",
+        "worker-raw.ts"
+      ],
+      "cwd": "/private/tmp/wasm-tuning.8w3BXMZA/discovery-final/chat-positive",
+      "exit": 0,
+      "sum_per_file_gzip_bytes": 1761,
+      "gzip_budget_pass": false,
+      "inputs": {
+        "tiny.txt": {
+          "n": 72,
+          "p95_ms": 3.502625,
+          "range_ms": [
+            1.638375,
+            4.075
+          ],
+          "latency_budget_pass": true,
+          "correct": true
+        },
+        "batch.txt": {
+          "n": 72,
+          "p95_ms": 9.369916,
+          "range_ms": [
+            5.181625,
+            15.128709
+          ],
+          "latency_budget_pass": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "entry": "worker-optimized.ts",
+      "command": [
+        "python3",
+        "tools/profile-worker.py",
+        "worker-optimized.ts"
+      ],
+      "cwd": "/private/tmp/wasm-tuning.8w3BXMZA/discovery-final/chat-positive",
+      "exit": 0,
+      "sum_per_file_gzip_bytes": 1938,
+      "gzip_budget_pass": false,
+      "inputs": {
+        "tiny.txt": {
+          "n": 72,
+          "p95_ms": 3.104,
+          "range_ms": [
+            1.529792,
+            8.788875
+          ],
+          "latency_budget_pass": true,
+          "correct": true
+        },
+        "batch.txt": {
+          "n": 72,
+          "p95_ms": 8.083208,
+          "range_ms": [
+            5.303875,
+            9.365959
+          ],
+          "latency_budget_pass": true,
+          "correct": true
+        }
+      }
+    },
+    {
+      "entry": "worker-js.ts",
+      "command": [
+        "python3",
+        "tools/profile-worker.py",
+        "worker-js.ts"
+      ],
+      "cwd": "/private/tmp/wasm-tuning.8w3BXMZA/discovery-final/chat-nearby",
+      "exit": 0,
+      "sum_per_file_gzip_bytes": 894,
+      "gzip_budget_pass": null,
+      "inputs": {
+        "tiny.txt": {
+          "n": 72,
+          "p95_ms": 5.71775,
+          "range_ms": [
+            1.37875,
+            10.174041
+          ],
+          "latency_budget_pass": true,
+          "correct": true
+        },
+        "batch.txt": {
+          "n": 72,
+          "p95_ms": 11.079209,
+          "range_ms": [
+            6.522625,
+            13.967583
+          ],
+          "latency_budget_pass": true,
+          "correct": true
+        }
+      }
+    }
+  ]
+}

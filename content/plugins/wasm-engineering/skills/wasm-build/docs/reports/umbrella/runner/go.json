@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "body": "42",
+      "status": 200
+    },
+    {
+      "body": "42",
+      "status": 200
+    },
+    {
+      "body": "42",
+      "status": 200
+    }
+  ],
+  "compatibility_date": "2026-12-01",
+  "host": "local workerd",
+  "node": "v26.14.0",
+  "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "scenario": "go",
+  "schema": 1,
+  "workerd": "1.20261129.1",
+  "wrangler": "4.170.0"
+}

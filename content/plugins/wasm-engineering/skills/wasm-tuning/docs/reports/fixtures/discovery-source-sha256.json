@@ -1,0 +1,15 @@
+{
+  "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+  "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+  "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+  "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+  "worker-hot-path/wasm-worker.ts": "4971c53aa410a042e7e7eabfdf7ff8499c08dd76448c0bcc2967659077d545fd",
+  "worker-hot-path/worker-raw.ts": "17175a534fc876bc33bab2c5588dfe9cc4a20830a4ca28e14ebc8d14f4e01436",
+  "worker-hot-path/worker-optimized.ts": "d9830084c759a2978b49a143e8d737e446af0426c6ee88658e8107e1ca36a99c",
+  "worker-hot-path/build/raw.wasm": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88",
+  "worker-hot-path/build/optimized.wasm": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224",
+  "worker-hot-path/src/lib.rs": "4db107db52a29b6e39158670520bf772906dcb1d3fd9de929fb04f7d1b422c60",
+  "worker-hot-path/Cargo.toml": "d36c87e039902c2263b5f8eb6d5e550bb29e6d041090fea5bc925e0e3c2a1fcb",
+  "worker-hot-path/Cargo.lock": "66b1c8121a02da2f5755dd160f1b61291daa55170cd1b8a0a33a5ee4bfa6e82e",
+  "worker-hot-path/rust-toolchain.toml": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f"
+}

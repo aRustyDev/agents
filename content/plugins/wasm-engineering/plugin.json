@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "wasm-engineering",
+  "version": "0.1.0",
+  "description": "Eleven WebAssembly skills covering toolchain selection, ABI design, builds, integration, debugging, testing, releases, tuning, security, artifact inspection, and reference lookups.",
+  "author": {
+    "name": "Adam Smith",
+    "email": "developer@gh.arusty.dev"
+  },
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/aRustyDev/agents",
+  "repository": "https://github.com/aRustyDev/agents.git",
+  "keywords": ["webassembly", "wasm", "wasi", "cloudflare-workers"]
+}

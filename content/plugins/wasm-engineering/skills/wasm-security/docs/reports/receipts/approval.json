@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "format": "wasm-security/local-approval/v1",
+  "decision": "approved for local arithmetic execution",
+  "source": {
+    "path": "cloudflare/guest-capabilities.md",
+    "uuid": "c465ab14-f832-4652-b4db-d79f2a1da6d7",
+    "source_ids": [
+      "js",
+      "sandbox",
+      "bundle",
+      "cms"
+    ]
+  },
+  "identity": {
+    "method": "OpenSSL CMS SHA-256 with independently enrolled issuer and signer",
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "issuer_pem_sha256": "9fa537e72157504c04afd624da184e3d467edc005ad81386a9d1d713e9faeb99",
+    "producer_pem_sha256": "1cd2e05bdc1c0e391dad7d45d6fffd74a947feae57656424cba72a6eb979ffa2",
+    "producer_subject": "subject=CN=wasm-engineering staging producer"
+  },
+  "manifest_sha256": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+  "modules": {
+    "arithmetic.js": {
+      "role": "wasm-bindgen-glue",
+      "content_type": "application/javascript+module",
+      "bytes": 4246,
+      "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+    },
+    "arithmetic_bg.wasm": {
+      "role": "core-wasm",
+      "content_type": "application/wasm",
+      "bytes": 19250,
+      "sha256": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd"
+    },
+    "index.js": {
+      "role": "entry",
+      "content_type": "application/javascript+module",
+      "bytes": 213,
+      "sha256": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768"
+    }
+  },
+  "policy": {
+    "imports": [
+      {
+        "module": "./arithmetic_bg.js",
+        "name": "__wbindgen_init_externref_table",
+        "kind": "function"
+      }
+    ],
+    "bindings": [],
+    "arithmetic_workload": "GET / with fixture operands 20 and 22; request bytes are unused",
+    "resource_limit_evidence": "Separate ABI Worker checks bound input to 4096 bytes"
+  },
+  "runtime": {
+    "host": "local workerd",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "node_inspection": "v26.14.0",
+    "workerd": "workerd 2026-11-29",
+    "workerd_sha256": "762cc147437fa9463ba24f06bb33f7db4e9f62572fe7193eac96728588fab06f",
+    "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25), recorded build",
+    "binding_generator": "wasm-bindgen 0.2.130, recorded build",
+    "target": "wasm32-unknown-unknown",
+    "binary_format": "core WebAssembly v1 with JS entry and wasm-bindgen ES module",
+    "settings": {
+      "main_module": "index.js",
+      "compatibility_date": "2026-12-01",
+      "compatibility_flags": [],
+      "bindings": []
+    }
+  }
+}

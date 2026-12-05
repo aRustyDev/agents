@@ -1,0 +1,42 @@
+{
+  "positive": {
+    "small.txt": {
+      "bytes": 533,
+      "sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f"
+    },
+    "large.txt": {
+      "bytes": 146381,
+      "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba"
+    },
+    "scanner.ts": {
+      "bytes": 503,
+      "sha256": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10"
+    },
+    "workload.json": {
+      "bytes": 6856,
+      "sha256": "0f091c51c8802da805191d7fc434d597bd0a44ec863210385db2b0f81bc0ff5f"
+    }
+  },
+  "nearby": {
+    "small.txt": {
+      "bytes": 533,
+      "sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f"
+    },
+    "large.txt": {
+      "bytes": 146381,
+      "sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba"
+    },
+    "variant-a.wasm": {
+      "bytes": 577,
+      "sha256": "f4a7cdc5f2d00eb896f312f8493b96ab496ac796ce85627e7ac8c06e13531d88"
+    },
+    "variant-b.wasm": {
+      "bytes": 845,
+      "sha256": "4c0e603f60942b775a3ef63058a9afb2d8589893853b57c42ec7466c71f64224"
+    },
+    "workload.json": {
+      "bytes": 12692,
+      "sha256": "d0a3f569432d69c32c88457da41b908ee259061a1a925b54d833d99007873bc2"
+    }
+  }
+}

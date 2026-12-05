@@ -1,0 +1,13 @@
+{
+  "name": "wasm-engineering-worker-abi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cargo build --locked --release --target wasm32-unknown-unknown",
+    "dev": "wrangler dev --local"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

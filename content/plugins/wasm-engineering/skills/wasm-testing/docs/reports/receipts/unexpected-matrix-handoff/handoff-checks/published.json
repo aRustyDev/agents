@@ -1,0 +1,73 @@
+[
+  {
+    "check": "indexer-manifest-pin",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer",
+    "argv": [
+      "shasum",
+      "-a",
+      "256",
+      "-c",
+      "-"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "published-indexer-manifest-pin.log"
+  },
+  {
+    "check": "indexer-files",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer",
+    "argv": [
+      "shasum",
+      "-a",
+      "256",
+      "-c",
+      "SHA256SUMS"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "published-indexer-files.log"
+  },
+  {
+    "check": "evaluation-validator",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/format-adapter/evaluation"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "published-evaluation-validator.log"
+  },
+  {
+    "check": "plan-validator",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/format-adapter/plan"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "published-plan-validator.log"
+  },
+  {
+    "check": "two-source-handoff",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/format-adapter/plan",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-testing/format-adapter/evaluation/index.md",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer/v1/bundle/index.md"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": "PASS source citations for 4 tasks",
+    "diagnostics": "published-two-source-handoff.log"
+  }
+]

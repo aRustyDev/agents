@@ -1,0 +1,10 @@
+Canonical root: /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs
+Python 3.14.7
+qmd 2.9.0 (aa247d0)
+lore_okf stats: 0
+lore_okf backlinks: 0
+QMD collection add: 0
+QMD get: 0
+3: title: Diagnose Wasm binaries, imports, and host mismatches
+qmd://references/guides/diagnose.md  #334a35
+31: x-wasm-id: 0e6afa9f-f3b0-4d43-8718-8ca14361b27b

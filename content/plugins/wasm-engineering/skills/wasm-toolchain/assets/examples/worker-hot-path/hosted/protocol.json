@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "workload": "Count UTF-8 log records starting with the five ASCII bytes WARN-space. LF delimits records. Include an unterminated last record.",
+  "rows": {"small": 16, "large": 4097},
+  "traffic": "One client, concurrency one, alternating small and large warm requests. Reuse the private service binding. Use a fresh Wasm instance and copy per request.",
+  "order": [
+    ["js", "rust", "go", "tinygo"],
+    ["rust", "tinygo", "js", "go"],
+    ["tinygo", "go", "rust", "js"],
+    ["go", "js", "tinygo", "rust"]
+  ],
+  "first_size": "large",
+  "warmups_per_size_per_block": 2,
+  "samples_per_size_per_block": 8,
+  "quantile": "nearest rank",
+  "small_warm_p95_cpu_ms_max": 10,
+  "large_warm_p95_cpu_ms_max": 10,
+  "small_warm_p95_latency_ms_max": 200,
+  "large_warm_p95_latency_ms_max": 350,
+  "large_first_p95_latency_ms_max": 500,
+  "large_cpu_p95_ratio_to_js_max": 0.80,
+  "large_cpu_p95_saving_ms_min": 1,
+  "large_latency_p95_ratio_to_js_max": 0.90,
+  "small_latency_p95_ratio_to_js_max": 1.10,
+  "decision": "Require exact outputs and complete version-correlated per-request CPU evidence for all four variants. A port must pass all absolute budgets and all relative gates. Among eligible ports select lowest large warm CPU p95, then large warm latency p95, then shipped bytes. Otherwise keep JS if it meets the absolute budgets, or report that no port is justified and the baseline misses budget.",
+  "timing": "Client-monotonic, immediately before private binding call through response parse and oracle check. First means first workload request per activation after routing readiness. Report isolate observations separately. Throughput is sequential completions divided by summed measured warm request time.",
+  "profile": "Separate JS-only hosted CPU pprof window on the same version. Exercise the identical large POST under bounded concurrency. Exclude profiling requests from all timing distributions."
+}

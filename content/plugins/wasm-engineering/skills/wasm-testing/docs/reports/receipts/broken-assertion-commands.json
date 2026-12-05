@@ -1,0 +1,15 @@
+[
+  {
+    "cwd": "/private/tmp/wasm-testing.G1iv0wMI/assertion/assertion",
+    "command": "cp -cR /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-module/node_modules node_modules",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cwd": "/private/tmp/wasm-testing.G1iv0wMI/assertion/assertion",
+    "command": "./node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 49229 --inspector-port 0",
+    "log": "broken-assertion.log",
+    "exit_code": 130
+  }
+]

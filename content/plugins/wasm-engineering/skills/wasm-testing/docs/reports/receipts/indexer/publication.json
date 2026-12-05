@@ -1,0 +1,6 @@
+{
+  "commit": "929d4dd61a2fa7e9dd2526b3ef429e779cf20553",
+  "manifest_sha256": "5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9",
+  "source": "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer",
+  "reference_verification": "../indexer/receipts/relocated-layout/checks.json"
+}

@@ -1,0 +1,13 @@
+tinygo version 0.45.0 darwin/arm64 (using go version go1.27.4 and LLVM version 22.1.4)
+go version go1.27.4 darwin/arm64
+wasm-opt version 133 (version_133)
+wasm-tools 1.264.0 (9929c14cf 2026-12-02)
+v26.14.0
+11.21.3
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C5035r
+arm64
+/tmp/0000/tinygo
+36359aa560b7c5c2f1e75fb9b14cb3c6e54752a0eca2a05941950e4ba55b920b  /private/tmp/wasm-reference.PbQ0Awqb/tinygo/bin/tinygo
+6ef11ad830e4f5f48a0b2f363e754eb7f458c8c4188190e137972c14e103e5e2  toolchain/tinygo

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "method": "SHA-256 of compact sorted JSON mapping each relative path to SHA-256 or symbolic link target",
+  "roots": {
+    "/Users/asmith/.agents/skills/wasm-engineering": {
+      "before": {
+        "entries": 587,
+        "sha256": "bd155c1333f88090d2cd339803e3affd907b11b84b3a5545bd7784e01c9bf344"
+      },
+      "after": {
+        "entries": 587,
+        "sha256": "bd155c1333f88090d2cd339803e3affd907b11b84b3a5545bd7784e01c9bf344"
+      },
+      "changed": []
+    },
+    "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs": {
+      "before": {
+        "entries": 276,
+        "sha256": "28b16161072beb1f445b0713cd6ee78b07fc7b4de5ebf3d22763dafcd55a6b8a"
+      },
+      "after": {
+        "entries": 276,
+        "sha256": "28b16161072beb1f445b0713cd6ee78b07fc7b4de5ebf3d22763dafcd55a6b8a"
+      },
+      "changed": []
+    },
+    "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering": {
+      "before": {
+        "entries": 97816,
+        "sha256": "a1fac70334c34d65562351bdaf4fceb293d284292e56bd2b890429ab07d824e6"
+      },
+      "after": {
+        "entries": 97816,
+        "sha256": "a1fac70334c34d65562351bdaf4fceb293d284292e56bd2b890429ab07d824e6"
+      },
+      "changed": []
+    }
+  }
+}

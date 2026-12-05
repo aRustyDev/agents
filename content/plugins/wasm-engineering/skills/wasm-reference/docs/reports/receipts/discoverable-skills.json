@@ -1,0 +1,38 @@
+[
+  {
+    "cwd": "/private/tmp/wasm-reference.PbQ0Awqb/chat-positive",
+    "skill_count": 128,
+    "wasm_skills": [
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-reference.PbQ0Awqb/chat-nearby",
+    "skill_count": 128,
+    "wasm_skills": [
+      {
+        "name": "wasm-reference",
+        "path": "/Users/asmith/Documents/ChatGPT/Skills/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  }
+]

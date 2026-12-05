@@ -1,0 +1,14 @@
+package example:math@0.1.0;
+
+interface arithmetic {
+    double: func(input: s32) -> s32;
+}
+
+world provider {
+    export arithmetic;
+}
+
+world consumer {
+    import arithmetic;
+    export answer: func(input: s32) -> s32;
+}

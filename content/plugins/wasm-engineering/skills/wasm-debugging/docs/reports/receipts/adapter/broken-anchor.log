@@ -1,0 +1,3 @@
+command: python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-debugging.AHENVMxG/adapter-broken/role/plan /private/tmp/wasm-debugging.AHENVMxG/adapter-broken/role/evaluation/index.md /private/tmp/wasm-debugging.AHENVMxG/adapter-broken/indexer/v1/bundle/index.md
+FAIL /private/tmp/wasm-debugging.AHENVMxG/adapter-broken/role/plan/index.md: ../evaluation/index.md#finding-worker-import has no matching anchor or section
+exit: 1

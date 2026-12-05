@@ -1,0 +1,476 @@
+{
+  "sources": {
+    "LICENSE": {
+      "source": "LICENSE",
+      "hash": "sha256:8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+    },
+    "skills/wasm-artifacts/.justfile": {
+      "source": "content/skills/wasm/artifacts/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-artifacts/AGENTS.md": {
+      "source": "content/skills/wasm/artifacts/AGENTS.md",
+      "hash": "sha256:3574979ed938e0c272c9919c36f5ee05c975ff6bdafe2551664bda3d13ad893e"
+    },
+    "skills/wasm-artifacts/README.md": {
+      "source": "content/skills/wasm/artifacts/README.md",
+      "hash": "sha256:8aa7f1e04d22c41fa08a108a5fe30585489f7d6ab7745545945a184e279afb10"
+    },
+    "skills/wasm-artifacts/SKILL.md": {
+      "source": "content/skills/wasm/artifacts/SKILL.md",
+      "hash": "sha256:a33264f27a745f4305ef1a997c59d1ede3abd5502f75bfbea5c74b2911e84e0d"
+    },
+    "skills/wasm-artifacts/agents": {
+      "source": "content/skills/wasm/artifacts/agents",
+      "hash": "sha256:1056a3c00dd20b18bafc63a82f9d3d6ad64a435a318906db69efd51a87e4b56b"
+    },
+    "skills/wasm-artifacts/assets": {
+      "source": "content/skills/wasm/artifacts/assets",
+      "hash": "sha256:1ecd0629006da8ad5d86b995895c063a991847fe34972436e9eb3793e29c583b"
+    },
+    "skills/wasm-artifacts/docs/book.toml": {
+      "source": "content/skills/wasm/artifacts/docs/book.toml",
+      "hash": "sha256:592f62553131986ab79bf7d5130613f55d696447339b8379fcd37f087ffb5d84"
+    },
+    "skills/wasm-artifacts/docs/refs": {
+      "source": "content/skills/wasm/artifacts/docs/refs",
+      "hash": "sha256:9c790da95aa901787ab54e54368b6e3d820c4008ac509f03d6000b4bafddc69a"
+    },
+    "skills/wasm-artifacts/docs/reports": {
+      "source": "content/skills/wasm/artifacts/docs/reports",
+      "hash": "sha256:a57a5c2fff6826ed7e4a469a3adea7c1db3ae7a2bf1b96311871198f2655b3a3"
+    },
+    "skills/wasm-artifacts/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-build/.justfile": {
+      "source": "content/skills/wasm/build/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-build/AGENTS.md": {
+      "source": "content/skills/wasm/build/AGENTS.md",
+      "hash": "sha256:a2258094e5f0ad7f4656d2739d5093d1f362c944d08e0057e042fbf92f6cae57"
+    },
+    "skills/wasm-build/README.md": {
+      "source": "content/skills/wasm/build/README.md",
+      "hash": "sha256:7887ffa918ef6fa18ed4c99dae6febde819db6bd1daa324ade09e17a19dd517c"
+    },
+    "skills/wasm-build/SKILL.md": {
+      "source": "content/skills/wasm/build/SKILL.md",
+      "hash": "sha256:664d0541cdd8affe7df0e5ac5a5454371c71dd9ef85d9a679f3fd11ce060a1ea"
+    },
+    "skills/wasm-build/agents": {
+      "source": "content/skills/wasm/build/agents",
+      "hash": "sha256:4031b38ce838c997ef295426697fc26fd764752f525296776ab83d8be875e1e1"
+    },
+    "skills/wasm-build/assets": {
+      "source": "content/skills/wasm/build/assets",
+      "hash": "sha256:adcfdc649d87cf6d04217b090b42f07262a16b331c83b587775c48cce6889938"
+    },
+    "skills/wasm-build/docs/book.toml": {
+      "source": "content/skills/wasm/build/docs/book.toml",
+      "hash": "sha256:22bd3b0ec1ad211d6abd3b84e22f67fcb1fdf31568b9a5de6855d4f331238e74"
+    },
+    "skills/wasm-build/docs/refs": {
+      "source": "content/skills/wasm/build/docs/refs",
+      "hash": "sha256:40114343a6c4eaab47fc8d99438d71c3417cdba354308e2ad6a94bc781430d78"
+    },
+    "skills/wasm-build/docs/reports": {
+      "source": "content/skills/wasm/build/docs/reports",
+      "hash": "sha256:01b178d64f8e54c242b42258920bcaf601f862007d326cc8ccc45809085c12cf"
+    },
+    "skills/wasm-build/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-debugging/.justfile": {
+      "source": "content/skills/wasm/debugging/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-debugging/AGENTS.md": {
+      "source": "content/skills/wasm/debugging/AGENTS.md",
+      "hash": "sha256:279319ca971e751db63d83a5a381485799c842db03b080a31836552bd689997f"
+    },
+    "skills/wasm-debugging/README.md": {
+      "source": "content/skills/wasm/debugging/README.md",
+      "hash": "sha256:98ebab1bb20283746e0954f562871ce5d9ebf0964767a6b4f26de40ff26282c4"
+    },
+    "skills/wasm-debugging/SKILL.md": {
+      "source": "content/skills/wasm/debugging/SKILL.md",
+      "hash": "sha256:85d55b1fe3947325104b1182549b8d9de13846c9b308c1fe91f1916ba7a2a21c"
+    },
+    "skills/wasm-debugging/agents": {
+      "source": "content/skills/wasm/debugging/agents",
+      "hash": "sha256:3f0c0d8cffc8a44f4debbf6514d50ae228ccc28a99abe54130d4625d9342b98c"
+    },
+    "skills/wasm-debugging/assets": {
+      "source": "content/skills/wasm/debugging/assets",
+      "hash": "sha256:1ecd0629006da8ad5d86b995895c063a991847fe34972436e9eb3793e29c583b"
+    },
+    "skills/wasm-debugging/docs/book.toml": {
+      "source": "content/skills/wasm/debugging/docs/book.toml",
+      "hash": "sha256:9783885f9a223a9442be7df1e01fd918461471b5aab29507928a21d3518154c8"
+    },
+    "skills/wasm-debugging/docs/refs": {
+      "source": "content/skills/wasm/debugging/docs/refs",
+      "hash": "sha256:cabb538bf125100234f1ab5325106e1726404e300112514d03792fbf281b577e"
+    },
+    "skills/wasm-debugging/docs/reports": {
+      "source": "content/skills/wasm/debugging/docs/reports",
+      "hash": "sha256:3417f1237b5618fa081b2c3b55d4c404300ec556878b3891bc4925b7bb0dff95"
+    },
+    "skills/wasm-debugging/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-deploy/.justfile": {
+      "source": "content/skills/wasm/deploy/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-deploy/AGENTS.md": {
+      "source": "content/skills/wasm/deploy/AGENTS.md",
+      "hash": "sha256:94a9c607bb8ae3408b64cc72a098e16b0d67bf2ccc3fbac6e989c9af61dc684c"
+    },
+    "skills/wasm-deploy/README.md": {
+      "source": "content/skills/wasm/deploy/README.md",
+      "hash": "sha256:a7439a35a3aff070f857c8fa99be11d962e8a6e975d94b197e7b76ff451e5a38"
+    },
+    "skills/wasm-deploy/SKILL.md": {
+      "source": "content/skills/wasm/deploy/SKILL.md",
+      "hash": "sha256:8d2e6ea228d1a7f944c526f0fa69a4b70037a77f7cc0dededc5b08e3be98462f"
+    },
+    "skills/wasm-deploy/agents": {
+      "source": "content/skills/wasm/deploy/agents",
+      "hash": "sha256:ea402f7631e4f5cf323009137ea4920eea392b3159a51bf22d737b53f1a733a9"
+    },
+    "skills/wasm-deploy/assets": {
+      "source": "content/skills/wasm/deploy/assets",
+      "hash": "sha256:a143979b9b3a3db3ffbe951c72fce36d762bae2d0e2a27d3d45bc17fac45e005"
+    },
+    "skills/wasm-deploy/docs/book.toml": {
+      "source": "content/skills/wasm/deploy/docs/book.toml",
+      "hash": "sha256:cb528320f9973d8d1f8862dc6348cfce58d6a192b7b7142576997db618bb8722"
+    },
+    "skills/wasm-deploy/docs/refs": {
+      "source": "content/skills/wasm/deploy/docs/refs",
+      "hash": "sha256:90352d264511d058602f52de68106d1f4b0e6e4d40f6984a18db9e14c78e48b1"
+    },
+    "skills/wasm-deploy/docs/reports": {
+      "source": "content/skills/wasm/deploy/docs/reports",
+      "hash": "sha256:b613869c8a98b5a147bfbb3766c66511fed4ac26a438bea9740e96299d158999"
+    },
+    "skills/wasm-deploy/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-design/.justfile": {
+      "source": "content/skills/wasm/design/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-design/AGENTS.md": {
+      "source": "content/skills/wasm/design/AGENTS.md",
+      "hash": "sha256:3deacff181d0e25a8930b00963d306d1029d7badc47b35e04ff2010ca194b31d"
+    },
+    "skills/wasm-design/README.md": {
+      "source": "content/skills/wasm/design/README.md",
+      "hash": "sha256:c44d0d4eb86dde83e1943302198362f0451f7ac43a4583dc62af0ad882c74db4"
+    },
+    "skills/wasm-design/SKILL.md": {
+      "source": "content/skills/wasm/design/SKILL.md",
+      "hash": "sha256:b0d5b4902cd1cad4cd8efb6cf477d4adcc5c023a1df313f2187f55d8b26f4fd4"
+    },
+    "skills/wasm-design/agents": {
+      "source": "content/skills/wasm/design/agents",
+      "hash": "sha256:75d7dff86ef2705d433b365088a998f4ae42ce69bed3f3f5a87d3f90d2a8cf83"
+    },
+    "skills/wasm-design/assets": {
+      "source": "content/skills/wasm/design/assets",
+      "hash": "sha256:3795332d73e0af60fbc4ff47063c790025847f690d06c8c6e112d621f69f4910"
+    },
+    "skills/wasm-design/docs/book.toml": {
+      "source": "content/skills/wasm/design/docs/book.toml",
+      "hash": "sha256:c974a06d92d0eca2f814ceb1774a26f07d959220ff557240df43fa0f8f9c2c00"
+    },
+    "skills/wasm-design/docs/refs": {
+      "source": "content/skills/wasm/design/docs/refs",
+      "hash": "sha256:43d764d83e5006c3433f56be503853a5a8ceb986d6882736158e6e62ac798cab"
+    },
+    "skills/wasm-design/docs/reports": {
+      "source": "content/skills/wasm/design/docs/reports",
+      "hash": "sha256:b2ae8d9d302cd3c3baa8738fb0df902a12702039c8b20402d418ff4a84cf5947"
+    },
+    "skills/wasm-design/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-integration/.justfile": {
+      "source": "content/skills/wasm/integration/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-integration/AGENTS.md": {
+      "source": "content/skills/wasm/integration/AGENTS.md",
+      "hash": "sha256:2e9ee8de8fe3fd9311a53fb1a5d51be3b73a67f973f1f2e5b051bb551144ab74"
+    },
+    "skills/wasm-integration/README.md": {
+      "source": "content/skills/wasm/integration/README.md",
+      "hash": "sha256:9839575069b4e7f796cbbbee5218f43b512604e85594d87eadddef249dcab84f"
+    },
+    "skills/wasm-integration/SKILL.md": {
+      "source": "content/skills/wasm/integration/SKILL.md",
+      "hash": "sha256:4c48b7691852ab1505d9788fcfc22c87baaa01df3f48584772629e087cae6b98"
+    },
+    "skills/wasm-integration/agents": {
+      "source": "content/skills/wasm/integration/agents",
+      "hash": "sha256:5d1846322a51ffe5f8f9d6039adc6250a2dc8f7080f13fbeec055a1461f389ea"
+    },
+    "skills/wasm-integration/assets": {
+      "source": "content/skills/wasm/integration/assets",
+      "hash": "sha256:f26ba02b746652c0ced8aad356a7e653461857ac5373667b926dbce69f6ce8bd"
+    },
+    "skills/wasm-integration/docs/book.toml": {
+      "source": "content/skills/wasm/integration/docs/book.toml",
+      "hash": "sha256:6831efcfd660c213822bc9874226e0c6a207242ea7565fc8100dcced536d9f24"
+    },
+    "skills/wasm-integration/docs/refs": {
+      "source": "content/skills/wasm/integration/docs/refs",
+      "hash": "sha256:e64ba0299fd9ee7f3cd4a8a2fdab437fbce0b2d95c18700638386291c6a35618"
+    },
+    "skills/wasm-integration/docs/reports": {
+      "source": "content/skills/wasm/integration/docs/reports",
+      "hash": "sha256:d15c4a0c64577984d5d5d3f39f7c8073d0d6c87f9a72cf5312a82a86034df5c1"
+    },
+    "skills/wasm-integration/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-reference/.justfile": {
+      "source": "content/skills/wasm/reference/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-reference/AGENTS.md": {
+      "source": "content/skills/wasm/reference/AGENTS.md",
+      "hash": "sha256:204c33332f76cd36d1d29f4da86d59e0cd77050268d688aa72ceb8d9cbcdfb08"
+    },
+    "skills/wasm-reference/README.md": {
+      "source": "content/skills/wasm/reference/README.md",
+      "hash": "sha256:0ceb364f70490e10718827d5b5df46f474bcd4ad15178921a485568cc1508928"
+    },
+    "skills/wasm-reference/SKILL.md": {
+      "source": "content/skills/wasm/reference/SKILL.md",
+      "hash": "sha256:21589956223bf0255fcb37ac561de8a10ba9ec77cc5c22ef736eb551eb8d7420"
+    },
+    "skills/wasm-reference/agents": {
+      "source": "content/skills/wasm/reference/agents",
+      "hash": "sha256:100fa1946a4e4297fe43a4647343ac1f798a703e4e857b61fe7eaed087a3d965"
+    },
+    "skills/wasm-reference/assets": {
+      "source": "content/skills/wasm/reference/assets",
+      "hash": "sha256:2c0fb6200e5f34642eb3e4fbc3690f0437e83c18ea6834bed0280877d7d468aa"
+    },
+    "skills/wasm-reference/docs/book.toml": {
+      "source": "content/skills/wasm/reference/docs/book.toml",
+      "hash": "sha256:dc75c763aab33e431b5bdcad01b04f59272fc01574bd195fae9cee9aa543635a"
+    },
+    "skills/wasm-reference/docs/refs": {
+      "source": "content/skills/wasm/reference/docs/refs",
+      "hash": "sha256:782bb51edb53a4273f3ee7935e6d937be457f65bf34e2a17b072858592cf7ffb"
+    },
+    "skills/wasm-reference/docs/reports": {
+      "source": "content/skills/wasm/reference/docs/reports",
+      "hash": "sha256:932361ea8802bae8a7d0b9cd5b44ff3ff65da30a4f04802651333ce081101c4b"
+    },
+    "skills/wasm-reference/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-security/.justfile": {
+      "source": "content/skills/wasm/security/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-security/AGENTS.md": {
+      "source": "content/skills/wasm/security/AGENTS.md",
+      "hash": "sha256:d14999a07c22f463eaf813fd2ce71ed761122c7bedd41ee385fffca56b892e17"
+    },
+    "skills/wasm-security/README.md": {
+      "source": "content/skills/wasm/security/README.md",
+      "hash": "sha256:ef90c6dffc8ca05747f8c631f344dd795a9665d99f8c59ce381aae38303f5ee7"
+    },
+    "skills/wasm-security/SKILL.md": {
+      "source": "content/skills/wasm/security/SKILL.md",
+      "hash": "sha256:26f256c423ed7001b827573e4cf9838a3652f513e12e3c751ece40fca188a255"
+    },
+    "skills/wasm-security/agents": {
+      "source": "content/skills/wasm/security/agents",
+      "hash": "sha256:d33d02a6f6529e14554dc238916dfbfa81f3a74e972b972099844e095743bb77"
+    },
+    "skills/wasm-security/assets": {
+      "source": "content/skills/wasm/security/assets",
+      "hash": "sha256:898c01c718178d2cbade477ca078e71f89de7fa82aff7f08ec5cfd64fdc50a0a"
+    },
+    "skills/wasm-security/docs/book.toml": {
+      "source": "content/skills/wasm/security/docs/book.toml",
+      "hash": "sha256:6f5f663be44f9b8fe24f4bb14dcfc8659924de96f8afa1930f7b8f5452fab7f6"
+    },
+    "skills/wasm-security/docs/refs": {
+      "source": "content/skills/wasm/security/docs/refs",
+      "hash": "sha256:9c82d4ec5072d4a9b1fc6e8795aaef1bac64b3155d8e0f60c01a705ea0c85898"
+    },
+    "skills/wasm-security/docs/reports": {
+      "source": "content/skills/wasm/security/docs/reports",
+      "hash": "sha256:7dacb8e074f98634a0e87b77b32c89989160a69d148217db252918213432d756"
+    },
+    "skills/wasm-security/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-security/tools/shared/ci_provenance.py": {
+      "source": "packages/tools/wasm/ci_provenance.py",
+      "hash": "sha256:e63ed26aa9204fb8e909a8e04b6b125c55d365c14159b2933847367fdc713a7f"
+    },
+    "skills/wasm-security/tools/shared/examples.py": {
+      "source": "packages/tools/wasm/examples.py",
+      "hash": "sha256:ecaf0ef46591d881525c11e214906585c8db86680523c45ef8ccd7d1b0ce3e39"
+    },
+    "skills/wasm-security/tools/shared/layout.py": {
+      "source": "packages/tools/wasm/layout.py",
+      "hash": "sha256:7480f5cd57d534256f0eebe1182ffcc02d82db7b63636a4a9deb43ab33362587"
+    },
+    "skills/wasm-security/tools/shared/signed_worker.py": {
+      "source": "packages/tools/wasm/signed_worker.py",
+      "hash": "sha256:3fc3114ee81ef8036a12379fa239728ff4099f2d16ce020c8f1954b8fa33d4a0"
+    },
+    "skills/wasm-security/tools/shared/sources.py": {
+      "source": "packages/tools/wasm/sources.py",
+      "hash": "sha256:98e1479a1865ff89ed8b28007e3e76938a32f0750e139d02161d1e05eb683153"
+    },
+    "skills/wasm-security/tools/shared/wasm_provenance.py": {
+      "source": "packages/tools/wasm/wasm_provenance.py",
+      "hash": "sha256:ebcdd485b839d5c47f1a64c7358d37f00818c9303b00a20fe0d6cff1f7af687c"
+    },
+    "skills/wasm-security/tools/shared/worker_scenarios.py": {
+      "source": "packages/tools/wasm/worker_scenarios.py",
+      "hash": "sha256:8a9a8f7edc2dd74bf68545927b67e95797f351ae05f6e6b6a3776a67c8a37604"
+    },
+    "skills/wasm-testing/.justfile": {
+      "source": "content/skills/wasm/testing/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-testing/AGENTS.md": {
+      "source": "content/skills/wasm/testing/AGENTS.md",
+      "hash": "sha256:8694e566e2f35ae733456a9ebd0907fcea0ee57f6083c4d61a7a94d31f8dc248"
+    },
+    "skills/wasm-testing/README.md": {
+      "source": "content/skills/wasm/testing/README.md",
+      "hash": "sha256:123b05d28bf6c3559eb03608645efdc1c43d1fb903799737a88a7687dff5c804"
+    },
+    "skills/wasm-testing/SKILL.md": {
+      "source": "content/skills/wasm/testing/SKILL.md",
+      "hash": "sha256:d1d65706883edee952394e8124eda3422aa0af8117c2c36bd39bb23a73793738"
+    },
+    "skills/wasm-testing/agents": {
+      "source": "content/skills/wasm/testing/agents",
+      "hash": "sha256:d181c161c1e6cd46f001119a51a01dd02b6b3b5c3b52158a8261d0f15359386a"
+    },
+    "skills/wasm-testing/assets": {
+      "source": "content/skills/wasm/testing/assets",
+      "hash": "sha256:c0db3cc0c3f3ef9149f21dce2f86c80b27613839ac18543ad14013f8e347ea19"
+    },
+    "skills/wasm-testing/docs/book.toml": {
+      "source": "content/skills/wasm/testing/docs/book.toml",
+      "hash": "sha256:414d3971d959bce8a87e4104099c3feda8a6633b5953bae9a1b0e5f8e9eb6361"
+    },
+    "skills/wasm-testing/docs/refs": {
+      "source": "content/skills/wasm/testing/docs/refs",
+      "hash": "sha256:e5dd026fa088fa60c6f26512696e556947eafea038c33f8f01774a6844157281"
+    },
+    "skills/wasm-testing/docs/reports": {
+      "source": "content/skills/wasm/testing/docs/reports",
+      "hash": "sha256:bf17365fd7d4fd45fcafa25eb7e7b6580cef03eccaf501d6eb4c3a0bc1ddcf8e"
+    },
+    "skills/wasm-testing/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-toolchain/.justfile": {
+      "source": "content/skills/wasm/toolchain/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-toolchain/AGENTS.md": {
+      "source": "content/skills/wasm/toolchain/AGENTS.md",
+      "hash": "sha256:c65da71c17ef9eda82dc2cc8274945db2f3c06bb7f9b578e506d338d00f00095"
+    },
+    "skills/wasm-toolchain/README.md": {
+      "source": "content/skills/wasm/toolchain/README.md",
+      "hash": "sha256:71cc16b3533e7b5b1c7d30eea106f78eef9e845ab16e7cc2ccf4a6d18bb1f277"
+    },
+    "skills/wasm-toolchain/SKILL.md": {
+      "source": "content/skills/wasm/toolchain/SKILL.md",
+      "hash": "sha256:2f0462bfe2a40ceb974cfe780992facc7f99f88ad1a740a8a6d3683bd1a32723"
+    },
+    "skills/wasm-toolchain/agents": {
+      "source": "content/skills/wasm/toolchain/agents",
+      "hash": "sha256:49778deb1133ce3d448135e93d9a3b6a9a57f3384b2892fca23b71f329367c09"
+    },
+    "skills/wasm-toolchain/assets": {
+      "source": "content/skills/wasm/toolchain/assets",
+      "hash": "sha256:24c967ba2d4dad88f25895c41760cdf67600ce38aea4aedcc12b8ee373e49808"
+    },
+    "skills/wasm-toolchain/docs/book.toml": {
+      "source": "content/skills/wasm/toolchain/docs/book.toml",
+      "hash": "sha256:a0b56f4cb65ed11b1cda96e7af67405cedbe5786b3cbbd551adb5864b57b162d"
+    },
+    "skills/wasm-toolchain/docs/refs": {
+      "source": "content/skills/wasm/toolchain/docs/refs",
+      "hash": "sha256:d16f8733f1f6329b243769bf2f83eab782e5b54c652a888b15355cdc897fd57e"
+    },
+    "skills/wasm-toolchain/docs/reports": {
+      "source": "content/skills/wasm/toolchain/docs/reports",
+      "hash": "sha256:3ce1b01762a7acc8b62256b410c5784f78c024ee2988bb398f574163fa47331f"
+    },
+    "skills/wasm-toolchain/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    },
+    "skills/wasm-tuning/.justfile": {
+      "source": "content/skills/wasm/tuning/.justfile",
+      "hash": "sha256:e49a594216e02c6df1e07a3f4c2e5a3e77680889a48404752a9f3c0351e3d176"
+    },
+    "skills/wasm-tuning/AGENTS.md": {
+      "source": "content/skills/wasm/tuning/AGENTS.md",
+      "hash": "sha256:28ce00bc8b448d6dbc402f96a64384abf04422a094e5a6f0c3ed1207170e4557"
+    },
+    "skills/wasm-tuning/README.md": {
+      "source": "content/skills/wasm/tuning/README.md",
+      "hash": "sha256:01ed259181ab5e8a8aabc8f797aac859de45a3a13f6398492b73144e2c65c31d"
+    },
+    "skills/wasm-tuning/SKILL.md": {
+      "source": "content/skills/wasm/tuning/SKILL.md",
+      "hash": "sha256:30771e0686a7b637758fc5b45ecbd7c6b880bd4c18297278145c677240c1d0bf"
+    },
+    "skills/wasm-tuning/agents": {
+      "source": "content/skills/wasm/tuning/agents",
+      "hash": "sha256:2562e4a4ac46a57e7596ebf1c69fbfff137f4de75818ef26f3551cd26b314874"
+    },
+    "skills/wasm-tuning/assets": {
+      "source": "content/skills/wasm/tuning/assets",
+      "hash": "sha256:2184a4b21521e645d86df837645b45fa9e4dfa895c7bd349e68e204c2c4c1ae2"
+    },
+    "skills/wasm-tuning/docs/book.toml": {
+      "source": "content/skills/wasm/tuning/docs/book.toml",
+      "hash": "sha256:b435a53f17f71398ee4c0722b02732ca4ac9b2520a5f9ee893fffa0e84a410a3"
+    },
+    "skills/wasm-tuning/docs/refs": {
+      "source": "content/skills/wasm/tuning/docs/refs",
+      "hash": "sha256:3dd8ebe9f4799e169215fc3ec5877de6f2638c32386394b8584a7a8dc7f0d00c"
+    },
+    "skills/wasm-tuning/docs/reports": {
+      "source": "content/skills/wasm/tuning/docs/reports",
+      "hash": "sha256:67f4c50af6fe9ce922d1f791e3545a298b35dde242f0f2f2074f1d1af87b91c9"
+    },
+    "skills/wasm-tuning/tools/shared/book_examples.py": {
+      "source": "packages/tools/wasm/book_examples.py",
+      "hash": "sha256:8893c00ce4c78c09af009cea9d6a558dfd9fa91e14b25190283dc7f045b48bd8"
+    }
+  }
+}

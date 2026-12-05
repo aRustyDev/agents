@@ -1,0 +1,302 @@
+{
+  "fixture": "wasm-engineering/examples/rust-module",
+  "host": {
+    "system": "Darwin",
+    "release": "27.3",
+    "machine": "arm64"
+  },
+  "target": "wasm32-unknown-unknown",
+  "binary_format": "WebAssembly core module",
+  "offline": true,
+  "setup_commands": [
+    {
+      "argv": [
+        "rustup",
+        "which",
+        "--toolchain",
+        "1.100.1",
+        "rustc"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "/private/tmp/wasm-build-rust-1.100.1.T6fVKdhw/rustup/toolchains/1.100.1-aarch64-apple-darwin/bin/rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "rustup",
+        "target",
+        "list",
+        "--installed",
+        "--toolchain",
+        "1.100.1"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "wasm-bindgen",
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "node",
+        "--version"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "npm",
+        "--version"
+      ],
+      "exit": 0
+    }
+  ],
+  "builds": {
+    "first": {
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "ci",
+            "--no-audit",
+            "--no-fund"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "npm",
+            "exec",
+            "--",
+            "wrangler",
+            "deploy",
+            "--dry-run",
+            "--outdir",
+            "dist"
+          ],
+          "exit": 0
+        }
+      ],
+      "raw_artifacts": {
+        "dist/3118f3fe55d22b276b83c8f39a7b747783791e7c-arithmetic_bg.wasm": {
+          "bytes": 19238,
+          "sha256": "d879933bbe71d8acc6fd603704d71204e1b6f49a878dca18497c175fb96ac891"
+        },
+        "dist/README.md": {
+          "bytes": 129,
+          "sha256": "1aad4e17999c5bca2e88646f293748a3b121d8203659abfdcce2922af5f5e25c"
+        },
+        "dist/index.js": {
+          "bytes": 4043,
+          "sha256": "f7c10afd900ad18934e7b525da2112500132b39913b96adbab37eb92e44519d1"
+        },
+        "dist/index.js.map": {
+          "bytes": 7017,
+          "sha256": "62d483f1df4f7482e45f95c622d146ca6631774afdca861906a7351607301eb5"
+        },
+        "generated/arithmetic.d.ts": {
+          "bytes": 1277,
+          "sha256": "10aaf006f27dccc5c43fde57340a89b8ddb55178b8a7c4d79e66cbfbe9d90808"
+        },
+        "generated/arithmetic.js": {
+          "bytes": 4246,
+          "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+        },
+        "generated/arithmetic_bg.wasm": {
+          "bytes": 19238,
+          "sha256": "d879933bbe71d8acc6fd603704d71204e1b6f49a878dca18497c175fb96ac891"
+        },
+        "generated/arithmetic_bg.wasm.d.ts": {
+          "bytes": 233,
+          "sha256": "4fda4c4748b42b5e4af08e86cf5f88ab12841b3bcf8c21443e7ddc8cc1191f83"
+        },
+        "target/wasm32-unknown-unknown/release/workers_rust_module.wasm": {
+          "bytes": 36913,
+          "sha256": "0ea9787d935ee4788e99ed8ce1b7214a339282654ea8e50a714c67426c861234"
+        }
+      }
+    },
+    "second": {
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "ci",
+            "--no-audit",
+            "--no-fund"
+          ],
+          "exit": 0
+        },
+        {
+          "argv": [
+            "npm",
+            "exec",
+            "--",
+            "wrangler",
+            "deploy",
+            "--dry-run",
+            "--outdir",
+            "dist"
+          ],
+          "exit": 0
+        }
+      ],
+      "raw_artifacts": {
+        "dist/3118f3fe55d22b276b83c8f39a7b747783791e7c-arithmetic_bg.wasm": {
+          "bytes": 19238,
+          "sha256": "d879933bbe71d8acc6fd603704d71204e1b6f49a878dca18497c175fb96ac891"
+        },
+        "dist/README.md": {
+          "bytes": 129,
+          "sha256": "09aa332d724dad38ec6dfde3b0f9d96d6fac43ccdefd8520b2d11164e6c58bfe"
+        },
+        "dist/index.js": {
+          "bytes": 4043,
+          "sha256": "f7c10afd900ad18934e7b525da2112500132b39913b96adbab37eb92e44519d1"
+        },
+        "dist/index.js.map": {
+          "bytes": 7017,
+          "sha256": "62d483f1df4f7482e45f95c622d146ca6631774afdca861906a7351607301eb5"
+        },
+        "generated/arithmetic.d.ts": {
+          "bytes": 1277,
+          "sha256": "10aaf006f27dccc5c43fde57340a89b8ddb55178b8a7c4d79e66cbfbe9d90808"
+        },
+        "generated/arithmetic.js": {
+          "bytes": 4246,
+          "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+        },
+        "generated/arithmetic_bg.wasm": {
+          "bytes": 19238,
+          "sha256": "d879933bbe71d8acc6fd603704d71204e1b6f49a878dca18497c175fb96ac891"
+        },
+        "generated/arithmetic_bg.wasm.d.ts": {
+          "bytes": 233,
+          "sha256": "4fda4c4748b42b5e4af08e86cf5f88ab12841b3bcf8c21443e7ddc8cc1191f83"
+        },
+        "target/wasm32-unknown-unknown/release/workers_rust_module.wasm": {
+          "bytes": 36913,
+          "sha256": "0ea9787d935ee4788e99ed8ce1b7214a339282654ea8e50a714c67426c861234"
+        }
+      }
+    }
+  },
+  "source_files": {
+    "Cargo.lock": {
+      "bytes": 2783,
+      "sha256": "13e2a4e14b828c15fb34f2b31468dd9baad1a1dd4967f3433ac674bc73ba3a9a"
+    },
+    "Cargo.toml": {
+      "bytes": 163,
+      "sha256": "0d2815ccb755ee0f4198451615aa5aac2293018c806f6cc217b67f5dae71f1eb"
+    },
+    "package-lock.json": {
+      "bytes": 69070,
+      "sha256": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b"
+    },
+    "package.json": {
+      "bytes": 426,
+      "sha256": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe"
+    },
+    "rust-toolchain.toml": {
+      "bytes": 89,
+      "sha256": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f"
+    },
+    "src/index.ts": {
+      "bytes": 235,
+      "sha256": "50b2e05f3d0b2bb209e5b16cde5748e4d3d189b679086694138eddb3eafb461a"
+    },
+    "src/lib.rs": {
+      "bytes": 121,
+      "sha256": "d0329d6584e0431a101593938bc1fa9af30dece6d7623d71edcf007514d6a3e3"
+    },
+    "wrangler.jsonc": {
+      "bytes": 182,
+      "sha256": "5da1241b61c50552add0a8cefc3a28bc42ba6d5eb7439849bdb2859e873b31bb"
+    }
+  },
+  "workers": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "versions": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "wasm_bindgen": "wasm-bindgen 0.2.130",
+    "node": "v26.14.0",
+    "npm": "11.21.3",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1"
+  },
+  "normalized": {
+    "path": "dist/README.md",
+    "replacement_timestamp_utc": "1970-01-01T00:00:00.000Z",
+    "first_dist_artifacts": {
+      "3118f3fe55d22b276b83c8f39a7b747783791e7c-arithmetic_bg.wasm": {
+        "bytes": 19238,
+        "sha256": "d879933bbe71d8acc6fd603704d71204e1b6f49a878dca18497c175fb96ac891"
+      },
+      "README.md": {
+        "bytes": 129,
+        "sha256": "66208d081660058e1273c166605ad30e01f3c1f7323ae91ddd8bda3473384923"
+      },
+      "index.js": {
+        "bytes": 4043,
+        "sha256": "f7c10afd900ad18934e7b525da2112500132b39913b96adbab37eb92e44519d1"
+      },
+      "index.js.map": {
+        "bytes": 7017,
+        "sha256": "62d483f1df4f7482e45f95c622d146ca6631774afdca861906a7351607301eb5"
+      }
+    },
+    "second_dist_artifacts": {
+      "3118f3fe55d22b276b83c8f39a7b747783791e7c-arithmetic_bg.wasm": {
+        "bytes": 19238,
+        "sha256": "d879933bbe71d8acc6fd603704d71204e1b6f49a878dca18497c175fb96ac891"
+      },
+      "README.md": {
+        "bytes": 129,
+        "sha256": "66208d081660058e1273c166605ad30e01f3c1f7323ae91ddd8bda3473384923"
+      },
+      "index.js": {
+        "bytes": 4043,
+        "sha256": "f7c10afd900ad18934e7b525da2112500132b39913b96adbab37eb92e44519d1"
+      },
+      "index.js.map": {
+        "bytes": 7017,
+        "sha256": "62d483f1df4f7482e45f95c622d146ca6631774afdca861906a7351607301eb5"
+      }
+    },
+    "differing_files": [],
+    "differing_directories": [],
+    "matches": true
+  },
+  "negative_control": {
+    "path": "dist/README.md",
+    "added_prefix": "QA negative control.\n",
+    "modified_raw_sha256": "0463073b734f98a0ba5c24fce67730d5e3f40d386bf7577725a17b3705288207",
+    "modified_normalized_sha256": "eb3181cfb1a810e2e3546a485799070444ab20c3055469c8d7c28fd0837fe6b7",
+    "comparison_matches": false,
+    "differing_files": [
+      "README.md"
+    ],
+    "differing_directories": [],
+    "passed": true
+  }
+}

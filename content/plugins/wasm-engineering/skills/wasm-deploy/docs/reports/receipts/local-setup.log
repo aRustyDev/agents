@@ -1,0 +1,25 @@
+Darwin 27.3.0 arm64
+v26.14.0
+11.21.3
+info: syncing channel updates for 1.100.1-aarch64-apple-darwin
+stable-aarch64-apple-darwin (default)
+nightly-aarch64-apple-darwin
+1.99.0-aarch64-apple-darwin
+1.100.0-aarch64-apple-darwin
+rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: aarch64-apple-darwin
+release: 1.100.1
+LLVM version: 23.1.7
+info: syncing channel updates for 1.100.1-aarch64-apple-darwin
+info: syncing channel updates for 1.100.1-aarch64-apple-darwin
+error: could not create temp file /Users/asmith/.rustup/tmp/zfgslnqk_ynjcaik_file: Operation not permitted (os error 1)
+/Users/asmith/.cargo/bin/worker-build
+/Users/asmith/.cargo/bin/wasm-bindgen
+0.8.7
+wasm-bindgen 0.2.129
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/youch-core/-/youch-core-0.3.3.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /private/tmp/wasm-deploy-local.fFNt8y/npm/_logs/2026-12-04T23_53_58_580Z-debug-0.log

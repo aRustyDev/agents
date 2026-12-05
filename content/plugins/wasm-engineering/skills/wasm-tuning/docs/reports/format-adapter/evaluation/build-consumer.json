@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "source_receipt_sha256": "193ede8c39752243a6c3b02ea78fabb579e9addf82f9c75e2058461c68a9a123",
+  "runtime": {
+    "node": "v26.14.0",
+    "architecture": "arm64",
+    "platform": "darwin",
+    "v8": "14.6.202.34-node.58",
+    "binary_format": "core Wasm"
+  },
+  "baseline": "raw",
+  "chosen": "optimized",
+  "baseline_sha256": "c888725fc88cb4055306edde1f5205a48d7d3e62975986ae7b8d6da59fb3f96b",
+  "chosen_sha256": "124eb56a30819481d5d55d15f71d70e245cdf69a9dd7ff4c34b888672bb42f9e",
+  "warm_requests_per_second": 212.09360263826628,
+  "selected_bundle_bytes": 768,
+  "equivalence_cases": [
+    {
+      "iterations": 0,
+      "expected": 0
+    },
+    {
+      "iterations": 1,
+      "expected": 15496
+    },
+    {
+      "iterations": 2,
+      "expected": 39696
+    },
+    {
+      "iterations": 17,
+      "expected": 550419
+    },
+    {
+      "iterations": 65536,
+      "expected": 2144605973
+    },
+    {
+      "iterations": 1000000,
+      "expected": 2721050389
+    }
+  ],
+  "control": {
+    "verdict": "reject",
+    "output": 0,
+    "warm_requests_per_second": 452.67581084162487
+  },
+  "verdict": "accept chosen bytes for the measured local workload"
+}

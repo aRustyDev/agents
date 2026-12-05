@@ -1,0 +1,610 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-03T14:15:25.243Z",
+  "fixture": "rust-worker",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "runtime": "local workerd"
+  },
+  "versions": {
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "target": "wasm32-unknown-unknown",
+    "wasm_bindgen": "0.2.130",
+    "worker": "0.9.0",
+    "worker_build": "0.9.0",
+    "node": "26.14.0",
+    "npm": "11.21.3",
+    "wrangler": "4.170.0",
+    "workerd_package": "1.20261129.1",
+    "workerd_binary": "2026-11-29"
+  },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "build_command": "worker-build --release --no-opt . --locked",
+  "smoke_test": {
+    "method": "GET",
+    "path": "/",
+    "request_count": 3,
+    "status": 200,
+    "body": "42"
+  },
+  "artifact": {
+    "path": "build/index_bg.wasm",
+    "sha256": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+    "bytes": 205498,
+    "imports": [
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_call_a410eb4b59ed5965",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_typed_e09da9dae6ee5935",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_get_0ae635d02d232017",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_criticalError_4cad52cf541c7fd9",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_static_accessor_INIT_STATE_01b27e48523e399b",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_instanceId_5839ec262ea458fe",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_instanceId_4fffc42864c25541",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_String_8564e559799eccda",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_getActiveSpan_cb383b42d8248705",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_withActiveSpan_56db89ae7eb76f13",
+        "kind": "function"
+      },
+      {
+        "module": "./snippets/worker-sys-3e78a6307044c773/inline0.js",
+        "name": "isActiveSpan",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_static_accessor_TRACING_78f7493f39aed848",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_cf_5fa3ab94364e7be5",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_error_d1fc0193610e0e39",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_error_9b95f63d905893d2",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_with_opt_str_and_init_6456bed24baae6fc",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_with_opt_readable_stream_and_init_383c64eccf9e9cc7",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_with_opt_buffer_source_and_init_efb63b64b37a12c7",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_277c27c26f94cbc2",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_close_294d3f727cb7a844",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_enqueue_c11626eae1c54509",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_bcb0ec2400cfa22e",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_method_3d406ebab4dd9853",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_url_1be993c7b186415b",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_headers_9ef80dd266706f48",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_status_bd9dc81d1c17b108",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_headers_07f10dbe49bc0e77",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_view_3b708d3bdaf3fc96",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_respond_d97c023ee981d1f5",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_byobRequest_18280c78e462544c",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_close_bf94aa7e38b9a94b",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_then_e3f7f2d365708be8",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_resolve_dbf78ab4942478b0",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_cd4348290afae586",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_with_length_01b143a7e5dd5a3e",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_with_byte_offset_and_length_3cd32055a417f095",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_buffer_aca05a93c046db1a",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_length_186163212ffe79c3",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_byteLength_c5f3c188d5252e5b",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_byteOffset_63cdc7b38f33a45e",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_new_787b9fb330d55d78",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_cause_4cdda1b55a30b227",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_message_43d8c8f1d543a349",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_name_d1fa514fdca6a975",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_feb3714f475485ba",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_static_accessor_GLOBAL_THIS_003ee833af9699fc",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_static_accessor_SELF_53bb20457401453d",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_static_accessor_GLOBAL_e4293fb22cbe77da",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_static_accessor_WINDOW_b5e0810bfecb7feb",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_instanceof_Error_74e3cca0c4a69161",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_set_2793479888329cb6",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_queueMicrotask_1e8503a8a690f0a3",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_queueMicrotask_4a1a4d8dd332373b",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_string_get_7ce8eee7fd327545",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_throw_4c88d8bf264fd984",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg_Error_208446807d0d1e30",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_is_function_741ff2bb612836f5",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_is_undefined_be5b34249ff1fc15",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_is_null_or_undefined_fb96af93c75460ae",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg__wbg_cb_unref_09736879a3f67559",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_reinit_2fe0d0b9c1cc3c21",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbg___wbindgen_debug_string_f249a2a76caa9a55",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbindgen_init_externref_table",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbindgen_generic_0000000000000001",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbindgen_generic_0000000000000002",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbindgen_generic_0000000000000003",
+        "kind": "function"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbindgen_jstag",
+        "kind": "tag"
+      },
+      {
+        "module": "./index_bg.js",
+        "name": "__wbindgen_rethrow_critical",
+        "kind": "function"
+      }
+    ],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": "memory"
+      },
+      {
+        "name": "__wbg_containerstartupoptions_free",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_containerstartupoptions_enableInternet",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_containerstartupoptions_entrypoint",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_containerstartupoptions_env",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_minifyconfig_css",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_minifyconfig_html",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_minifyconfig_js",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_r2range_length",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_r2range_offset",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_get_r2range_suffix",
+        "kind": "function"
+      },
+      {
+        "name": "__abort_handler",
+        "kind": "global"
+      },
+      {
+        "name": "__wbg_intounderlyingbytesource_free",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_intounderlyingsink_free",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_intounderlyingsource_free",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_minifyconfig_free",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_r2range_free",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_containerstartupoptions_enableInternet",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_containerstartupoptions_entrypoint",
+        "kind": "function"
+      },
+      {
+        "name": "__instance_signal",
+        "kind": "global"
+      },
+      {
+        "name": "__wbg_set_containerstartupoptions_env",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_minifyconfig_css",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_minifyconfig_html",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_minifyconfig_js",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_r2range_length",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_r2range_offset",
+        "kind": "function"
+      },
+      {
+        "name": "__wbg_set_r2range_suffix",
+        "kind": "function"
+      },
+      {
+        "name": "__worker_init_state",
+        "kind": "function"
+      },
+      {
+        "name": "fetch",
+        "kind": "function"
+      },
+      {
+        "name": "init",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingbytesource_autoAllocateChunkSize",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingbytesource_cancel",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingbytesource_pull",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingbytesource_start",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingbytesource_type",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingsink_abort",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingsink_close",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingsink_write",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingsource_cancel",
+        "kind": "function"
+      },
+      {
+        "name": "intounderlyingsource_pull",
+        "kind": "function"
+      },
+      {
+        "name": "__instance_terminated",
+        "kind": "global"
+      },
+      {
+        "name": "wasm_bindgen_360db79d4472c547___convert__closures_____invoke___js_sys_4271f7089b2cd213___Function_fn_wasm_bindgen_360db79d4472c547___JsValue_____wasm_bindgen_360db79d4472c547___sys__Undefined___js_sys_4271f7089b2cd213___Function_fn_wasm_bindgen_360db79d4472c547___JsValue_____wasm_bindgen_360db79d4472c547___sys__Undefined_______true_",
+        "kind": "function"
+      },
+      {
+        "name": "wasm_bindgen_360db79d4472c547___convert__closures_____invoke___wasm_bindgen_360db79d4472c547___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_360db79d4472c547___JsError___true_",
+        "kind": "function"
+      },
+      {
+        "name": "wasm_bindgen_360db79d4472c547___convert__closures_____invoke_______false_",
+        "kind": "function"
+      },
+      {
+        "name": "__wbindgen_export",
+        "kind": "table"
+      },
+      {
+        "name": "__wbindgen_malloc",
+        "kind": "function"
+      },
+      {
+        "name": "__wbindgen_realloc",
+        "kind": "function"
+      },
+      {
+        "name": "__wbindgen_free",
+        "kind": "function"
+      },
+      {
+        "name": "__externref_table_alloc",
+        "kind": "function"
+      },
+      {
+        "name": "__wbindgen_externrefs",
+        "kind": "table"
+      },
+      {
+        "name": "__wbindgen_destroy_closure",
+        "kind": "function"
+      },
+      {
+        "name": "__externref_drop_slice",
+        "kind": "function"
+      },
+      {
+        "name": "__externref_table_dealloc",
+        "kind": "function"
+      },
+      {
+        "name": "__wbindgen_start",
+        "kind": "function"
+      }
+    ]
+  },
+  "dry_run": {
+    "exit_code": 0,
+    "entrypoint": "dist/index.js",
+    "wasm": "dist/381186e9cd5d1b91e0c1ead3f5d197594afa9c53-index_bg.wasm",
+    "matching_wasm": true
+  },
+  "diagnostic": {
+    "fixture": "Disposable Wrangler config with the same main and no custom build hook",
+    "exit_code": 1,
+    "message": "The entry-point file at \"build/index.js\" was not found.",
+    "recovery": "Original configuration generated the entrypoint, passed the dry run, and returned HTTP 200 with body 42 three times."
+  }
+}

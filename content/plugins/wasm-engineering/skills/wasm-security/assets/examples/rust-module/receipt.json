@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-03T14:15:25.243Z",
+  "fixture": "rust-module",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "runtime": "local workerd"
+  },
+  "versions": {
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "target": "wasm32-unknown-unknown",
+    "wasm_bindgen": "0.2.130",
+    "node": "26.14.0",
+    "npm": "11.21.3",
+    "wrangler": "4.170.0",
+    "workerd_package": "1.20261129.1",
+    "workerd_binary": "2026-11-29"
+  },
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [],
+  "build_command": "cargo build --locked --release --target wasm32-unknown-unknown && wasm-bindgen --target web --out-dir generated --out-name arithmetic target/wasm32-unknown-unknown/release/workers_rust_module.wasm",
+  "smoke_test": {
+    "method": "GET",
+    "path": "/",
+    "request_count": 3,
+    "status": 200,
+    "body": "42"
+  },
+  "artifact": {
+    "path": "generated/arithmetic_bg.wasm",
+    "sha256": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+    "bytes": 19250,
+    "imports": [
+      {
+        "module": "./arithmetic_bg.js",
+        "name": "__wbindgen_init_externref_table",
+        "kind": "function"
+      }
+    ],
+    "exports": [
+      {
+        "name": "memory",
+        "kind": "memory"
+      },
+      {
+        "name": "add",
+        "kind": "function"
+      },
+      {
+        "name": "__abort_handler",
+        "kind": "global"
+      },
+      {
+        "name": "__instance_terminated",
+        "kind": "global"
+      },
+      {
+        "name": "__wbindgen_externrefs",
+        "kind": "table"
+      },
+      {
+        "name": "__wbindgen_start",
+        "kind": "function"
+      }
+    ]
+  },
+  "dry_run": {
+    "exit_code": 0,
+    "entrypoint": "dist/index.js",
+    "wasm": "dist/3aead44fc0b75bb45b71909e196182e7a1aa3262-arithmetic_bg.wasm",
+    "matching_wasm": true
+  }
+}

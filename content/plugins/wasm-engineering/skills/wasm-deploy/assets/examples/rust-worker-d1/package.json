@@ -1,0 +1,13 @@
+{
+  "name": "wasm-engineering-rust-worker-d1",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "worker-build --release --no-opt . --locked",
+    "dev": "wrangler dev --local"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

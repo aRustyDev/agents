@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": null,
+  "inputs": [],
+  "artifacts": [
+    "index.md",
+    "tuning-v1.json",
+    "build-consumer.json"
+  ]
+}

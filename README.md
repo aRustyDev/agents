@@ -121,6 +121,7 @@ The [Claude marketplace manifest](.claude-plugin/marketplace.json) registers the
 | `job-hunting` | Job hunting toolkit |
 | `swiftui-dev` | SwiftUI development |
 | `design-to-code` | Design-to-code conversion |
+| [`wasm-engineering`](content/plugins/wasm-engineering/) | Eleven WebAssembly engineering skills in one install |
 
 ## Dependencies
 

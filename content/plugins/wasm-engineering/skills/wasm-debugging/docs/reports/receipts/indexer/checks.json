@@ -1,0 +1,144 @@
+[
+  {
+    "check": "snapshot-copy",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun",
+    "command": [
+      "cp",
+      "-R",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer"
+    ],
+    "exit": 0,
+    "diagnostics": "snapshot-copy.log"
+  },
+  {
+    "check": "manifest-pin",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer",
+    "command": [
+      "shasum",
+      "-a",
+      "256",
+      "-c",
+      "-"
+    ],
+    "exit": 0,
+    "diagnostics": "manifest-pin.log"
+  },
+  {
+    "check": "snapshot-files",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer",
+    "command": [
+      "shasum",
+      "-a",
+      "256",
+      "-c",
+      "SHA256SUMS"
+    ],
+    "exit": 0,
+    "diagnostics": "snapshot-files.log"
+  },
+  {
+    "check": "stage",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/stage_skill.py",
+      "microservice-seams",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/microservice-seams"
+    ],
+    "exit": 0,
+    "diagnostics": "stage.log"
+  },
+  {
+    "check": "indexer-regression",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/microservice-seams/tests/indexer",
+    "command": [
+      "uv",
+      "run",
+      "regression.py",
+      "check",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/v1/bundle"
+    ],
+    "exit": 0,
+    "diagnostics": "indexer-regression.log",
+    "environment": {
+      "UV_CACHE_DIR": "/private/tmp/wasm-debugging.AHENVMxG/uv-indexer",
+      "UV_OFFLINE": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "/private/tmp/wasm-reference.PbQ0Awqb/browsers",
+      "TMPDIR": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/tmp",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
+  },
+  {
+    "check": "indexer-manifest",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/v1/bundle"
+    ],
+    "exit": 0,
+    "diagnostics": "indexer-manifest.log",
+    "environment": {
+      "UV_CACHE_DIR": "/private/tmp/wasm-debugging.AHENVMxG/uv-indexer",
+      "UV_OFFLINE": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "/private/tmp/wasm-reference.PbQ0Awqb/browsers",
+      "TMPDIR": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/tmp",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
+  },
+  {
+    "check": "architecture-handoff",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-architecture/tests/check_handoffs.py",
+      "--seams",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/v1/bundle",
+      "--legacy",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/legacy/bundle",
+      "--evaluate",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/evaluate/docs/microservices/architecture/evaluate",
+      "--refactor",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/refactor/docs/microservices/architecture/refactor",
+      "--current-state",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/current-state/docs/microservices/architecture/current-state",
+      "--greenfield",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/greenfield/docs/microservices/architecture/greenfield-2",
+      "--requirements",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/greenfield/requirements.md",
+      "--sparse-evaluate",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/sparse/assessment",
+      "--plan",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/planning/docs/microservices/planning/plan"
+    ],
+    "exit": 0,
+    "diagnostics": "architecture-handoff.log",
+    "environment": {
+      "UV_CACHE_DIR": "/private/tmp/wasm-debugging.AHENVMxG/uv-indexer",
+      "UV_OFFLINE": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "/private/tmp/wasm-reference.PbQ0Awqb/browsers",
+      "TMPDIR": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/tmp",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
+  },
+  {
+    "check": "planning-handoff",
+    "cwd": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun",
+    "command": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/planning/docs/microservices/planning/plan",
+      "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/indexer/refactor/docs/microservices/architecture/refactor/index.md"
+    ],
+    "exit": 0,
+    "diagnostics": "planning-handoff.log",
+    "environment": {
+      "UV_CACHE_DIR": "/private/tmp/wasm-debugging.AHENVMxG/uv-indexer",
+      "UV_OFFLINE": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "/private/tmp/wasm-reference.PbQ0Awqb/browsers",
+      "TMPDIR": "/private/tmp/wasm-debugging.AHENVMxG/indexer-rerun/tmp",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
+  }
+]

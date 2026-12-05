@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wasm Debugging"
+  short_description: "Localize Wasm failures and verify recovery"
