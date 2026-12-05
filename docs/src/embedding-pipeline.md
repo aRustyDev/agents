@@ -35,8 +35,8 @@ This document describes the embedding pipeline for the knowledge graph.
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                      Embedding Generation                                    │
-│  Primary: Ollama (nomic-embed-text)                                         │
-│  Fallback: sentence-transformers (MPS backend)                              │
+│  Default: Sentence Transformers (all-MiniLM-L6-v2)                          │
+│  Optional backend: Ollama                                                   │
 │  Batched for efficiency                                                      │
 └─────────────────────────────────────────────────────────────────────────────┘
                                     │
@@ -59,7 +59,7 @@ This document describes the embedding pipeline for the knowledge graph.
 
 ### 1. File Watcher
 
-See `scripts/watch-embed.py` for implementation.
+See [the file watcher](../../packages/cli/watch-embed.py) for implementation.
 
 **Watched paths:**
 - `content/agents/*.md` → entity_type: `agent`
@@ -124,7 +124,7 @@ def chunk_markdown(content: str, file_path: str) -> list[Chunk]:
 
 ### 4. Embedding Generation
 
-**Primary: Ollama**
+**Ollama**
 
 ```python
 import ollama
@@ -147,7 +147,7 @@ class OllamaEmbedder:
         return len(test['embedding'])
 ```
 
-**Fallback: sentence-transformers**
+**Sentence Transformers**
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -221,46 +221,38 @@ After embedding an entity:
 
 ## CLI Interface
 
+Run these commands from the repository root. Add the CLI source directory to
+Python's module search path for this shell.
+
 ```bash
-# Ingest all context files
-scripts/embed.py ingest --all
+export PYTHONPATH="$PWD/packages/cli/src${PYTHONPATH:+:$PYTHONPATH}"
 
-# Ingest specific type
-scripts/embed.py ingest --type skill
+# Ingest all context files or a single entity type
+just kg-ingest
+uv run python packages/cli/embed.py ingest --type skill
 
-# Re-embed with different model
-scripts/embed.py ingest --all --model mxbai-embed-large --force
-
-# Watch for changes
-scripts/embed.py watch
-
-# Check for stale embeddings
-scripts/embed.py check
-
-# Dump database
-scripts/embed.py dump
+# Watch for changes, check for stale embeddings, or dump the database
+just kg-watch
+uv run python packages/cli/embed.py check
+just kg-dump
 ```
 
 ## Model Configuration
 
-Models are configured in `settings/embedding-models.yaml`:
+Pass `--model` before the subcommand in [the Python embedding CLI](../../packages/cli/embed.py).
+Use the `st:` prefix for Sentence Transformers or pass a bare model name for
+Ollama. With no flag, the CLI uses `st:all-MiniLM-L6-v2`, which requires
+`sentence-transformers` in the Python environment. If the requested Ollama
+model is unavailable, the CLI falls back to Sentence Transformers.
 
-```yaml
-models:
-  nomic-embed-text:
-    provider: ollama
-    dimensions: 768
-    default: true
-
-  mxbai-embed-large:
-    provider: ollama
-    dimensions: 1024
-
-  all-MiniLM-L6-v2:
-    provider: sentence-transformers
-    dimensions: 384
-    fallback: true
+```bash
+uv run python packages/cli/embed.py --model st:all-MiniLM-L6-v2 ingest --all --force
+uv run python packages/cli/embed.py --model st:all-MiniLM-L6-v2 search "skill discovery"
 ```
+
+The default SQLite vector table expects 384 dimensions. Choose a model with
+the table's dimensions and use the same model for ingestion and search. Run
+ingestion with `--force` to replace existing embeddings when changing models.
 
 ## Optional: Docling Integration
 
