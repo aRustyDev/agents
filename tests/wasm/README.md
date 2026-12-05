@@ -8,6 +8,8 @@
 
 The [post-split acceptance](family-discovery/2026-12-05-split/README.md) covers clean-checkout discovery, standalone installs, the 24-case matrix, and the live TinyGo handoff after retiring the umbrella.
 
+The [normal-profile rerun matrix](family-discovery/2026-12-05-normal-profile-rerun/matrix.json) records 24 matches with all required guides read after removing the user-installed Wasm copies. The [control evidence](family-discovery/2026-12-05-normal-profile-rerun/controls.json) records HTTP 200 for both the JavaScript health route and the TinyGo call that returned `42`.
+
 The [installed-skill acceptance rerun](family-discovery/2026-12-04-installed-family-rerun/README.md) replays the 24 published cases with and without the existing `wasm-engineering` skill eligible. The [per-case matrix](family-discovery/2026-12-04-installed-family-rerun/matrix.json) and [inventory comparison](family-discovery/2026-12-04-installed-family-rerun/comparison.json) record both groups.
 
 The [family acceptance report](family/README.md) and [matrix](family/matrix.json) record the frozen candidates, first attempts, follow-up runs, JavaScript control, and TinyGo build-and-invoke case. The [23-chat follow-up matrix](family-discovery/2026-12-04-final/README.md) records a separate frozen run. The [24-chat rerun](family-discovery/2026-12-04-full-matrix-rerun/README.md) and [updated integration acceptance](../../content/skills/wasm/integration/docs/reports/acceptance-10/README.md) include the JavaScript control and the TinyGo replay.
