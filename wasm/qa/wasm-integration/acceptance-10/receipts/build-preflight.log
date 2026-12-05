@@ -1,9 +1,0 @@
-+zsh:9> PYTHONDONTWRITEBYTECODE=1 python3.14 verify_handoff.py .
-PASS guest and Wrangler Wasm SHA-256 6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4
-PASS matching glue and all file digests
-PASS typed imports, _initialize(), add(i32, i32) -> i32
-+zsh:10> cmp build/wasm_exec.js /private/tmp/wasm-reference.PbQ0Awqb/tinygo/targets/wasm_exec.js
-+zsh:11> shasum -a 256 receipt.json build/main.wasm build/wasm_exec.js
-2b55b99dc7911c7a4346f7774318d245243a1b9db65c58d8cf5bb8d22728a571  receipt.json
-6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4  build/main.wasm
-83ff131e74f563ea235f433153f213c23de42b7a80af01142411cb163a7ffb45  build/wasm_exec.js

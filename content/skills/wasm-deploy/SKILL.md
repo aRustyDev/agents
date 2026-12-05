@@ -5,7 +5,7 @@ description: Decide whether to release, hold, or roll back a Cloudflare Worker w
 
 # Release and recover Wasm Workers
 
-Open the [release and observability guide](docs/refs/cloudflare/release-and-observe.md). For a newer Rust release that wrote to D1, use the distinct guest builds in the [two-build rehearsal](examples/worker-release/README.md). Read the [D1 workflow](docs/refs/cloudflare/rust-worker-d1.md) for migration, binding, or persistence details. Route single-build host wiring and restart verification to `wasm-integration` and routine environment promotion to `cloudflare-workers-release`.
+Open the [release and observability guide](docs/refs/cloudflare/release-and-observe.md). For a newer Rust release that wrote to D1, use the distinct guest builds in the [two-build rehearsal](assets/examples/worker-release/README.md). Read the [D1 workflow](docs/refs/cloudflare/rust-worker-d1.md) for migration, binding, or persistence details. Route single-build host wiring and restart verification to `wasm-integration` and routine environment promotion to `cloudflare-workers-release`.
 
 ## Establish release identity and state
 

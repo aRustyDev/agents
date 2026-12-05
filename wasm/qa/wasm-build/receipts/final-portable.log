@@ -1,3 +1,0 @@
-PASS guest and Wrangler Wasm SHA-256 6c7ff9edb7963307239648cb15c047f337f530dbc1924b24516018534fdcbee4
-PASS matching glue and all file digests
-PASS typed imports, _initialize(), add(i32, i32) -> i32

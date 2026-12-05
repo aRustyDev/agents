@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "kind": "architecture",
-  "mode": "greenfield",
-  "application_id": "app-field-reports",
-  "environment": null,
-  "inputs": ["../../../../requirements.md"],
-  "artifacts": ["index.md"]
-}

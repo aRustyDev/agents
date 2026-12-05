@@ -1,2 +1,0 @@
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-artifacts/make_adapter.py /tmp/wasm-artifacts.jmy9Pf8t/indexer/v1/bundle /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-artifacts/receipts /tmp/wasm-artifacts.jmy9Pf8t/format-adapter
-exit: 0

@@ -1,8 +1,0 @@
-info: syncing channel updates for 1.100.1-aarch64-apple-darwin
-info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
-info: downloading 4 components
-
-  1.100.1-aarch64-apple-darwin installed - rustc 1.100.1 (20ddd0171 2026-11-25)
-
-info: self-update is disabled for this build of rustup
-info: any updates to rustup will need to be fetched with your system package manager

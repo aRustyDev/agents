@@ -1,2 +1,0 @@
-+run:3> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-security.Pic1dNIa/format-adapter/evaluation
-Valid v1 evaluation bundle: /private/tmp/wasm-security.Pic1dNIa/format-adapter/evaluation

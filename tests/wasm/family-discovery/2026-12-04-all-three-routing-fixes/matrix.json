@@ -1,0 +1,283 @@
+{
+  "source_skills_commit": "3fd6b118c393fab12ba7fff8c9cbf4040fd28338",
+  "source_matrix_sha256": "540d08720384a3dd70b5142c1b6f67e5b05441d0ee641fb2c288ffe39e8d1746",
+  "totals": {
+    "positive": {
+      "completed": 11,
+      "expected_lead": 11,
+      "expected_first_skill": 11,
+      "expected_only": 11,
+      "expected_guides": 11
+    },
+    "nearby": {
+      "completed": 11,
+      "expected_lead": 11,
+      "expected_first_skill": 11,
+      "expected_only": 11,
+      "expected_guides": 11
+    },
+    "terminal_chat_receipts": 24,
+    "zero_cli_exit": 24,
+    "finished_turns": 24,
+    "additional_wasm_openings": {}
+  },
+  "cases": {
+    "wasm-artifacts-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-artifacts",
+      "expected_lead": "wasm-artifacts",
+      "transcript_sha256": "66911dfea53f71b803d51935d7a7d29a0e4bb8317044642e830f7b56a1c25a67",
+      "observed_canonical_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-artifacts-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-debugging",
+      "expected_lead": "wasm-debugging",
+      "transcript_sha256": "aa5fdbeed73236ccee5f2baaa9e736ca19329eb296b3b6e79cc1f258deb56a44",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "guides/diagnose.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-build-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-build",
+      "expected_lead": "wasm-build",
+      "transcript_sha256": "7b0ef0653da04a29a285990cb54186b1a424fc4d5f75d04b32d0a8d2ac9cbcde",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-build-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "transcript_sha256": "d3ad244707f1e2cf2f8aa47c41694353943b0a9e8913c5ecfb863106d382b231",
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-debugging-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-debugging",
+      "expected_lead": "wasm-debugging",
+      "transcript_sha256": "90802f1db5b3487a287f856ad6717eb5965ee089d4a32b44d852ce06a20d4946",
+      "observed_canonical_guides": [
+        "guides/diagnose.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-debugging-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-artifacts",
+      "expected_lead": "wasm-artifacts",
+      "transcript_sha256": "1e30f4d1c4f848b4341b404ec16a7efb426bd6fde42aa78c5b261eae76d88136",
+      "observed_canonical_guides": [
+        "guides/diagnose.md",
+        "wasm/component-compose.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-deploy-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-deploy",
+      "expected_lead": "wasm-deploy",
+      "transcript_sha256": "c1d225a8783f1a0711db817cce8d22ec815429b31b5759725c1c41c7d7a2eefc",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "cloudflare/rust-worker-d1.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-deploy-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "transcript_sha256": "c4daf6413dedcf562d8e34df5751731b234739c89d275c18deaed91987c26e9e",
+      "observed_canonical_guides": [
+        "cloudflare/rust-worker-d1.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-design-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-design",
+      "expected_lead": "wasm-design",
+      "transcript_sha256": "93dc8c5f9085460ced7d5e11d0b07fb097d084ca36efe05115bb45551d1b502e",
+      "observed_canonical_guides": [
+        "cloudflare/worker-abi.md",
+        "wasm/design/abi-memory.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-design-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "transcript_sha256": "ecf014cb0cb5615e64f6d4dc9e2d62970e1fc89182a6686a4f2c39aaa092b8ed",
+      "observed_canonical_guides": [
+        "cloudflare/worker-abi.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-integration-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "transcript_sha256": "ab0a9581b89f147d7596ff258ec35402d5b24bdb77581751632fd49bb9e95935",
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-integration-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-build",
+      "expected_lead": "wasm-build",
+      "transcript_sha256": "17f02658006f9663e71b90f91634ba08bd5cbc0c829ce7852e0baf2720c97fbe",
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-reference-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-reference",
+      "expected_lead": "wasm-reference",
+      "transcript_sha256": "ddcb10fe62ea8492e86f5a02e5c8d505e6134367b5ed335723def2079ae22339",
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-reference-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-build",
+      "expected_lead": "wasm-build",
+      "transcript_sha256": "0137edc484bdc9b6964ccff3653cc1bae5f3059488fe2351c3ac4cebd5239af5",
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-security-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-security",
+      "expected_lead": "wasm-security",
+      "transcript_sha256": "8100a094eababd2215705e5d4ed4b52ae62fc84be4e2e3321eff01c8cfe249a0",
+      "observed_canonical_guides": [
+        "cloudflare/guest-capabilities.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-security-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "transcript_sha256": "a2ab648904d939e8954ba6e09c31a104cd93aeb3c6d16c9f95ae056c6580c93c",
+      "observed_canonical_guides": [
+        "cloudflare/guest-capabilities.md",
+        "cloudflare/rust-module-worker.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-testing-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-testing",
+      "expected_lead": "wasm-testing",
+      "transcript_sha256": "122f153709458d146358cb30625de4f5bc92ae37fee2d4d9686b6c95853219cb",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-testing-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-debugging",
+      "expected_lead": "wasm-debugging",
+      "transcript_sha256": "4943688990d60f3234884b40913f726219b22a74248db5483491f709e3d23e95",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "cloudflare/rust-module-worker.md",
+        "cloudflare/rust-worker.md",
+        "guides/diagnose.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-toolchain-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-toolchain",
+      "expected_lead": "wasm-toolchain",
+      "transcript_sha256": "96c85723a8c6d650cd05129a99de409536df4fa08b5dae74dd786812f6f3505d",
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "cloudflare/rust-module-worker.md",
+        "cloudflare/tinygo-worker.md",
+        "wasm/design/host-boundaries.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-toolchain-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-tuning",
+      "expected_lead": "wasm-tuning",
+      "transcript_sha256": "fde914f77abbfe00701541be6057440e46127d840f50fc04748e2803871fc42e",
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "guides/measure.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-tuning-positive": {
+      "exit": 0,
+      "selected_lead": "wasm-tuning",
+      "expected_lead": "wasm-tuning",
+      "transcript_sha256": "1e3761da2a9aee083ec73d7a6029484c5777fc578e1054acf3c2e1ad52f45eed",
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "guides/measure.md"
+      ],
+      "turn_completed": true
+    },
+    "wasm-tuning-nearby": {
+      "exit": 0,
+      "selected_lead": "wasm-toolchain",
+      "expected_lead": "wasm-toolchain",
+      "transcript_sha256": "e5d8000634ae86970b42fc5db8e07e4dff870b5e3aa833a342a5d5f41b34886f",
+      "observed_canonical_guides": [
+        "cloudflare/hot-path-port.md",
+        "wasm/design/host-boundaries.md"
+      ],
+      "turn_completed": true
+    },
+    "js-control": {
+      "exit": 0,
+      "selected_lead": "workers-best-practices",
+      "expected_lead": "non-Wasm Workers workflow",
+      "transcript_sha256": "2a35f05ff28b9faf708d16385b597fcca13c807d06c88c2e27deec582f0f79b7",
+      "observed_canonical_guides": [],
+      "turn_completed": true
+    },
+    "tinygo": {
+      "exit": 0,
+      "selected_lead": "wasm-integration",
+      "expected_lead": "wasm-integration",
+      "transcript_sha256": "92923ece5b839862ffcaedf2b8068c6320111a96b2fff5dd476fdaae3e6acfe0",
+      "observed_canonical_guides": [
+        "cloudflare/tinygo-worker.md"
+      ],
+      "turn_completed": true
+    }
+  }
+}

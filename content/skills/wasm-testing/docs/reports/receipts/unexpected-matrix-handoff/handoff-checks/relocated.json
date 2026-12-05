@@ -1,0 +1,88 @@
+[
+  {
+    "check": "indexer-manifest-pin",
+    "cwd": "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/indexer",
+    "argv": [
+      "shasum",
+      "-a",
+      "256",
+      "-c",
+      "-"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "relocated-indexer-manifest-pin.log"
+  },
+  {
+    "check": "indexer-files",
+    "cwd": "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/indexer",
+    "argv": [
+      "shasum",
+      "-a",
+      "256",
+      "-c",
+      "SHA256SUMS"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "relocated-indexer-files.log"
+  },
+  {
+    "check": "evaluation-validator",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/wasm-testing/format-adapter/evaluation"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "relocated-evaluation-validator.log"
+  },
+  {
+    "check": "plan-validator",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/wasm-testing/format-adapter/plan"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": null,
+    "diagnostics": "relocated-plan-validator.log"
+  },
+  {
+    "check": "two-source-handoff",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/wasm-testing/format-adapter/plan",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/wasm-testing/format-adapter/evaluation/index.md",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/indexer/v1/bundle/index.md"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "required_output": "PASS source citations for 4 tasks",
+    "diagnostics": "relocated-two-source-handoff.log"
+  },
+  {
+    "check": "broken-unexpected-handoff-anchor",
+    "cwd": "/Users/asmith/Documents/ChatGPT/Skills",
+    "argv": [
+      "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/broken-role/format-adapter/plan",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/broken-role/format-adapter/evaluation/index.md",
+      "/private/tmp/wasm-testing-unexpected.BNPWnHrx/promotion/indexer/v1/bundle/index.md"
+    ],
+    "exit": 1,
+    "expected_exit": 1,
+    "required_output": "#finding-unexpected-matrix-handoff has no matching anchor or section",
+    "diagnostics": "relocated-broken-unexpected-handoff-anchor.log"
+  }
+]

@@ -1,8 +1,0 @@
-docs/refs -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs
-examples -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples
-PASS docs/refs/wasm/design/abi-memory.md  fc77979e5bf23c0dfe2894fee6b715d0e2e40f999785234e11b3281e3b406a88
-PASS docs/refs/cloudflare/worker-abi.md  efbf0f422e0e3117bcc54e01fd81c2dc59373c1ee1d8ef4149bb70a828cd88fb
-PASS examples/worker-abi/README.md  7d6358a2106dcd8af1c24f0d32305d64200a92abb189be16b34587214a15346b
-PASS docs/refs/wasm/component-compose.md  10f81bfa8ea29ca54820bce9c68cce517e1b355e53fab96aeab1db2b7361109a
-PASS examples/secondary-hosts/composition/world.wit  af30c051ae822386af8d0d44131dfca8eef536d8d20eed08a3ea77955fc7fca4
-PASS OKF v0.3 root

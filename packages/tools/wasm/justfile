@@ -1,0 +1,17 @@
+set shell := ["sh", "-eu", "-c"]
+
+catalog := "../../../content/skills"
+
+check skill:
+    WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python official_okf.py
+    WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python corpus.py check
+
+backlinks skill:
+    WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python corpus.py metadata
+    WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python corpus.py backlinks
+
+serving skill:
+    WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python serving.py "{{catalog}}/{{skill}}/docs/reports/serving.json"
+
+retrieval skill model:
+    WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python retrieval.py "{{model}}" "{{catalog}}/{{skill}}/docs/reports/qmd.json"

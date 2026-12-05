@@ -1,2 +1,0 @@
-PASS growth: HTTP 200; 0 live allocations
-PASS guest_rejection: HTTP 422; 0 live allocations

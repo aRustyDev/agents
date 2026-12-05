@@ -1,7 +1,0 @@
-auth_file: ./lore.json
-data_dir: ./.cache/openlore
-host_key_path: ./.cache/openlore/host_ed25519
-readonly: true
-http_port: 0
-metrics_port: 0
-default_cwd: /docs/refs

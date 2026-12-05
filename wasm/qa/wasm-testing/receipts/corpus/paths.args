@@ -1,5 +1,0 @@
-python3
--c
-import re,sys; from pathlib import Path; p=Path(sys.argv[1]); c=Path(sys.argv[2]); assert (p/"docs/refs").resolve()==c; assert (p/"examples").resolve()==c.parents[1]/"examples"; print(*(str((p/x).resolve(strict=True)) for x in re.findall(r"\]\(([^)#]+)\)", (p/"SKILL.md").read_text())),sep="\n")
-/private/tmp/wasm-testing.G1iv0wMI/family/projects/wasm-testing-positive/.agents/skills/wasm-testing
-/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs

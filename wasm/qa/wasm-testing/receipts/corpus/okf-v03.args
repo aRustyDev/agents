@@ -1,6 +1,0 @@
-env
-PYTHONPATH=/private/tmp/wasm-reference.PbQ0Awqb/uv/archive-v0/ItVTgwuMpRDebCn2/lib/python3.14/site-packages
-python3
-/private/tmp/wasm-tuning.8w3BXMZA/validate-v03.py
-/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs
---json

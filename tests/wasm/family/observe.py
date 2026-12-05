@@ -22,8 +22,11 @@ def unique(items):
 
 
 def guide_evidence(relative, output):
-    path = WORKSPACE / "content/skills/wasm-engineering" / relative
-    if path.is_file():
+    relative = relative.replace("examples/", "assets/examples/", 1) if relative.startswith("examples/") else relative
+    candidates = sorted((WORKSPACE / "content/skills").glob(f"wasm-*/{relative}"))
+    for path in candidates:
+        if not path.is_file():
+            continue
         for line in path.read_text().splitlines():
             line = line.strip()
             if len(line) >= 24 and (line.startswith(("#", "title:", "description:")) or len(line) > 65):

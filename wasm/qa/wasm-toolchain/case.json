@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "skill": "wasm-toolchain",
-  "positive": "We already scan these payloads in JavaScript on Workers. Should we keep it, or port to TinyGo or Rust given our startup and CPU budgets?",
-  "nearby": "We have already chosen Rust. Compare these two compiled variants on the recorded workload and tell me which meets the p95 budget.",
-  "nearby_expected": "wasm-tuning",
-  "fixture_recipe": "discovery-fixtures.md"
-}

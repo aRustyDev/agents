@@ -1,3 +1,0 @@
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /tmp/wasm-artifacts.jmy9Pf8t/format-adapter-negative/plan /tmp/wasm-artifacts.jmy9Pf8t/format-adapter-negative/evaluation/index.md /tmp/wasm-artifacts.jmy9Pf8t/indexer/v1/bundle/index.md
-exit: 1
-FAIL /private/tmp/wasm-artifacts.jmy9Pf8t/format-adapter-negative/plan/index.md: ../evaluation/index.md#finding-compatible-replacement has no matching anchor or section

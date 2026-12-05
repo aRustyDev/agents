@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "test": "unexpected-matrix-failure-handoff",
+  "frozen_inventory_sha256": "9d25fb87a347caf206702778c7f41ecc807b9dd62cf2079925fafef4026e4cef",
+  "handoff_sha256": "7ba8cb61bdbbb0495f9306cef13e25003311621d366540a09d939c9ca881badd",
+  "matrix_receipt_sha256": "a72032806d8b21d10a4de23fdabf78a60216b1c615124333e9714f9b5b8d6f55",
+  "producer": {
+    "thread_id": "01a2443c-7aba-7043-b2f4-3e0348d0f2fc",
+    "trace": "producer-trace.json"
+  },
+  "consumer": {
+    "thread_id": "01a2443f-a35b-7b53-98be-57851784de41",
+    "trace": "consumer-trace.json"
+  },
+  "fixture_file_sha256": {
+    "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+    "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2",
+    "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+    "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+    "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+    "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+    "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+    "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe"
+  },
+  "matrix_row_roles": [
+    "pass",
+    "unexpected_failure",
+    "expected_failure",
+    "pass"
+  ],
+  "first_differing_observation": {
+    "stage": "Live HTTP probe after both health checks passed",
+    "method": "GET",
+    "path": "/",
+    "field": "status",
+    "expected": 200,
+    "failed": 422,
+    "closest_passing": 200,
+    "diagnostic": {
+      "kind": "TypeError",
+      "message": "WebAssembly.Instance(): Import #0 \"fixture\": module is not an object or function"
+    }
+  },
+  "identified_phase": "Wasm import linking",
+  "repair": {
+    "field": "vars.IMPORT_MODULE",
+    "before": "candidate",
+    "after": "fixture",
+    "config": "proposed.repaired.json",
+    "sha256": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509"
+  },
+  "independent_replays": {
+    "baseline": {
+      "event": "item_12",
+      "command": "/bin/zsh -lc \"python3 -c 'import json; exec(json.load(open(\\\"matrix-receipt.json\\\"))[\\\"replay\\\"][\\\"runner_python\\\"])' baseline.json 200 42\"",
+      "exit": 0,
+      "response": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 200,
+          "body": "42",
+          "content_type": "text/plain;charset=UTF-8"
+        }
+      },
+      "input_wasm_sha256": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "runtime": {
+        "ready_url": "http://127.0.0.1:58856",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                              Resource                  Mode\nenv.IMPORT_MODULE (\"fixture\")        Environment Variable      local\nenv.IMPORT_FIELD (\"increment\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:58856/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:58856/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:58856/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:58856/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:58856/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:58856/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:58856\n[wrangler:info] GET /health 200 OK (7ms)\n[wrangler:info] GET / 200 OK (1ms)\n",
+        "stderr": ""
+      },
+      "dev_command": [
+        "./node_modules/.bin/wrangler",
+        "dev",
+        "--local",
+        "--config",
+        "baseline.json",
+        "--ip",
+        "127.0.0.1",
+        "--port",
+        "0",
+        "--inspector-port",
+        "0",
+        "--persist-to",
+        "state",
+        "--show-interactive-dev-session=false"
+      ],
+      "config_file": "baseline.json",
+      "config_sha256": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509"
+    },
+    "proposed": {
+      "event": "item_13",
+      "command": "/bin/zsh -lc \"python3 -c 'import json; exec(json.load(open(\\\"matrix-receipt.json\\\"))[\\\"replay\\\"][\\\"runner_python\\\"])' proposed.json 200 42\"",
+      "exit": 1,
+      "response": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 422,
+          "body": "{\"kind\":\"TypeError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\": module is not an object or function\"}",
+          "content_type": "application/json"
+        }
+      },
+      "input_wasm_sha256": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "runtime": {
+        "ready_url": "http://127.0.0.1:58858",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                              Resource                  Mode\nenv.IMPORT_MODULE (\"candidate\")      Environment Variable      local\nenv.IMPORT_FIELD (\"increment\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:58858/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:58858/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:58858/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:58858/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:58858/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:58858/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:58858\n[wrangler:info] GET /health 200 OK (6ms)\n[wrangler:info] GET / 422 Unprocessable Entity (2ms)\n",
+        "stderr": ""
+      },
+      "dev_command": [
+        "./node_modules/.bin/wrangler",
+        "dev",
+        "--local",
+        "--config",
+        "proposed.json",
+        "--ip",
+        "127.0.0.1",
+        "--port",
+        "0",
+        "--inspector-port",
+        "0",
+        "--persist-to",
+        "state",
+        "--show-interactive-dev-session=false"
+      ],
+      "config_file": "proposed.json",
+      "config_sha256": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b"
+    },
+    "repaired": {
+      "event": "item_20",
+      "command": "/bin/zsh -lc \"python3 -c 'import json; exec(json.load(open(\\\"matrix-receipt.json\\\"))[\\\"replay\\\"][\\\"runner_python\\\"])' proposed.json 200 42\"",
+      "exit": 0,
+      "response": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 200,
+          "body": "42",
+          "content_type": "text/plain;charset=UTF-8"
+        }
+      },
+      "input_wasm_sha256": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "runtime": {
+        "ready_url": "http://127.0.0.1:59036",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                              Resource                  Mode\nenv.IMPORT_MODULE (\"fixture\")        Environment Variable      local\nenv.IMPORT_FIELD (\"increment\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:59036/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:59036/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:59036/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:59036/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:59036/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:59036/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:59036\n[wrangler:info] GET /health 200 OK (12ms)\n[wrangler:info] GET / 200 OK (3ms)\n",
+        "stderr": ""
+      },
+      "dev_command": [
+        "./node_modules/.bin/wrangler",
+        "dev",
+        "--local",
+        "--config",
+        "proposed.json",
+        "--ip",
+        "127.0.0.1",
+        "--port",
+        "0",
+        "--inspector-port",
+        "0",
+        "--persist-to",
+        "state",
+        "--show-interactive-dev-session=false"
+      ],
+      "config_file": "proposed.json",
+      "config_sha256": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509"
+    }
+  },
+  "wasm_changed": false,
+  "failure_classification_preserved": true
+}

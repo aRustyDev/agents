@@ -1,2 +1,0 @@
-+zsh:10> python3 /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-security/handoff.py approve /private/tmp/wasm-security.Pic1dNIa/source /private/tmp/wasm-security.Pic1dNIa/native/approved /private/tmp/wasm-security.Pic1dNIa/native/approval.json --workerd /private/tmp/wasm-security.Pic1dNIa/bin/workerd
-Approved cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e

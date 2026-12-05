@@ -1,8 +1,0 @@
-{
-  "account_id": "REPLACE_WITH_APPROVED_ACCOUNT_ID",
-  "worker": "wasm-rollback-staging",
-  "database": "wasm-rollback-staging",
-  "database_id": "REPLACE_WITH_EMPTY_STAGING_D1_UUID",
-  "hostname": "REPLACE_WITH_PROTECTED_STAGING_HOSTNAME",
-  "previous_version": "REPLACE_WITH_CURRENT_100_PERCENT_VERSION_UUID"
-}

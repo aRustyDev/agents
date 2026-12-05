@@ -1,5 +1,0 @@
-command: python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-artifacts/format-adapter/plan /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-artifacts/format-adapter/evaluation/index.md /Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer/v1/bundle/index.md
-exit: 0
-PASS source citations for 2 tasks
-PASS direct requirement or decision citations for 0 gates
-PASS 2 local links reach existing files and record anchors or sections

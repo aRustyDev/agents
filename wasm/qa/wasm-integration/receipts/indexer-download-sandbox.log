@@ -1,4 +1,0 @@
-+zsh:8> curl -fsSL --retry 2 --max-time 180 https://codeload.github.com/aRustyDev/agents/tar.gz/929d4dd61a2fa7e9dd2526b3ef429e779cf20553 -o /private/tmp/wasm-integration.aNKFXovj/agents.tar.gz
-curl: (6) Could not resolve host: codeload.github.com
-curl: (6) Could not resolve host: codeload.github.com
-curl: (6) Could not resolve host: codeload.github.com

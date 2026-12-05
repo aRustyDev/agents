@@ -27,7 +27,7 @@ Use `just init` for the complete local environment, including the knowledge grap
 | [.data/mcp/](.data/mcp/) | Tracked SQLite schema and SQL snapshots, with ignored local database files |
 | [.data/graphs/](.data/graphs/) | Graph viewer manifest, schema, sample graph data, and graph lock files |
 | [wasm/](wasm/) | Eleven Wasm skills and their discovery and acceptance evidence. Start with the [family acceptance report](wasm/qa/family/README.md). |
-| [wasm-engineering/](wasm-engineering/README.md) | Standalone Wasm Engineering skill, shared reference corpus, runnable examples, and maintainer verification |
+| [Wasm skills and QA](tests/wasm/README.md) | Eleven role-specific Wasm skills with local references, examples, and verification evidence |
 | [microservices/](microservices/) | Microservice workflow examples and evidence, including the [Indexer recovery plan](microservices/indexer-recovery/plan/index.md) and its diagnosis, fixtures, and service seams |
 | [docs/](docs/src/) | Repository documentation, architecture decisions, and the planning schema |
 

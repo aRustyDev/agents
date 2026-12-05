@@ -1,4 +1,0 @@
-272 samples verified; no justified port; JS misses budget
-120 diagnostic, 272 gate samples. no justified port; JS misses budget. historical first-request miss not reproduced in the paired diagnostic cohort.
-original_policy: reject; Keep JavaScript deployed and measure its small-warm client latency miss
-changed_policy: accept; Build tinygo for this alternative budget

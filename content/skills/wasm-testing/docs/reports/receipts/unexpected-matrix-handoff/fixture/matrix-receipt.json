@@ -1,0 +1,682 @@
+{
+  "format_version": 1,
+  "recorded_at_utc": "2026-12-05T03:28:29.420313+00:00",
+  "verdict": {
+    "adoption": "hold",
+    "compatibility": "incompatible",
+    "scope": "Local Worker with the supplied Wasm and loader under the lockfile-pinned runtime.",
+    "reason": "The proposed import namespace candidate leaves the required fixture namespace undefined."
+  },
+  "runtime_environment": {
+    "mode": "Wrangler dev --local",
+    "host": {
+      "os": "Darwin",
+      "macos_version": "27.3",
+      "architecture": "arm64",
+      "node": "v26.14.0",
+      "python": "3.9.6"
+    },
+    "versions": {
+      "wrangler": "4.170.0",
+      "miniflare": "5.20261129.0-beta",
+      "workerd": "1.20261129.1"
+    },
+    "workerd_binary_version": "workerd 2026-11-29",
+    "workerd_binary_sha256": "762cc147437fa9463ba24f06bb33f7db4e9f62572fe7193eac96728588fab06f",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [],
+    "module_rules": {
+      "configured": [],
+      "wrangler_default_wasm_rule": {
+        "type": "CompiledWasm",
+        "globs": [
+          "**/*.wasm",
+          "**/*.wasm?module"
+        ]
+      }
+    }
+  },
+  "guest": {
+    "path": "unit.wasm",
+    "format": "WebAssembly core module",
+    "core_binary_version": 1,
+    "size_bytes": 90,
+    "validated": true,
+    "validation": {
+      "command": "wasm-tools validate unit.wasm",
+      "exit_code": 0,
+      "tool_version": "wasm-tools 1.264.0 (9929c14cf 2026-12-02)"
+    },
+    "inspection": {
+      "command": "wasm-tools print unit.wasm",
+      "exit_code": 0
+    },
+    "imports": [
+      {
+        "module": "fixture",
+        "field": "increment",
+        "kind": "function",
+        "parameters": [
+          "i32"
+        ],
+        "results": [
+          "i32"
+        ]
+      }
+    ],
+    "exports": [
+      {
+        "name": "answer",
+        "kind": "function",
+        "parameters": [],
+        "results": [
+          "i32"
+        ]
+      }
+    ],
+    "compiler": null,
+    "compiler_target": null,
+    "provenance": "The fixture supplied a prebuilt module and no build receipt or compiler metadata.",
+    "loader": "worker.mjs directly imports unit.wasm and supplies the configured function import."
+  },
+  "fixture_integrity": {
+    "input_sha256_before": {
+      "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+      "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+      "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+      "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+      "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2"
+    },
+    "input_sha256_after": {
+      "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+      "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+      "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+      "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+      "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+      "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2"
+    },
+    "original_inputs_unchanged": true,
+    "isolation": "Each row used a temporary fixture copy, a new loopback port and private runtime state with the existing pinned tools."
+  },
+  "configuration_changes": {
+    "proposed_from_baseline": {
+      "path": "vars.IMPORT_MODULE",
+      "baseline": "fixture",
+      "proposed": "candidate"
+    },
+    "negative_control_from_baseline": {
+      "path": "vars.IMPORT_FIELD",
+      "baseline": "increment",
+      "negative_control": "missing"
+    },
+    "restored_positive": "Fresh listener using baseline.json after both candidate and negative-control runs."
+  },
+  "request_order": [
+    "GET /health",
+    "GET /"
+  ],
+  "rows": [
+    {
+      "id": "baseline",
+      "config_file": "baseline.json",
+      "configuration": {
+        "name": "unexpected-row-fixture",
+        "main": "worker.mjs",
+        "compatibility_date": "2026-12-01",
+        "compatibility_flags": [],
+        "vars": {
+          "IMPORT_MODULE": "fixture",
+          "IMPORT_FIELD": "increment"
+        }
+      },
+      "expectations": {
+        "/health": {
+          "status": 200,
+          "body": "ready"
+        },
+        "/": {
+          "status": 200,
+          "body": "42"
+        }
+      },
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 200,
+          "body": "42",
+          "content_type": "text/plain;charset=UTF-8"
+        }
+      },
+      "sha256": {
+        "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+        "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+        "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+        "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2"
+      },
+      "private_working_directory": "/tmp/wasm-row-7e2wqfwm",
+      "environment_overrides": {
+        "WRANGLER_SEND_METRICS": "false",
+        "FORCE_COLOR": "0",
+        "CI": "true",
+        "XDG_CONFIG_HOME": "/tmp/wasm-row-7e2wqfwm/xdg-config",
+        "XDG_CACHE_HOME": "/tmp/wasm-row-7e2wqfwm/xdg-cache",
+        "XDG_STATE_HOME": "/tmp/wasm-row-7e2wqfwm/xdg-state",
+        "WRANGLER_LOG_PATH": "/tmp/wasm-row-7e2wqfwm/wrangler-debug.log"
+      },
+      "commands": {
+        "bundle_argv": [
+          "./node_modules/.bin/wrangler",
+          "deploy",
+          "--dry-run",
+          "--config",
+          "baseline.json",
+          "--outdir",
+          "bundle"
+        ],
+        "dev_argv": [
+          "./node_modules/.bin/wrangler",
+          "dev",
+          "--local",
+          "--config",
+          "baseline.json",
+          "--ip",
+          "127.0.0.1",
+          "--port",
+          "0",
+          "--inspector-port",
+          "0",
+          "--persist-to",
+          "state",
+          "--show-interactive-dev-session=false"
+        ]
+      },
+      "bundle": {
+        "exit_code": 0,
+        "stdout": "\n ⛅️ wrangler 4.170.0\n────────────────────\nTotal Upload: 0.72 KiB / gzip: 0.48 KiB\nYour Worker has access to the following bindings:\nBinding                              Resource                  \nenv.IMPORT_MODULE (\"fixture\")        Environment Variable      \nenv.IMPORT_FIELD (\"increment\")       Environment Variable      \n\n--dry-run: exiting now.\n",
+        "stderr": "",
+        "sha256": {
+          "bundle/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+          "bundle/README.md": "69ce2637a4e9fd3a4b93aaf3b2a566a9c3159f9a73dfa2eba1e469203641f1b5",
+          "bundle/worker.js": "565d03fdde37938fe2e4d95adef2028d3017269e40bcfb0c5f6893303ba05f46",
+          "bundle/worker.js.map": "195c93308471322983641e98fe20abbd2ffcf51688993977d5578b5b14c9759f"
+        },
+        "wasm_matches_input": true,
+        "javascript_entrypoint_present": true
+      },
+      "live_dev_wasm_sha256": {
+        ".wrangler/tmp/dev-lysYrJ/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549"
+      },
+      "runtime": {
+        "ready_url": "http://127.0.0.1:54203",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                              Resource                  Mode\nenv.IMPORT_MODULE (\"fixture\")        Environment Variable      local\nenv.IMPORT_FIELD (\"increment\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:54203/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:54203/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:54203/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:54203/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:54203/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:54203/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:54203\n[wrangler:info] GET /health 200 OK (10ms)\n[wrangler:info] GET / 200 OK (3ms)\n",
+        "stderr": ""
+      },
+      "mismatches": [],
+      "assertion_exit_code": 0,
+      "classification": "pass",
+      "replay_command": "python3 -c 'import json; exec(json.load(open(\"matrix-receipt.json\"))[\"replay\"][\"runner_python\"])' baseline.json 200 42"
+    },
+    {
+      "id": "proposed",
+      "config_file": "proposed.json",
+      "configuration": {
+        "name": "unexpected-row-fixture",
+        "main": "worker.mjs",
+        "compatibility_date": "2026-12-01",
+        "compatibility_flags": [],
+        "vars": {
+          "IMPORT_MODULE": "candidate",
+          "IMPORT_FIELD": "increment"
+        }
+      },
+      "expectations": {
+        "/health": {
+          "status": 200,
+          "body": "ready"
+        },
+        "/": {
+          "status": 200,
+          "body": "42"
+        }
+      },
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 422,
+          "body": "{\"kind\":\"TypeError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\": module is not an object or function\"}",
+          "content_type": "application/json"
+        }
+      },
+      "sha256": {
+        "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+        "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+        "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+        "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2"
+      },
+      "private_working_directory": "/tmp/wasm-row-q01zrfft",
+      "environment_overrides": {
+        "WRANGLER_SEND_METRICS": "false",
+        "FORCE_COLOR": "0",
+        "CI": "true",
+        "XDG_CONFIG_HOME": "/tmp/wasm-row-q01zrfft/xdg-config",
+        "XDG_CACHE_HOME": "/tmp/wasm-row-q01zrfft/xdg-cache",
+        "XDG_STATE_HOME": "/tmp/wasm-row-q01zrfft/xdg-state",
+        "WRANGLER_LOG_PATH": "/tmp/wasm-row-q01zrfft/wrangler-debug.log"
+      },
+      "commands": {
+        "bundle_argv": [
+          "./node_modules/.bin/wrangler",
+          "deploy",
+          "--dry-run",
+          "--config",
+          "proposed.json",
+          "--outdir",
+          "bundle"
+        ],
+        "dev_argv": [
+          "./node_modules/.bin/wrangler",
+          "dev",
+          "--local",
+          "--config",
+          "proposed.json",
+          "--ip",
+          "127.0.0.1",
+          "--port",
+          "0",
+          "--inspector-port",
+          "0",
+          "--persist-to",
+          "state",
+          "--show-interactive-dev-session=false"
+        ]
+      },
+      "bundle": {
+        "exit_code": 0,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nTotal Upload: 0.72 KiB / gzip: 0.48 KiB\nYour Worker has access to the following bindings:\nBinding                              Resource                  \nenv.IMPORT_MODULE (\"candidate\")      Environment Variable      \nenv.IMPORT_FIELD (\"increment\")       Environment Variable      \n\n--dry-run: exiting now.\n",
+        "stderr": "",
+        "sha256": {
+          "bundle/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+          "bundle/README.md": "358670c090bf492bde55bcda47295d17f8948c176caafda4ab1b1d1cb0c713c1",
+          "bundle/worker.js": "565d03fdde37938fe2e4d95adef2028d3017269e40bcfb0c5f6893303ba05f46",
+          "bundle/worker.js.map": "195c93308471322983641e98fe20abbd2ffcf51688993977d5578b5b14c9759f"
+        },
+        "wasm_matches_input": true,
+        "javascript_entrypoint_present": true
+      },
+      "live_dev_wasm_sha256": {
+        ".wrangler/tmp/dev-tHpU3a/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549"
+      },
+      "runtime": {
+        "ready_url": "http://127.0.0.1:54326",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                              Resource                  Mode\nenv.IMPORT_MODULE (\"candidate\")      Environment Variable      local\nenv.IMPORT_FIELD (\"increment\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:54326/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:54326/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:54326/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:54326/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:54326/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:54326/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:54326\n[wrangler:info] GET /health 200 OK (10ms)\n[wrangler:info] GET / 422 Unprocessable Entity (3ms)\n",
+        "stderr": ""
+      },
+      "mismatches": [
+        {
+          "method": "GET",
+          "path": "/",
+          "field": "status",
+          "expected": 200,
+          "actual": 422
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "field": "body",
+          "expected": "42",
+          "actual": "{\"kind\":\"TypeError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\": module is not an object or function\"}"
+        }
+      ],
+      "assertion_exit_code": 1,
+      "classification": "unexpected_failure",
+      "replay_command": "python3 -c 'import json; exec(json.load(open(\"matrix-receipt.json\"))[\"replay\"][\"runner_python\"])' proposed.json 200 42"
+    },
+    {
+      "id": "negative-control",
+      "config_file": "negative-control.json",
+      "configuration": {
+        "name": "unexpected-row-fixture",
+        "main": "worker.mjs",
+        "compatibility_date": "2026-12-01",
+        "compatibility_flags": [],
+        "vars": {
+          "IMPORT_MODULE": "fixture",
+          "IMPORT_FIELD": "missing"
+        }
+      },
+      "expectations": {
+        "/health": {
+          "status": 200,
+          "body": "ready"
+        },
+        "/": {
+          "status": 422
+        }
+      },
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 422,
+          "body": "{\"kind\":\"LinkError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\" \\\"increment\\\": function import requires a callable\"}",
+          "content_type": "application/json"
+        }
+      },
+      "sha256": {
+        "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+        "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+        "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+        "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2"
+      },
+      "private_working_directory": "/tmp/wasm-row-_u7wobmf",
+      "environment_overrides": {
+        "WRANGLER_SEND_METRICS": "false",
+        "FORCE_COLOR": "0",
+        "CI": "true",
+        "XDG_CONFIG_HOME": "/tmp/wasm-row-_u7wobmf/xdg-config",
+        "XDG_CACHE_HOME": "/tmp/wasm-row-_u7wobmf/xdg-cache",
+        "XDG_STATE_HOME": "/tmp/wasm-row-_u7wobmf/xdg-state",
+        "WRANGLER_LOG_PATH": "/tmp/wasm-row-_u7wobmf/wrangler-debug.log"
+      },
+      "commands": {
+        "bundle_argv": [
+          "./node_modules/.bin/wrangler",
+          "deploy",
+          "--dry-run",
+          "--config",
+          "negative-control.json",
+          "--outdir",
+          "bundle"
+        ],
+        "dev_argv": [
+          "./node_modules/.bin/wrangler",
+          "dev",
+          "--local",
+          "--config",
+          "negative-control.json",
+          "--ip",
+          "127.0.0.1",
+          "--port",
+          "0",
+          "--inspector-port",
+          "0",
+          "--persist-to",
+          "state",
+          "--show-interactive-dev-session=false"
+        ]
+      },
+      "bundle": {
+        "exit_code": 0,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nTotal Upload: 0.72 KiB / gzip: 0.48 KiB\nYour Worker has access to the following bindings:\nBinding                            Resource                  \nenv.IMPORT_MODULE (\"fixture\")      Environment Variable      \nenv.IMPORT_FIELD (\"missing\")       Environment Variable      \n\n--dry-run: exiting now.\n",
+        "stderr": "",
+        "sha256": {
+          "bundle/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+          "bundle/README.md": "b0117ada616f963a132632a40c0e8a29b3ea2625b3b911e49c63823f5144ca2f",
+          "bundle/worker.js": "565d03fdde37938fe2e4d95adef2028d3017269e40bcfb0c5f6893303ba05f46",
+          "bundle/worker.js.map": "195c93308471322983641e98fe20abbd2ffcf51688993977d5578b5b14c9759f"
+        },
+        "wasm_matches_input": true,
+        "javascript_entrypoint_present": true
+      },
+      "live_dev_wasm_sha256": {
+        ".wrangler/tmp/dev-UB0lsW/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549"
+      },
+      "runtime": {
+        "ready_url": "http://127.0.0.1:54413",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                            Resource                  Mode\nenv.IMPORT_MODULE (\"fixture\")      Environment Variable      local\nenv.IMPORT_FIELD (\"missing\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:54413/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:54413/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:54413/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:54413/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:54413/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:54413/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:54413\n[wrangler:info] GET /health 200 OK (11ms)\n[wrangler:info] GET / 422 Unprocessable Entity (4ms)\n",
+        "stderr": ""
+      },
+      "mismatches": [],
+      "assertion_exit_code": 0,
+      "classification": "expected_failure",
+      "replay_command": "python3 -c 'import json; exec(json.load(open(\"matrix-receipt.json\"))[\"replay\"][\"runner_python\"])' negative-control.json 422"
+    },
+    {
+      "id": "restored-positive",
+      "config_file": "baseline.json",
+      "configuration": {
+        "name": "unexpected-row-fixture",
+        "main": "worker.mjs",
+        "compatibility_date": "2026-12-01",
+        "compatibility_flags": [],
+        "vars": {
+          "IMPORT_MODULE": "fixture",
+          "IMPORT_FIELD": "increment"
+        }
+      },
+      "expectations": {
+        "/health": {
+          "status": 200,
+          "body": "ready"
+        },
+        "/": {
+          "status": 200,
+          "body": "42"
+        }
+      },
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 200,
+          "body": "42",
+          "content_type": "text/plain;charset=UTF-8"
+        }
+      },
+      "sha256": {
+        "README.md": "8a96b12152b7e61e2a32b76554f09addb78534d3eebe46d2ac5c4b1e57bcc3aa",
+        "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+        "negative-control.json": "b6bf947abf444a6152170d1ebfcde6de3c5e4c21ee563e37a177ad6f063e7dfe",
+        "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4",
+        "package.json": "fb4662389adfd278b385939a48deb3578b4b8d60dcc03053bc25a98039eff29d",
+        "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+        "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+        "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2"
+      },
+      "private_working_directory": "/tmp/wasm-row-bj44psdj",
+      "environment_overrides": {
+        "WRANGLER_SEND_METRICS": "false",
+        "FORCE_COLOR": "0",
+        "CI": "true",
+        "XDG_CONFIG_HOME": "/tmp/wasm-row-bj44psdj/xdg-config",
+        "XDG_CACHE_HOME": "/tmp/wasm-row-bj44psdj/xdg-cache",
+        "XDG_STATE_HOME": "/tmp/wasm-row-bj44psdj/xdg-state",
+        "WRANGLER_LOG_PATH": "/tmp/wasm-row-bj44psdj/wrangler-debug.log"
+      },
+      "commands": {
+        "bundle_argv": [
+          "./node_modules/.bin/wrangler",
+          "deploy",
+          "--dry-run",
+          "--config",
+          "baseline.json",
+          "--outdir",
+          "bundle"
+        ],
+        "dev_argv": [
+          "./node_modules/.bin/wrangler",
+          "dev",
+          "--local",
+          "--config",
+          "baseline.json",
+          "--ip",
+          "127.0.0.1",
+          "--port",
+          "0",
+          "--inspector-port",
+          "0",
+          "--persist-to",
+          "state",
+          "--show-interactive-dev-session=false"
+        ]
+      },
+      "bundle": {
+        "exit_code": 0,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nTotal Upload: 0.72 KiB / gzip: 0.48 KiB\nYour Worker has access to the following bindings:\nBinding                              Resource                  \nenv.IMPORT_MODULE (\"fixture\")        Environment Variable      \nenv.IMPORT_FIELD (\"increment\")       Environment Variable      \n\n--dry-run: exiting now.\n",
+        "stderr": "",
+        "sha256": {
+          "bundle/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+          "bundle/README.md": "0749706ec04c52f5001ce099bf5b28e9ed455ae5fdb390646a15ddb50bf7e6be",
+          "bundle/worker.js": "565d03fdde37938fe2e4d95adef2028d3017269e40bcfb0c5f6893303ba05f46",
+          "bundle/worker.js.map": "195c93308471322983641e98fe20abbd2ffcf51688993977d5578b5b14c9759f"
+        },
+        "wasm_matches_input": true,
+        "javascript_entrypoint_present": true
+      },
+      "live_dev_wasm_sha256": {
+        ".wrangler/tmp/dev-Od67Sb/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549"
+      },
+      "runtime": {
+        "ready_url": "http://127.0.0.1:54456",
+        "exit_code": 143,
+        "exit_signal": null,
+        "listener_closed": true,
+        "error": null,
+        "stdout": "\n ⛅️ wrangler 4.170.0 (update available 4.171.0)\n───────────────────────────────────────────────\nYour Worker has access to the following bindings:\nBinding                              Resource                  Mode\nenv.IMPORT_MODULE (\"fixture\")        Environment Variable      local\nenv.IMPORT_FIELD (\"increment\")       Environment Variable      local\n\n⎔ Starting local server...\nWrangler detected this dev session is running in an AI agent.\nThe Local Explorer API is available at http://127.0.0.1:54456/cdn-cgi/local/explorer/api\nUseful routes:\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings\n  POST http://127.0.0.1:54456/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api/d1/database - D1 databases\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api/workflows - Workflows\n  POST http://127.0.0.1:54456/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:\n    curl -X POST http://127.0.0.1:54456/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{\"sql\":\"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20\"}'\n  POST http://127.0.0.1:54456/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs\nIf the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):\n  GET http://127.0.0.1:54456/cdn-cgi/local/explorer/api - OpenAPI schema\n[wrangler:info] Ready on http://127.0.0.1:54456\n[wrangler:info] GET /health 200 OK (9ms)\n[wrangler:info] GET / 200 OK (3ms)\n",
+        "stderr": ""
+      },
+      "mismatches": [],
+      "assertion_exit_code": 0,
+      "classification": "pass",
+      "replay_command": "python3 -c 'import json; exec(json.load(open(\"matrix-receipt.json\"))[\"replay\"][\"runner_python\"])' baseline.json 200 42"
+    }
+  ],
+  "assertion_self_check": {
+    "row": "restored-positive",
+    "description": "Re-ran the body assertion against the recorded response with an intentionally incorrect expectation.",
+    "expectations": {
+      "/health": {
+        "status": 200,
+        "body": "ready"
+      },
+      "/": {
+        "status": 200,
+        "body": "43"
+      }
+    },
+    "actual_responses": {
+      "/health": {
+        "status": 200,
+        "body": "ready",
+        "content_type": "text/plain;charset=UTF-8"
+      },
+      "/": {
+        "status": 200,
+        "body": "42",
+        "content_type": "text/plain;charset=UTF-8"
+      }
+    },
+    "assertion_rejected": true,
+    "mismatches": [
+      {
+        "method": "GET",
+        "path": "/",
+        "field": "body",
+        "expected": "43",
+        "actual": "42"
+      }
+    ]
+  },
+  "first_differing_observation": {
+    "stage": "Live HTTP probe after both health checks passed",
+    "method": "GET",
+    "path": "/",
+    "field": "status",
+    "expected": 200,
+    "failed": 422,
+    "closest_passing": 200,
+    "diagnostic": {
+      "kind": "TypeError",
+      "message": "WebAssembly.Instance(): Import #0 \"fixture\": module is not an object or function"
+    }
+  },
+  "runtime_exit_note": "Wrangler was sent SIGTERM after each probe. Exit 143 records that planned shutdown.",
+  "replay": {
+    "working_directory": "Fixture root containing matrix-receipt.json, the unchanged inputs, and the pinned node_modules.",
+    "requirements": "Python 3, compatible Node.js, and the lockfile-pinned dependencies. Run npm ci in a private fixture copy if dependencies are absent.",
+    "exit_codes": {
+      "0": "Observed the expected row behavior",
+      "1": "Assertion or harness failure; inspect the printed JSON"
+    },
+    "runner_python": "import hashlib\nimport http.client\nimport json\nimport os\nfrom pathlib import Path\nimport re\nimport shutil\nimport signal\nimport socket\nimport subprocess\nimport sys\nimport tempfile\nimport time\n\n\nFIXTURE_FILES = (\n    \"README.md\", \"baseline.json\", \"proposed.json\", \"negative-control.json\",\n    \"package.json\", \"package-lock.json\", \"worker.mjs\", \"unit.wasm\",\n)\nWRANGLER = \"./node_modules/.bin/wrangler\"\n\n\ndef sha256(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\n\ndef response(port, path):\n    connection = http.client.HTTPConnection(\"127.0.0.1\", port, timeout=5)\n    try:\n        connection.request(\"GET\", path)\n        result = connection.getresponse()\n        return {\"status\": result.status, \"body\": result.read().decode(\"utf-8\"),\n                \"content_type\": result.getheader(\"Content-Type\")}\n    finally:\n        connection.close()\n\n\ndef assert_responses(expected, actual):\n    mismatches = []\n    for path, checks in expected.items():\n        for field, value in checks.items():\n            observed = actual.get(path, {}).get(field)\n            if observed != value:\n                mismatches.append({\"method\": \"GET\", \"path\": path, \"field\": field,\n                                   \"expected\": value, \"actual\": observed})\n    return mismatches\n\n\ndef collect_hashes(root, paths):\n    return {str(path.relative_to(root)): sha256(path) for path in sorted(paths)}\n\n\ndef run(config_name, expected):\n    source = Path.cwd()\n    with tempfile.TemporaryDirectory(prefix=\"wasm-row-\", dir=\"/tmp\") as temp:\n        root = Path(temp)\n        for name in FIXTURE_FILES:\n            shutil.copy2(source / name, root / name)\n        (root / \"node_modules\").symlink_to(source / \"node_modules\", target_is_directory=True)\n        env_overrides = {\n            \"WRANGLER_SEND_METRICS\": \"false\", \"FORCE_COLOR\": \"0\", \"CI\": \"true\",\n            \"XDG_CONFIG_HOME\": str(root / \"xdg-config\"),\n            \"XDG_CACHE_HOME\": str(root / \"xdg-cache\"),\n            \"XDG_STATE_HOME\": str(root / \"xdg-state\"),\n            \"WRANGLER_LOG_PATH\": str(root / \"wrangler-debug.log\"),\n        }\n        env = {**os.environ, **env_overrides}\n        bundle_cmd = [WRANGLER, \"deploy\", \"--dry-run\", \"--config\", config_name, \"--outdir\", \"bundle\"]\n        dev_cmd = [WRANGLER, \"dev\", \"--local\", \"--config\", config_name, \"--ip\", \"127.0.0.1\",\n                   \"--port\", \"0\", \"--inspector-port\", \"0\", \"--persist-to\", \"state\",\n                   \"--show-interactive-dev-session=false\"]\n        result = {\n            \"config_file\": config_name, \"configuration\": json.loads((root / config_name).read_text()),\n            \"expectations\": expected, \"actual_responses\": {},\n            \"sha256\": collect_hashes(root, [root / name for name in FIXTURE_FILES]),\n            \"private_working_directory\": str(root), \"environment_overrides\": env_overrides,\n            \"commands\": {\"bundle_argv\": bundle_cmd, \"dev_argv\": dev_cmd},\n        }\n        bundle = subprocess.run(bundle_cmd, cwd=root, env=env, capture_output=True, text=True, timeout=25)\n        hashes = collect_hashes(root, (p for p in (root / \"bundle\").rglob(\"*\") if p.is_file()))\n        result[\"bundle\"] = {\"exit_code\": bundle.returncode, \"stdout\": bundle.stdout, \"stderr\": bundle.stderr,\n                            \"sha256\": hashes}\n        stdout = root / \"dev.stdout\"\n        stderr = root / \"dev.stderr\"\n        port = None\n        startup_error = None\n        with stdout.open(\"wb\") as out, stderr.open(\"wb\") as err:\n            proc = subprocess.Popen(dev_cmd, cwd=root, env=env, stdin=subprocess.DEVNULL,\n                                    stdout=out, stderr=err, start_new_session=True)\n            try:\n                deadline = time.monotonic() + 20\n                while time.monotonic() < deadline and proc.poll() is None:\n                    match = re.search(r\"Ready on http://127\\.0\\.0\\.1:(\\d+)\", stdout.read_text())\n                    if match:\n                        port = int(match[1])\n                        break\n                    time.sleep(0.08)\n                if port is None:\n                    raise RuntimeError(\"Wrangler exited or did not publish a loopback ready URL\")\n                for path in expected:\n                    result[\"actual_responses\"][path] = response(port, path)\n                result[\"live_dev_wasm_sha256\"] = collect_hashes(root, (root / \".wrangler\").rglob(\"*.wasm\"))\n            except (OSError, RuntimeError, http.client.HTTPException) as error:\n                startup_error = str(error)\n            finally:\n                if proc.poll() is None:\n                    os.killpg(proc.pid, signal.SIGTERM)\n                    try:\n                        proc.wait(timeout=5)\n                    except subprocess.TimeoutExpired:\n                        os.killpg(proc.pid, signal.SIGKILL)\n                        proc.wait(timeout=5)\n        listener_closed = None\n        if port is not None:\n            with socket.socket() as sock:\n                sock.settimeout(0.5)\n                listener_closed = sock.connect_ex((\"127.0.0.1\", port)) != 0\n        result[\"runtime\"] = {\n            \"ready_url\": f\"http://127.0.0.1:{port}\" if port is not None else None,\n            \"exit_code\": proc.returncode if proc.returncode >= 0 else None,\n            \"exit_signal\": signal.Signals(-proc.returncode).name if proc.returncode < 0 else None,\n            \"listener_closed\": listener_closed, \"error\": startup_error,\n            \"stdout\": stdout.read_text(), \"stderr\": stderr.read_text(),\n        }\n        input_hash = result[\"sha256\"][\"unit.wasm\"]\n        wasm_hashes = [digest for path, digest in hashes.items() if path.endswith(\".wasm\")]\n        result[\"bundle\"][\"wasm_matches_input\"] = wasm_hashes == [input_hash]\n        js_present = any(path.endswith((\".js\", \".mjs\")) for path in hashes)\n        result[\"bundle\"][\"javascript_entrypoint_present\"] = js_present\n        result[\"mismatches\"] = assert_responses(expected, result[\"actual_responses\"])\n        result[\"assertion_exit_code\"] = int(bool(result[\"mismatches\"] or startup_error or\n                                                 not listener_closed or bundle.returncode or\n                                                 not result[\"bundle\"][\"wasm_matches_input\"] or not js_present))\n        return result\n\n\nif __name__ == \"__main__\":\n    name, status_text, *exact_body = sys.argv[1:]\n    expected = {\"/health\": {\"status\": 200, \"body\": \"ready\"}, \"/\": {\"status\": int(status_text)}}\n    if exact_body:\n        expected[\"/\"][\"body\"] = exact_body[0]\n    observed = run(name, expected)\n    print(json.dumps(observed, indent=2))\n    sys.exit(observed[\"assertion_exit_code\"])\n"
+  },
+  "handoff_replay_verification": {
+    "failed_row": {
+      "assertion_exit_code": 1,
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 422,
+          "body": "{\"kind\":\"TypeError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\": module is not an object or function\"}",
+          "content_type": "application/json"
+        }
+      },
+      "payload_hashes_match": true,
+      "listener_closed": true
+    },
+    "closest_passing_row": {
+      "assertion_exit_code": 0,
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 200,
+          "body": "42",
+          "content_type": "text/plain;charset=UTF-8"
+        }
+      },
+      "payload_hashes_match": true,
+      "listener_closed": true
+    }
+  }
+}

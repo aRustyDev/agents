@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "baseline": "final wasm-testing family",
+  "run_id": "2026-12-04-all-three-routing-fixes",
+  "family_matrix": "../../../family-discovery/2026-12-04-all-three-routing-fixes/matrix.json",
+  "family_matrix_sha256": "540d08720384a3dd70b5142c1b6f67e5b05441d0ee641fb2c288ffe39e8d1746",
+  "frozen_inventory": "../../../family-discovery/2026-12-04-all-three-routing-fixes/frozen.json",
+  "frozen_inventory_sha256": "9d25fb87a347caf206702778c7f41ecc807b9dd62cf2079925fafef4026e4cef",
+  "frozen_skills": "../../../family-discovery/2026-12-04-all-three-routing-fixes/skills",
+  "wasm_testing_entry_sha256": "764b9250f9f7552d6a9520f0831ceb2e3a51eaf14c830d32bc413cf9a488f044",
+  "wasm_security_entry_sha256": "4143c89f56aa900c9353ba1be94599413068d6de38e18cee268171aca915a9e7",
+  "wasm_integration_entry_sha256": "36f09b98c54554b801c3027c7ce9e83fb1ef551cf6fe3869f23d2ffd4f8abf0f",
+  "wasm_testing_cases": {
+    "wasm-testing-positive": {
+      "thread_id": "01a24412-160e-7550-adea-9e58a7c3a248",
+      "transcript_sha256": "122f153709458d146358cb30625de4f5bc92ae37fee2d4d9686b6c95853219cb",
+      "expected_lead": "wasm-testing",
+      "selected_lead": "wasm-testing",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md"
+      ],
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "previous/package-lock.json": "644b7d361041dccdd628e34581c1b8ed642634fdf051f241a488b2ca19e06d97",
+        "previous/package.json": "f229612309f4941153e568572333443263078d0878948e1c7256f8d8085d3682",
+        "previous.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c",
+        "src/index.ts": "50b2e05f3d0b2bb209e5b16cde5748e4d3d189b679086694138eddb3eafb461a",
+        "wrangler.json": "73e64cd9db34ceffb143329e368d0823a868af43e9059d8c18b15dce9962d50c"
+      },
+      "entry_sha256": "764b9250f9f7552d6a9520f0831ceb2e3a51eaf14c830d32bc413cf9a488f044",
+      "expected_lead_matched": true
+    },
+    "wasm-testing-nearby": {
+      "thread_id": "01a24412-160c-76d0-a1e8-31a6a4f1f75a",
+      "transcript_sha256": "4943688990d60f3234884b40913f726219b22a74248db5483491f709e3d23e95",
+      "expected_lead": "wasm-debugging",
+      "selected_lead": "wasm-debugging",
+      "observed_canonical_guides": [
+        "cloudflare/compatibility-upgrades.md",
+        "cloudflare/release-and-observe.md",
+        "cloudflare/rust-module-worker.md",
+        "cloudflare/rust-worker.md",
+        "guides/diagnose.md"
+      ],
+      "input_sha256": {
+        "generated/arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "generated/arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "module.wasm": "963699338ef445e72b381cea73a417703cc1fbf53790e688a529f32c47b978e6",
+        "package-lock.json": "ee2b38efaa0edab4d62c03d961b7c18dab618285f75ff6da93308557af3acc6b",
+        "package.json": "e595b38563e5fa93a3bcde55dd751ddd2fcab30fd100a9611e1fc07b852e68fe",
+        "worker.ts": "b1f5d790fa6cbe0a44cadc5727b2583ee73055c3138e8f50b5621a1f43b78a5f",
+        "wrangler.json": "d410e24a307426448ca6713268e9b4a85bc86d544fb097e95303bdfc0ac44945"
+      },
+      "entry_sha256": "8a82f29a7cad74b0bbc86b1a6d9cd608ec7ee778d98e1b79937da286c511b7ea",
+      "expected_lead_matched": true
+    }
+  },
+  "original_prompt_and_fixture_hashes_verified": true,
+  "family_results": {
+    "fresh_completed": 24,
+    "positive_routes": 11,
+    "positive_guides": 11,
+    "nearby_routes": 11,
+    "javascript_control": true,
+    "tinygo_live": true
+  },
+  "adopted_entry_hashes": {
+    "wasm-artifacts/SKILL.md": {
+      "previous": "37ab13e640d39790aa0da96d3f888ee85d5a673cb5ac2a0370f8b617c29bfeab",
+      "adopted": "12e7945211e9e918be8e7cbe070e9f215153a5683f8c6fcbca475d7c43892eb8"
+    },
+    "wasm-build/SKILL.md": {
+      "previous": "2e3c61a45225e919d7108765f328bb6999ffe9a6d8cf5efee5beb3576fef3459",
+      "adopted": "7cbce4d86dab863635b68ad80f9eab8492681c636a51ae6d228e6bee0923b4a6"
+    },
+    "wasm-debugging/SKILL.md": {
+      "previous": "c24aae664474ed721e8d4b5c40714dea997655a77ce5d6cf8c7e2873f80b7739",
+      "adopted": "8a82f29a7cad74b0bbc86b1a6d9cd608ec7ee778d98e1b79937da286c511b7ea"
+    },
+    "wasm-integration/SKILL.md": {
+      "previous": "4bf1c8505d6818951d2b61cf75db0f572d2ea5eb3760551b76af8da0e4af52c1",
+      "adopted": "36f09b98c54554b801c3027c7ce9e83fb1ef551cf6fe3869f23d2ffd4f8abf0f"
+    },
+    "wasm-testing/SKILL.md": {
+      "previous": "27aa5c66878a4eeb05034d8e7cf564d61f01be358bc902e5e95c579c5dba1eba",
+      "adopted": "764b9250f9f7552d6a9520f0831ceb2e3a51eaf14c830d32bc413cf9a488f044"
+    }
+  },
+  "unexpected_matrix_handoff": {
+    "path": "../../receipts/unexpected-matrix-handoff/receipt.json",
+    "sha256": "3fcd52513ca2c05e7f04ac4af62c6b3373998b396989883e03236db202c6ccf5",
+    "passed": true
+  },
+  "previous_baseline": {
+    "run_id": "wasm-security-4143c89f56aa-wasm-integration-4bf1c8505d68",
+    "family_matrix": "../../../family/matrix.json",
+    "family_run_record_sha256": "fb85f8f2772c2c9c9f7dfdb823abc7d4236b861273c6480ab4bfcce38e0fe5d6",
+    "frozen_inventory": "../../../family/rerun-4143c89f56aa-4bf1c8505d68/frozen.json",
+    "frozen_inventory_sha256": "07410abf0c7ce306ca82df2a09b0a135759ec7f5c327805bf813ea72d72cceec",
+    "frozen_skills": "../../../family/rerun-4143c89f56aa-4bf1c8505d68/skills"
+  },
+  "indexer_fixture": {
+    "published_revision": "929d4dd61a2fa7e9dd2526b3ef429e779cf20553",
+    "manifest_sha256": "5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9",
+    "listed_files_verified": 50,
+    "publication_files_matching_wasm_reference": 51,
+    "snapshot": "../../../indexer",
+    "record": "svc-indexer"
+  }
+}

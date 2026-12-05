@@ -1,4 +1,0 @@
-+run_check:4> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py /private/tmp/wasm-family-updated.tXPUTkzC/format-adapter/plan /private/tmp/wasm-family-updated.tXPUTkzC/format-adapter/evaluation/index.md /private/tmp/wasm-family-updated.tXPUTkzC/indexer/v1/bundle/index.md
-PASS source citations for 2 tasks
-PASS direct requirement or decision citations for 0 gates
-PASS 2 local links reach existing files and record anchors or sections

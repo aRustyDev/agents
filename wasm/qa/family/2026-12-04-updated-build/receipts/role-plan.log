@@ -1,2 +1,0 @@
-+run_check:4> python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-family-updated.tXPUTkzC/format-adapter/plan
-Valid v1 plan bundle: /private/tmp/wasm-family-updated.tXPUTkzC/format-adapter/plan
