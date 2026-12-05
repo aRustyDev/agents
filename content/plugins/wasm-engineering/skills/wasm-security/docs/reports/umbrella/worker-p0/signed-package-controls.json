@@ -1,0 +1,80 @@
+{
+  "alternate": {
+    "issuer": "CN=wasm-engineering dedicated staging fixture CA",
+    "sha256 Fingerprint": "7E:13:CD:20:DD:AC:C1:1F:8E:72:A7:8A:98:6C:7C:7F:B2:7F:B0:05:1B:78:A1:DB:14:3E:DF:92:14:CA:10:6D",
+    "subject": "CN=wasm-engineering staging other-producer"
+  },
+  "alternate_signature_valid_under_same_issuer": true,
+  "controls": {
+    "arithmetic.js": {
+      "reason": "signed target, settings or module bytes differ",
+      "rejected": true
+    },
+    "arithmetic_bg.wasm": {
+      "reason": "signed target, settings or module bytes differ",
+      "rejected": true
+    },
+    "index.js": {
+      "reason": "signed target, settings or module bytes differ",
+      "rejected": true
+    },
+    "manifest": {
+      "reason": "signature or pinned producer verification failed",
+      "rejected": true
+    },
+    "valid-unexpected-signer": {
+      "reason": "signature or pinned producer verification failed",
+      "rejected": true
+    }
+  },
+  "issuer": {
+    "issuer": "CN=wasm-engineering dedicated staging fixture CA",
+    "sha256 Fingerprint": "8D:9C:58:53:57:70:3B:12:AA:95:D2:A6:5B:49:5D:1B:75:FB:45:94:CF:D6:4C:44:4F:2C:EA:E5:11:5D:07:25",
+    "subject": "CN=wasm-engineering dedicated staging fixture CA"
+  },
+  "local_worker": {
+    "host": "local workerd",
+    "manifest_sha256": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+    "response": {
+      "body": "42",
+      "status": 200
+    },
+    "tools": {
+      "node": "v26.14.0",
+      "workerd": "1.20261129.1",
+      "wrangler": "4.170.0"
+    }
+  },
+  "manifest_sha256": "cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+  "modules": {
+    "arithmetic.js": {
+      "bytes": 4246,
+      "content_type": "application/javascript+module",
+      "role": "wasm-bindgen-glue",
+      "sha256": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7"
+    },
+    "arithmetic_bg.wasm": {
+      "bytes": 19250,
+      "content_type": "application/wasm",
+      "role": "core-wasm",
+      "sha256": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd"
+    },
+    "index.js": {
+      "bytes": 213,
+      "content_type": "application/javascript+module",
+      "role": "entry",
+      "sha256": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768"
+    }
+  },
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+  "original_verified_after_controls": true,
+  "passed": true,
+  "producer": {
+    "issuer": "CN=wasm-engineering dedicated staging fixture CA",
+    "sha256 Fingerprint": "4F:07:2D:6D:DD:43:D9:89:F0:DE:72:9B:44:B2:1D:59:3D:11:A4:C0:3F:88:3C:51:33:C6:38:2D:CD:1A:13:BF",
+    "subject": "CN=wasm-engineering staging producer"
+  },
+  "scenario": "signed-package-controls",
+  "transport_connections": 0,
+  "verified_at": "2026-12-03T21:37:18+00:00"
+}

@@ -1,0 +1,28 @@
+PASS complete corpus hash comparison (276 files)
+PASS navigation docs/refs/index.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/index.md
+PASS navigation docs/refs/guides/glossary.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/glossary.md
+PASS navigation docs/refs/cloudflare/tinygo-worker.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/tinygo-worker.md
+PASS navigation docs/refs/cloudflare/go-worker.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/go-worker.md
+PASS navigation docs/refs/wasm/toolchains.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/toolchains.md
+PASS navigation docs/refs/guides/diagnose.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/guides/diagnose.md
+PASS navigation docs/refs/wasm/component-compose.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/component-compose.md
+PASS navigation docs/refs/wasm/hosts.md#wasi-and-components -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md
+PASS navigation docs/refs/wasm/wasmtime-preview1.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/wasmtime-preview1.md
+PASS navigation docs/refs/wasm/hosts.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/hosts.md
+PASS navigation docs/refs/cloudflare/compatibility-upgrades.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/compatibility-upgrades.md
+PASS navigation docs/refs/cloudflare/rust-module-worker.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md
+PASS navigation docs/refs/cloudflare/rust-module-worker.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-module-worker.md
+PASS navigation docs/refs/cloudflare/rust-worker.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/cloudflare/rust-worker.md
+PASS navigation examples/tinygo/README.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/tinygo/README.md
+PASS navigation examples/secondary-hosts/README.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/secondary-hosts/README.md
+PASS navigation examples/rust-module/README.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/examples/rust-module/README.md
+PASS navigation docs/refs/wasm/tools/maintenance.md -> /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs/wasm/tools/maintenance.md
+PASS tinygo-reactor: cloudflare/tinygo-worker.md 2d175770-cb1b-45b1-8b8a-6cdc5f72d133 s2 https://tinygo.org/docs/reference/usage/important-options/
+PASS component-interface: wasm/component-compose.md 01492b6c-bfd9-432d-b7ff-5556d7e2f3b4 tools https://github.com/bytecodealliance/wasm-tools
+PASS worker-js-binding: cloudflare/rust-module-worker.md 558cbe7b-37cf-427e-a1a3-fe3726ee424f s1 https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/
+PASS unknown-tinygo-version: cloudflare/tinygo-worker.md 2d175770-cb1b-45b1-8b8a-6cdc5f72d133 s2 https://tinygo.org/docs/reference/usage/important-options/
+PASS tinygo-reactor: cloudflare/tinygo-worker.md 2d175770-cb1b-45b1-8b8a-6cdc5f72d133 s2 https://tinygo.org/docs/reference/usage/important-options/
+PASS component-interface: wasm/component-compose.md 01492b6c-bfd9-432d-b7ff-5556d7e2f3b4 tools https://github.com/bytecodealliance/wasm-tools
+PASS worker-js-binding: cloudflare/rust-module-worker.md 558cbe7b-37cf-427e-a1a3-fe3726ee424f s1 https://developers.cloudflare.com/workers/runtime-apis/webassembly/javascript/
+PASS unknown-tinygo-version: cloudflare/tinygo-worker.md 2d175770-cb1b-45b1-8b8a-6cdc5f72d133 s2 https://tinygo.org/docs/reference/usage/important-options/
+["-target=wasm", "-buildmode=c-shared"]

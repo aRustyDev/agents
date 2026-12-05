@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": null,
+  "inputs": [
+    "host-evidence.json"
+  ],
+  "artifacts": [
+    "index.md",
+    "host-evidence.json"
+  ]
+}

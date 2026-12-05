@@ -135,6 +135,20 @@
       "license": "MIT",
       "homepage": "https://docs.arusty.dev/ai/plugins/design-to-code",
       "repository": "https://github.com/aRustyDev/agents.git"
+    },
+    {
+      "name": "wasm-engineering",
+      "source": "./content/plugins/wasm-engineering",
+      "description": "Eleven WebAssembly skills covering toolchain selection, ABI design, builds, integration, debugging, testing, releases, tuning, security, artifact inspection, and reference lookups.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Adam Smith",
+        "email": "developer@gh.arusty.dev"
+      },
+      "keywords": ["webassembly", "wasm", "wasi", "cloudflare-workers"],
+      "license": "AGPL-3.0-only",
+      "homepage": "https://github.com/aRustyDev/agents",
+      "repository": "https://github.com/aRustyDev/agents.git"
     }
   ]
 }

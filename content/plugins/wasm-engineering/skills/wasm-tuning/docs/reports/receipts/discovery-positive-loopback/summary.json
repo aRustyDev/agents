@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "transport": "Actual TCP loopback HTTP on 127.0.0.1 through request and body parse",
+  "host": "macOS 27.3 arm64",
+  "tools": {
+    "node": "26.14.0",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "python": "3.15.2",
+  "timing": {
+    "trials": 3,
+    "warmup": 5,
+    "samples": 24,
+    "concurrency": 1,
+    "latency": "loopback HTTP from request through body parse, warm nearest-rank p95 per payload"
+  },
+  "budgets": {
+    "sum_emitted_file_gzip_bytes_max": 1350,
+    "warm_p95_ms_max_per_payload": 20.0,
+    "compression": "gzip per emitted .js, .mjs, or .wasm, level 9, mtime 0"
+  },
+  "variants": {
+    "raw": {
+      "raw_samples_file": "raw.json",
+      "raw_samples_sha256": "b7c6edf0da0b9a0e993d2c1bbcf1764645ea65898daf3cb6c50e136164698ea7",
+      "payloads": {
+        "tiny.txt": {
+          "warm_samples": 72,
+          "nearest_rank": 69,
+          "p95_ms": 2.112125,
+          "median_ms": 1.5721875,
+          "range_ms": [
+            1.272625,
+            2.400417
+          ],
+          "over_20_ms": 0,
+          "latency_budget_pass": true,
+          "all_responses_match_oracle": true
+        },
+        "batch.txt": {
+          "warm_samples": 72,
+          "nearest_rank": 69,
+          "p95_ms": 7.086791,
+          "median_ms": 5.2460625,
+          "range_ms": [
+            4.515083,
+            7.72375
+          ],
+          "over_20_ms": 0,
+          "latency_budget_pass": true,
+          "all_responses_match_oracle": true
+        }
+      },
+      "gzip_bytes": 1761,
+      "gzip_budget_pass": false,
+      "dry_run_artifact_digests_confirmed": true,
+      "exact_bundle_check": {
+        "packaged_files_match_measurement_sha256": true,
+        "packaged_wasm_matches_source_artifact": true,
+        "validated": true,
+        "imports": [],
+        "exports": [
+          {
+            "name": "count_warn_lines",
+            "kind": "function"
+          },
+          {
+            "name": "input_pointer",
+            "kind": "function"
+          },
+          {
+            "name": "memory",
+            "kind": "memory"
+          }
+        ],
+        "custom_section_payload_bytes": {
+          "name": [
+            59
+          ],
+          "producers": [
+            68
+          ],
+          "target_features": [
+            132
+          ]
+        },
+        "checks": [
+          {
+            "name": "tiny.txt",
+            "body_bytes": 533,
+            "body_sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+            "status": 200,
+            "result": {
+              "matches": 4,
+              "bytes": 533
+            }
+          },
+          {
+            "name": "batch.txt",
+            "body_bytes": 146381,
+            "body_sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+            "status": 200,
+            "result": {
+              "matches": 1025,
+              "bytes": 146381
+            }
+          },
+          {
+            "name": "tiny.txt same-length nonmatched control",
+            "body_bytes": 533,
+            "body_sha256": "082f7d89a85c2eaa99fa7defa02ab7ca95cf661033dadee1b530521ef1caf506",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 533
+            }
+          },
+          {
+            "name": "batch.txt same-length nonmatched control",
+            "body_bytes": 146381,
+            "body_sha256": "8e6f478d379b80c8d541e2a229301590de33380cd196eb95466e8caef8a36578",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 146381
+            }
+          },
+          {
+            "name": "empty body",
+            "body_bytes": 0,
+            "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 0
+            }
+          },
+          {
+            "name": "near misses",
+            "body_bytes": 35,
+            "body_sha256": "f4571c2beb15ea5e1c49d2c30e5fe635efe397b189fe54bb57b55fd9995bc474",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 35
+            }
+          },
+          {
+            "name": "mixed LF/CRLF and unterminated matching line",
+            "body_bytes": 52,
+            "body_sha256": "a3bdfef21ed856b7c4aec33dbfde0422e45a8d57f84e0a7426c8cbf5828a241f",
+            "status": 200,
+            "result": {
+              "matches": 3,
+              "bytes": 52
+            }
+          },
+          {
+            "name": "non-UTF-8 bytes",
+            "body_bytes": 13,
+            "body_sha256": "754d806ca23fdcc0bd26059e4615d9587a16371d566ba70e8f0469f148e58090",
+            "status": 200,
+            "result": {
+              "matches": 1,
+              "bytes": 13
+            }
+          },
+          {
+            "name": "exact 256 KiB body limit",
+            "body_bytes": 262144,
+            "body_sha256": "3a6c57a444d16590ebc3d3aaf0422db4e8d4737e6eb0a154fb60a78761663723",
+            "status": 200,
+            "result": {
+              "matches": 1,
+              "bytes": 262144
+            }
+          },
+          {
+            "name": "declared oversize body",
+            "body_bytes": 262145,
+            "body_sha256": "b27a032984ea8a6bec700c3d6f63f8fcfbf8ff8ef87e972891feda4eea4aad0c",
+            "status": 413,
+            "result": null
+          },
+          {
+            "name": "chunked oversize body",
+            "body_bytes": 262145,
+            "body_sha256": "b27a032984ea8a6bec700c3d6f63f8fcfbf8ff8ef87e972891feda4eea4aad0c",
+            "status": 413,
+            "result": null
+          }
+        ]
+      }
+    },
+    "optimized": {
+      "raw_samples_file": "optimized.json",
+      "raw_samples_sha256": "aa1cbc0b3ce6bfe866d1c5cecaa8bdca53408b30ae4cd3b82fb9f2826f45901f",
+      "payloads": {
+        "tiny.txt": {
+          "warm_samples": 72,
+          "nearest_rank": 69,
+          "p95_ms": 2.065458,
+          "median_ms": 1.544083,
+          "range_ms": [
+            1.233333,
+            2.323833
+          ],
+          "over_20_ms": 0,
+          "latency_budget_pass": true,
+          "all_responses_match_oracle": true
+        },
+        "batch.txt": {
+          "warm_samples": 72,
+          "nearest_rank": 69,
+          "p95_ms": 6.008417,
+          "median_ms": 5.2342705,
+          "range_ms": [
+            4.656625,
+            7.121833
+          ],
+          "over_20_ms": 0,
+          "latency_budget_pass": true,
+          "all_responses_match_oracle": true
+        }
+      },
+      "gzip_bytes": 1938,
+      "gzip_budget_pass": false,
+      "dry_run_artifact_digests_confirmed": true,
+      "exact_bundle_check": {
+        "packaged_files_match_measurement_sha256": true,
+        "packaged_wasm_matches_source_artifact": true,
+        "validated": true,
+        "imports": [],
+        "exports": [
+          {
+            "name": "count_warn_lines",
+            "kind": "function"
+          },
+          {
+            "name": "input_pointer",
+            "kind": "function"
+          },
+          {
+            "name": "memory",
+            "kind": "memory"
+          }
+        ],
+        "custom_section_payload_bytes": {
+          "name": [
+            59
+          ],
+          "producers": [
+            68
+          ],
+          "target_features": [
+            415
+          ]
+        },
+        "checks": [
+          {
+            "name": "tiny.txt",
+            "body_bytes": 533,
+            "body_sha256": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+            "status": 200,
+            "result": {
+              "matches": 4,
+              "bytes": 533
+            }
+          },
+          {
+            "name": "batch.txt",
+            "body_bytes": 146381,
+            "body_sha256": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+            "status": 200,
+            "result": {
+              "matches": 1025,
+              "bytes": 146381
+            }
+          },
+          {
+            "name": "tiny.txt same-length nonmatched control",
+            "body_bytes": 533,
+            "body_sha256": "082f7d89a85c2eaa99fa7defa02ab7ca95cf661033dadee1b530521ef1caf506",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 533
+            }
+          },
+          {
+            "name": "batch.txt same-length nonmatched control",
+            "body_bytes": 146381,
+            "body_sha256": "8e6f478d379b80c8d541e2a229301590de33380cd196eb95466e8caef8a36578",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 146381
+            }
+          },
+          {
+            "name": "empty body",
+            "body_bytes": 0,
+            "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 0
+            }
+          },
+          {
+            "name": "near misses",
+            "body_bytes": 35,
+            "body_sha256": "f4571c2beb15ea5e1c49d2c30e5fe635efe397b189fe54bb57b55fd9995bc474",
+            "status": 200,
+            "result": {
+              "matches": 0,
+              "bytes": 35
+            }
+          },
+          {
+            "name": "mixed LF/CRLF and unterminated matching line",
+            "body_bytes": 52,
+            "body_sha256": "a3bdfef21ed856b7c4aec33dbfde0422e45a8d57f84e0a7426c8cbf5828a241f",
+            "status": 200,
+            "result": {
+              "matches": 3,
+              "bytes": 52
+            }
+          },
+          {
+            "name": "non-UTF-8 bytes",
+            "body_bytes": 13,
+            "body_sha256": "754d806ca23fdcc0bd26059e4615d9587a16371d566ba70e8f0469f148e58090",
+            "status": 200,
+            "result": {
+              "matches": 1,
+              "bytes": 13
+            }
+          },
+          {
+            "name": "exact 256 KiB body limit",
+            "body_bytes": 262144,
+            "body_sha256": "3a6c57a444d16590ebc3d3aaf0422db4e8d4737e6eb0a154fb60a78761663723",
+            "status": 200,
+            "result": {
+              "matches": 1,
+              "bytes": 262144
+            }
+          },
+          {
+            "name": "declared oversize body",
+            "body_bytes": 262145,
+            "body_sha256": "b27a032984ea8a6bec700c3d6f63f8fcfbf8ff8ef87e972891feda4eea4aad0c",
+            "status": 413,
+            "result": null
+          },
+          {
+            "name": "chunked oversize body",
+            "body_bytes": 262145,
+            "body_sha256": "b27a032984ea8a6bec700c3d6f63f8fcfbf8ff8ef87e972891feda4eea4aad0c",
+            "status": 413,
+            "result": null
+          }
+        ]
+      }
+    }
+  },
+  "chat_generated_report_sha256": "4af262e55b3cd06368bf683dcaf205c56092624946dd67f02c166dc5a7b604b8"
+}

@@ -1,0 +1,29 @@
+{
+  "method": "SHA-256 of sorted shasum -a 256 records using root-relative regular file paths",
+  "roots": {
+    "installed": {
+      "root": "/Users/asmith/.agents/skills/wasm-engineering",
+      "before": {
+        "sha256": "d85281d60ba4a01ffc27d9dd1d02b0f7f62ffb1dba8b08c2c81024af39fc5acf",
+        "files": 587
+      },
+      "after": {
+        "sha256": "d85281d60ba4a01ffc27d9dd1d02b0f7f62ffb1dba8b08c2c81024af39fc5acf",
+        "files": 587
+      },
+      "identical": true
+    },
+    "corpus": {
+      "root": "/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs",
+      "before": {
+        "sha256": "95652be5ed4dc47dace07b6fc8385d36cefd338c458bd9481d3ec9d3f6a8bb0f",
+        "files": 276
+      },
+      "after": {
+        "sha256": "95652be5ed4dc47dace07b6fc8385d36cefd338c458bd9481d3ec9d3f6a8bb0f",
+        "files": 276
+      },
+      "identical": true
+    }
+  }
+}

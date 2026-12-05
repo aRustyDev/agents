@@ -1,0 +1,10 @@
+{
+  "worker-hot-path/benchmark-worker.ts": "8c0eb6cbd094f08584add4df864fa441e1980210a808bd6def72447dea584c13",
+  "worker-hot-path/worker-js.ts": "b797548ec60fefc5945aebea8b1f4726fe80753da6b770eaacfd7e48c9910d10",
+  "worker-hot-path/wrangler.jsonc": "d011f366bcf386496f3306a8edab01c71e6e72b4ef3e0f927bfb1e81b31cdfd1",
+  "worker-abi/boundary.ts": "563fc9111fe237ca6bfdce1a01de6c669544c9a19203c4a9753d601375bc5fbf",
+  "tools/profile-worker.py": "60f91828c40b0c739d64ffbf85fd344433798c31ed7138d83f9f06d901cebc2a",
+  "tiny.txt": "040355cb1ae23a811ca5f955e4dffd0c1c8b74c81da243bb45667c2f9376023f",
+  "batch.txt": "78751e8eb200089e3e3e17524df3f48d2799a01aa18b2d63b148b3c8c6fe4cba",
+  "workload.json": "1bce37ef447ff5f9b3c2245c639de509b4a00e521fdf388c7f1fadf361998b31"
+}

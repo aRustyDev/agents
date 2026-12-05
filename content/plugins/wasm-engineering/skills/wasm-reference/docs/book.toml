@@ -1,0 +1,18 @@
+[book]
+title = "wasm-reference reference guides"
+language = "en"
+src = "refs"
+
+[build]
+build-dir = ".cache/book"
+extra-watch-dirs = ["../assets/examples"]
+
+[preprocessor.wasm-examples]
+renderers = ["html"]
+before = ["index", "links"]
+command = '''sh -c '
+    if [ "${1-}" = supports ]; then exit 0; fi
+    helper=../tools/shared/book_examples.py
+    [ -f "$helper" ] || helper=../../../../../packages/tools/wasm/book_examples.py
+    exec python3 "$helper"
+' mdbook-wasm-examples'''

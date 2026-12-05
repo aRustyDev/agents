@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "parent_receipt_sha256": "e15a2555c425f5fa8088957aaf4b1a7eefdd8ae3aa560c7738fbbf07d919b929",
+  "payload_bytes": 533,
+  "matches": 4,
+  "warm_client_p95_max_ms": 200,
+  "blocks": 8,
+  "pairs_per_block": 8,
+  "first_arm_by_block": ["scan", "skip", "skip", "scan", "skip", "scan", "scan", "skip"],
+  "pause_seconds": 1.15,
+  "assignment": "Alternate the two previously verified byte-identical versions on the same private service binding. After fresh readiness, send a first request and three alternating warmups, then eight adjacent scanner/no-op pairs. The first arm of successive pairs alternates, starting with the block's declared first arm. One client, no overlap, uniform pause before each POST. Keep all 128 scheduled warm trials. Report the 8 first and 24 warmups separately. Record any warm-phase isolate ordinal one.",
+  "timers": "Python monotonic elapsed through HTTP response, parsing and oracle. Node monotonic intervals in the same proxy callback: entry to dispatch, binding fetch to headers, headers to full upstream body buffered, and entry to body buffered. Round trip is dispatch through full body. Worker wall and CPU are provider whole milliseconds joined by serving version and exact trial from two live tails. Never subtract timestamps from different clocks.",
+  "analysis": "Nearest-rank p50/p95 per arm and block; strict exceedance above 200 ms, descriptive Wilson 95% rate intervals pooled per arm. Equal-weight the eight block medians of adjacent paired scanner-minus-no-op client differences. Report their median and the conservative distribution-free interval for a median at at least 95% (min and max for eight blocks). Block/isolate/colo dependence limits generalization. Report counts of blocks above budget and each individual exceedance with all timers. No early stopping, sample substitution or pooling of interrupted attempts.",
+  "attribution": "For an individual over-budget client request, report the narrowest nested measured Node interval that itself exceeds 200 ms: a single proxy phase, else the upstream round trip, else full proxy handling, else client envelope only. If more than one phase qualifies, list them all. Report Worker wall and CPU separately. A binding round trip includes proxy/runtime transport and host work; it cannot isolate a network hop. If neither arm has a miss, report bounded non-reproduction. A miss at p95 and an isolated request over budget are distinct outcomes. Historical misses have no proxy spans.",
+  "completion": "Require one client/proxy/versioned Worker trace per scheduled POST, equal oracle outputs and an out-of-band same-length distinguishing control per version. Guard the staging baseline, restore its single active deployment to 100% and read the reference D1 row. This JS-only investigation does not rerun the four-language port gates."
+}

@@ -1,0 +1,4 @@
+error: No solution found when resolving script dependencies
+  cause: Because playwright was not found in the cache and you require playwright==1.58.0, we can conclude that your requirements are unsatisfiable.
+
+hint: Packages were unavailable because the network was disabled. When the network is disabled, registry packages may only be read from the cache.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wasm Toolchain"
+  short_description: "Decide whether to use Wasm and choose a toolchain"

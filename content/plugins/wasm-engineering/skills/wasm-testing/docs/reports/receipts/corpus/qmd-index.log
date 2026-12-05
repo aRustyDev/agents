@@ -1,0 +1,7 @@
+Creating collection 'references'...
+Collection: /Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/docs/refs (**/*.md)
+
+Indexed: 276 new, 0 updated, 0 unchanged, 0 removed
+
+Run 'qmd embed' to update embeddings (276 unique hashes need vectors)
+✓ Collection 'references' created successfully

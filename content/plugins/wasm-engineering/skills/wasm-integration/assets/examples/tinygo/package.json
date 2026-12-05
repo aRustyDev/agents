@@ -1,0 +1,11 @@
+{
+  "name": "wasm-engineering-tinygo-worker",
+  "private": true,
+  "scripts": {
+    "build": "sh build.sh",
+    "dev": "wrangler dev --local"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

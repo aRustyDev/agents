@@ -1,0 +1,8 @@
+{
+  "name": "wasm-engineering-worker-compat",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": null,
+  "inputs": [
+    "matrix.json",
+    "family-baseline.json",
+    "../../receipts/unexpected-matrix-handoff/receipt.json"
+  ],
+  "artifacts": [
+    "index.md",
+    "matrix.json",
+    "family-baseline.json"
+  ]
+}

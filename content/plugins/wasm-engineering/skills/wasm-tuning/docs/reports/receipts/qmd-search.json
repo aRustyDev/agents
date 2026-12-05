@@ -1,0 +1,26 @@
+[
+  {
+    "docid": "#9f17f3",
+    "score": 0.98,
+    "file": "qmd://references/guides/measure.md?index=wasm-tuning",
+    "line": 3,
+    "title": "Measure Wasm size, first-request latency, and warm throughput",
+    "snippet": "@@ -2,4 @@ (1 before, 66 after)\ntype: Workflow\ntitle: Measure Wasm size, first-request latency, and warm throughput\ndescription: Compare a JavaScript baseline with raw and optimized core Wasm under local Wrangler while asserting\n  identical results."
+  },
+  {
+    "docid": "#ae741c",
+    "score": 0.97,
+    "file": "qmd://references/refined/performance-evidence.md?index=wasm-tuning",
+    "line": 4,
+    "title": "Interpreting Wasm performance evidence",
+    "snippet": "@@ -3,4 @@ (2 before, 40 after)\ntitle: Interpreting Wasm performance evidence\ndescription: Distinguish binary size, bundle size, first request latency, and warm throughput.\ntags:\n- benchmark"
+  },
+  {
+    "docid": "#afbae0",
+    "score": 0.97,
+    "file": "qmd://references/cloudflare/hot-path-port.md?index=wasm-tuning",
+    "line": 68,
+    "title": "Profile and port a JavaScript Workers hot path to Wasm",
+    "snippet": "@@ -67,4 @@ (66 before, 31 after)\n2. Keep the byte input and expected result constant. The example counts lines starting with the ASCII prefix `WARN ` in a UTF-8 payload, including a final record without a newline. Its Rust port copies the bytes into request-local linear memory and calls the guest export. Measure the full loopbac..."
+  }
+]

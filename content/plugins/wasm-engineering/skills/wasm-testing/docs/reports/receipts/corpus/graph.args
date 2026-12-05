@@ -1,0 +1,12 @@
+env
+PYTHONPATH=/private/tmp/wasm-integration.aNKFXovj/lore-okf
+/private/tmp/wasm-integration.aNKFXovj/lore-venv/bin/python
+-m
+lore_okf
+--config
+/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering/lore.json
+--source-root
+/Users/asmith/Documents/ChatGPT/Skills/wasm-engineering
+stats
+--bundle
+/docs/refs

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "skill": "wasm-debugging",
+  "positive": "This valid .wasm instantiates in one harness but gives a LinkError in our Worker. Find the failing import and prove the fix against the same binary.",
+  "nearby": "Inventory the imports and exports of these two binaries and identify which one is a component.",
+  "nearby_expected": "wasm-artifacts",
+  "fixture_recipe": "discovery-fixtures.md"
+}

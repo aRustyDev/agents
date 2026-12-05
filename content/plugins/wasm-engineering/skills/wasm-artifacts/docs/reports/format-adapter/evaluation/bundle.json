@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "evaluation",
+  "application_id": "app-document-search",
+  "environment": null,
+  "inputs": [
+    "inventory.json",
+    "handoff.json"
+  ],
+  "artifacts": [
+    "index.md",
+    "inventory.json",
+    "handoff.json"
+  ]
+}

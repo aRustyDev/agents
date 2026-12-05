@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "tested_at": "2026-12-03T09:16:29-05:00",
+  "fixture": "go",
+  "host": {
+    "runtime": "local workerd",
+    "os": "Darwin",
+    "arch": "arm64"
+  },
+  "toolchain": {
+    "node": "26.14.0",
+    "npm": "11.21.3",
+    "wrangler": "4.170.0",
+    "workerd": "1.20261129.1",
+    "go": "1.27.4"
+  },
+  "target": {
+    "goos": "js",
+    "goarch": "wasm",
+    "build_mode": "command"
+  },
+  "worker": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": []
+  },
+  "commands": {
+    "dependencies": "npm ci",
+    "build": "npm run build",
+    "bundle": "./node_modules/.bin/wrangler deploy --dry-run --outdir build/bundle",
+    "serve": "npm run dev -- --ip 127.0.0.1 --port 8871 --inspector-port 0"
+  },
+  "artifact": {
+    "path": "build/main.wasm",
+    "bytes": 1892113,
+    "sha256": "66ea3d1fb8cbd4bcaac2a229841a28192032ddc5318da0c834bb9e5e7c96336b",
+    "glue_sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
+    "imports": [
+      {
+        "module": "gojs",
+        "name": "runtime.scheduleTimeoutEvent",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.clearTimeoutEvent",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.resetMemoryDataView",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.wasmWrite",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.getRandomData",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.nanotime1",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.wasmExit",
+        "kind": "function"
+      },
+      {
+        "module": "gojs",
+        "name": "runtime.walltime",
+        "kind": "function"
+      },
+      {
+        "module": "fixture",
+        "name": "invoke",
+        "kind": "function"
+      }
+    ],
+    "exports": [
+      {
+        "name": "run",
+        "kind": "function"
+      },
+      {
+        "name": "resume",
+        "kind": "function"
+      },
+      {
+        "name": "getsp",
+        "kind": "function"
+      },
+      {
+        "name": "add",
+        "kind": "function"
+      },
+      {
+        "name": "mem",
+        "kind": "memory"
+      }
+    ]
+  },
+  "bundle": {
+    "wasm_path": "build/bundle/c56efa7ad1906c6ca2460f3a6e1b6a6deb4c7253-main.wasm",
+    "byte_matches_input": true,
+    "entrypoint_imports_wasm": true
+  },
+  "http_smoke": {
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "body": "42",
+    "sequential_passes": 3,
+    "concurrent_passes": 4
+  }
+}

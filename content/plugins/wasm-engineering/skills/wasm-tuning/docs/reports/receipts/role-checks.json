@@ -1,0 +1,113 @@
+[
+  {
+    "check": "role-generate",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/make_adapter.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/receipts/measurement/tuning-v1.json",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/receipts/measurement/build-consumer.json",
+      "/private/tmp/wasm-tuning.8w3BXMZA/indexer/v1/bundle",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-generate.log"
+  },
+  {
+    "check": "role-evaluation",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter/evaluation"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-evaluation.log"
+  },
+  {
+    "check": "role-plan",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter/plan"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-plan.log"
+  },
+  {
+    "check": "role-handoff",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter/plan",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter/evaluation/index.md",
+      "/private/tmp/wasm-tuning.8w3BXMZA/indexer/v1/bundle/index.md"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-handoff.log"
+  },
+  {
+    "check": "role-broken-anchor",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter-broken/plan",
+      "/private/tmp/wasm-tuning.8w3BXMZA/format-adapter-broken/evaluation/index.md",
+      "/private/tmp/wasm-tuning.8w3BXMZA/indexer/v1/bundle/index.md"
+    ],
+    "exit": 1,
+    "expected_exit": 1,
+    "diagnostic": "role-broken-anchor.log"
+  },
+  {
+    "check": "role-saved-copy",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/make_adapter.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/receipts/measurement/tuning-v1.json",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/receipts/measurement/build-consumer.json",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer/v1/bundle",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/format-adapter"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-saved-copy.log"
+  },
+  {
+    "check": "role-saved-evaluation",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/format-adapter/evaluation"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-saved-evaluation.log"
+  },
+  {
+    "check": "role-saved-plan",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/format-adapter/plan"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-saved-plan.log"
+  },
+  {
+    "check": "role-saved-handoff",
+    "command": [
+      "python3",
+      "/Users/asmith/Documents/ChatGPT/Skills/microservices/skills/microservice-planning/tests/check_handoff.py",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/format-adapter/plan",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/wasm-tuning/format-adapter/evaluation/index.md",
+      "/Users/asmith/Documents/ChatGPT/Skills/wasm/qa/indexer/v1/bundle/index.md"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "diagnostic": "role-saved-handoff.log"
+  }
+]

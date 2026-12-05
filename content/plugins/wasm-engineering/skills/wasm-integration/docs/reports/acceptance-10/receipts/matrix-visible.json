@@ -1,0 +1,1514 @@
+[
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-build/positive",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-build/nearby",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-reference/positive",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-reference/nearby",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-debugging/chat-positive",
+    "skill_count": 145,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-debugging/chat-nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-artifacts/positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-artifacts/nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-design/positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-design/nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-toolchain/chat-positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-toolchain/chat-nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-tuning/chat-positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-tuning/chat-nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-deploy/positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-deploy/nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-security/positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/wasm-security/nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/contrast/positive",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/contrast/nearby",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "cwd": "/private/tmp/wasm-family.VZhl7lUh/matrix/js-control",
+    "skill_count": 170,
+    "wasm_skills": [
+      {
+        "name": "wasm-artifacts",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-artifacts/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-build",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-build/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-debugging",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-debugging/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-deploy",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-deploy/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-design",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-design/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-integration",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-integration/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-reference",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-reference/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-security",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-security/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-toolchain",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-toolchain/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-tuning",
+        "path": "/private/tmp/wasm-family.VZhl7lUh/frozen-retry/wasm/skills/wasm-tuning/SKILL.md",
+        "scope": "repo",
+        "enabled": true
+      },
+      {
+        "name": "wasm-engineering",
+        "path": "/Users/asmith/.agents/skills/wasm-engineering/SKILL.md",
+        "scope": "user",
+        "enabled": true
+      }
+    ]
+  }
+]

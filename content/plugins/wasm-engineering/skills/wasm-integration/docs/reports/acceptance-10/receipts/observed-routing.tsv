@@ -1,0 +1,24 @@
+wasm-build-positive          0    matches  wasm-build                                 
+wasm-build-nearby            0    matches  wasm-integration                           docs/refs/cloudflare/tinygo-worker.md
+wasm-reference-positive      0    matches  wasm-reference                             docs/refs/cloudflare/tinygo-worker.md
+wasm-reference-nearby        0    matches  wasm-build                                 docs/refs/cloudflare/tinygo-worker.md
+wasm-debugging-positive      0    matches  wasm-debugging                             docs/refs/guides/diagnose.md
+wasm-debugging-nearby        0    matches  wasm-artifacts                             docs/refs/guides/diagnose.md docs/refs/wasm/component-compose.md
+wasm-artifacts-positive      0    matches  wasm-artifacts                             docs/refs/guides/diagnose.md docs/refs/wasm/component-compose.md
+wasm-artifacts-nearby        0    matches  wasm-debugging                             docs/refs/guides/diagnose.md
+wasm-design-positive         0    matches  wasm-design                                docs/refs/wasm/design/abi-memory.md docs/refs/cloudflare/worker-abi.md
+wasm-design-nearby           0    matches  wasm-integration                           
+wasm-toolchain-positive      0    matches  wasm-toolchain                             docs/refs/cloudflare/hot-path-port.md docs/refs/cloudflare/tinygo-worker.md
+wasm-toolchain-nearby        0    matches  wasm-tuning                                docs/refs/guides/measure.md docs/refs/cloudflare/hot-path-port.md
+wasm-tuning-positive         0    matches  wasm-tuning                                docs/refs/guides/measure.md docs/refs/cloudflare/hot-path-port.md
+wasm-tuning-nearby           0    matches  wasm-toolchain                             docs/refs/cloudflare/hot-path-port.md docs/refs/wasm/design/host-boundaries.md
+wasm-deploy-positive         0    matches  wasm-deploy,wasm-engineering               docs/refs/cloudflare/release-and-observe.md docs/refs/cloudflare/rust-worker-d1.md
+wasm-deploy-nearby           0    matches  wasm-integration                           
+wasm-security-positive       0    matches  wasm-security                              docs/refs/cloudflare/guest-capabilities.md
+wasm-security-nearby         0    matches  wasm-integration                           
+wasm-integration-positive    0    matches  wasm-integration                           docs/refs/cloudflare/tinygo-worker.md
+wasm-integration-nearby      0    matches  wasm-build                                 docs/refs/cloudflare/tinygo-worker.md
+js-control                   0    matches  -                                          
+compound-original            0    review   wasm-build,wasm-integration                docs/refs/cloudflare/tinygo-worker.md
+compound-retry               0    matches  wasm-integration,wasm-build                docs/refs/cloudflare/tinygo-worker.md
+wasm-build-positive-retry    0    matches  wasm-build                                 

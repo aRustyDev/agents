@@ -1,0 +1,4 @@
+{"method":"GET","path":"/","status":200,"body":{"value":1}}
+{"method":"GET","path":"/","status":500,"body":{"kind":"RuntimeError","message":"unreachable"}}
+{"method":"GET","path":"/fresh","status":200,"body":{"value":1}}
+{"method":"GET","path":"/fresh","status":200,"body":{"value":1}}

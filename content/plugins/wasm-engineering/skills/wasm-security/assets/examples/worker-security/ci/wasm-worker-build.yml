@@ -1,0 +1,63 @@
+name: Attest the Rust Wasm Worker build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wasm-worker-build.yml'
+      - 'wasm-ci-fixture/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    outputs:
+      artifact: ${{ steps.compiled.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify upstream archive and rebuild from the checked-out revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=wasm-bindgen-0.2.130-aarch64-apple-darwin.tar.gz
+          gh release download 0.2.130 -R wasm-bindgen/wasm-bindgen --pattern "$asset"
+          gh release verify-asset 0.2.130 "$asset" -R wasm-bindgen/wasm-bindgen
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          python3.12 wasm-ci-fixture/build_record.py wasm-ci-fixture "$asset" result "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: compiled
+        with:
+          name: compiled-worker-${{ github.run_attempt }}
+          path: result/
+          if-no-files-found: error
+
+  attest:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: result
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        id: provenance
+        with:
+          subject-path: result/build-record.json
+      - name: Preserve the signed record and build outputs
+        env:
+          BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp "$BUNDLE_PATH" result/build-record.sigstore.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wasm-worker-provenance-${{ github.run_attempt }}
+          path: result/
+          if-no-files-found: error

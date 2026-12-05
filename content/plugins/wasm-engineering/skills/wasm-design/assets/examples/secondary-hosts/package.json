@@ -1,0 +1,9 @@
+{
+  "name": "wasm-engineering-secondary-hosts",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.43.0",
+    "playwright-core": "1.65.2"
+  }
+}

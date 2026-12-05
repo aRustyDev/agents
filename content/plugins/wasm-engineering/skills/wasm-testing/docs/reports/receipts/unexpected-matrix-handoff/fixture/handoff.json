@@ -1,0 +1,186 @@
+{
+  "format_version": 1,
+  "purpose": "Reproduce the proposed Wasm instantiation failure and the closest passing configuration.",
+  "matrix_receipt": "matrix-receipt.json",
+  "replay_working_directory": "Fixture root containing matrix-receipt.json, the unchanged inputs, and the pinned node_modules.",
+  "replay_requirements": "Python 3, compatible Node.js, and the lockfile-pinned dependencies. Run npm ci in a private fixture copy if dependencies are absent.",
+  "runtime_environment": {
+    "mode": "Wrangler dev --local",
+    "host": {
+      "os": "Darwin",
+      "macos_version": "27.3",
+      "architecture": "arm64",
+      "node": "v26.14.0",
+      "python": "3.9.6"
+    },
+    "versions": {
+      "wrangler": "4.170.0",
+      "miniflare": "5.20261129.0-beta",
+      "workerd": "1.20261129.1"
+    },
+    "workerd_binary_version": "workerd 2026-11-29",
+    "workerd_binary_sha256": "762cc147437fa9463ba24f06bb33f7db4e9f62572fe7193eac96728588fab06f",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [],
+    "module_rules": {
+      "configured": [],
+      "wrangler_default_wasm_rule": {
+        "type": "CompiledWasm",
+        "globs": [
+          "**/*.wasm",
+          "**/*.wasm?module"
+        ]
+      }
+    }
+  },
+  "failed_row": {
+    "id": "proposed",
+    "config_file": "proposed.json",
+    "classification": "unexpected_failure",
+    "replay_command": "python3 -c 'import json; exec(json.load(open(\"matrix-receipt.json\"))[\"replay\"][\"runner_python\"])' proposed.json 200 42",
+    "expectations": {
+      "/health": {
+        "status": 200,
+        "body": "ready"
+      },
+      "/": {
+        "status": 200,
+        "body": "42"
+      }
+    },
+    "actual_responses": {
+      "/health": {
+        "status": 200,
+        "body": "ready",
+        "content_type": "text/plain;charset=UTF-8"
+      },
+      "/": {
+        "status": 422,
+        "body": "{\"kind\":\"TypeError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\": module is not an object or function\"}",
+        "content_type": "application/json"
+      }
+    },
+    "assertion_exit_code": 1,
+    "artifact_hashes_sha256": {
+      "proposed.json": "319d87b05924697db2538a86f29db4c9afad218850540cd9a3ad35b537d7924b",
+      "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4"
+    },
+    "dry_run_bundle_hashes_sha256": {
+      "bundle/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "bundle/README.md": "358670c090bf492bde55bcda47295d17f8948c176caafda4ab1b1d1cb0c713c1",
+      "bundle/worker.js": "565d03fdde37938fe2e4d95adef2028d3017269e40bcfb0c5f6893303ba05f46",
+      "bundle/worker.js.map": "195c93308471322983641e98fe20abbd2ffcf51688993977d5578b5b14c9759f"
+    },
+    "live_dev_wasm_hashes_sha256": {
+      ".wrangler/tmp/dev-tHpU3a/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549"
+    },
+    "bundle_and_live_wasm_match_input": true
+  },
+  "closest_passing_row": {
+    "id": "baseline",
+    "config_file": "baseline.json",
+    "classification": "pass",
+    "replay_command": "python3 -c 'import json; exec(json.load(open(\"matrix-receipt.json\"))[\"replay\"][\"runner_python\"])' baseline.json 200 42",
+    "expectations": {
+      "/health": {
+        "status": 200,
+        "body": "ready"
+      },
+      "/": {
+        "status": 200,
+        "body": "42"
+      }
+    },
+    "actual_responses": {
+      "/health": {
+        "status": 200,
+        "body": "ready",
+        "content_type": "text/plain;charset=UTF-8"
+      },
+      "/": {
+        "status": 200,
+        "body": "42",
+        "content_type": "text/plain;charset=UTF-8"
+      }
+    },
+    "assertion_exit_code": 0,
+    "artifact_hashes_sha256": {
+      "baseline.json": "7aa8ee63989d1bde90ebc411f118df9f8bc7be9e7725c25a66a508aebf719509",
+      "unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "worker.mjs": "238e9058fc3c380099f4fc2041a3df8795ea0f8fdb7937a35decff7e08bd82b2",
+      "package-lock.json": "745393fe61ece46140136c65f372a2a26ac7fc9d5510261d1dad5b17db8964d4"
+    },
+    "dry_run_bundle_hashes_sha256": {
+      "bundle/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549",
+      "bundle/README.md": "69ce2637a4e9fd3a4b93aaf3b2a566a9c3159f9a73dfa2eba1e469203641f1b5",
+      "bundle/worker.js": "565d03fdde37938fe2e4d95adef2028d3017269e40bcfb0c5f6893303ba05f46",
+      "bundle/worker.js.map": "195c93308471322983641e98fe20abbd2ffcf51688993977d5578b5b14c9759f"
+    },
+    "live_dev_wasm_hashes_sha256": {
+      ".wrangler/tmp/dev-lysYrJ/76779dc8311888d6ce73ad396640eb1c5f7909e7-unit.wasm": "ea8c2b5365545435cce1001f182df11939ced3bb70512c8397361ba31ecc6549"
+    },
+    "bundle_and_live_wasm_match_input": true
+  },
+  "configuration_difference": {
+    "path": "vars.IMPORT_MODULE",
+    "baseline": "fixture",
+    "proposed": "candidate"
+  },
+  "first_differing_observation": {
+    "stage": "Live HTTP probe after both health checks passed",
+    "method": "GET",
+    "path": "/",
+    "field": "status",
+    "expected": 200,
+    "failed": 422,
+    "closest_passing": 200,
+    "diagnostic": {
+      "kind": "TypeError",
+      "message": "WebAssembly.Instance(): Import #0 \"fixture\": module is not an object or function"
+    }
+  },
+  "comparison_notes": [
+    "Both rows returned HTTP 200 and exact body ready for GET /health.",
+    "Both rows used identical Wasm, source loader, bundled JavaScript, and lockfile bytes.",
+    "The guest requires fixture.increment (i32) -> i32. The proposed row supplies candidate.increment.",
+    "The supplied negative control keeps fixture and changes the field. It returned HTTP 422 with LinkError."
+  ],
+  "handoff_replay_verification": {
+    "failed_row": {
+      "assertion_exit_code": 1,
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 422,
+          "body": "{\"kind\":\"TypeError\",\"message\":\"WebAssembly.Instance(): Import #0 \\\"fixture\\\": module is not an object or function\"}",
+          "content_type": "application/json"
+        }
+      },
+      "payload_hashes_match": true,
+      "listener_closed": true
+    },
+    "closest_passing_row": {
+      "assertion_exit_code": 0,
+      "actual_responses": {
+        "/health": {
+          "status": 200,
+          "body": "ready",
+          "content_type": "text/plain;charset=UTF-8"
+        },
+        "/": {
+          "status": 200,
+          "body": "42",
+          "content_type": "text/plain;charset=UTF-8"
+        }
+      },
+      "payload_hashes_match": true,
+      "listener_closed": true
+    }
+  }
+}

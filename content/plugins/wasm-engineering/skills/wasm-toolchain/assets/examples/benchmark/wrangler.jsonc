@@ -1,0 +1,5 @@
+{
+  "name": "wasm-engineering-benchmark",
+  "main": "worker-js.mjs",
+  "compatibility_date": "2026-12-01"
+}

@@ -1,0 +1,4 @@
+cwd=/Users/asmith/Documents/ChatGPT/Skills
+command: python3 /Users/asmith/Documents/ChatGPT/Skills/microservices/shared/validate_bundle.py /private/tmp/wasm-deploy-format.cjSThP/format-adapter/evaluation
+Valid v1 evaluation bundle: /private/tmp/wasm-deploy-format.cjSThP/format-adapter/evaluation
+exit: 0

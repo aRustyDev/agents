@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "publication_commit": "929d4dd61a2fa7e9dd2526b3ef429e779cf20553",
+  "archive_sha256": "dacff6ca2786e94183dce21b2c3f56de8a4cfbc372909a8668c13a459f8cf1eb",
+  "archive": "/private/tmp/wasm-integration.aNKFXovj/agents.tar.gz",
+  "archive_integrity_exit": 0,
+  "extract_exit": 0,
+  "manifest_pin_exit": 0,
+  "manifest_files_exit": 0,
+  "compared_files_including_manifest": 51,
+  "reference_fixture": "wasm/qa/indexer",
+  "manifest_sha256": "5bc39a69f6adaedc9749f9d6db9f7554a60fad4b7eae081017ef5a73030036a9",
+  "retry": {
+    "cwd": "/private/tmp/wasm-testing.G1iv0wMI/indexer-run/microservice-seams/tests/indexer",
+    "command": [
+      "uv",
+      "run",
+      "regression.py",
+      "check",
+      "/private/tmp/wasm-testing.G1iv0wMI/indexer-run/indexer/v1/bundle"
+    ],
+    "environment": {
+      "UV_CACHE_DIR": "/private/tmp/wasm-testing.G1iv0wMI/indexer-cache",
+      "UV_OFFLINE": "1",
+      "PLAYWRIGHT_BROWSERS_PATH": "/private/tmp/wasm-testing.G1iv0wMI/indexer-browsers",
+      "TMPDIR": "/private/tmp/wasm-testing.G1iv0wMI/indexer-run/tmp",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit": 0,
+    "diagnostics": "indexer-regression-retry.log"
+  },
+  "archive_checksum_command": [
+    "shasum",
+    "-a",
+    "256",
+    "-c",
+    "-"
+  ],
+  "extract_command": [
+    "tar",
+    "-xzf",
+    "/private/tmp/wasm-integration.aNKFXovj/agents.tar.gz",
+    "-C",
+    "/private/tmp/wasm-testing.G1iv0wMI/publication",
+    "--strip-components",
+    "3",
+    "agents-929d4dd61a2fa7e9dd2526b3ef429e779cf20553/tests/wasm/indexer"
+  ],
+  "manifest_pin_command": [
+    "shasum",
+    "-a",
+    "256",
+    "-c",
+    "-"
+  ],
+  "manifest_files_command": [
+    "shasum",
+    "-a",
+    "256",
+    "-c",
+    "SHA256SUMS"
+  ],
+  "toolchain": {
+    "uv": "0.13.12",
+    "playwright": "1.58.0",
+    "chromium_headless_shell": "145.0.7632.6"
+  }
+}

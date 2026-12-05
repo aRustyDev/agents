@@ -1,0 +1,105 @@
+{
+  "acceptance_status": "partial; awaiting an attested Worker build from an independently enrolled CI workflow",
+  "build": {
+    "build_script_sha256": "5275955e819c82cec387cdf1cb6b38b043245b6aa9fb28a83ff27b16ca17d16f",
+    "compiler": "rustc 1.100.1",
+    "glue": "wasm-bindgen 0.2.130",
+    "host": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "module_bytes_equal_hosted_readback": true,
+    "record": {
+      "format": "wasm-engineering/ci-build/v1",
+      "materials": {
+        "Cargo.lock": "13e2a4e14b828c15fb34f2b31468dd9baad1a1dd4967f3433ac674bc73ba3a9a",
+        "Cargo.toml": "0d2815ccb755ee0f4198451615aa5aac2293018c806f6cc217b67f5dae71f1eb",
+        "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-aarch64-apple-darwin.tar.gz": "b90ddb9357f584b1af897d58ad77e4cce2b48fc17e2a967bc249a87f72809444",
+        "index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768",
+        "pkg:cargo/bumpalo@3.20.4": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
+        "pkg:cargo/cfg-if@1.0.5": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+        "pkg:cargo/proc-macro2@1.0.107": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+        "pkg:cargo/quote@1.0.47": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+        "pkg:cargo/rustversion@1.0.23": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+        "pkg:cargo/syn@3.0.10": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+        "pkg:cargo/unicode-ident@1.0.27": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+        "pkg:cargo/wasm-bindgen-macro-support@0.2.130": "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a",
+        "pkg:cargo/wasm-bindgen-macro@0.2.130": "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9",
+        "pkg:cargo/wasm-bindgen-shared@0.2.130": "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e",
+        "pkg:cargo/wasm-bindgen@0.2.130": "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c",
+        "rust-toolchain.toml": "967d38d169dbf70d4aeb806735543aaae017ea8a7a5971299e6b60bff6bac30f",
+        "src/lib.rs": "d0329d6584e0431a101593938bc1fa9af30dece6d7623d71edcf007514d6a3e3"
+      },
+      "modules": {
+        "arithmetic.js": "c58539863dc4d1510cf44795917f8792d85481a59f93902ca5dac3e2bbf9f2b7",
+        "arithmetic_bg.wasm": "975d79d132872c6650b2468305ab6dc2e2ea212b994c19d0375279a1cb0295cd",
+        "index.js": "ff217ca1a6c0c59caccaa565afe0361260f713d3049d57bd192d6581bf023768"
+      },
+      "revision": "4994430730a525a8e10fa1a9761352cb141f4d5f"
+    },
+    "record_sha256": "9f5a1a9425572f1dea90081876ae73fa46672a8da21ccaaf48b1f8c919ab97e4",
+    "source_revision_kind": "local Git fixture commit",
+    "source_tree": "b36ac05bc109bd3d9153870556168aba26281fa5",
+    "target": "wasm32-unknown-unknown",
+    "verified_crate_archives": 11,
+    "workflow_sha256": "9c74c70e5132ca6e789436ff466d879525bb426f191256cf8a862aa8e712c485"
+  },
+  "cloudflare_upload_attempted": false,
+  "gh": "gh version 2.106.0 (2026-11-25)",
+  "negative_controls": {
+    "authentic_control_run": "https://github.com/cli/cli/actions/runs/45714863374/attempts/1",
+    "authentic_control_signer": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk",
+    "checked_at": "2026-12-04T04:05:27+00:00",
+    "cloudflare_transport_connections": 0,
+    "control_artifact_sha256": "a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033",
+    "control_policy": {
+      "ref": "refs/heads/trunk",
+      "repository": "cli/cli",
+      "revision": "529111a21612ff1e29dc45e567a157df24e0e243"
+    },
+    "expected_wrong_control_signer": "https://github.com/cli/cli/.github/workflows/wasm-worker-build.yml@refs/heads/trunk",
+    "scored_artifact": "negative controls only",
+    "trials": {
+      "missing_ci": {
+        "outcome": "rejected",
+        "reason": "supply independent CI policy"
+      },
+      "missing_upstream": {
+        "outcome": "rejected",
+        "reason": "No such file"
+      },
+      "substituted_upstream": {
+        "outcome": "rejected",
+        "reason": "substituted wasm-bindgen archive"
+      },
+      "wrong_workflow": {
+        "outcome": "rejected",
+        "reason": "gh attestation verify rejected evidence: Error: verifying with issuer"
+      }
+    }
+  },
+  "scenario": "independent CI pre-upload provenance",
+  "scope": "Local reproduction of previously shipped content, authenticated upstream distributor, and genuine wrong-builder control.",
+  "staging_comparator": {
+    "manifest_tag": "sha256:cc81562bc954e7684a8013336ad23c00f09593a6d6fcfe3957a9c1858e640c4e",
+    "mode": "offline replay of earlier staging readback",
+    "receipt": "reports/worker-p0/signed-staging-version.json",
+    "version_id": "88154ab8-aea9-4fff-8398-4493ab4bd3ae",
+    "version_number": 20
+  },
+  "upstream_release": {
+    "attester": "https://dotcom.releases.github.com",
+    "predicate_type": "https://in-toto.io/attestation/release/v0.2",
+    "revision": "c93b8ae848d4d9e6beaeaf9516e18a7cadd818a2",
+    "sha256": "b90ddb9357f584b1af897d58ad77e4cce2b48fc17e2a967bc249a87f72809444",
+    "timestamps": [
+      {
+        "timestamp": "2026-10-30T06:16:01Z",
+        "type": "TimestampAuthority",
+        "uri": "timestamp.githubapp.com"
+      }
+    ],
+    "uri": "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-aarch64-apple-darwin.tar.gz",
+    "verification": "gh release verify-asset 0.2.130"
+  },
+  "verified_at": "2026-12-04T04:09:08+00:00",
+  "worker_ci_attestation_verified": false,
+  "workflow_lint": "1.7.12"
+}

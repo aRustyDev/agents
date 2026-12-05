@@ -1,6 +1,7 @@
-"""Check that each catalog skill can be exported without its source checkout."""
+"""Check standalone Wasm skills and the plugin bundle."""
 
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import shutil
@@ -59,6 +60,35 @@ class WasmSkillLayout(unittest.TestCase):
                     if fixture.is_dir():
                         expected.extend(VERIFIER_TOOLS)
                     self.assertEqual(helpers, sorted(expected))
+
+    def test_plugin_matches_standalone_exports(self):
+        plugin = ROOT / "content/plugins/wasm-engineering"
+        claude = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
+        portable = json.loads((plugin / "plugin.json").read_text())
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        entry = next(item for item in marketplace["plugins"] if item["name"] == plugin.name)
+        self.assertEqual(ROOT / entry["source"], plugin)
+        self.assertEqual({key: value for key, value in entry.items() if key != "source"}, claude)
+        self.assertEqual(
+            portable.pop("$schema"), "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+        )
+        self.assertEqual(portable, claude)
+        self.assertEqual((plugin / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
+
+        skills = plugin / "skills"
+        self.assertEqual(sorted(path.name for path in skills.iterdir()), list(SKILLS))
+        with TemporaryDirectory() as temporary:
+            for name in SKILLS:
+                with self.subTest(skill=name):
+                    export = assemble(name, Path(temporary))
+                    bundled = skills / name
+                    self.assertFalse(bundled.is_symlink())
+                    for source in export.rglob("*"):
+                        if source.is_file():
+                            relative = source.relative_to(export)
+                            target = bundled / relative
+                            self.assertTrue(target.resolve().is_relative_to(bundled), relative)
+                            self.assertEqual(target.read_bytes(), source.read_bytes(), relative)
 
 
     @unittest.skipUnless(shutil.which("mdbook"), "mdBook is required to test generated links")

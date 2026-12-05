@@ -1,0 +1,41 @@
+{
+  "account": "Woven",
+  "bootstrap_deployment": "d9708270-c3dd-4d6c-b780-97d4b7bd3bd5",
+  "bootstrap_percentage": 100,
+  "bootstrap_version": "67432253-c22a-4432-8b2e-a38dc2cfa11a",
+  "final_readback": {
+    "active_version_id": "362071d2-8155-4d57-91e0-fef2c6454e41",
+    "d1_migrations": [
+      {
+        "name": "0001_records.sql"
+      },
+      {
+        "name": "0002_record_writer.sql"
+      }
+    ],
+    "d1_record": {
+      "key": "23065721c0f04b3195dc",
+      "value": "written-23065721c0f04b3195dc",
+      "writer": "B"
+    },
+    "deployment_id": "1886e006-d5f2-4e4d-80bd-332393bf38b3",
+    "percentage": 100,
+    "recorded_at": "2026-12-03T18:07:52+00:00"
+  },
+  "initial_d1_user_tables": [],
+  "preview_urls_configured": false,
+  "private_bootstrap_probe": {
+    "body": "staging bootstrap",
+    "status": 404
+  },
+  "public_routes_configured": false,
+  "recorded_at": "2026-12-03T18:06:10+00:00",
+  "target": {
+    "account_id": "4d90c2d31b480584f8f878d2f62848ab",
+    "database": "wasm-rollback-35e70ade-staging",
+    "database_id": "e0794597-4b9c-4ed0-b2b1-287e99380187",
+    "previous_version": "67432253-c22a-4432-8b2e-a38dc2cfa11a",
+    "probe_transport": "remote-service-binding",
+    "worker": "wasm-rollback-35e70ade-staging"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "question": "Does the 500 ms post-activation first-request miss follow the JS scanner or can the same service-binding path cross the limit when scanning is skipped?",
+  "parent_protocol_sha256": "992b9a00adf3c152a5271808f2d0d98eb7cbbf3f885bff4cf39e1b4535cfd0d8",
+  "source_js_sha256": "dd0ec702c2a0ad4350aa111588f4a93830c9998b54e343861417a7643ac6d075",
+  "pairs": 20,
+  "epochs": 4,
+  "pairs_per_epoch": 5,
+  "first_arm_by_pair": ["scan","skip","skip","scan","scan","skip","scan","skip","skip","scan","skip","scan","scan","skip","scan","skip","skip","scan","skip","scan"],
+  "first_latency_limit_ms": 500,
+  "pause_seconds": 1.15,
+  "diagnostic_design": "Alternate two byte-identical Worker versions. Each pair comprises two real activations, with one scan-first and one skip-first. After control-plane and service-binding readiness, send one timed large request, then two timed warm large requests (opposite arm, then first arm). Jobs use one private client, concurrency one. Both arms read the same bounded body, parse the same header, await a result, log a trial and serialize identical fields. The no-op uses a length lookup for the frozen bodies. Echo and verify the mode. Check a same-length nonmatching body outside timing.",
+  "uncertainty": "Nearest-rank p50/p95. Report Wilson 95% intervals for the fraction of first calls exceeding 500 ms in each arm, as descriptive approximations. For one independent difference per adjacent pair, report median scan-minus-skip and the conservative two-sided distribution-free 95% sign interval for the median. Report paired discordant misses and exact two-sided sign-test p. Report per-colo and isolate ordinal, client latency, request CPU and available tail wallTime. Twenty first observations per arm give a coarse p95. Reuse of locations and isolates limits independence.",
+  "attribution_rule": "A skip exceedance demonstrates the miss can occur on the shared path without scanning. If scan alone misses, call it scanner-associated only if the paired two-sided discordant-miss p is below 0.05 and its first CPU median is higher. Otherwise leave attribution unresolved. If neither arm misses, report that the historical tail was not reproduced. Request CPU, handler wall time and client elapsed measure different scopes. A shared-path observation cannot identify a particular network hop or explain a historical request retrospectively.",
+  "gate_cohort": "After each five diagnostic pairs, run the corresponding original four-language activation order. Use the original version IDs, bodies, 1 first large, 2 warmups per size, 8 warm measurements per size per activation, per-request Wasm instantiation, size records and unmodified absolute/relative gates. Score 272 new timed requests with the original decision function. Exclude the 120 diagnostic requests, readiness, controls and profiling. Preserve the original receipt separately.",
+  "profile": "After timing, separately profile the original JS version with the same large workload and 25 s warm load. Report validated requests and frames, or record an inconclusive capture. Keep sampled CPU separate from client elapsed.",
+  "completion": "Require output, mode where applicable, version and trial-matched CPU traces for every timed request. Never silently replace or pool missing trials. Guard traffic changes, restore the original version to 100% and check its original D1 row."
+}
