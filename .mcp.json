@@ -15,10 +15,6 @@
     "markmap": {
       "command": "npx",
       "args": ["-y", "@jinzcdev/markmap-mcp-server"]
-    },
-    "devrag": {
-      "command": "devrag",
-      "args": ["-config", ".claude/devrag.json"]
     }
   }
 }

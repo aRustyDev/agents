@@ -32,23 +32,6 @@ claude mcp add --transport sse crawl4ai http://localhost:11235/mcp/sse
 
 **Playground:** http://localhost:11235/playground
 
-### devrag
-
-Local RAG (Retrieval-Augmented Generation) for project documentation.
-
-**Setup:**
-```bash
-# Install devrag
-brew install devrag  # or pip install devrag
-
-# Index project files (uses .claude/devrag.json config)
-devrag index
-```
-
-**Config:** `.claude/devrag.json` - indexes agents, commands, skills, and docs.
-
-**Model:** Built-in `multilingual-e5-small` (384 dims) via ONNX - no Ollama needed.
-
 ### smart-tree
 
 Directory visualization with MCP support.
@@ -113,6 +96,5 @@ All embedding models run natively on Apple Metal:
 |-----------|---------|----------|
 | Ollama | llama.cpp | Metal GPU |
 | sentence-transformers | PyTorch MPS | Metal GPU |
-| devrag | ONNX Runtime | Apple Neural Engine |
 
 No additional configuration required - detected automatically.
