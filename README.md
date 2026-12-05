@@ -23,7 +23,8 @@ Use `just init` for the complete local environment, including the knowledge grap
 | [.agents/research/](.agents/research/) | Repository research notes |
 | [.agents/config/claude/](.agents/config/claude/) | Source of the opt-in Claude Code project settings |
 | [.agents/skills/](.agents/skills/) | Workspace discovery links for the published Wasm skill family |
-| [settings/](settings/) | Reusable MCP catalog and client settings presets |
+| [content/settings/mcp/](content/settings/mcp/README.md) | Reusable MCP server catalog and presets |
+| [settings/](settings/) | Client settings presets |
 | [.data/mcp/](.data/mcp/) | Tracked SQLite schema and SQL snapshots, with ignored local database files |
 | [.data/graphs/](.data/graphs/) | Graph viewer manifest, schema, sample graph data, and graph lock files |
 | [wasm/](wasm/) | Eleven Wasm skills and their discovery and acceptance evidence. Start with the [family acceptance report](wasm/qa/family/README.md). |

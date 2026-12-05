@@ -67,7 +67,7 @@ sqlite3 -json .data/mcp/knowledge-graph.db "
 Also search local MCP config files:
 
 ```text
-Grep: settings/mcp/*.yaml for keywords
+Grep: content/settings/mcp/*.yaml for keywords
 ```
 
 ### Step 4: Evaluate Cache Coverage

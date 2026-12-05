@@ -148,7 +148,7 @@ repos:
             content/skills/convert-.*|
             content/skills/analysis\.md$|
             content/rules/arustydev/schemas\.md$|
-            settings/mcp/.*|
+            content/settings/mcp/.*|
             settings/claude/.*|
             content/skills/pkgmgr-homebrew-formula-dev/.*|
             content/skills/external\.yaml$|

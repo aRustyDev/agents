@@ -1,3 +1,7 @@
+# MCP server catalog
+
+Browse the category YAML files for server candidates and registry links. Individual server presets use a `mcpServers` mapping. Convert a preset to JSON to pass it to Claude Code, or add the selected entries under `mcpServers` in a project's `.mcp.json`. [Claude Code MCP setup](https://code.claude.com/docs/en/mcp)
+
 ## Common
 
 - [ ] [Abstract](https://mcpservers.org/servers/cslou/abstract-mcp)
