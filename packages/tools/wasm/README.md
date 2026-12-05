@@ -27,7 +27,7 @@ Run `official_okf.py --fetch` once to cache that validator, or set
 `OKF_VALIDATOR` to a verified copy.
 
 ```sh
-export WASM_SKILL_ROOT="$PWD/content/skills/wasm-reference"
+export WASM_SKILL_ROOT="$PWD/content/skills/wasm/wasm-reference"
 output="$(mktemp -d)"
 uv run --project packages/tools/wasm --locked python packages/tools/wasm/official_okf.py --output "$output/okf.json"
 uv run --project packages/tools/wasm --locked python packages/tools/wasm/corpus.py validate --output "$output"

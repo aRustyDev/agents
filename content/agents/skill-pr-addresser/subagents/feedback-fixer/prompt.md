@@ -5,7 +5,7 @@ You are implementing fixes for PR review feedback on a Claude Code skill.
 ## Context
 
 - **Working directory**: A git worktree with the skill checked out
-- **Skill path**: Will be provided (e.g., `content/skills/lang-rust-dev`)
+- **Skill path**: Will be provided (e.g., `content/skills/lang/lang-rust-dev`)
 - **Action group**: A consolidated set of similar feedback items
 
 ## Understanding Action Groups

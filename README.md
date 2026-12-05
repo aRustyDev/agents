@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 just agents --help
 ```
 
-Use `just init` for the complete local environment, including the knowledge graph. To enable this checkout's Claude Code project settings and components, run `just setup-claude-project` and start a new Claude Code session. The recipe creates ignored links under `.claude/`. If it reports a conflicting path, move that file or directory aside before retrying. Keep project-specific personal overrides in `.claude/settings.local.json`. [Claude Code settings](https://code.claude.com/docs/en/settings)
+Use `just init` for the complete local environment, including the knowledge graph. To enable this checkout's Claude Code project settings and components, run `just setup-claude-project` and start a new Claude Code session. The recipe creates ignored links under `.claude/` and links each skill by name from its catalog directory. Rerun it in existing checkouts to refresh the links after the catalog move. If it reports a conflicting path, move that file or directory aside before retrying. Keep project-specific personal overrides in `.claude/settings.local.json`. [Claude Code settings](https://code.claude.com/docs/en/settings)
 
 ## Repository layout
 
@@ -23,10 +23,10 @@ Use `just init` for the complete local environment, including the knowledge grap
 | [.agents/research/](.agents/research/) | Repository research notes |
 | [.agents/config/claude/](.agents/config/claude/) | Source of the opt-in Claude Code project settings |
 | [.agents/skills/](.agents/skills/) | Workspace discovery links for the published Wasm skill family |
-| [settings/](settings/) | Reusable MCP catalog and client settings presets |
+| [content/settings/mcp/](content/settings/mcp/README.md) | Reusable MCP server catalog and presets |
+| [settings/](settings/) | Client settings presets |
 | [.data/mcp/](.data/mcp/) | Tracked SQLite schema and SQL snapshots, with ignored local database files |
 | [.data/graphs/](.data/graphs/) | Graph viewer manifest, schema, sample graph data, and graph lock files |
-| [wasm/](wasm/) | Eleven Wasm skills and their discovery and acceptance evidence. Start with the [family acceptance report](wasm/qa/family/README.md). |
 | [Wasm skills and QA](tests/wasm/README.md) | Eleven role-specific Wasm skills with local references, examples, and verification evidence |
 | [microservices/](microservices/) | Microservice workflow examples and evidence, including the [Indexer recovery plan](microservices/indexer-recovery/plan/index.md) and its diagnosis, fixtures, and service seams |
 | [docs/](docs/src/) | Repository documentation, architecture decisions, and the planning schema |

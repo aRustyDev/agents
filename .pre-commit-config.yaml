@@ -145,10 +145,10 @@ repos:
             content/skills/.*/examples/.*|
             content/skills/.*/references/.*|
             content/skills/.*/assets/.*|
-            content/skills/convert-.*|
+            content/skills/convert/.*|
             content/skills/analysis\.md$|
             content/rules/arustydev/schemas\.md$|
-            settings/mcp/.*|
+            content/settings/mcp/.*|
             settings/claude/.*|
             content/skills/pkgmgr-homebrew-formula-dev/.*|
             content/skills/external\.yaml$|

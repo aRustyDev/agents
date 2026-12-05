@@ -176,7 +176,9 @@ describe('readSkillFrontmatter', () => {
   })
 
   test('reads real gitlab-cicd SKILL.md', async () => {
-    const result = await readSkillFrontmatter(`${WORKTREE}/content/skills/gitlab-cicd/SKILL.md`)
+    const result = await readSkillFrontmatter(
+      `${WORKTREE}/content/skills/cicd/gitlab-cicd/SKILL.md`
+    )
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.value.name).toBe('gitlab-cicd')

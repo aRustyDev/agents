@@ -509,13 +509,19 @@ def infer_skill_from_files(changed_files: list[str]) -> str | None:
         changed_files: List of file paths changed in PR
 
     Returns:
-        Skill path (e.g., "content/skills/lang-rust-dev") or None
+        Skill path (e.g., "content/skills/lang/lang-rust-dev") or None
     """
-    for f in changed_files:
-        if f.startswith("content/skills/"):
-            parts = f.split("/")
-            if len(parts) >= 3:
-                return "/".join(parts[:3])
+    repo_root = Path(__file__).resolve().parents[4]
+    for path in changed_files:
+        parts = path.split("/")
+        if parts[:2] != ["content", "skills"] or len(parts) < 4:
+            continue
+        category = repo_root.joinpath(*parts[:3])
+        grouped = len(parts) >= 5 and (
+            parts[4] == "SKILL.md"
+            or (category.is_dir() and not (category / "SKILL.md").is_file())
+        )
+        return "/".join(parts[:4] if grouped else parts[:3])
     return None
 
 

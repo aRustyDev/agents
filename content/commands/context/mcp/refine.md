@@ -63,7 +63,7 @@ Run `/context:mcp:review` to verify.
 ## Examples
 
 ```bash
-/context:mcp:refine settings/mcp/github-tools.yaml
+/context:mcp:refine content/settings/mcp/github-tools.yaml
 ```
 
 ## Related Commands

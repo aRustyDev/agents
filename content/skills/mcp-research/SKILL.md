@@ -176,7 +176,7 @@ When you need to deeply research one specific server:
 
 ## Workflow: Seeding from YAML Config
 
-When bulk-loading servers from `settings/mcp/*.yaml`:
+When bulk-loading servers from `content/settings/mcp/*.yaml`:
 
 ```bash
 # Read category entries from YAML

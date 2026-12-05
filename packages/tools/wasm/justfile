@@ -1,6 +1,6 @@
 set shell := ["sh", "-eu", "-c"]
 
-catalog := "../../../content/skills"
+catalog := "../../../content/skills/wasm"
 
 check skill:
     WASM_SKILL_ROOT="{{catalog}}/{{skill}}" uv run --locked python official_okf.py

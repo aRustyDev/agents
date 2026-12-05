@@ -22,7 +22,7 @@ VERIFIER_TOOLS = (
 def assemble(name, output):
     if name not in SKILLS:
         raise ValueError(f"Unknown Wasm skill: {name}")
-    source = CHECKOUT / "content/skills" / name
+    source = CHECKOUT / "content/skills/wasm" / name
     destination = output / name
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)

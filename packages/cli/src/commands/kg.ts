@@ -13,7 +13,7 @@
  *   watch   - Planned
  */
 
-import { resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { hashFile } from '@agents/core/hash'
 import { currentDir, readText } from '@agents/core/runtime'
 import { type EntityType, EXIT } from '@agents/core/types'
@@ -32,6 +32,7 @@ import {
   searchSemantic,
 } from '@agents/kg/meilisearch'
 import { hybridSearch, type RankedResult } from '@agents/sdk/catalog/search'
+import { listLocalSkillDirectories } from '@agents/sdk/context/skill/local-paths'
 import { createOutput } from '@agents/sdk/ui'
 import { defineCommand } from 'citty'
 import fg from 'fast-glob'
@@ -54,7 +55,7 @@ export const PROJECT_ROOT = resolve(currentDir(import.meta), '../../../..')
  * Keys match the EntityType union.
  */
 export const ENTITY_PATTERNS: Record<string, string[]> = {
-  skill: ['content/skills/*/SKILL.md'],
+  skill: ['content/skills/*/SKILL.md', 'content/skills/*/*/SKILL.md'],
   plugin: [
     'content/plugins/*/.claude-plugin/plugin.json',
     'content/plugins/**/.claude-plugin/plugin.json',
@@ -80,7 +81,9 @@ export const ENTITY_TYPES = Object.keys(ENTITY_PATTERNS) as string[]
  * Replaces `/` with `_` and strips the file extension.
  */
 export function entityIdFromPath(relPath: string): string {
+  // Keep the existing ID if a skill moves into a category.
   return relPath
+    .replace(/^(content\/skills\/)[^/]+\/([^/]+\/SKILL\.md)$/, '$1$2')
     .replace(/\.[^.]+$/, '') // strip extension
     .replaceAll('/', '_')
 }
@@ -128,7 +131,12 @@ export async function discoverFiles(
     const patterns = ENTITY_PATTERNS[entityType]
     if (!patterns) continue
 
-    const matches = await fg(patterns, { cwd: PROJECT_ROOT, onlyFiles: true })
+    const matches =
+      entityType === 'skill'
+        ? listLocalSkillDirectories(resolve(PROJECT_ROOT, 'content/skills')).map((path) =>
+            relative(PROJECT_ROOT, join(path, 'SKILL.md')).replaceAll('\\', '/')
+          )
+        : await fg(patterns, { cwd: PROJECT_ROOT, onlyFiles: true })
     for (const match of matches) {
       if (seen.has(match)) continue
       seen.add(match)
@@ -274,7 +282,8 @@ const ingestCommand = defineCommand({
             filter: `fileHash = "${fileHash}"`,
             limit: 1,
           })
-          if (existing.hits.length > 0 && existing.hits[0].id === entityIdFromPath(file.relPath)) {
+          const match = existing.hits[0]
+          if (match?.id === entityIdFromPath(file.relPath) && match.filePath === file.relPath) {
             skipped++
             continue
           }

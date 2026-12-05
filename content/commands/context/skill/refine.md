@@ -236,7 +236,9 @@ After creating issues, report:
 /refine-skill content/skills/my-skill --check-only --create-issues
 
 # Batch analyze multiple skills and create issues
-for skill in content/skills/*/; do
+for skill in content/skills/*/ content/skills/*/*/; do
+  [ -f "$skill/SKILL.md" ] || continue
+  [ -f "$skill/../SKILL.md" ] && continue
   /refine-skill "$skill" --check-only --create-issues
 done
 ```

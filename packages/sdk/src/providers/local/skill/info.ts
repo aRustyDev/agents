@@ -7,11 +7,15 @@
  * unavailable.
  */
 
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { hashDirectory } from '@agents/core/hash'
 import { checkSymlink } from '@agents/core/symlink'
 import { CliError, err, ok, type Result } from '@agents/core/types'
+import {
+  findLocalSkillDirectory,
+  listLocalSkillDirectories,
+} from '../../../context/skill/local-paths'
 import type { AgentResolver } from '../../../context/agent/config'
 import { readSkillFrontmatter } from '../../../context/manifest'
 import type { SkillFrontmatter } from '../../../context/skill/schema'
@@ -70,14 +74,21 @@ export async function skillInfo(
   opts: InfoOptions = {}
 ): Promise<Result<SkillDetail>> {
   const cwd = opts.cwd ?? process.cwd()
-  const skillPath = join(cwd, 'content', 'skills', name)
+  const skillsDir = join(cwd, 'content', 'skills')
+  const resolved = findLocalSkillDirectory(skillsDir, name)
+  const skillPath = resolved ?? join(skillsDir, name)
 
-  if (!existsSync(skillPath)) {
+  // Keep partial metadata for an existing flat skill without a manifest.
+  const incompleteFlatSkill =
+    !resolved &&
+    statSync(skillPath, { throwIfNoEntry: false })?.isDirectory() &&
+    listLocalSkillDirectories(skillPath).length === 0
+  if (!resolved && !incompleteFlatSkill) {
     return err(
       new InfoError(
         `Skill "${name}" not found on disk`,
         'E_SKILL_NOT_FOUND',
-        `Expected at: ${skillPath}`
+        `Check the skill name under ${skillsDir}`
       )
     )
   }

@@ -88,8 +88,8 @@ setup-claude-project:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    names=(settings.json agents commands rules skills)
-    targets=(../.agents/config/claude/settings.json ../content/agents ../content/commands ../content/rules ../content/skills)
+    names=(settings.json agents commands rules)
+    targets=(../.agents/config/claude/settings.json ../content/agents ../content/commands ../content/rules)
 
     if [[ -L .claude || ( -e .claude && ! -d .claude ) ]]; then
         echo '.claude already exists and is not a real directory.' >&2
@@ -112,6 +112,8 @@ setup-claude-project:
         fi
     done
 
+    bash content/_scripts/claude-skill-links.sh check .claude/skills ../../content/skills
+
     mkdir -p .claude
     for i in "${!names[@]}"; do
         link=".claude/${names[i]}"
@@ -119,6 +121,7 @@ setup-claude-project:
             ln -sn "${targets[i]}" "$link"
         fi
     done
+    bash content/_scripts/claude-skill-links.sh install .claude/skills ../../content/skills
 
 # Install Claude Code components to ~/.claude/
 [group('install')]
@@ -157,19 +160,7 @@ _install-claude-rules:
 [private]
 _install-claude-skills:
     @echo "Installing skills..."
-    @mkdir -p "{{ CLAUDE_DIR }}/skills"
-    @for d in content/skills/*/; do \
-        name=$(basename "$d"); \
-        target="{{ CLAUDE_DIR }}/skills/$name"; \
-        if [ -d "$d" ]; then \
-            if [ -L "$target" ]; then \
-                rm -f "$target"; \
-            elif [ -d "$target" ]; then \
-                rm -rf "$target"; \
-            fi; \
-            ln -sfn "$(pwd)/$d" "$target" && echo "  → $name/"; \
-        fi; \
-    done || true
+    @bash content/_scripts/claude-skill-links.sh install "{{ CLAUDE_DIR }}/skills" "$(pwd)/content/skills"
 
 [private]
 _install-claude-hooks:
@@ -196,9 +187,7 @@ _uninstall-claude:
     @for f in content/rules/*.md; do \
         [ -f "$f" ] && rm -f "{{ CLAUDE_DIR }}/rules/$(basename $f)"; \
     done || true
-    @for d in content/skills/*/; do \
-        [ -d "$d" ] && rm -f "{{ CLAUDE_DIR }}/skills/$(basename $d)"; \
-    done || true
+    @bash content/_scripts/claude-skill-links.sh uninstall "{{ CLAUDE_DIR }}/skills" "$(pwd)/content/skills"
     @for f in content/hooks/*; do \
         [ -f "$f" ] && [ "$(basename $f)" != ".gitkeep" ] && rm -f "{{ CLAUDE_DIR }}/hooks/$(basename $f)"; \
     done || true

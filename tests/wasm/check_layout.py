@@ -16,12 +16,12 @@ class WasmSkillLayout(unittest.TestCase):
         discovered = ROOT / ".agents/skills"
         self.assertEqual(sorted(path.name for path in discovered.glob("wasm-*")), list(SKILLS))
         self.assertFalse((ROOT / "wasm-engineering").exists())
-        self.assertFalse((ROOT / "content/skills/wasm-engineering").exists())
+        self.assertFalse((ROOT / "content/skills/wasm/wasm-engineering").exists())
         with TemporaryDirectory() as temporary:
             output = Path(temporary)
             for name in SKILLS:
                 with self.subTest(skill=name):
-                    source = ROOT / "content/skills" / name
+                    source = ROOT / "content/skills/wasm" / name
                     self.assertEqual((discovered / name).resolve(strict=True), source)
                     package = assemble(name, output)
                     for relative in (

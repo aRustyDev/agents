@@ -14,7 +14,7 @@ import sys
 
 WORKSPACE = Path(__file__).resolve().parents[3]
 QA = WORKSPACE / "tests/wasm"
-SKILL_ROOT = WORKSPACE / "content/skills"
+SKILL_ROOT = WORKSPACE / "content/skills/wasm"
 NAMES = set("wasm-" + part for part in (
     "artifacts build debugging deploy design integration reference security testing toolchain tuning"
 ).split())

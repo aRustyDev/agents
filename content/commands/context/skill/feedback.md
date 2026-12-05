@@ -174,7 +174,7 @@ Would you like me to open this in your browser?
 ## Related
 
 - Output Style: `content/output-styles/feedback-submission.md`
-- Skill Structure: `content/skills/<name>/SKILL.md`
+- Skill Structure: `content/skills/<name>/SKILL.md` or `content/skills/<category>/<name>/SKILL.md`
 - Skill Validation: `/context:skill:review`
 - Bug Template: `.github/ISSUE_TEMPLATE/bug-report.yml`
 - Feature Template: `.github/ISSUE_TEMPLATE/feature-request.yml`

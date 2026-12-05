@@ -22,7 +22,7 @@ Create a new MCP server configuration file for use with Claude Code.
 1. Extract server name from `$1`
 2. Validate format: `^[a-z][a-z0-9-]{0,30}[a-z0-9]$`
 3. Parse `--type` (default: `stdio`)
-4. Determine target path: `settings/mcp/<server-name>.yaml`
+4. Determine target path: `content/settings/mcp/<server-name>.yaml`
 5. Check if config exists — ask to overwrite
 
 ### Step 2: Gather Server Information
@@ -45,14 +45,14 @@ Use AskUserQuestion to collect:
 Search for similar configs:
 
 ```text
-Glob: settings/mcp/*.yaml
+Glob: content/settings/mcp/*.yaml
 ```
 
 If related config found, ask if this should extend or replace.
 
 ### Step 4: Create Config File
 
-Write `settings/mcp/<server-name>.yaml`:
+Write `content/settings/mcp/<server-name>.yaml`:
 
 ```yaml
 # <Server Name> MCP Server
@@ -74,7 +74,7 @@ For SSE type:
 mcpServers:
   <server-name>:
     url: <sse-url>
-    transport: sse
+    type: sse
 ```
 
 ### Step 5: Validate
@@ -91,19 +91,14 @@ mcpServers:
 | Field | Value |
 |-------|-------|
 | Server | <name> |
-| Location | settings/mcp/<name>.yaml |
+| Location | content/settings/mcp/<name>.yaml |
 | Type | stdio/sse |
-
-**To use:**
-1. Copy to your project's `.claude/settings.json`
-2. Or merge into `~/.claude/settings.json`
-
-**Test with:**
 ```
 
-claude --mcp-config settings/mcp/<name>.yaml
+For a project-wide setup, add the server entry under `mcpServers` in the project's `.mcp.json`. For a single session, convert the YAML preset to JSON with `yq`.
 
-```text
+```bash
+claude --mcp-config "$(yq -o=json '.' 'content/settings/mcp/<name>.yaml')"
 ```
 
 ## Examples

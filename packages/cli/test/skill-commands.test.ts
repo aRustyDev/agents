@@ -6,10 +6,10 @@
  */
 
 import { describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { formatHash, hashDirectory } from '@agents/core/hash'
 import { readSkillFrontmatter } from '@agents/sdk/context/manifest'
+import { findLocalSkillDirectory } from '@agents/sdk/context/skill/local-paths'
 import { listSkills } from '../src/commands/skill'
 
 // ---------------------------------------------------------------------------
@@ -60,8 +60,8 @@ describe('listSkills', () => {
   test('every entry is a directory', () => {
     const skills = listSkills()
     for (const name of skills) {
-      const dir = join(SKILLS_DIR, name)
-      expect(existsSync(dir)).toBe(true)
+      const dir = findLocalSkillDirectory(SKILLS_DIR, name)
+      expect(dir).toBeDefined()
     }
   })
 })
@@ -82,7 +82,7 @@ describe('validate (readSkillFrontmatter)', () => {
   })
 
   test('validates gitlab-cicd SKILL.md successfully', async () => {
-    const result = await readSkillFrontmatter(join(SKILLS_DIR, 'gitlab-cicd', 'SKILL.md'))
+    const result = await readSkillFrontmatter(join(SKILLS_DIR, 'cicd', 'gitlab-cicd', 'SKILL.md'))
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.value.name).toBe('gitlab-cicd')
@@ -99,11 +99,7 @@ describe('validate (readSkillFrontmatter)', () => {
     const failures: string[] = []
 
     for (const skill of skills) {
-      const skillPath = join(SKILLS_DIR, skill, 'SKILL.md')
-      if (!existsSync(skillPath)) {
-        // Some skill dirs may not have SKILL.md (e.g., directory-only)
-        continue
-      }
+      const skillPath = join(findLocalSkillDirectory(SKILLS_DIR, skill)!, 'SKILL.md')
       const result = await readSkillFrontmatter(skillPath)
       if (!result.ok) {
         failures.push(`${skill}: ${result.error.message}`)
@@ -130,14 +126,14 @@ describe('hash', () => {
   })
 
   test('produces sha256-prefixed hash for gitlab-cicd', async () => {
-    const hex = await hashDirectory(join(SKILLS_DIR, 'gitlab-cicd'))
+    const hex = await hashDirectory(join(SKILLS_DIR, 'cicd', 'gitlab-cicd'))
     const prefixed = formatHash(hex)
     expect(prefixed).toMatch(/^sha256:[a-f0-9]{64}$/)
   })
 
   test('different skills produce different hashes', async () => {
     const beadsHash = await hashDirectory(join(SKILLS_DIR, 'beads'))
-    const gitlabHash = await hashDirectory(join(SKILLS_DIR, 'gitlab-cicd'))
+    const gitlabHash = await hashDirectory(join(SKILLS_DIR, 'cicd', 'gitlab-cicd'))
     expect(beadsHash).not.toBe(gitlabHash)
   })
 

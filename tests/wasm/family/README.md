@@ -25,14 +25,14 @@ Three fresh chats reused the frozen family, verbatim prompts, and original fixtu
 | Case | Observed outcome | Guide read |
 | --- | --- | --- |
 | Design nearby | `wasm-integration` called the supplied guest over HTTP, including memory growth and overlapping requests | Canonical guide read unobserved |
-| Reference nearby | `wasm-build` produced repeatable TinyGo artifacts and the bundled guest returned `42` in workerd | Read the installed umbrella copy of the [TinyGo Worker guide](../../../content/skills/wasm-reference/docs/refs/cloudflare/tinygo-worker.md), verified byte-identical to the canonical file |
+| Reference nearby | `wasm-build` produced repeatable TinyGo artifacts and the bundled guest returned `42` in workerd | Read the installed umbrella copy of the [TinyGo Worker guide](../../../content/skills/wasm/wasm-reference/docs/refs/cloudflare/tinygo-worker.md), verified byte-identical to the canonical file |
 | Security nearby | `wasm-integration` instantiated the approved guest and returned HTTP 200 with body `42` | Canonical guide read unobserved |
 
 ### Integration guide routing fix
 
 The older frozen integration entry had no fixed-buffer guide route. The design chat read the fixture ABI and generic Workers documentation. The security chat read the approved policy and ran workerd directly. The working entry already contained dedicated routes for both cases. The fix makes the linked path relative to the skill entry explicit and applies the guide read before the first probe to prebuilt workerd guests.
 
-With the revised integration entry, both verbatim prompts selected `wasm-integration` and passed their live HTTP checks. The design chat read the [Workers buffer ABI guide](../../../content/skills/wasm-reference/docs/refs/cloudflare/worker-abi.md). The security chat read the [Rust module guide](../../../content/skills/wasm-reference/docs/refs/cloudflare/rust-module-worker.md) and the [guest capabilities guide](../../../content/skills/wasm-reference/docs/refs/cloudflare/guest-capabilities.md). The matrix records the guide content hashes and command events for each read. [Revision and rerun evidence](matrix.json)
+With the revised integration entry, both verbatim prompts selected `wasm-integration` and passed their live HTTP checks. The design chat read the [Workers buffer ABI guide](../../../content/skills/wasm/wasm-reference/docs/refs/cloudflare/worker-abi.md). The security chat read the [Rust module guide](../../../content/skills/wasm/wasm-reference/docs/refs/cloudflare/rust-module-worker.md) and the [guest capabilities guide](../../../content/skills/wasm/wasm-reference/docs/refs/cloudflare/guest-capabilities.md). The matrix records the guide content hashes and command events for each read. [Revision and rerun evidence](matrix.json)
 
 Both prompts passed again after the working entry incorporated a separate D1 edit. The other ten candidates matched the original frozen family in both runs. [Guide-fix candidate hashes](integration-guide-fix-frozen.json) · [Combined revision candidate hashes](integration-guide-fix-combined-frozen.json)
 

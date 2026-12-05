@@ -21,6 +21,7 @@ import { CliError, err, ok, type Result } from '@agents/core/types'
 import yaml from 'js-yaml'
 import * as v from 'valibot'
 import { type ExternalLockEntry, type ExternalSkillEntry, ExternalSourcesManifest } from './schemas'
+import { findLocalSkillDirectory } from '../../context/skill/local-paths'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -436,6 +437,8 @@ export async function createDriftIssues(
   let created = 0
   let updated = 0
 
+  const localPaths = new Map<string, string>()
+
   // Group drifted skills by local derived skill
   const driftByLocal = new Map<
     string,
@@ -454,12 +457,13 @@ export async function createDriftIssues(
     if (!diff) continue
 
     for (const localSkill of entry.derived_by) {
-      const localSkillDir = join(skillsDir, localSkill)
-      if (!existsSync(localSkillDir)) {
-        console.error(`[warn] derived_by target "${localSkill}" does not exist at ${localSkillDir}`)
+      const localSkillDir = findLocalSkillDirectory(skillsDir, localSkill)
+      if (!localSkillDir) {
+        console.error(`[warn] derived_by target "${localSkill}" was not found under ${skillsDir}`)
         continue
       }
 
+      localPaths.set(localSkill, localSkillDir)
       if (!driftByLocal.has(localSkill)) {
         driftByLocal.set(localSkill, [])
       }
@@ -519,7 +523,8 @@ export async function createDriftIssues(
       }
     } else {
       // Create new issue
-      const body = `## Upstream Changes Affecting \`${localSkill}\`\n\n${checklist}\n\n${details}\n\n## Local Skill\n\`content/skills/${localSkill}/SKILL.md\`\n\n## Action Required\nReview upstream changes and decide whether to incorporate into local skill.`
+      const localPath = relative(skillsDir, localPaths.get(localSkill)!)
+      const body = `## Upstream Changes Affecting \`${localSkill}\`\n\n${checklist}\n\n${details}\n\n## Local Skill\n\`content/skills/${localPath}/SKILL.md\`\n\n## Action Required\nReview upstream changes and decide whether to incorporate into local skill.`
 
       const issueResult = await createIssue(repo, {
         title: issueTitle,

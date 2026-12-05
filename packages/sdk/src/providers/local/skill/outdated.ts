@@ -18,6 +18,7 @@ import { hashDirectory } from '@agents/core/hash'
 import { CliError, err, ok, type Result } from '@agents/core/types'
 import { readLockfile } from '../lockfile'
 import type { LockfileV1, SkillLockEntry } from '../schemas'
+import { findLocalSkillDirectory } from '../../../context/skill/local-paths'
 
 // ---------------------------------------------------------------------------
 // Errors
@@ -237,8 +238,9 @@ async function checkLocal(
   entry: SkillLockEntry,
   cwd: string
 ): Promise<OutdatedResult> {
-  const skillDir = join(cwd, 'content', 'skills', name)
   try {
+    const skillsDir = join(cwd, 'content', 'skills')
+    const skillDir = findLocalSkillDirectory(skillsDir, name) ?? join(skillsDir, name)
     const localHash = await hashDirectory(skillDir)
     const status: OutdatedStatus = localHash === entry.computedHash ? 'current' : 'outdated'
     return {

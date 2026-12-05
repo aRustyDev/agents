@@ -7,6 +7,8 @@ This repository maintains reusable agent context, published skills and plugins, 
 - Follow the [content authoring guide](content/AGENTS.md) when editing reusable components. Edit source files under their documented directories. The local Claude Code links are created by `just setup-claude-project` and point back to those sources.
 - Put work-specific specs and plans in [.agents/plans/](.agents/plans/). Use the [plan schema](docs/src/context/plan/schema.md) for multiphase plans. Store findings and evidence with the plan or in [.agents/research/](.agents/research/) as appropriate.
 - Preserve recorded verification evidence and vendored material when updating live paths or conventions. Change the source of a generated artifact and use its documented maintainer workflow to regenerate it.
+- Use the root `justfile` for common repository commands. Give public recipes short descriptions and use script recipes for multi-step shell logic.
+- Keep agent instructions current and specific to the repository. Include the applicable conventions, constraints, and checks. Link to the rationale for significant decisions.
 
 ## Checks
 

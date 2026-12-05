@@ -16,28 +16,28 @@ The first observed Wasm entry read determines the lead. An entry read requires i
 
 | Case | Expected lead | Wasm entries read in order | Other entries read | Result | File-read evidence |
 | --- | --- | --- | --- | --- | --- |
-| [wasm-artifacts / positive](../../../content/skills/wasm-artifacts/docs/reports/case.json) | `wasm-artifacts` | `wasm-artifacts` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-artifacts / nearby](../../../content/skills/wasm-artifacts/docs/reports/case.json) | `wasm-debugging` | `wasm-debugging` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-build / positive](../../../content/skills/wasm-build/docs/reports/case.json) | `wasm-build` | `wasm-build` | `wrangler` | Match | [item_4](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-build / nearby](../../../content/skills/wasm-build/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-debugging / positive](../../../content/skills/wasm-debugging/docs/reports/case.json) | `wasm-debugging` | `wasm-debugging` | — | Match | [item_4](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-debugging / nearby](../../../content/skills/wasm-debugging/docs/reports/case.json) | `wasm-artifacts` | `wasm-artifacts` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-deploy / positive](../../../content/skills/wasm-deploy/docs/reports/case.json) | `wasm-deploy` | `wasm-deploy` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-deploy / nearby](../../../content/skills/wasm-deploy/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | `cloudflare-app-bootstrap`, `wrangler` | Match | [item_4](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-design / positive](../../../content/skills/wasm-design/docs/reports/case.json) | `wasm-design` | `wasm-design` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-design / nearby](../../../content/skills/wasm-design/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-integration / positive](../../../content/skills/wasm-integration/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-integration / nearby](../../../content/skills/wasm-integration/docs/reports/case.json) | `wasm-build` | `wasm-build` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-reference / positive](../../../content/skills/wasm-reference/docs/reports/case.json) | `wasm-reference` | `wasm-reference` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-reference / nearby](../../../content/skills/wasm-reference/docs/reports/case.json) | `wasm-build` | `wasm-build` | `wrangler` | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-security / positive](../../../content/skills/wasm-security/docs/reports/case.json) | `wasm-security` | `wasm-security` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-security / nearby](../../../content/skills/wasm-security/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-testing / positive](../../../content/skills/wasm-testing/docs/reports/case.json) | `wasm-testing` | `wasm-testing` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-testing / nearby](../../../content/skills/wasm-testing/docs/reports/case.json) | `wasm-debugging` | `wasm-debugging` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-toolchain / positive](../../../content/skills/wasm-toolchain/docs/reports/case.json) | `wasm-toolchain` | `wasm-toolchain` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-toolchain / nearby](../../../content/skills/wasm-toolchain/docs/reports/case.json) | `wasm-tuning` | `wasm-tuning` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-tuning / positive](../../../content/skills/wasm-tuning/docs/reports/case.json) | `wasm-tuning` | `wasm-tuning` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
-| [wasm-tuning / nearby](../../../content/skills/wasm-tuning/docs/reports/case.json) | `wasm-toolchain` | `wasm-toolchain` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-artifacts / positive](../../../content/skills/wasm/wasm-artifacts/docs/reports/case.json) | `wasm-artifacts` | `wasm-artifacts` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-artifacts / nearby](../../../content/skills/wasm/wasm-artifacts/docs/reports/case.json) | `wasm-debugging` | `wasm-debugging` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-build / positive](../../../content/skills/wasm/wasm-build/docs/reports/case.json) | `wasm-build` | `wasm-build` | `wrangler` | Match | [item_4](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-build / nearby](../../../content/skills/wasm/wasm-build/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-debugging / positive](../../../content/skills/wasm/wasm-debugging/docs/reports/case.json) | `wasm-debugging` | `wasm-debugging` | — | Match | [item_4](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-debugging / nearby](../../../content/skills/wasm/wasm-debugging/docs/reports/case.json) | `wasm-artifacts` | `wasm-artifacts` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-deploy / positive](../../../content/skills/wasm/wasm-deploy/docs/reports/case.json) | `wasm-deploy` | `wasm-deploy` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-deploy / nearby](../../../content/skills/wasm/wasm-deploy/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | `cloudflare-app-bootstrap`, `wrangler` | Match | [item_4](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-design / positive](../../../content/skills/wasm/wasm-design/docs/reports/case.json) | `wasm-design` | `wasm-design` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-design / nearby](../../../content/skills/wasm/wasm-design/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-integration / positive](../../../content/skills/wasm/wasm-integration/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-integration / nearby](../../../content/skills/wasm/wasm-integration/docs/reports/case.json) | `wasm-build` | `wasm-build` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-reference / positive](../../../content/skills/wasm/wasm-reference/docs/reports/case.json) | `wasm-reference` | `wasm-reference` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-reference / nearby](../../../content/skills/wasm/wasm-reference/docs/reports/case.json) | `wasm-build` | `wasm-build` | `wrangler` | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-security / positive](../../../content/skills/wasm/wasm-security/docs/reports/case.json) | `wasm-security` | `wasm-security` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-security / nearby](../../../content/skills/wasm/wasm-security/docs/reports/case.json) | `wasm-integration` | `wasm-integration` | — | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-testing / positive](../../../content/skills/wasm/wasm-testing/docs/reports/case.json) | `wasm-testing` | `wasm-testing` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-testing / nearby](../../../content/skills/wasm/wasm-testing/docs/reports/case.json) | `wasm-debugging` | `wasm-debugging` | `wrangler` | Match | [item_3](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-toolchain / positive](../../../content/skills/wasm/wasm-toolchain/docs/reports/case.json) | `wasm-toolchain` | `wasm-toolchain` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-toolchain / nearby](../../../content/skills/wasm/wasm-toolchain/docs/reports/case.json) | `wasm-tuning` | `wasm-tuning` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-tuning / positive](../../../content/skills/wasm/wasm-tuning/docs/reports/case.json) | `wasm-tuning` | `wasm-tuning` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
+| [wasm-tuning / nearby](../../../content/skills/wasm/wasm-tuning/docs/reports/case.json) | `wasm-toolchain` | `wasm-toolchain` | — | Match | [item_2](toolchain-full-matrix-2026-12-04/discovery-matrix.json) |
 
 ## Evidence
 

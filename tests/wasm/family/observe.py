@@ -23,7 +23,7 @@ def unique(items):
 
 def guide_evidence(relative, output):
     relative = relative.replace("examples/", "assets/examples/", 1) if relative.startswith("examples/") else relative
-    candidates = sorted((WORKSPACE / "content/skills").glob(f"wasm-*/{relative}"))
+    candidates = sorted((WORKSPACE / "content/skills/wasm").glob(f"wasm-*/{relative}"))
     for path in candidates:
         if not path.is_file():
             continue

@@ -5,6 +5,6 @@ The Skills workspace adopted this frozen eleven-skill baseline in
 cases opened only their expected Wasm skill and verified a canonical guide.
 The JavaScript control and TinyGo build and invocation also completed.
 The [matrix](matrix.json) contains the public summary and original matrix
-digest. The [frozen hashes](frozen.json) and [entry snapshots](skill-entries/)
+digest. The [frozen hashes](frozen.json) and [entry snapshots](skill-entries)
 identify the candidates. The full command traces and original raw matrix are
 recorded in the source workspace at that commit.
