@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 just agents --help
 ```
 
-Use `just init` for the complete local environment, including the knowledge graph. To enable this checkout's Claude Code project settings and components, run `just setup-claude-project` and start a new Claude Code session. The recipe creates ignored links under `.claude/`. If it reports a conflicting path, move that file or directory aside before retrying. Keep project-specific personal overrides in `.claude/settings.local.json`. [Claude Code settings](https://code.claude.com/docs/en/settings)
+Use `just init` for the complete local environment, including the knowledge graph. To enable this checkout's Claude Code project settings and components, run `just setup-claude-project` and start a new Claude Code session. The recipe creates ignored links under `.claude/` and links each skill by name from its catalog directory. Rerun it in existing checkouts to refresh the links after the catalog move. If it reports a conflicting path, move that file or directory aside before retrying. Keep project-specific personal overrides in `.claude/settings.local.json`. [Claude Code settings](https://code.claude.com/docs/en/settings)
 
 ## Repository layout
 

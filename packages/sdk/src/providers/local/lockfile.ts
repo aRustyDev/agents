@@ -13,6 +13,7 @@ import { computeHash, formatHash, parseHash } from '@agents/core/hash'
 import { err, ok, type Result } from '@agents/core/types'
 import * as v from 'valibot'
 import { type PluginSourceExtended, PluginSourcesManifest } from '../../context/plugin/schema'
+import { findLocalSkillDirectory } from '../../context/skill/local-paths'
 import { SdkError } from '../../util/errors'
 import { LockfileV1 } from './schemas'
 
@@ -239,10 +240,9 @@ const skillsSchema: LockfileSchema<LockfileV1> = {
     const entries: StalenessEntry[] = []
 
     for (const [name, entry] of Object.entries(data.skills)) {
-      // Skills are typically stored under content/skills/<name>
-      const skillPath = join(basePath, 'content', 'skills', name)
+      const skillPath = findLocalSkillDirectory(join(basePath, 'content', 'skills'), name)
 
-      if (!existsSync(skillPath)) {
+      if (!skillPath) {
         entries.push({
           name,
           status: 'missing',

@@ -242,7 +242,7 @@ gh pr view 795 --json state
 The changed files don't match `content/skills/*`. Specify explicitly:
 
 ```bash
-just address-skill 795 content/skills/lang-rust-dev
+just address-skill 795 content/skills/lang/lang-rust-dev
 ```
 
 ## Related

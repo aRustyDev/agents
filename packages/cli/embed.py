@@ -30,7 +30,7 @@ DUMP_PATH = Path(".data/mcp/knowledge-graph.sql")
 # Entity type to file pattern mapping
 ENTITY_PATTERNS = {
     "agent": ["content/agents/*.md"],
-    "skill": ["content/skills/*/SKILL.md"],
+    "skill": ["content/skills/*/SKILL.md", "content/skills/*/*/SKILL.md"],
     "command": ["content/commands/*.md", ".claude/commands/**/*.md"],
     "rule": ["content/rules/*.md", "content/rules/**/*.md", ".claude/rules/*.md"],
     "claude_md": ["**/CLAUDE.md"],
@@ -74,6 +74,13 @@ def find_files(entity_type: str) -> list[Path]:
     files = []
     for pattern in patterns:
         files.extend(Path().glob(pattern))
+    if entity_type == "skill":
+        files = [
+            path
+            for path in files
+            if not any(part.startswith(".") or part == "node_modules" for part in path.parts[2:-1])
+            and (len(path.parts) == 4 or not (path.parent.parent / "SKILL.md").is_file())
+        ]
     return sorted(set(files))
 
 
@@ -93,10 +100,19 @@ def ingest_file(
     file_hash = compute_file_hash(path)
 
     # Check if entity exists and is unchanged
-    existing = conn.execute("SELECT id, file_hash FROM entities WHERE slug = ?", (slug,)).fetchone()
+    existing = conn.execute(
+        "SELECT id, file_hash, file_path FROM entities WHERE slug = ?", (slug,)
+    ).fetchone()
 
     if existing and existing[1] == file_hash and not force:
-        return False  # No changes
+        if existing[2] == str(path):
+            return False
+        conn.execute(
+            "UPDATE entities SET file_path = ?, updated_at = datetime('now') WHERE id = ?",
+            (str(path), existing[0]),
+        )
+        conn.commit()
+        return True
 
     # Parse file content
     if path.suffix == ".json":

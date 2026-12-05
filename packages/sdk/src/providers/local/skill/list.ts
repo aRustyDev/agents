@@ -12,10 +12,11 @@
  */
 
 import { existsSync } from 'node:fs'
-import { lstat, readdir, readlink } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { lstat, readlink } from 'node:fs/promises'
+import { basename, dirname, join, resolve } from 'node:path'
 import { CliError } from '@agents/core/types'
 import type { AgentConfig, AgentResolver } from '../../../context/agent/config'
+import { listLocalSkillDirectories } from '../../../context/skill/local-paths'
 import { filterByAgent, filterBySkill, type InstalledSkillEntry } from './filters'
 
 // ---------------------------------------------------------------------------
@@ -84,9 +85,9 @@ export async function listSkills(
   }
 
   // Read skill directories
-  let entries: Awaited<ReturnType<typeof readdir>>
+  let directories: string[]
   try {
-    entries = await readdir(skillsDir, { withFileTypes: true })
+    directories = listLocalSkillDirectories(skillsDir)
   } catch (e) {
     return {
       ok: false,
@@ -102,15 +103,8 @@ export async function listSkills(
   const skills: InstalledSkill[] = []
   const agents: AgentConfig[] = resolver?.list() ?? []
 
-  for (const entry of entries) {
-    // Only process directories (or symlinks that resolve to directories)
-    if (!entry.isDirectory() && !entry.isSymbolicLink()) continue
-
-    const skillDir = join(skillsDir, entry.name)
+  for (const skillDir of directories) {
     const skillMdPath = join(skillDir, 'SKILL.md')
-
-    // Must have a SKILL.md file
-    if (!existsSync(skillMdPath)) continue
 
     // Parse frontmatter (dynamic import to avoid circular deps)
     const { readSkillFrontmatter } = await import('../../../context/manifest')
@@ -120,7 +114,7 @@ export async function listSkills(
     const fm = fmResult.value
 
     // Detect which agents have this skill
-    const agentList = detectAgentsForSkill(entry.name, cwd, agents)
+    const agentList = detectAgentsForSkill(basename(skillDir), cwd, agents)
 
     // Check for symlink target
     let symlinkTarget: string | undefined

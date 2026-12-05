@@ -3,6 +3,7 @@
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 from .github_projects import find_backlog_issues, get_project_id
 from .models import AgentSession, Stage
@@ -23,18 +24,24 @@ def extract_skill_path(title: str) -> str | None:
     Returns:
         Skill path like "content/skills/skill-name" or None
     """
-    # Format: [skill-name] description
     if title.startswith("[") and "]" in title:
-        skill_name = title[1 : title.index("]")]
-        return f"content/skills/{skill_name}"
+        name = title[1 : title.index("]")]
+    else:
+        match = re.match(r"(?:refine|review)\(skills\):\s*([a-z0-9-]+)", title)
+        if not match:
+            return None
+        name = match.group(1)
 
-    # Format: refine(skills): skill-name or review(skills): skill-name
-    match = re.match(r"(?:refine|review)\(skills\):\s*([a-z0-9-]+)", title)
-    if match:
-        skill_name = match.group(1)
-        return f"content/skills/{skill_name}"
-
-    return None
+    repo_root = Path(__file__).resolve().parents[4]
+    catalog = repo_root / "content" / "skills"
+    flat = catalog / name
+    if not (flat / "SKILL.md").is_file():
+        for group in sorted(catalog.glob("*")):
+            if group.name.startswith(".") or group.is_symlink() or (group / "SKILL.md").is_file():
+                continue
+            if (group / name / "SKILL.md").is_file():
+                return (group / name).relative_to(repo_root).as_posix()
+    return flat.relative_to(repo_root).as_posix()
 
 
 def get_skill_path_from_issue(owner: str, repo: str, issue_number: int) -> str | None:

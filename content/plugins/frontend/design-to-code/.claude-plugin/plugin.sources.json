@@ -3,12 +3,12 @@
   "sources": {
     "skills/design-tokens-extraction": {
       "type": "extend",
-      "base": "content/skills/design-brand-applying-dev/SKILL.md",
+      "base": "content/skills/design/design-brand-applying-dev/SKILL.md",
       "notes": "Add extraction logic from MCP server data, token normalization"
     },
     "skills/design-system-management": {
       "type": "extend",
-      "base": "content/skills/design-theme-factory-dev/SKILL.md",
+      "base": "content/skills/design/design-theme-factory-dev/SKILL.md",
       "notes": "Add token CRUD, multi-format export, version tracking"
     },
     "agents/design-translator": {

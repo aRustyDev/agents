@@ -134,6 +134,12 @@ describe('entityIdFromPath', () => {
     expect(entityIdFromPath('content/skills/beads/SKILL.md')).toBe('content_skills_beads_SKILL')
   })
 
+  test('keeps the skill entity ID when the bundle moves into a category', () => {
+    expect(entityIdFromPath('content/skills/lang/lang-rust-dev/SKILL.md')).toBe(
+      entityIdFromPath('content/skills/lang-rust-dev/SKILL.md')
+    )
+  })
+
   test('strips file extension', () => {
     const id = entityIdFromPath('content/rules/agent/hooks.md')
     expect(id).toBe('content_rules_agent_hooks')

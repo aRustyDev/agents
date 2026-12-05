@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CliError } from '@agents/core/types'
+import { findLocalSkillDirectory } from '../../../context/skill/local-paths'
 import type { AgentConfig, AgentResolver } from '../../../context/agent/config'
 
 // ---------------------------------------------------------------------------
@@ -127,7 +128,7 @@ export async function removeSkills(
     }
 
     // Determine whether any agent still has the skill
-    const canonicalPath = join(cwd, 'content', 'skills', name)
+    const canonicalPath = findLocalSkillDirectory(join(cwd, 'content', 'skills'), name)
     let anyAgentStillHasIt = false
 
     if (opts.agent) {
@@ -144,7 +145,7 @@ export async function removeSkills(
     }
     // When no --agent filter, we removed from all agents, so canonical can go
 
-    if (!anyAgentStillHasIt && existsSync(canonicalPath)) {
+    if (!anyAgentStillHasIt && canonicalPath) {
       try {
         await rm(canonicalPath, { recursive: true, force: true })
         canonicalRemoved = true

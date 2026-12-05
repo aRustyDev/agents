@@ -12,21 +12,21 @@ The [family acceptance report](family/README.md) and [matrix](family/matrix.json
 
 | Skill | QA |
 | --- | --- |
-| [wasm-artifacts](../../content/skills/wasm-artifacts/SKILL.md) | [Evidence](wasm-artifacts/README.md) |
-| [wasm-build](../../content/skills/wasm-build/SKILL.md) | [Evidence](wasm-build/README.md) |
-| [wasm-debugging](../../content/skills/wasm-debugging/SKILL.md) | [Evidence](wasm-debugging/README.md) |
-| [wasm-deploy](../../content/skills/wasm-deploy/SKILL.md) | [Evidence](wasm-deploy/README.md) |
-| [wasm-design](../../content/skills/wasm-design/SKILL.md) | [Evidence](wasm-design/README.md) |
-| [wasm-integration](../../content/skills/wasm-integration/SKILL.md) | [Evidence](wasm-integration/README.md) |
-| [wasm-reference](../../content/skills/wasm-reference/SKILL.md) | [Evidence](wasm-reference/README.md) |
-| [wasm-security](../../content/skills/wasm-security/SKILL.md) | [Evidence](wasm-security/README.md) |
-| [wasm-testing](../../content/skills/wasm-testing/SKILL.md) | [Evidence](wasm-testing/README.md) |
-| [wasm-toolchain](../../content/skills/wasm-toolchain/SKILL.md) | [Evidence](wasm-toolchain/README.md) |
-| [wasm-tuning](../../content/skills/wasm-tuning/SKILL.md) | [Evidence](wasm-tuning/README.md) |
+| [wasm-artifacts](../../content/skills/wasm/wasm-artifacts/SKILL.md) | [Evidence](wasm-artifacts/README.md) |
+| [wasm-build](../../content/skills/wasm/wasm-build/SKILL.md) | [Evidence](wasm-build/README.md) |
+| [wasm-debugging](../../content/skills/wasm/wasm-debugging/SKILL.md) | [Evidence](wasm-debugging/README.md) |
+| [wasm-deploy](../../content/skills/wasm/wasm-deploy/SKILL.md) | [Evidence](wasm-deploy/README.md) |
+| [wasm-design](../../content/skills/wasm/wasm-design/SKILL.md) | [Evidence](wasm-design/README.md) |
+| [wasm-integration](../../content/skills/wasm/wasm-integration/SKILL.md) | [Evidence](wasm-integration/README.md) |
+| [wasm-reference](../../content/skills/wasm/wasm-reference/SKILL.md) | [Evidence](wasm-reference/README.md) |
+| [wasm-security](../../content/skills/wasm/wasm-security/SKILL.md) | [Evidence](wasm-security/README.md) |
+| [wasm-testing](../../content/skills/wasm/wasm-testing/SKILL.md) | [Evidence](wasm-testing/README.md) |
+| [wasm-toolchain](../../content/skills/wasm/wasm-toolchain/SKILL.md) | [Evidence](wasm-toolchain/README.md) |
+| [wasm-tuning](../../content/skills/wasm/wasm-tuning/SKILL.md) | [Evidence](wasm-tuning/README.md) |
 
 The published skill entries use the sibling `wasm-engineering` corpus and examples. Keep that directory available when staging from this checkout. Historical receipts retain the original checkout and scratch paths. The recorded matrices describe the specific tested snapshots.
 
-The public [signed replay fixture](../../content/skills/wasm-engineering/examples/worker-security/README.md#verify-a-signed-package-locally) uses a synthetic target and separate fixture certificates. The security QA receipts retain the outcomes and hashes from the original test.
+The public [signed replay fixture](../../content/skills/wasm/wasm-engineering/examples/worker-security/README.md#verify-a-signed-package-locally) uses a synthetic target and separate fixture certificates. The security QA receipts retain the outcomes and hashes from the original test.
 
 ## Verify from a checkout
 
@@ -40,11 +40,11 @@ cp -R "$repo/tests/wasm/indexer" "$scratch/indexer"
 uv run --with pyyaml python "$repo/tests/wasm/wasm-reference/check_reference.py"
 ```
 
-Use the published decomposition and planning tools to replay the Indexer, manifest, and planning checks. If Playwright Chromium is missing, follow the [Indexer test guide](../../content/skills/microservice-decomposition/tests/indexer/test-guide.md).
+Use the published decomposition and planning tools to replay the Indexer, manifest, and planning checks. If Playwright Chromium is missing, follow the [Indexer test guide](../../content/skills/microservice/microservice-decomposition/tests/indexer/test-guide.md).
 
 ```sh
-decomposition="$repo/content/skills/microservice-decomposition"
-planning="$repo/content/skills/microservice-planning"
+decomposition="$repo/content/skills/microservice/microservice-decomposition"
+planning="$repo/content/skills/microservice/microservice-planning"
 v1="$scratch/indexer/v1/bundle"
 refactor="$scratch/indexer/refactor/docs/microservices/architecture/refactor"
 plan="$scratch/indexer/planning/docs/microservices/planning/plan"

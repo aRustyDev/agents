@@ -44,13 +44,13 @@ cd /path/to/ai/repo
 
 # Basic usage
 python .claude/agents/skill-reviewer/main.py \
-  --skill content/skills/lang-rust-dev \
+  --skill content/skills/lang/lang-rust-dev \
   --issue 123 \
   --verbose
 
 # Dry run (no GitHub changes)
 python .claude/agents/skill-reviewer/main.py \
-  --skill content/skills/lang-rust-dev \
+  --skill content/skills/lang/lang-rust-dev \
   --issue 123 \
   --dry-run
 ```
@@ -87,13 +87,13 @@ python .claude/agents/skill-reviewer/main.py --resume abc123
 ```bash
 # Only validation
 python .claude/agents/skill-reviewer/main.py \
-  --skill content/skills/lang-rust-dev \
+  --skill content/skills/lang/lang-rust-dev \
   --issue 123 \
   --stages validation
 
 # Validation + analysis (no fixing/PR)
 python .claude/agents/skill-reviewer/main.py \
-  --skill content/skills/lang-rust-dev \
+  --skill content/skills/lang/lang-rust-dev \
   --issue 123 \
   --stages validation,complexity,analysis
 ```
@@ -255,7 +255,7 @@ Sessions can be resumed if interrupted.
 ```bash
 # Run just one sub-agent
 python main.py \
-  --skill content/skills/lang-rust-dev \
+  --skill content/skills/lang/lang-rust-dev \
   --issue 123 \
   --stages validation
 ```
