@@ -25,7 +25,7 @@ tier-1:
 tier-2:
   - url: https://mcpservers.org/
     name: MCP Servers
-    notes: Large directory, source for settings/mcp YAML files
+    notes: Large directory, source for content/settings/mcp YAML files
   - url: https://mcpdb.org/
     name: MCPDB
     notes: Database-style directory

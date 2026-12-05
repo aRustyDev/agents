@@ -1,6 +1,6 @@
 # Project MCP Servers
 
-This project includes several MCP servers configured in `.mcp.json` for enhanced AI-assisted development.
+This project includes several MCP servers configured in `.mcp.json`. Browse the [reusable MCP server catalog](../../content/settings/mcp/README.md) for other servers and presets.
 
 ## Quick Start
 

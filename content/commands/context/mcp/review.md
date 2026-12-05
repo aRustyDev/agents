@@ -75,7 +75,7 @@ Flag potential issues:
 ## Examples
 
 ```bash
-/context:mcp:review settings/mcp/github-tools.yaml
+/context:mcp:review content/settings/mcp/github-tools.yaml
 ```
 
 ## Related Commands

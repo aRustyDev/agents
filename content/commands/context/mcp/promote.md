@@ -10,7 +10,7 @@ Promote an MCP server configuration from the current project to the aRustyDev/ag
 
 ## Arguments
 
-- `$1` - Path to the MCP config file. Example: `settings/mcp/github-tools.yaml`
+- `$1` - Path to the MCP config file. Example: `content/settings/mcp/github-tools.yaml`
 
 ## Configuration
 
@@ -35,7 +35,7 @@ AI_REPO="${AI_CONFIG_REPO:-$(git config --file .gitmodules --get submodule.ai.pa
 3. **Check for existing config in ai repo**:
 
    ```bash
-   ls "$AI_REPO/settings/mcp/"
+   ls "$AI_REPO/content/settings/mcp/"
    ```
 
 4. **Security review**:
@@ -79,7 +79,7 @@ Before promoting:
 3. **Copy config file**:
 
    ```bash
-   cp "<path>" "$AI_REPO/settings/mcp/<name>.yaml"
+   cp "<path>" "$AI_REPO/content/settings/mcp/<name>.yaml"
    ```
 
 4. **Commit and push**
@@ -93,18 +93,17 @@ Before promoting:
 | Issue | `<url>` |
 | PR | `<url>` |
 
-**Installation**:
+To load the promoted preset for one Claude Code session, convert it to JSON with `yq`.
 
 ```bash
-# Add to Claude Code settings
-claude mcp add --config settings/mcp/<name>.yaml
+claude --mcp-config "$(yq -o=json '.' 'content/settings/mcp/<name>.yaml')"
 ```
 
 ## Examples
 
 ```bash
-/context:mcp:promote settings/mcp/github-tools.yaml
-/context:mcp:promote settings/mcp/database-suite.yaml
+/context:mcp:promote content/settings/mcp/github-tools.yaml
+/context:mcp:promote content/settings/mcp/database-suite.yaml
 ```
 
 ## Related Commands
