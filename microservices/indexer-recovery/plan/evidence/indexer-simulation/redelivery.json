@@ -1,0 +1,121 @@
+{
+  "case": "redelivery",
+  "evidence": "simulated",
+  "fault": "fail the first index write",
+  "status": "passed",
+  "checks": {
+    "failure_left_delivery_pending_and_index_empty": true,
+    "event_identity_preserved": true,
+    "redelivery_committed_before_acknowledgement": true,
+    "derived_record_written_and_delivery_settled": true
+  },
+  "trace": [
+    {
+      "sequence": 1,
+      "action": "heartbeat",
+      "tick": 1
+    },
+    {
+      "sequence": 2,
+      "action": "poll"
+    },
+    {
+      "sequence": 3,
+      "action": "delivered",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-1"
+    },
+    {
+      "sequence": 4,
+      "action": "bytes_read",
+      "actor": "indexer-reader",
+      "byte_count": 16,
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-1"
+    },
+    {
+      "sequence": 5,
+      "action": "write_failed",
+      "actor": "index-writer",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-1"
+    },
+    {
+      "sequence": 6,
+      "action": "heartbeat",
+      "tick": 2
+    },
+    {
+      "sequence": 7,
+      "action": "poll"
+    },
+    {
+      "sequence": 8,
+      "action": "delivered",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 9,
+      "action": "bytes_read",
+      "actor": "indexer-reader",
+      "byte_count": 16,
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 10,
+      "action": "write_committed",
+      "actor": "index-writer",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    },
+    {
+      "sequence": 11,
+      "action": "acknowledged",
+      "actor": "indexer-reader",
+      "event_id": "event-17",
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "correlation_id": "correlation-17",
+      "delivery_id": "delivery-2"
+    }
+  ],
+  "derived_records": [
+    {
+      "tenant_id": "tenant-fixture",
+      "document_id": "document-42",
+      "document_version": 3,
+      "event_id": "event-17",
+      "byte_count": 16
+    }
+  ],
+  "delivery_pending": false
+}

@@ -1,0 +1,134 @@
+{
+  "case": "readiness",
+  "evidence": "simulated",
+  "fault": "remove each polling prerequisite independently",
+  "status": "passed",
+  "checks": {
+    "heartbeat_advances": true,
+    "polls_only_while_ready": true
+  },
+  "trace": [
+    {
+      "sequence": 1,
+      "action": "heartbeat",
+      "tick": 1
+    },
+    {
+      "sequence": 2,
+      "action": "poll"
+    },
+    {
+      "sequence": 3,
+      "action": "prerequisite_lost",
+      "prerequisite": "credential"
+    },
+    {
+      "sequence": 4,
+      "action": "heartbeat",
+      "tick": 2
+    },
+    {
+      "sequence": 5,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 6,
+      "action": "heartbeat",
+      "tick": 3
+    },
+    {
+      "sequence": 7,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 8,
+      "action": "prerequisite_restored",
+      "prerequisite": "credential"
+    },
+    {
+      "sequence": 9,
+      "action": "heartbeat",
+      "tick": 4
+    },
+    {
+      "sequence": 10,
+      "action": "poll"
+    },
+    {
+      "sequence": 11,
+      "action": "prerequisite_lost",
+      "prerequisite": "subscription"
+    },
+    {
+      "sequence": 12,
+      "action": "heartbeat",
+      "tick": 5
+    },
+    {
+      "sequence": 13,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 14,
+      "action": "heartbeat",
+      "tick": 6
+    },
+    {
+      "sequence": 15,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 16,
+      "action": "prerequisite_restored",
+      "prerequisite": "subscription"
+    },
+    {
+      "sequence": 17,
+      "action": "heartbeat",
+      "tick": 7
+    },
+    {
+      "sequence": 18,
+      "action": "poll"
+    },
+    {
+      "sequence": 19,
+      "action": "prerequisite_lost",
+      "prerequisite": "index_store"
+    },
+    {
+      "sequence": 20,
+      "action": "heartbeat",
+      "tick": 8
+    },
+    {
+      "sequence": 21,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 22,
+      "action": "heartbeat",
+      "tick": 9
+    },
+    {
+      "sequence": 23,
+      "action": "poll_paused"
+    },
+    {
+      "sequence": 24,
+      "action": "prerequisite_restored",
+      "prerequisite": "index_store"
+    },
+    {
+      "sequence": 25,
+      "action": "heartbeat",
+      "tick": 10
+    },
+    {
+      "sequence": 26,
+      "action": "poll"
+    }
+  ],
+  "derived_records": [],
+  "delivery_pending": false
+}
