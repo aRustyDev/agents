@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Glob, AskUserQuestion
 
 Update and improve a plan document based on review feedback, schema violations, or new information.
 
-**Schema Reference:** See `docs/src/content/plan/schema.md` for plan structure requirements.
+**Schema Reference:** See `docs/src/context/plan/schema.md` for plan structure requirements.
 
 ## Arguments
 
@@ -258,19 +258,19 @@ After all changes applied:
 
 ```bash
 # Auto-fix schema violations
-/context:plan:refine .claude/plans/api-migration/ --fix-schema
+/context:plan:refine .agents/plans/api-migration/ --fix-schema
 
 # Apply review findings automatically
-/context:plan:refine .claude/plans/api-migration/ --apply-review
+/context:plan:refine .agents/plans/api-migration/ --apply-review
 
 # Fix schema AND apply review (schema first, then review)
-/context:plan:refine .claude/plans/api-migration/ --fix-schema --apply-review
+/context:plan:refine .agents/plans/api-migration/ --fix-schema --apply-review
 
 # Interactive refinement (default)
-/context:plan:refine .claude/plans/api-migration/
+/context:plan:refine .agents/plans/api-migration/
 
 # Explicit interactive mode
-/context:plan:refine .claude/plans/api-migration/ --interactive
+/context:plan:refine .agents/plans/api-migration/ --interactive
 ```
 
 ## Edge Cases
@@ -298,4 +298,4 @@ Auto-fixes use these placeholder values that must be filled in manually:
 
 - `/context:plan:review` - Review plan for gaps (generates review report)
 - `/context:plan:create` - Create new schema-compliant plan
-- `docs/src/content/plan/schema.md` - Full schema specification
+- `docs/src/context/plan/schema.md` - Full schema specification

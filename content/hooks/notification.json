@@ -5,7 +5,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "${WORKSPACE}/.claude/hooks/notify.sh input",
+          "command": "bash \"$CLAUDE_PROJECT_DIR/content/_scripts/notify.sh\" input",
           "description": "Plays sound when Claude needs user input"
         }
       ]
@@ -17,7 +17,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "${WORKSPACE}/.claude/hooks/notify.sh complete",
+          "command": "bash \"$CLAUDE_PROJECT_DIR/content/_scripts/notify.sh\" complete",
           "description": "Plays sound when Claude completes tasks"
         }
       ]

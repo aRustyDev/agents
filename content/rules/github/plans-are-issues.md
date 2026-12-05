@@ -1,20 +1,20 @@
 ---
 paths:
-  - .claude/plans/**
+  - .agents/plans/**
 ---
 
 # Plans → Issues Lifecycle
 
 ## Principle
 
-All plans must become GitHub issues. Plans are drafts; issues are the system of record.
+Use the issue tracker specified by the project's `AGENTS.md`. In this repository, use the [beads plan conversion workflow](../../commands/beads/string.md) to track actionable plan phases and their dependencies. Use the workflow below in projects that track work in GitHub Issues.
 
 ## Lifecycle
 
 ```
-Draft Plan (.claude/plans/<name>/index.md)
+Draft Plan (.agents/plans/<name>/index.md)
   ↓ Decompose into phases
-Phase Plans (.claude/plans/<name>/phase/01-*.md)
+Phase Plans (.agents/plans/<name>/phase/01-*.md)
   ↓ GAP review (Gaps, Areas for refinement, Potential extensions)
 Refined Phase Plans
   ↓ Convert to issues

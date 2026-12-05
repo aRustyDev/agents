@@ -1,7 +1,7 @@
 # High-Level Plan: <Chart-Name>
 
 Planning date: <date>
-Based on research: `.claude/plans/<chart>-chart/research-summary.md`
+Based on research: `.agents/plans/<chart>-chart/research-summary.md`
 
 ---
 

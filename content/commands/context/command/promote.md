@@ -35,7 +35,7 @@ AI_REPO="${AI_CONFIG_REPO:-$(git config --file .gitmodules --get submodule.ai.pa
 
    ```bash
    ls "$AI_REPO/content/commands/"
-   find "$AI_REPO/.claude/commands/" -name "*.md"
+   find "$AI_REPO/content/commands/" -name "*.md"
    ```
 
 4. **Check for existing branch/issue/PR**:

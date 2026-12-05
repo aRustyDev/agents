@@ -1,4 +1,4 @@
-set unstable := true
+set unstable
 
 # Default recipe - show available commands
 default:
@@ -66,21 +66,59 @@ _init-db:
 # Docker MCP services
 [group('docker')]
 mcp-up:
-    @"{{ which("docker") }}" compose -f .docker/compose.yaml up -d
+    @docker compose -f .docker/compose.yaml up -d
     @echo "✓ MCP services started"
     @echo "  Add crawl4ai to Claude: claude mcp add --transport sse crawl4ai http://localhost:11235/mcp/sse"
 
 [group('docker')]
 mcp-down:
-    @"{{ which("docker") }}" compose -f .docker/compose.yaml down
+    @docker compose -f .docker/compose.yaml down
 
 [group('docker')]
 mcp-logs service="crawl4ai":
-    @"{{ which("docker") }}" compose -f .docker/compose.yaml logs -f "{{ service }}"
+    @docker compose -f .docker/compose.yaml logs -f "{{ service }}"
 
 [group('docker')]
 mcp-status:
-    @"{{ which("docker") }}" compose -f .docker/compose.yaml ps
+    @docker compose -f .docker/compose.yaml ps
+
+# Link this checkout's Claude Code project configuration
+[group('install')]
+setup-claude-project:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    names=(settings.json agents commands rules skills)
+    targets=(../.agents/config/claude/settings.json ../content/agents ../content/commands ../content/rules ../content/skills)
+
+    if [[ -L .claude || ( -e .claude && ! -d .claude ) ]]; then
+        echo '.claude already exists and is not a real directory.' >&2
+        exit 1
+    fi
+
+    for i in "${!names[@]}"; do
+        link=".claude/${names[i]}"
+        target="${targets[i]}"
+        if [[ ! -e "${target#../}" ]]; then
+            echo "Missing source for $link: ${target#../}" >&2
+            exit 1
+        fi
+        if [[ -L "$link" && "$(readlink "$link")" == "$target" ]]; then
+            continue
+        fi
+        if [[ -e "$link" || -L "$link" ]]; then
+            echo "$link already exists. Move it aside to install the project link." >&2
+            exit 1
+        fi
+    done
+
+    mkdir -p .claude
+    for i in "${!names[@]}"; do
+        link=".claude/${names[i]}"
+        if [[ ! -L "$link" ]]; then
+            ln -sn "${targets[i]}" "$link"
+        fi
+    done
 
 # Install Claude Code components to ~/.claude/
 [group('install')]
@@ -183,32 +221,32 @@ list-claude:
 # Initialize knowledge graph database
 [group('kg')]
 kg-init:
-    @"{{ which("uv") }}" run python packages/cli/init-db.py
+    @uv run python packages/cli/init-db.py
 
 # Ingest all context files into knowledge graph
 [group('kg')]
 kg-ingest:
-    @"{{ which("uv") }}" run python packages/cli/embed.py ingest --all
+    @uv run python packages/cli/embed.py ingest --all
 
 # Semantic search
 [group('kg')]
 kg-search query:
-    @"{{ which("uv") }}" run python packages/cli/embed.py search "{{ query }}"
+    @uv run python packages/cli/embed.py search "{{ query }}"
 
 # Watch for changes and auto-embed
 [group('kg')]
 kg-watch:
-    @"{{ which("uv") }}" run python packages/cli/watch-embed.py
+    @uv run python packages/cli/watch-embed.py
 
 # Dump knowledge graph to SQL
 [group('kg')]
 kg-dump:
-    @"{{ which("uv") }}" run python packages/cli/init-db.py --dump
+    @uv run python packages/cli/init-db.py --dump
 
 # Load knowledge graph from SQL dump
 [group('kg')]
 kg-load:
-    @"{{ which("uv") }}" run python packages/cli/init-db.py --load
+    @uv run python packages/cli/init-db.py --load
 
 # Force re-embed all entities
 [group('kg')]
@@ -217,6 +255,6 @@ kg-rebuild:
     @rm -f .data/mcp/knowledge-graph.db
     @just kg-init
     @just kg-ingest
-    @"{{ which("uv") }}" run python packages/cli/embed.py similarity
+    @uv run python packages/cli/embed.py similarity
     @just kg-dump
     @echo "✓ Knowledge graph rebuilt"

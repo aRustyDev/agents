@@ -1,43 +1,37 @@
 # Agents — AI Context Library
 
-Reusable Claude Code components: skills, agents, commands, rules, plugins, MCP server configurations, and a universal component management system.
+Reusable skills, agents, commands, hooks, rules, output styles, plugins, and MCP configurations, with tools to manage and validate them.
 
-## Quick Start
+## Quick start
+
+Run these commands from the repository root.
 
 ```bash
-just init          # Install deps, init knowledge graph, pull embedding model
-just agents --help # CLI tool for component management
+bun install --frozen-lockfile
+just agents --help
 ```
 
-## Architecture
+Use `just init` for the complete local environment, including the knowledge graph. To enable this checkout's Claude Code project settings and components, run `just setup-claude-project` and start a new Claude Code session. The recipe creates ignored links under `.claude/`. If it reports a conflicting path, move that file or directory aside before retrying. Keep project-specific personal overrides in `.claude/settings.local.json`. [Claude Code settings](https://code.claude.com/docs/en/settings)
 
-```
-content/               Component source of truth
-├── skills/            SKILL.md files (130+)
-├── agents/            Agent definitions (markdown + frontmatter)
-├── commands/          Slash commands (markdown + frontmatter)
-├── rules/             Instruction rules (markdown)
-├── plugins/           Plugin bundles (.claude-plugin/plugin.json)
-├── hooks/             Hook configurations
-├── output-styles/     Output formatting templates
-└── reference/         Reference documentation
+## Repository layout
 
-packages/cli/              TypeScript tooling (Bun + Citty)
-├── src/
-│   ├── bin/agents.ts  CLI entrypoint
-│   ├── commands/      Command modules (verb-first + legacy noun-first)
-│   ├── lib/           Library modules
-│   │   ├── component/ Universal component model (7 providers)
-│   │   ├── skill-*.ts Skill lifecycle (add/find/list/outdated/update/remove/info/init)
-│   │   └── ...        Hash, lockfile, output, runtime, schemas, etc.
-│   ├── client/        Graph viewer frontend
-│   ├── server/        Graph viewer backend
-│   └── sql/           SQL query files
-└── test/              bun:test suites (900+ tests)
+| Path | Purpose |
+| --- | --- |
+| [content/](content/README.md) | Reusable component catalog, shared factual reference and lookup data, and scripts shared across components |
+| [packages/](packages/) | Bun workspace for shared skill tools and repository tooling, including the CLI, SDK, core utilities, knowledge graph, graph viewer, and MatrixNG |
+| [.agents/plans/](.agents/plans/) | Versioned project plans and archived planning history |
+| [.agents/research/](.agents/research/) | Repository research notes |
+| [.agents/config/claude/](.agents/config/claude/) | Source of the opt-in Claude Code project settings |
+| [.agents/skills/](.agents/skills/) | Workspace discovery links for the published Wasm skill family |
+| [settings/](settings/) | Reusable MCP catalog and client settings presets |
+| [.data/mcp/](.data/mcp/) | Tracked SQLite schema and SQL snapshots, with ignored local database files |
+| [.data/graphs/](.data/graphs/) | Graph viewer manifest, schema, sample graph data, and graph lock files |
+| [wasm/](wasm/) | Eleven Wasm skills and their discovery and acceptance evidence. Start with the [family acceptance report](wasm/qa/family/README.md). |
+| [wasm-engineering/](wasm-engineering/README.md) | Standalone Wasm Engineering skill, shared reference corpus, runnable examples, and maintainer verification |
+| [microservices/](microservices/) | Microservice workflow examples and evidence, including the [Indexer recovery plan](microservices/indexer-recovery/plan/index.md) and its diagnosis, fixtures, and service seams |
+| [docs/](docs/src/) | Repository documentation, architecture decisions, and the planning schema |
 
-settings/mcp/          MCP server configurations
-docs/src/adr/          Architecture Decision Records
-```
+Start with [AGENTS.md](AGENTS.md) for the repository workflow or the [content authoring guide](content/AGENTS.md) to contribute a component.
 
 ## CLI Commands
 
@@ -77,7 +71,7 @@ just agents component list --type agent     # Filter by type
 ### Other Commands
 
 ```bash
-just agents plugin check <name>    # Validate a plugin
+just agents plugin check <name>    # Verify plugin source hashes
 just agents skill validate <name>  # Validate skill frontmatter
 just kg-search "query"             # Semantic search (knowledge graph)
 ```
@@ -113,7 +107,7 @@ MCP servers can be installed to 19 AI client config files:
 
 ## Plugin Marketplace
 
-Curated plugins at `.claude-plugin/marketplace.json`:
+The [Claude marketplace manifest](.claude-plugin/marketplace.json) registers these bundles. The [content authoring guide](content/AGENTS.md) also covers the portable Agent Plugins layout.
 
 | Plugin | Description |
 |--------|-------------|
@@ -137,13 +131,12 @@ Curated plugins at `.claude-plugin/marketplace.json`:
 ## Development
 
 ```bash
-just init                              # One-time setup
-bun test --cwd packages/cli            # Run all tests
-bun test --cwd packages/cli test/component/  # Component tests only
-just agents lint --type skill <name>   # Validate a skill
-just agents lint --type plugin <name>  # Validate a plugin
+bun test packages/cli packages/core packages/kg packages/sdk
+just agents lint skill <name>
+just agents lint plugin <name>
+just agents plugin validate-marketplace
 ```
 
 ## License
 
-MIT
+[AGPL-3.0](LICENSE)

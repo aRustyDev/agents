@@ -37,7 +37,7 @@ Add Helm chart for [<Application>](<url>) - <brief description>.
 
 ### Research
 
-Research summary: `.claude/plans/<chart>-chart/research-summary.md`
+Research summary: `.agents/plans/<chart>-chart/research-summary.md`
 
 ### Acceptance Criteria
 
@@ -182,13 +182,13 @@ Blocked by: #<parent-issue>
 # Create parent issue
 gh issue create \
   --title "feat(bugsink): add Helm chart" \
-  --body-file .claude/plans/bugsink-chart/parent-issue.md \
+  --body-file .agents/plans/bugsink-chart/parent-issue.md \
   --label "helm-chart,bugsink,epic"
 
 # Create child issue (after getting parent issue number)
 gh issue create \
   --title "feat(bugsink): MVP chart structure" \
-  --body-file .claude/plans/bugsink-chart/phase-1-issue.md \
+  --body-file .agents/plans/bugsink-chart/phase-1-issue.md \
   --label "helm-chart,bugsink,phase-1"
 ```
 

@@ -1,21 +1,12 @@
-# Marketplace.json
+# Claude Code marketplace
 
-> Marketplace catalog for claude plugins
+The [marketplace manifest](marketplace.json) lists the repository's published Claude Code plugins. Plugin source directories and their Claude manifests live under [content/plugins/](../content/plugins/).
 
-- `https://ai.arusty.dev/`
-  - `/plugins`: Marketplace of smart collections of agents, skills, commands, rules, and MCPs.
-  - `/agents`: library of agents
-  - `/skills`: library of skills
-  - `/prompts`: library of prompts
-  - `/commands`: library of commands
-  - `/rules`: library of rules
-  - `/output-styles`: library of output styles
-  - `/mcp`: library of MCPs
+Run these checks from the repository root.
 
-- `https://mcp.arusty.dev/api/v1`
-  - `/memory`: memory related MCP servers
-    - `/plan`: plan related memories
-    - `/`: plan related memories
-  - `/search`: search related MCP servers
-    - `/docs`: documentation related search endpoints
-    - `/web`: documentation related search endpoints
+```sh
+just agents plugin validate-all
+just agents plugin validate-marketplace
+```
+
+See the [content authoring guide](../content/AGENTS.md) for source layout and portable Agent Plugins packaging.

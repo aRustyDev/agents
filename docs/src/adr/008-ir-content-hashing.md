@@ -228,8 +228,8 @@ WHERE old.version_id = :old_version
 
 ## References
 
-- Phase 4 Plan: `.claude/plans/merge-convert-skills/phase/4-ir-schema-design.md` (§4.9)
-- Existing Schema: `.claude/plans/merge-convert-skills/data/schema.sql`
+- Phase 4 Plan: `.agents/plans/merge-convert-skills/phase/4-ir-schema-design.md` (§4.9)
+- Existing Schema: `.agents/plans/merge-convert-skills/data/schema.sql`
 - JSON Canonicalization: RFC 8785 (JSON Canonicalization Scheme)
 
 ---

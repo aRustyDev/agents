@@ -34,7 +34,7 @@ AI_REPO="${AI_CONFIG_REPO:-$(git config --file .gitmodules --get submodule.ai.pa
 3. **Check for existing rule in ai repo**:
 
    ```bash
-   ls "$AI_REPO/.claude/rules/"
+   ls "$AI_REPO/content/rules/"
    find "$AI_REPO/content/rules/" -name '*.md' | sort
    ```
 

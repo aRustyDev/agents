@@ -209,7 +209,7 @@ Use the research summary template to capture results.
 
 Save research summary to:
 ```
-.claude/plans/<chart-name>-chart/research-summary.md
+.agents/plans/<chart-name>-chart/research-summary.md
 ```
 
 ### Template Reference
