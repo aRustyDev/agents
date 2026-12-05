@@ -9,9 +9,8 @@ build/
 # Temporary files
 temp.md
 
-# cclint symlinks (created by scripts/lint-context.sh)
-.claude/agents/_context-agents
-.claude/commands/_context-commands
+# Local Claude Code configuration, including links from just setup-claude-project
+/.claude/
 
 __pycache__/
 *.egg-info

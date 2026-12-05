@@ -1,6 +1,6 @@
 # Claude Code Hooks
 
-Hooks that enhance Claude Code with automated skill gap detection and feedback.
+Reusable Claude Code hook fragments and templates. The hook commands used by this repository live in [content/_scripts/](../_scripts/).
 
 ## Available Hooks
 
@@ -15,7 +15,7 @@ Hooks that enhance Claude Code with automated skill gap detection and feedback.
 - Tracks pending skill gap issues
 - Non-blocking (always exits 0)
 
-### skill-feedback.settings.json
+### skill-feedback.json
 
 **Purpose**: Template for prompt-based skill analysis hooks.
 
@@ -36,33 +36,18 @@ Hooks that enhance Claude Code with automated skill gap detection and feedback.
 
 ## Installation
 
-### 1. Copy hook script
+### This repository
+
+Run `just setup-claude-project` and merge the events you want from [skill-feedback.json](skill-feedback.json) into `.claude/settings.local.json` under the top-level `hooks` key. Its command hook uses `$CLAUDE_PROJECT_DIR` to resolve the shared script in this checkout. Follow the same pattern for the [context injection](context-injection.json), [MCP scanning](mcp-security.json), and [notification](notification.json) fragments.
+
+### Other repositories
+
+Copy the required script and resources into the consuming project or bundle them with a plugin. Point the hook command to the installed script and merge the fragment's events into the client's settings.
+
+### Verify skill feedback
 
 ```bash
-cp components/hooks/skill-feedback.sh ~/.claude/hooks/
-chmod +x ~/.claude/hooks/skill-feedback.sh
-```
-
-### 2. Configure settings
-
-Add relevant sections from `skill-feedback.settings.json` to your Claude Code settings:
-
-**Option A: Project-level** (`.claude/settings.json`)
-```bash
-# Copy and merge into project settings
-cat components/hooks/skill-feedback.settings.json
-```
-
-**Option B: User-level** (`~/.claude/settings.json`)
-```bash
-# Add to personal settings for all projects
-```
-
-### 3. Verify installation
-
-```bash
-# Test the command hook
-echo '{}' | ~/.claude/hooks/skill-feedback.sh
+echo '{}' | bash content/_scripts/skill-feedback.sh
 cat ~/.claude/logs/skill-feedback.log
 ```
 
@@ -99,7 +84,7 @@ The `type: "command"` hooks run bash scripts:
 ```json
 {
   "type": "command",
-  "command": "${WORKSPACE}/.claude/hooks/script.sh",
+  "command": "bash \"$CLAUDE_PROJECT_DIR/content/_scripts/script.sh\"",
   "timeout": 5
 }
 ```

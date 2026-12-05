@@ -11,8 +11,8 @@ Analyze a plan or phase-plan document to identify schema violations, logic gaps,
 ## Arguments
 
 - `$1` - Path to the plan document (required). Can be:
-  - Direct file path: `.claude/plans/merge-convert-skills/phase/0-pattern-extraction.md`
-  - Plan directory: `.claude/plans/merge-convert-skills/` (reviews index.md + all phases)
+  - Direct file path: `.agents/plans/merge-convert-skills/phase/0-pattern-extraction.md`
+  - Plan directory: `.agents/plans/merge-convert-skills/` (reviews index.md + all phases)
   - Phase number: `phase/3` (relative to current plan context)
 - `$ARGUMENTS` - Full argument string for parsing additional flags:
   - `--depth quick|thorough` - Review depth (default: `quick`)
@@ -55,7 +55,7 @@ Analyze a plan or phase-plan document to identify schema violations, logic gaps,
    - `PLAN.md` or `index.md` (main plan document)
    - `phase/*.md` (numbered order)
    - `analysis/*.md` (if exists)
-3. Load schema reference from `docs/src/content/plan/schema.md`
+3. Load schema reference from `docs/src/context/plan/schema.md`
 
 ### Step 3: Schema Validation
 
@@ -144,8 +144,8 @@ Classify each gap as Critical (blocks execution) or Important (degrades quality)
 | Naming conventions | CLAUDE.md, project patterns | Glob for conventions |
 | Directory structure | Project layout | Verify paths exist or are valid |
 | Tool choices | brewfile, pyproject.toml | Check tools are available |
-| Related plans | `.claude/plans/` | Check for conflicts/overlaps |
-| Project standards | `.claude/rules/` | Verify compliance |
+| Related plans | `.agents/plans/` | Check for conflicts/overlaps |
+| Project standards | `AGENTS.md` and applicable rules | Verify compliance |
 
 ### Step 6: Identify Improvements
 
@@ -182,13 +182,13 @@ If thorough review requested:
    - Look for relevant prior art
 
 2. **Related Plans:**
-   - Glob for other plans in `.claude/plans/`
+   - Glob for other plans in `.agents/plans/`
    - Check for conflicts or overlaps
    - Identify integration points
 
 3. **Project Context:**
    - Review CLAUDE.md for relevant guidelines
-   - Check `.claude/rules/` for applicable rules
+   - Read the applicable `AGENTS.md` files. In this repository, check `content/rules/` for applicable rules.
    - Verify alignment with project conventions
 
 ### Step 8: Generate Review Report
@@ -297,19 +297,19 @@ Schema compliance: X of Y required elements present
 
 ```bash
 # Review a single phase
-/context:plan:review .claude/plans/merge-convert-skills/phase/0-pattern-extraction.md
+/context:plan:review .agents/plans/merge-convert-skills/phase/0-pattern-extraction.md
 
 # Review entire plan (all phases)
-/context:plan:review .claude/plans/merge-convert-skills/
+/context:plan:review .agents/plans/merge-convert-skills/
 
 # Thorough review with external research
-/context:plan:review .claude/plans/merge-convert-skills/ --depth thorough
+/context:plan:review .agents/plans/merge-convert-skills/ --depth thorough
 
 # Strict schema validation (fail on violations)
-/context:plan:review .claude/plans/my-plan/ --validate-schema strict
+/context:plan:review .agents/plans/my-plan/ --validate-schema strict
 
 # Skip schema validation (legacy plans)
-/context:plan:review .claude/plans/old-plan/ --validate-schema off
+/context:plan:review .agents/plans/old-plan/ --validate-schema off
 
 # Review current plan context (if set)
 /context:plan:review phase/3

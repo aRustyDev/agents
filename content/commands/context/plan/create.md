@@ -1,19 +1,19 @@
 ---
 description: Create a new plan document with proper structure for multi-phase work
-argument-hint: <plan-name> [--phases N] [--location .claude|.plans] [--minimal]
+argument-hint: <plan-name> [--phases N] [--location .agents|.plans] [--minimal]
 allowed-tools: Read, Write, Bash(mkdir:*), Bash(ls:*), AskUserQuestion
 ---
 
 # Create Plan
 
-Create a structured plan document for multi-phase work with proper organization. Generated plans comply with the schema defined in `docs/src/content/plan/schema.md`.
+Create a structured plan document for multi-phase work with proper organization. Generated plans comply with the schema defined in `docs/src/context/plan/schema.md`.
 
 ## Arguments
 
 - `$1` - Plan name (lowercase, hyphenated). Example: `api-migration`
 - `--phases` - Number of phases to scaffold (default: 3)
 - `--location` - Where to create the plan:
-  - `.claude` (default): `.claude/plans/<plan-name>/`
+  - `.agents` (default): `.agents/plans/<plan-name>/`. The old `.claude` option selects this same location.
   - `.plans`: `.plans/<plan-name>/`
 - `--minimal` - Skip interactive questions, use placeholder values
 
@@ -35,9 +35,9 @@ Create a structured plan document for multi-phase work with proper organization.
 1. Extract plan name from `$1`
 2. Validate format: `^[a-z][a-z0-9-]{0,46}[a-z0-9]$`
 3. Parse `--phases` (default: 3)
-4. Parse `--location` (default: `.claude`)
+4. Parse `--location` (default: `.agents`)
 5. Parse `--minimal` flag (default: false)
-6. Determine target path
+6. Use `.agents/plans` as the base for `.agents` or the legacy `.claude` option. Use `.plans` as the base for `--location .plans`.
 7. Check if plan exists — ask to overwrite or rename
 
 ### Step 2: Gather Plan Information
@@ -228,7 +228,7 @@ Before reporting, validate the generated plan against the schema:
 ## Examples
 
 ```bash
-# Create a 3-phase plan in .claude/plans/
+# Create a 3-phase plan in .agents/plans/
 /context:plan:create api-migration
 
 # Create a 5-phase plan

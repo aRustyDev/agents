@@ -1,6 +1,6 @@
 // cclint configuration for AI context repository
-// Context files are symlinked into .claude/ so cclint discovers them naturally.
-// Run with --follow-symlinks to lint both project-local and marketplace files.
+// Run just setup-claude-project before linting the repository in Claude layout.
+// Use --follow-symlinks to follow the generated links into content/.
 
 export default {
   agentSchema: {

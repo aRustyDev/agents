@@ -146,7 +146,7 @@ Key steps:
 
    ```bash
    # Create plan directory
-   mkdir -p .claude/plans/<chart-name>-chart
+   mkdir -p .agents/plans/<chart-name>-chart
    # Copy and fill out research summary template
    ```
 
@@ -333,7 +333,7 @@ git commit -m "feat(<chart-name>): add MVP helm chart
 - Default values.yaml with helm-docs comments"
 
 # Store PR description for later
-mkdir -p .claude/plans/<chart-name>-chart
+mkdir -p .agents/plans/<chart-name>-chart
 # Write PR description to pull-request.md
 ```
 
@@ -342,7 +342,7 @@ mkdir -p .claude/plans/<chart-name>-chart
 ```bash
 git push -u origin feat/chart-<chart-name>-mvp
 gh pr create --title "feat(<chart-name>): MVP helm chart" \
-  --body-file .claude/plans/<chart-name>-chart/pull-request.md
+  --body-file .agents/plans/<chart-name>-chart/pull-request.md
 ```
 
 ### Phase 4: Progressive Enhancement PRs

@@ -117,16 +117,16 @@ Output a summary:
 
 ```bash
 # Create issues from a phase plan
-/string-beads .claude/plans/merge-convert-skills/phase/0-pattern-extraction.md
+/string-beads .agents/plans/merge-convert-skills/phase/0-pattern-extraction.md
 
 # Preview without creating
-/string-beads .claude/plans/merge-convert-skills/phase/0-pattern-extraction.md --dry-run
+/string-beads .agents/plans/merge-convert-skills/phase/0-pattern-extraction.md --dry-run
 
 # Create in specific rig
-/string-beads .claude/plans/merge-convert-skills/index.md --prefix ir-
+/string-beads .agents/plans/merge-convert-skills/index.md --prefix ir-
 
 # Attach to existing epic
-/string-beads .claude/plans/merge-convert-skills/phase/1-language-families.md --epic bd-abc123
+/string-beads .agents/plans/merge-convert-skills/phase/1-language-families.md --epic bd-abc123
 ```
 
 ## Plan Parsing Patterns

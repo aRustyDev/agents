@@ -302,8 +302,8 @@ See `assets/templates/issue-structure.md` for full template.
 
 At the end of planning phase, you should have:
 
-1. **High-Level Plan** (`.claude/plans/<chart>-chart/high-level-plan.md`)
-2. **Phase Plans** (`.claude/plans/<chart>-chart/phase-<N>-<name>.md`)
+1. **High-Level Plan** (`.agents/plans/<chart>-chart/high-level-plan.md`)
+2. **Phase Plans** (`.agents/plans/<chart>-chart/phase-<N>-<name>.md`)
 3. **Issue Structure** (ready to create in GitHub or documented)
 4. **Approvals Recorded** (in plan files)
 

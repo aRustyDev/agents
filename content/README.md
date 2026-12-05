@@ -1,8 +1,18 @@
-# AI Components
+# Reusable agent context
 
-The files in these sub-directories are all component files, used to help create 'plugin' objects for publishing.
+This is the main catalog of reusable components. Skills and plugins can be installed or packaged for the clients that support them. Some skill families have their own source trees in the [repository layout](../README.md#repository-layout).
 
-- Each 'plugin' acts as a consumer of the components.
-  - Consumes via `just install` applied recursively
+| Directory | Contents |
+| --- | --- |
+| [agents/](agents/) | Agent definitions and responsibilities |
+| [commands/](commands/) | Named workflows invoked as slash commands |
+| [hooks/](hooks/) | Hook event bindings, templates, and setup guidance |
+| [output-styles/](output-styles/) | Response formatting and presentation |
+| [plugins/](plugins/) | Bundles of components and their packaging metadata |
+| [rules/](rules/) | Instruction files for recurring conventions |
+| [skills/](skills/) | Capabilities defined by a skill folder and its SKILL.md |
+| [_reference/](_reference/) | Shared factual reference and lookup data |
+| [_scripts/](_scripts/) | Small scripts shared across components |
+| [personas/](personas/) | Persona scaffolding |
 
-All plugins are tested using `just test`
+The [authoring guide](AGENTS.md) describes where to add components, how to publish portable skills, and how to check Claude marketplace plugins.

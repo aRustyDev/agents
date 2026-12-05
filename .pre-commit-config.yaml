@@ -168,9 +168,7 @@ repos:
         files: |
           (?x)^(
             content/agents/.*\.md|
-            content/commands/.*\.md|
-            \.claude/agents/.*\.md|
-            \.claude/commands/.*\.md
+            content/commands/.*\.md
           )$
         pass_filenames: false
 

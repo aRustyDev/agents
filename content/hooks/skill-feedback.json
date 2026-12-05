@@ -17,7 +17,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "${WORKSPACE}/.claude/hooks/skill-feedback.sh",
+          "command": "bash \"$CLAUDE_PROJECT_DIR/content/_scripts/skill-feedback.sh\"",
           "timeout": 5
         }
       ]
