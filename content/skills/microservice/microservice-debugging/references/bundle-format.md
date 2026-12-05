@@ -34,6 +34,6 @@ Link to upstream records by path relative to the Markdown file that carries the 
 
 ## Validation and legacy seam indexes
 
-Run `python3 microservices/shared/validate_bundle.py <bundle-directory-or-index.md>` from the suite workspace. In a staged skill use `python3 <skill-directory>/scripts/validate_bundle.py <bundle-directory-or-index.md>`. The validator uses the Python 3.10+ standard library and exits nonzero with the invalid field or path on failure.
+Run `python3 <skill-directory>/scripts/validate_bundle.py <bundle-directory-or-index.md>`. Use the path to this skill in your checkout or standalone installation for `<skill-directory>`. The validator uses the Python 3.10+ standard library and exits nonzero with the invalid field or path on failure.
 
 A pre-v1 seam bundle has a generated seam `index.md` and no manifest. Consumers can use `is_legacy_seam_index(path)` from the validator to recognize this case and read the index and linked pages directly. Preserve those paths and IDs. If a manifest is present, validate it as v1. Healthy and Ready remain editable display cells in the seam inventory. The existing `seam:` markers declare the HTML views rebuilt from those cells.

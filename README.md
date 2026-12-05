@@ -23,7 +23,7 @@ To enable this checkout's Claude Code project settings and components, run `just
 | --- | --- |
 | [content/](content/README.md) | Reusable component catalog, shared factual reference and lookup data, and scripts shared across components |
 | [packages/](packages/) | Bun workspace for shared skill tools and repository tooling, including the CLI, SDK, core utilities, knowledge graph, graph viewer, and MatrixNG |
-| [.agents/plans/](.agents/plans/) | Versioned project plans and archived planning history |
+| [.agents/plans/](.agents/plans/) | Versioned project plans, archived planning history, and case evidence such as the [Indexer recovery bundle](.agents/plans/indexer-recovery/plan/index.md) |
 | [.agents/research/](.agents/research/) | Repository research notes |
 | [.agents/config/claude/](.agents/config/claude/) | Source of the opt-in Claude Code project settings |
 | [.agents/skills/](.agents/skills/) | Workspace discovery links for the published Wasm skill family |
@@ -32,7 +32,6 @@ To enable this checkout's Claude Code project settings and components, run `just
 | [.data/mcp/](.data/mcp/) | Tracked SQLite schema and SQL snapshots, with ignored local database files |
 | [.data/graphs/](.data/graphs/) | Graph viewer manifest, schema, sample graph data, and graph lock files |
 | [Wasm skills and QA](tests/wasm/README.md) | Eleven role-specific Wasm skills with local references, examples, and verification evidence |
-| [microservices/](microservices/) | Microservice workflow examples and evidence, including the [Indexer recovery plan](microservices/indexer-recovery/plan/index.md) and its diagnosis, fixtures, and service seams |
 | [docs/](docs/src/) | Repository documentation, architecture decisions, and the planning schema |
 
 Start with [AGENTS.md](AGENTS.md) for the repository workflow or the [content authoring guide](content/AGENTS.md) to contribute a component.
