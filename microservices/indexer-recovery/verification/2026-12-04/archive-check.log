@@ -1,0 +1,22 @@
+# Microservice Seams Indexer strict runner output
+# uv run regression.py check <archive>/seams
+# Exit status 0
+
+Checking microservices/indexer-recovery/seams
+Updated deployment.html, blueprint-index-document.html
+Already up to date
+Updated deployment.html, blueprint-index-document.html
+Already up to date
+PASS writer: canonical document
+PASS writer: outbox entry
+PASS writer: accepted-event publication
+PASS writer: derived search upsert
+PASS broker settlement after successful write
+PASS 1440px ingestion Healthy and Ready
+PASS 1440px indexer Healthy and Ready
+PASS 420px ingestion Healthy and Ready
+PASS 420px indexer Healthy and Ready
+PASS one inventory edit updated Indexer Healthy in the deployment and indexing blueprint
+PASS second build produced a byte-identical bundle after editing healthy
+PASS one inventory edit updated Indexer Ready in the deployment and indexing blueprint
+PASS second build produced a byte-identical bundle after editing ready
