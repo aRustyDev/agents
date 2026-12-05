@@ -2,11 +2,11 @@
   "$schema": "./plugin.sources.schema.json",
   "sources": {
     "skills/lang-swift-dev": {
-      "source": "content/skills/lang-swift-dev/SKILL.md",
+      "source": "content/skills/lang/lang-swift-dev/SKILL.md",
       "hash": "sha256:964e09bc408c52c70ffbc99884131a0c6065a2455aefef0294a30b74bc104d1b"
     },
     "skills/lang-swift-library-dev": {
-      "source": "content/skills/lang-swift-library-dev/SKILL.md",
+      "source": "content/skills/lang/lang-swift-library-dev/SKILL.md",
       "hash": "sha256:9e430c9a50782c6059657560f6e58c9e1811022c155659854d6106dee5f0e441"
     },
     "agents/swift-expert": {

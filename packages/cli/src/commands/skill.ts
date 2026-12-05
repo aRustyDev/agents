@@ -5,12 +5,15 @@
  * have been extracted to individual modules under commands/.
  */
 
-import { readdirSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { formatHash, hashDirectory } from '@agents/core/hash'
 import { currentDir } from '@agents/core/runtime'
 import { EXIT } from '@agents/core/types'
 import { readSkillFrontmatter } from '@agents/sdk/context/manifest'
+import {
+  findLocalSkillDirectory,
+  listLocalSkillDirectories,
+} from '@agents/sdk/context/skill/local-paths'
 import {
   checkDrift,
   createDriftIssues,
@@ -40,15 +43,8 @@ const EXTERNAL_DIR = join(SKILLS_DIR, '.external')
  * Skips dotdirs, .templates, and non-directories (e.g., justfile).
  */
 export function listSkills(): string[] {
-  return readdirSync(SKILLS_DIR)
-    .filter((name) => !name.startsWith('.') && name !== '.templates' && name !== 'justfile')
-    .filter((name) => {
-      try {
-        return statSync(join(SKILLS_DIR, name)).isDirectory()
-      } catch {
-        return false
-      }
-    })
+  return listLocalSkillDirectories(SKILLS_DIR)
+    .map((path) => basename(path))
     .sort()
 }
 
@@ -84,7 +80,9 @@ export default defineCommand({
           quiet: args.quiet as boolean,
         })
         const skillName = args.name as string
-        const skillPath = join(SKILLS_DIR, skillName, 'SKILL.md')
+        const skillDir =
+          findLocalSkillDirectory(SKILLS_DIR, skillName) ?? join(SKILLS_DIR, skillName)
+        const skillPath = join(skillDir, 'SKILL.md')
 
         const result = await readSkillFrontmatter(skillPath)
 
@@ -124,13 +122,10 @@ export default defineCommand({
           quiet: args.quiet as boolean,
         })
         const skillName = args.name as string
-        const skillDir = join(SKILLS_DIR, skillName)
-
-        try {
-          statSync(skillDir)
-        } catch {
-          out.error(`Skill directory not found: ${skillDir}`)
-          process.exit(EXIT.ERROR)
+        const skillDir = findLocalSkillDirectory(SKILLS_DIR, skillName)
+        if (!skillDir) {
+          out.error(`Skill directory not found: ${skillName}`)
+          process.exit(EXIT.FAILURES)
         }
 
         const hex = await hashDirectory(skillDir)
@@ -167,17 +162,10 @@ export default defineCommand({
         const linter = new CClint()
         const skillName = args.name as string | undefined
 
-        let targetDir: string
-        if (skillName) {
-          targetDir = join(SKILLS_DIR, skillName)
-          try {
-            statSync(targetDir)
-          } catch {
-            out.error(`Skill directory not found: ${targetDir}`)
-            process.exit(EXIT.ERROR)
-          }
-        } else {
-          targetDir = SKILLS_DIR
+        const targetDir = skillName ? findLocalSkillDirectory(SKILLS_DIR, skillName) : SKILLS_DIR
+        if (!targetDir) {
+          out.error(`Skill directory not found: ${skillName}`)
+          process.exit(EXIT.ERROR)
         }
 
         const summary = await linter.lintProject(targetDir, {
@@ -219,7 +207,7 @@ export default defineCommand({
           quiet: args.quiet as boolean,
         })
 
-        const skills = listSkills()
+        const skills = listLocalSkillDirectories(SKILLS_DIR)
         const spinner = out.spinner(`Validating ${skills.length} skills...`)
 
         const results: {
@@ -228,9 +216,10 @@ export default defineCommand({
           error?: string
         }[] = []
 
-        for (const skill of skills) {
+        for (const directory of skills) {
+          const skill = basename(directory)
           spinner.update({ text: `Validating ${skill}...` })
-          const skillPath = join(SKILLS_DIR, skill, 'SKILL.md')
+          const skillPath = join(directory, 'SKILL.md')
           const result = await readSkillFrontmatter(skillPath)
 
           if (result.ok) {

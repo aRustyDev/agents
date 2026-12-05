@@ -332,7 +332,7 @@ def get_db_path(args) -> tuple[Path, str]:
 ### Skills with Graph Data
 
 ```
-content/skills/meta-convert-guide/graphs/
+content/skills/meta/meta-convert-guide/graphs/
 ├── data/difficulty.json
 ├── schema.cypher
 ├── queries.cypher

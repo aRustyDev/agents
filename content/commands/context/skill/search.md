@@ -23,6 +23,7 @@ Search for skills in the current project:
 ```text
 Glob: .claude/skills/*/SKILL.md
 Glob: content/skills/*/SKILL.md
+Glob: content/skills/*/*/SKILL.md
 Glob: content/plugins/*/skills/*/SKILL.md
 ```
 
@@ -54,6 +55,7 @@ Search the shared context library:
 ```text
 Glob: content/.content/*/skills/*/SKILL.md
 Glob: content/skills/*/SKILL.md
+Glob: content/skills/*/*/SKILL.md
 ```
 
 ### Step 4: Rank Results

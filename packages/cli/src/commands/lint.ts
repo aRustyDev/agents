@@ -4,7 +4,6 @@
  * Validates/lints components. If type is omitted, reports which types
  * support linting. Type-specific linting delegates to existing validators.
  */
-import { statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { currentDir } from '@agents/core/runtime'
 import { EXIT } from '@agents/core/types'
@@ -15,6 +14,7 @@ import {
   getComponentMeta,
   parseComponentType,
 } from '@agents/sdk/context/types'
+import { findLocalSkillDirectory } from '@agents/sdk/context/skill/local-paths'
 import { createOutput } from '@agents/sdk/ui'
 import { defineCommand } from 'citty'
 import { globalArgs } from './shared-args'
@@ -99,17 +99,11 @@ export default defineCommand({
       const linter = new CClint()
       const skillName = args.name as string | undefined
 
-      let targetDir: string
-      if (skillName) {
-        targetDir = join(getSkillsDir(), skillName)
-        try {
-          statSync(targetDir)
-        } catch {
-          out.error(`Skill directory not found: ${targetDir}`)
-          process.exit(EXIT.ERROR)
-        }
-      } else {
-        targetDir = getSkillsDir()
+      const skillsDir = getSkillsDir()
+      const targetDir = skillName ? findLocalSkillDirectory(skillsDir, skillName) : skillsDir
+      if (!targetDir) {
+        out.error(`Skill directory not found: ${skillName}`)
+        process.exit(EXIT.ERROR)
       }
 
       const summary = await linter.lintProject(targetDir, {

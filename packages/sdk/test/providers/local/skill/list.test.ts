@@ -30,9 +30,9 @@ afterEach(async () => {
 async function createSkill(
   baseDir: string,
   name: string,
-  opts: { description?: string; version?: string; tags?: string[] } = {}
+  opts: { category?: string; description?: string; version?: string; tags?: string[] } = {}
 ): Promise<void> {
-  const skillDir = join(baseDir, 'content', 'skills', name)
+  const skillDir = join(baseDir, 'content', 'skills', opts.category ?? '', name)
   await mkdir(skillDir, { recursive: true })
 
   const description = opts.description ?? `${name} skill`
@@ -68,6 +68,7 @@ describe('listSkills -- discovery', () => {
       tags: ['tools'],
     })
     await createSkill(tmp, 'gitlab-cicd', {
+      category: 'cicd',
       description: 'CI/CD pipelines',
     })
 
@@ -78,6 +79,8 @@ describe('listSkills -- discovery', () => {
 
     const names = result.skills.map((s) => s.name).sort()
     expect(names).toEqual(['beads', 'gitlab-cicd'])
+    const gitlab = result.skills.find((s) => s.name === 'gitlab-cicd')!
+    expect(gitlab.path).toBe(join(tmp, 'content', 'skills', 'cicd', 'gitlab-cicd'))
 
     // Check metadata is populated
     const beads = result.skills.find((s) => s.name === 'beads')!

@@ -145,7 +145,7 @@ repos:
             content/skills/.*/examples/.*|
             content/skills/.*/references/.*|
             content/skills/.*/assets/.*|
-            content/skills/convert-.*|
+            content/skills/convert/.*|
             content/skills/analysis\.md$|
             content/rules/arustydev/schemas\.md$|
             content/settings/mcp/.*|

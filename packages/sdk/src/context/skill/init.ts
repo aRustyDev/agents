@@ -16,6 +16,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { CliError } from '@agents/core/types'
+import { findLocalSkillDirectory } from './local-paths'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -96,11 +97,12 @@ export async function initSkill(name: string, opts: InitOptions = {}): Promise<I
 
   // Step 2: Check target directory
   const skillDir = join(baseDir, name)
-  if (existsSync(skillDir)) {
+  const existing = findLocalSkillDirectory(baseDir, name)
+  if (existing || existsSync(skillDir)) {
     return {
       ok: false,
       error: new CliError(
-        `Skill directory already exists: ${skillDir}`,
+        `Skill directory already exists: ${existing ?? skillDir}`,
         'E_DIR_EXISTS',
         'Choose a different name or remove the existing directory'
       ),

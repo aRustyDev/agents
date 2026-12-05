@@ -10,7 +10,7 @@ This is the main catalog of reusable components. Skills and plugins can be insta
 | [output-styles/](output-styles/) | Response formatting and presentation |
 | [plugins/](plugins/) | Bundles of components and their packaging metadata |
 | [rules/](rules/) | Instruction files for recurring conventions |
-| [skills/](skills/) | Capabilities defined by a skill folder and its SKILL.md |
+| [skills/](skills/) | Skill bundles grouped by subject where applicable. Use the skill directory name when installing or validating a skill. |
 | [settings/mcp/](./settings/mcp/README.md) | Reusable MCP server catalog and presets |
 | [_reference/](_reference/) | Shared factual reference and lookup data |
 | [_scripts/](_scripts/) | Small scripts shared across components |

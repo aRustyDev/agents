@@ -155,7 +155,7 @@ describe('PluginSourceLegacy', () => {
 describe('PluginSourceExtended', () => {
   test('accepts full extended entry', () => {
     const entry = {
-      source: 'content/skills/lang-swift-dev/SKILL.md',
+      source: 'content/skills/lang/lang-swift-dev/SKILL.md',
       hash: 'sha256:964e09bc408c52c70ffbc99884131a0c6065a2455aefef0294a30b74bc104d1b',
       forked: false,
     }

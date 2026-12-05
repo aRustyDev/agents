@@ -20,6 +20,7 @@ import { existsSync } from 'node:fs'
 import { cp, mkdir, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { CliError, err, ok, type Result } from '@agents/core/types'
+import { findLocalSkillDirectory } from '../../../context/skill/local-paths'
 import type { AgentResolver } from '../../../context/agent/config'
 
 // ---------------------------------------------------------------------------
@@ -182,7 +183,8 @@ export async function addSkill(
 
     for (const skill of skills) {
       const skillName = skill.name
-      const canonicalDir = join(canonicalBase, skillName)
+      const canonicalDir =
+        findLocalSkillDirectory(canonicalBase, skillName) ?? join(canonicalBase, skillName)
       const skillSourceDir = join(skill.path, '..')
 
       // Copy the skill directory to the canonical location
