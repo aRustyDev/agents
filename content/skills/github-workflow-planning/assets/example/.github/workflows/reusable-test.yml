@@ -1,0 +1,86 @@
+name: Test fixture
+
+on:
+  workflow_call:
+    inputs:
+      cells:
+        required: true
+        type: string
+      command:
+        required: true
+        type: string
+    outputs:
+      verdict:
+        value: ${{ jobs.verdict.outputs.verdict }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cell: linux
+            runner: ubuntu-latest
+          - cell: windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Verify checkout and run command
+        shell: bash
+        env:
+          TEST_COMMAND: ${{ inputs.command }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -n "$TEST_COMMAND"
+          bash -c "$TEST_COMMAND"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Record successful cell
+        shell: bash
+        env:
+          CELL: ${{ matrix.cell }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -c 'import json,os; print(json.dumps({"lane":"test","cell":os.environ["CELL"],"tested_sha":os.environ["GITHUB_SHA"],"run_id":os.environ["GITHUB_RUN_ID"],"attempt":os.environ["GITHUB_RUN_ATTEMPT"],"result":"success"}))' > cell.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-test-${{ matrix.cell }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cell.json
+          if-no-files-found: error
+
+  verdict:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        continue-on-error: true
+        with:
+          pattern: ci-test-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+      - name: Verify all expected cells
+        id: verdict
+        shell: bash
+        env:
+          CELLS: ${{ inputs.cells }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p evidence
+          python3 .github/scripts/repo-init-ci.py matrix-verdict \
+            --lane test --cells "$CELLS" --records evidence/ \
+            --tested-sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
+            --attempt "$GITHUB_RUN_ATTEMPT" --output verdict.json
+          test "$TEST_RESULT" = success
+          echo "verdict=$(jq -c . verdict.json)" >> "$GITHUB_OUTPUT"

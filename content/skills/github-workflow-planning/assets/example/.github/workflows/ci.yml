@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  selector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      plan: ${{ steps.select.outputs.plan }}
+      test_expected: ${{ steps.select.outputs.test_expected }}
+      test_cells: ${{ steps.select.outputs.test_cells }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Select lanes
+        id: select
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 .github/scripts/repo-init-ci.py check-wiring \
+            --lanes .github/ci-lanes.json --workflow .github/workflows/ci.yml --default-branch "$DEFAULT_BRANCH"
+          python3 .github/scripts/repo-init-ci.py select \
+            --lanes .github/ci-lanes.json --event "$GITHUB_EVENT_PATH" \
+            --event-name "$GITHUB_EVENT_NAME" --tested-sha "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output plan.json
+          {
+            echo "### CI lane decisions"
+            echo
+            echo '```'
+            jq -r '.decisions[] | [.id, .decision, .reason] | @tsv' plan.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "plan=$(jq -c . plan.json)"
+            echo "test_expected=$(jq -r '.decisions[] | select(.id == "test") | .decision == "expected"' plan.json)"
+            echo "test_cells=$(jq -c '.decisions[] | select(.id == "test") | .cells' plan.json)"
+          } >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: selector
+    if: needs.selector.outputs.test_expected == 'true'
+    uses: ./.github/workflows/reusable-test.yml
+    permissions:
+      contents: read
+    with:
+      cells: ${{ needs.selector.outputs.test_cells }}
+      command: python -m unittest discover -s tests
+
+  gate:
+    name: CI gate
+    if: always()
+    needs: [selector, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Evaluate lane results
+        shell: bash
+        env:
+          PLAN: ${{ needs.selector.outputs.plan }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s' "$PLAN" > plan.json
+          printf '%s' "$NEEDS" > needs.json
+          python3 .github/scripts/repo-init-ci.py gate \
+            --lanes .github/ci-lanes.json --plan plan.json --needs needs.json \
+            --tested-sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
